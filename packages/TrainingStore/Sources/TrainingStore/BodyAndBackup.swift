@@ -60,6 +60,56 @@ extension TrainingStore {
         try writer.read { db in try BodyWeight.order(Column("measuredAt").desc).fetchOne(db) }
     }
 
+    // MARK: - Waist
+
+    public func save(_ entry: Waist) throws {
+        guard entry.millimeters > 0 else { throw TrainingStoreError.invalidRange }
+        try writer.write { db in try entry.save(db) }
+    }
+
+    public func delete(_ entry: Waist) throws {
+        _ = try writer.write { db in try entry.delete(db) }
+    }
+
+    /// Oldest first.
+    public func waists() throws -> [Waist] {
+        try writer.read { db in try Waist.order(Column("measuredAt")).fetchAll(db) }
+    }
+
+    // MARK: - Places
+
+    public func save(_ place: GymPlace) throws {
+        try writer.write { db in try place.save(db) }
+    }
+
+    public func forgetPlaces() throws {
+        _ = try writer.write { db in try GymPlace.deleteAll(db) }
+    }
+
+    /// Places of visible gyms.
+    public func places() throws -> [GymPlace] {
+        try writer.read { db in
+            let visible = Set(try Gym.filter(Column("archivedAt") == nil).fetchAll(db).map(\.id))
+            return try GymPlace.fetchAll(db).filter { visible.contains($0.gymID) }
+        }
+    }
+
+    /// The closest known gym within the radius in meters.
+    public func gym(nearLatitude latitude: Double, longitude: Double, radius: Double = 150) throws -> Gym.ID? {
+        try places()
+            .map { (id: $0.gymID, distance: $0.distance(latitude: latitude, longitude: longitude)) }
+            .filter { $0.distance <= radius }
+            .min { $0.distance < $1.distance }?.id
+    }
+
+    /// When each gym was trained in last.
+    public func lastVisits() throws -> [Gym.ID: Date] {
+        try writer.read { db in
+            let workouts = try Workout.filter(Column("finishedAt") != nil).order(Column("startedAt")).fetchAll(db)
+            return Dictionary(workouts.map { ($0.gymID, $0.startedAt) }) { _, newer in newer }
+        }
+    }
+
     // MARK: - Photos of machines
 
     public func photo(of machineID: Machine.ID) throws -> Data? {

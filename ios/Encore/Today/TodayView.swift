@@ -15,7 +15,7 @@ struct TodayView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 HStack {
-                    GymMenu(isManagingGyms: $isManagingGyms)
+                    GymChip(isManagingGyms: $isManagingGyms)
                     Spacer()
                     Button { isShowingSettings = true } label: {
                         Image(systemName: "gearshape").chip()
@@ -122,35 +122,30 @@ struct NewMachine: Identifiable {
     var id: String { "\(gym.id) \(exercise.id)" }
 }
 
-private struct GymMenu: View {
+private struct GymChip: View {
     @Environment(AppModel.self) private var model
     @Binding var isManagingGyms: Bool
+    @State private var isChoosing = false
+    /// Two screens cannot open at once, so the second one waits for the first to close.
+    @State private var wantsToManage = false
 
     var body: some View {
         if let gym = model.currentGym {
-            Menu {
-                ForEach(model.setup.gyms) { other in
-                    Button {
-                        model.currentGymID = other.id
-                    } label: {
-                        if other.id == gym.id {
-                            Label(other.name, systemImage: "checkmark")
-                        } else {
-                            Text(other.name)
-                        }
-                    }
-                }
-                Divider()
-                Button("Gyms and machines", systemImage: "dumbbell") { isManagingGyms = true }
-            } label: {
+            Button { isChoosing = true } label: {
                 HStack(spacing: 8) {
+                    if gym.id == model.detectedGymID { Image(systemName: "location.fill").imageScale(.small) }
                     Text(gym.name).lineLimit(1)
                     Image(systemName: "chevron.down").imageScale(.small)
                 }
                 .chip()
             }
+            .buttonStyle(.plain)
             .disabled(model.setup.activeWorkout != nil)
             .accessibilityLabel(Text("Gym: \(gym.name)"))
+            .fullScreenCover(isPresented: $isChoosing, onDismiss: { isManagingGyms = wantsToManage }) {
+                GymChoice { wantsToManage = true }
+            }
+            .onChange(of: isChoosing) { _, isOpen in if isOpen { wantsToManage = false } }
         }
     }
 }

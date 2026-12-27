@@ -13,4 +13,6 @@
 - **Exercises are drawn from poses.** Joints in `Figures.json`, limbs calculated with fixed lengths. All 66 figures together are smaller than one photo, and they can move.
 - **Two languages inside the app.** Texts go through `localized(_:)` or `Text`, so the language can change without a restart.
 - **Backups are the whole database in one file.** An older backup is updated while it is read, a newer one is refused.
-- **Body weight stays in the app** until Apple Health is connected. It never goes to the server.
+- **Apple Health is a mirror, not the storage.** Everything is saved in the app first. With the switch on, workouts, cardio, weight and waist are also written there, steps, pulse and values from the scale are read. Only `Health.swift` talks to it, and every call may fail without consequences. Body data never goes to the server.
+- **The gym place is learned, not entered.** With detection on, the first workout in a gym saves its place, and opening the app looks once within 150 m. Nothing runs in the background.
+- **Entitlements can be switched off** in `Local.xcconfig`, in case a free Apple ID may not use HealthKit.

@@ -155,6 +155,8 @@ public struct CardioEntry: Codable, Hashable, Identifiable, Sendable {
     public var incline: Int?
     public var feeling: CardioFeeling
     public var endedAt: Date
+    /// Average beats per minute, if Apple Health knows it.
+    public var pulse: Int?
 
     public init(
         id: UUID = UUID(), kind: CardioKind, load: CardioLoad, feeling: CardioFeeling, endedAt: Date = .now
@@ -170,6 +172,44 @@ public struct CardioEntry: Codable, Hashable, Identifiable, Sendable {
 
     public var load: CardioLoad { CardioLoad(minutes: minutes, speed: speed, incline: incline) }
 }
+
+/// Where a gym is. Only used on the iPhone to pick the right gym.
+public struct GymPlace: Codable, Hashable, Sendable {
+    public var gymID: UUID
+    public var latitude: Double
+    public var longitude: Double
+
+    public init(gymID: UUID, latitude: Double, longitude: Double) {
+        self.gymID = gymID
+        self.latitude = latitude
+        self.longitude = longitude
+    }
+
+    /// Meters on the ground, good enough for a few kilometers.
+    public func distance(latitude: Double, longitude: Double) -> Double {
+        let metersPerDegree = 111_320.0
+        let north = (latitude - self.latitude) * metersPerDegree
+        let east = (longitude - self.longitude) * metersPerDegree * cos(self.latitude * .pi / 180)
+        return (north * north + east * east).squareRoot()
+    }
+}
+
+extension GymPlace: FetchableRecord, PersistableRecord {}
+
+/// One waist measurement.
+public struct Waist: Codable, Hashable, Identifiable, Sendable {
+    public var id: UUID
+    public var millimeters: Int
+    public var measuredAt: Date
+
+    public init(id: UUID = UUID(), millimeters: Int, measuredAt: Date = .now) {
+        self.id = id
+        self.millimeters = millimeters
+        self.measuredAt = measuredAt
+    }
+}
+
+extension Waist: FetchableRecord, PersistableRecord {}
 
 /// One look at the scale.
 public struct BodyWeight: Codable, Hashable, Identifiable, Sendable {

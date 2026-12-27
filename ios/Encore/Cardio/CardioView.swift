@@ -38,7 +38,10 @@ struct CardioView: View {
         .sensoryFeedback(.selection, trigger: load)
         .confirmationDialog("Delete this entry?", isPresented: $isConfirmingRemoval, titleVisibility: .visible) {
             Button("Delete", role: .destructive) {
-                if let entry, model.save({ try $0.delete(entry) }) { onClose() }
+                if let entry, model.save({ try $0.delete(entry) }) {
+                    model.deleted(entry.id)
+                    onClose()
+                }
             }
         }
     }
@@ -136,12 +139,17 @@ struct CardioView: View {
         self.kind = kind
         last = model.read { try $0.lastCardio(kind) } ?? nil
         load = last.map { CardioAdvisor.next(after: $0.load, feeling: $0.feeling) } ?? .start(for: kind)
+        if let note = model.cardioNote, note.isToday { load.minutes = note.minutes }
     }
 
     private func save() {
-        let entry = CardioEntry(
+        var changed = CardioEntry(
             id: entry?.id ?? UUID(), kind: kind, load: load, feeling: feeling, endedAt: entry?.endedAt ?? .now)
-        if model.save({ try $0.save(entry) }) { onClose() }
+        // Another duration means another average, so the pulse is read again.
+        if let entry, entry.minutes == changed.minutes { changed.pulse = entry.pulse }
+        guard model.save({ try $0.save(changed) }) else { return }
+        model.saved(changed)
+        onClose()
     }
 }
 

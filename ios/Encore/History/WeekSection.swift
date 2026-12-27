@@ -10,6 +10,8 @@ struct WeekSection: View {
     @State private var recent: [WorkoutLog] = []
     @State private var cardio: [CardioEntry] = []
     @State private var shown: WorkoutLog?
+    @State private var steps: Int?
+    @State private var pulse: PulseTrend.Change?
     @State private var isReady = false
 
     var body: some View {
@@ -20,6 +22,10 @@ struct WeekSection: View {
             } else if isReady {
                 VStack(alignment: .leading, spacing: 24) {
                     sessions
+                    if model.showsCardio {
+                        CardioIdea(missing: Self.cardioGoal - cardio.reduce(0) { $0 + $1.minutes })
+                        if let pulse, pulse.now < pulse.before { PulseCard(change: pulse) }
+                    }
                     if model.showsMuscles, !muscles.isEmpty { volume }
                     if model.showsCardio, !cardio.isEmpty { CardioWeek(entries: cardio) }
                     if !recent.isEmpty { latest }
@@ -28,11 +34,18 @@ struct WeekSection: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .task(id: model.revision) { load() }
+        .task {
+            guard model.usesHealth else { return }
+            steps = await Health.dailySteps()
+            await model.readPulse()
+        }
         .sheet(item: $shown) { WorkoutDetail(log: $0) }
     }
 
     /// Minutes per week. The WHO recommends at least 150 minutes of moderate activity.
     private static let cardioGoal = 150
+    /// Per day. Most of the benefit is reached around here.
+    private static let stepGoal = 8000
 
     private var sessions: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -49,6 +62,12 @@ struct WeekSection: View {
                     WeekStack(
                         title: "Cardio", value: "\(minutes) min", goal: Text("of \(Self.cardioGoal) min"), plates: 8,
                         filled: min(8, minutes * 8 / Self.cardioGoal), color: Palette.work)
+                }
+                if let steps {
+                    WeekStack(
+                        title: "Steps", value: steps.formatted(.number.locale(AppLanguage.current.locale)),
+                        goal: Text("a day, goal \(Self.stepGoal.formatted(.number.locale(AppLanguage.current.locale)))"),
+                        plates: 8, filled: min(8, steps * 8 / Self.stepGoal), color: Palette.ink)
                 }
             }
         }
@@ -135,6 +154,10 @@ struct WeekSection: View {
         week = model.read { try $0.finishedWorkouts(since: start) } ?? []
         recent = model.read { try $0.finishedWorkouts(limit: 20) } ?? []
         cardio = model.read { try $0.cardio(since: start) } ?? []
+        let withPulse = (model.read { try $0.cardio(limit: 60) } ?? []).compactMap { entry in
+            entry.pulse.map { PulseTrend.Session(kind: entry.kind, load: entry.load, pulse: $0) }
+        }
+        pulse = PulseTrend.change(in: withPulse)
         isReady = true
     }
 }
@@ -202,7 +225,10 @@ struct WorkoutDetail: View {
             }
             .confirmationDialog("Delete this workout?", isPresented: $isConfirmingRemoval, titleVisibility: .visible) {
                 Button("Delete workout", role: .destructive) {
-                    if model.save({ try $0.discard(log.workout) }) { dismiss() }
+                    if model.save({ try $0.discard(log.workout) }) {
+                        model.deleted(log.id)
+                        dismiss()
+                    }
                 }
             } message: {
                 Text("Its sets no longer count for your next weights.")

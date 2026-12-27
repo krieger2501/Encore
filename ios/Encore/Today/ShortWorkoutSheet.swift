@@ -75,9 +75,6 @@ struct ShortWorkoutSheet: View {
     }
 
     private func start() {
-        let sets = Dictionary(uniqueKeysWithValues: chosen.map { ($0.id, $0.sets) })
-        guard model.save({ try $0.startWorkout(on: day.day, in: gym, sets: sets) }) else { return }
-        dismiss()
-        model.isTraining = true
+        if model.start(day, in: gym, only: chosen) { dismiss() }
     }
 }

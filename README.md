@@ -36,6 +36,9 @@ On your own iPhone:
 3. Turn on Developer Mode on the iPhone under Settings, Privacy & Security.
 4. Connect the iPhone, select it and press Run. The first time, trust the developer under Settings, General, VPN & Device Management.
 
+If Xcode says that your team does not support HealthKit, add the line `ENCORE_ENTITLEMENTS =` to `Local.xcconfig`. Only the
+connection to Apple Health is missing then.
+
 With a free Apple ID the app stops opening after 7 days until it is installed again. The data stays.
 
 ## Run the tests

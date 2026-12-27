@@ -49,7 +49,8 @@ final class EncoreUITests: XCTestCase {
         tap("Cardio fertig", on: "52-cardio-easy")
         app.tabBars.buttons["Verlauf"].tap()
         XCTAssert(app.staticTexts["Laufband"].waitForExistence(timeout: 5))
-        capture("53-cardio-week")
+        tap("Für morgen vormerken", on: "53-cardio-week")
+        XCTAssert(app.staticTexts.matching(startsWith("Vorgemerkt")).firstMatch.waitForExistence(timeout: 5))
 
         tap("Körper")
         tap("Gewicht eintragen", on: "54-body-empty")
@@ -147,6 +148,86 @@ final class EncoreUITests: XCTestCase {
         XCTAssert(app.buttons["exercise-list"].label.contains("von 3"))
     }
 
+    func testLogbookAndWaist() {
+        setUpLargeGym(capturing: false)
+        tap("Einstellungen")
+        app.swipeUp()
+        tap("Logbuch", on: "80-modules")
+        let waist = app.switches.matching(startsWith("Taille")).firstMatch
+        XCTAssert(waist.waitForExistence(timeout: 5))
+        flip(waist)
+        tap("Fertig")
+
+        tap("Training starten")
+        app.buttons["Schwerer"].tap()
+        tap("Satz 1 fertig", on: "81-logbook")
+        tap(app.buttons.matching(startsWith("Pause")).firstMatch, on: "82-logbook-rest")
+        tap("Satz 2 fertig")
+        XCTAssert(app.buttons.matching(startsWith("Schrägbankdrücken")).firstMatch.waitForExistence(timeout: 5))
+        capture("83-logbook-next")
+        tap(app.buttons.matching(startsWith("Pause")).firstMatch)
+        tap("Training beenden")
+        XCTAssert(app.staticTexts["Starker Anfang"].waitForExistence(timeout: 5))
+        tap("Fertig")
+
+        app.tabBars.buttons["Verlauf"].tap()
+        tap("Körper")
+        tap(app.buttons.matching(startsWith("Taille")).firstMatch)
+        tap("Weiter", on: "84-waist-ribs")
+        tap("Weiter")
+        tap("Weiter", on: "85-waist-tape")
+        tap("Weiter")
+        tap("Sichern", on: "86-waist-values")
+        XCTAssert(app.buttons.matching(startsWith("Taille")).firstMatch.waitForExistence(timeout: 5))
+        capture("87-waist-done")
+    }
+
+    /// Taps through the sheet of iOS, so this also notices if the app may not use Apple Health at all.
+    func testAppleHealthConnects() {
+        setUpLargeGym(capturing: false)
+        tap("Einstellungen")
+        app.swipeUp()
+        let connect = app.switches.matching(startsWith("Verbinden")).firstMatch
+        XCTAssert(connect.waitForExistence(timeout: 5))
+        capture("70-health-off")
+        flip(connect)
+        // The sheet runs in a process that tests cannot look into: wait until it covers the switch,
+        // then tap where the buttons are.
+        let isCovered = expectation(for: NSPredicate(format: "isHittable == false"), evaluatedWith: connect)
+        wait(for: [isCovered], timeout: 40)
+        Thread.sleep(forTimeInterval: 2)
+        capture("71-health-sheet")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).tap()
+        for _ in 0..<3 { app.swipeUp() }
+        capture("72-health-allowed")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.777)).tap()
+        Thread.sleep(forTimeInterval: 3)
+        // Everything recorded so far, then allow.
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.71)).tap()
+        capture("72a-health-range")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.856)).tap()
+        let isBack = expectation(for: NSPredicate(format: "isHittable == true"), evaluatedWith: connect)
+        wait(for: [isBack], timeout: 20)
+        XCTAssertFalse(app.alerts.firstMatch.exists)
+        capture("72b-health-on")
+        tap("Fertig")
+
+        // Writing fails loudly in tests, see `Health.reportInTests`.
+        tap("Training starten")
+        tap("Satz 1 fertig")
+        tap(app.buttons["exercise-list"])
+        tap("Training beenden")
+        tap("Fertig", on: "73-after-health-workout")
+        app.tabBars.buttons["Verlauf"].tap()
+        tap("Körper")
+        tap("Gewicht eintragen")
+        app.textFields.firstMatch.typeText("81,4")
+        tap("Sichern")
+        Thread.sleep(forTimeInterval: 4)
+        XCTAssertEqual(app.state, .runningForeground)
+        capture("74-weight-in-health")
+    }
+
     func testBarbellGoesFromWarmUpToWork() {
         setUpLargeGym(capturing: false)
         tap(app.buttons["Limbs A"])
@@ -183,7 +264,7 @@ final class EncoreUITests: XCTestCase {
     func testGymCanBeAdjusted() {
         setUpLargeGym(capturing: false)
         tap(app.buttons["Gym: Mein Gym"])
-        tap("Gyms und Geräte")
+        tap("Gyms und Geräte", on: "29-gym-choice")
         tap(app.cells.staticTexts["Mein Gym"].firstMatch)
         tap("Kurzhanteln und Scheiben", on: "26-gym")
         tap("Sichern", on: "27-free-weights")
@@ -203,6 +284,11 @@ final class EncoreUITests: XCTestCase {
         tap("Weiter", on: isCapturing ? "04-weights" : nil)
         tap("Weiter", on: isCapturing ? "05-machines" : nil)
         tap("Zum ersten Training", on: isCapturing ? "06-ready" : nil)
+    }
+
+    /// The label of a switch does not react, only the knob at its right end.
+    private func flip(_ element: XCUIElement) {
+        element.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
     }
 
     private func startsWith(_ text: String) -> NSPredicate {

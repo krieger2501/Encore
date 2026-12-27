@@ -24,6 +24,22 @@ struct WorkoutView: View {
                     summary: summary, upNext: model.currentDay,
                     onCardio: model.showsCardio ? { isLoggingCardio = true } : nil, onClose: { dismiss() })
                     .preferredColorScheme(.light)
+            } else if !model.showsSuggestions, let log = model.setup.activeWorkout, let exercise = current(in: log),
+                let gym = gym(of: log) {
+                LogbookView(
+                    log: log, current: exercise, gym: gym, restStart: restStart(in: log),
+                    onPick: { currentID = $0.id }, onSwap: { swapped = exercise },
+                    onSkipRest: {
+                        RestAlarm.cancel()
+                        skippedRestAfter = log.lastSet?.id
+                    },
+                    onLeave: { dismiss() }, onFinish: { finish(log) }
+                )
+                .preferredColorScheme(.light)
+                .onAppear { currentID = exercise.id }
+                .fullScreenCover(item: $swapped) {
+                    SwapSheet(exercise: $0, gym: gym, planDayID: log.workout.planDayID, onSwap: showSwapped)
+                }
             } else if let log = model.setup.activeWorkout, let exercise = current(in: log), let gym = gym(of: log) {
                 VStack(spacing: 16) {
                     topBar(log, exercise)
@@ -126,6 +142,7 @@ struct WorkoutView: View {
         let gym = gym(of: log)
         guard model.save({ try $0.finish(log.workout) }) else { return }
         model.pickedDayID = nil
+        if log.lastSet != nil { model.finished(log.workout) }
         let summary = WorkoutSummary(
             log: log, minutes: max(1, Int(Date.now.timeIntervalSince(log.workout.startedAt) / 60)),
             bodyWeight: model.bodyWeight, history: before

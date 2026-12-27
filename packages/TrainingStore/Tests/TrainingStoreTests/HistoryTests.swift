@@ -205,3 +205,50 @@ struct MachinePhotoTests {
         #expect(try store.photo(of: machine.id) == nil)
     }
 }
+
+struct PlaceTests {
+    @Test func findsTheClosestGymNearby() throws {
+        let store = try TrainingStore.inMemory()
+        let (north, south) = (Gym(name: "North"), Gym(name: "South"))
+        try store.save(north)
+        try store.save(south)
+        try store.save(GymPlace(gymID: north.id, latitude: 50, longitude: 8))
+        try store.save(GymPlace(gymID: south.id, latitude: 49.999, longitude: 8))
+        // 0.0004 degrees are about 45 m to the north gym and 67 m to the south gym.
+        #expect(try store.gym(nearLatitude: 49.9996, longitude: 8) == north.id)
+        #expect(try store.gym(nearLatitude: 49.9993, longitude: 8) == south.id)
+        #expect(try store.gym(nearLatitude: 50.01, longitude: 8) == nil)
+        // One degree of longitude is shorter this far north: 0.002 degrees are 143 m, not 223 m.
+        #expect(try store.gym(nearLatitude: 50, longitude: 8.002) == north.id)
+        try store.archive(north)
+        #expect(try store.gym(nearLatitude: 49.9996, longitude: 8) == south.id)
+        try store.forgetPlaces()
+        #expect(try store.places().isEmpty)
+    }
+
+    @Test func keepsPulseAndWaist() throws {
+        let store = try TrainingStore.inMemory()
+        var walk = CardioEntry(kind: .treadmill, load: .init(minutes: 25, speed: 5500, incline: 30), feeling: .easy)
+        try store.save(walk)
+        #expect(try store.lastCardio()?.pulse == nil)
+        walk.pulse = 131
+        try store.save(walk)
+        #expect(try store.lastCardio()?.pulse == 131)
+        try store.save(Waist(millimeters: 845))
+        #expect(try store.waists().map(\.millimeters) == [845])
+    }
+
+    @Test func remembersTheLastVisit() throws {
+        let store = try TrainingStore.inMemory()
+        let gym = Gym(name: "North")
+        try store.setUp(plan: .torsoLimbs, gym: gym, machines: [])
+        #expect(try store.lastVisits().isEmpty)
+        let day = try #require(try store.setup().days.first)
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        let workout = try store.startWorkout(on: day.day, in: gym, at: start)
+        let slot = try #require(try store.setup().activeWorkout?.exercises.first?.slot)
+        try store.logSet(SetRecord(load: .kilograms(20), reps: 8), in: slot, at: start)
+        try store.finish(workout)
+        #expect(try store.lastVisits() == [gym.id: start])
+    }
+}

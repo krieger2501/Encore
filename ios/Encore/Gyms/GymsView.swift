@@ -13,7 +13,7 @@ struct GymsView: View {
                 NavigationLink(value: gym.id) {
                     TwoLineLabel(
                         title: Text(gym.name),
-                        detail: Text("\(model.setup.machines(in: gym.id).count) machines"))
+                        detail: Text("\(model.setup.stationCount(in: gym.id)) machines"))
                 }
             }
             .groundedList()

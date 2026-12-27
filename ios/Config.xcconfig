@@ -2,7 +2,12 @@
 //
 //   DEVELOPMENT_TEAM = ABCDE12345
 //   BUNDLE_ID = com.example.encore
+//
+// If Xcode says that your team does not support HealthKit, add this line. Everything else keeps working:
+//
+//   ENCORE_ENTITLEMENTS =
 
 BUNDLE_ID = com.krieger2501.encore
+ENCORE_ENTITLEMENTS = Encore.entitlements
 
 #include? "Local.xcconfig"

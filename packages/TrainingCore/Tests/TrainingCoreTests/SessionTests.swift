@@ -215,3 +215,21 @@ struct RepeatedSessionTests {
         #expect(planner.repetition(of: [], firstLoad: .kilograms(20)).reason == .firstTime)
     }
 }
+
+struct PulseTrendTests {
+    private func walk(_ pulse: Int, speed: Int = 5500) -> PulseTrend.Session {
+        .init(kind: .treadmill, load: .init(minutes: 25, speed: speed, incline: 30), pulse: pulse)
+    }
+
+    @Test func comparesOnlyEqualSessions() {
+        let sessions = [walk(131), walk(150, speed: 6500), walk(132), walk(133), walk(138), walk(137), walk(139)]
+        #expect(PulseTrend.change(in: sessions) == .init(before: 138, now: 132))
+    }
+
+    @Test func staysQuietWithoutEnoughSessions() {
+        #expect(PulseTrend.change(in: [walk(131), walk(132), walk(133), walk(138), walk(137)]) == nil)
+        #expect(PulseTrend.change(in: []) == nil)
+        let bike = PulseTrend.Session(kind: .bike, load: .init(minutes: 20), pulse: 130)
+        #expect(PulseTrend.change(in: Array(repeating: bike, count: 6)) == nil)
+    }
+}

@@ -17,6 +17,57 @@
           }
         }
       }
+    },
+    "NSHealthShareUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encore shows your steps, your pulse during cardio and your weight trend."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encore zeigt deine Schritte, deinen Puls beim Cardio und deinen Gewichtstrend."
+          }
+        }
+      }
+    },
+    "NSHealthUpdateUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encore saves your workouts, cardio and weight in Apple Health."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encore speichert deine Trainings, dein Cardio und dein Gewicht in Apple Health."
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encore picks the gym you are in. The place stays on your iPhone."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encore wählt das Gym, in dem du gerade bist. Der Ort bleibt auf deinem iPhone."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

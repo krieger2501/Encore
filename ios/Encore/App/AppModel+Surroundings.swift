@@ -1,0 +1,109 @@
+import Foundation
+import TrainingCore
+import TrainingStore
+
+// What comes from outside of the app: Apple Health and the location. All of it is optional.
+extension AppModel {
+    // MARK: - Apple Health
+
+    /// Turns the connection on after iOS has asked. Says why if that is not possible.
+    func connectHealth() async {
+        do {
+            try await Health.requestAccess(cardio: showsCardio, bodyWeight: showsBody, waist: showsWaist)
+            usesHealth = true
+            await readWeights()
+        } catch {
+            usesHealth = false
+            failure = localized("Apple Health is not available for this version of the app. Everything else keeps working.")
+        }
+    }
+
+    func finished(_ workout: Workout) {
+        guard usesHealth else { return }
+        let end = Date.now
+        Task { await Health.save(workout, end: end) }
+    }
+
+    func saved(_ entry: CardioEntry) {
+        if cardioNote != nil { cardioNote = nil }
+        guard usesHealth else { return }
+        Task {
+            await Health.save(entry)
+            await readPulse()
+        }
+    }
+
+    func saved(_ weight: BodyWeight) {
+        guard usesHealth else { return }
+        Task { await Health.save(weight) }
+    }
+
+    func saved(_ waist: Waist) {
+        guard usesHealth else { return }
+        Task { await Health.save(waist) }
+    }
+
+    func deleted(_ id: UUID, isWeight: Bool = false) {
+        guard usesHealth else { return }
+        Task { await Health.delete(id, isWeight: isWeight) }
+    }
+
+    /// Watch and AirPods deliver late, so entries of the last week are asked for again until there is a pulse.
+    func readPulse() async {
+        guard usesHealth, showsCardio else { return }
+        let weekAgo = Date.now.addingTimeInterval(-7 * 86_400)
+        for entry in read({ try $0.cardio(since: weekAgo) }) ?? [] where entry.pulse == nil {
+            guard let pulse = await Health.averagePulse(during: entry) else { continue }
+            var known = entry
+            known.pulse = pulse
+            save { try $0.save(known) }
+        }
+    }
+
+    /// Takes over new values from the scale. Days that already have a value in Encore stay as they are.
+    func readWeights() async {
+        guard usesHealth, showsBody else { return }
+        let start = weightsReadUntil ?? Date.now.addingTimeInterval(-90 * 86_400)
+        let found = await Health.weights(since: start)
+        guard let newest = found.last else { return }
+        let known = Set((read { try $0.bodyWeights(since: start.addingTimeInterval(-86_400)) } ?? []).map {
+            Calendar.current.startOfDay(for: $0.measuredAt)
+        })
+        let new = found.filter { !known.contains(Calendar.current.startOfDay(for: $0.measuredAt)) }
+        if !new.isEmpty {
+            guard save({ store in for weight in new { try store.save(weight) } }) else { return }
+        }
+        weightsReadUntil = newest.measuredAt.addingTimeInterval(1)
+    }
+
+    // MARK: - Location
+
+    /// Chooses the gym the user is in. Never during a workout.
+    func detectGym() async {
+        guard detectsGym, setup.activeWorkout == nil, read({ try $0.places() })?.isEmpty == false,
+            let here = await Location.current(), setup.activeWorkout == nil
+        else { return }
+        detectedGymID = read { try $0.gym(nearLatitude: here.latitude, longitude: here.longitude) } ?? nil
+        if let detectedGymID { currentGymID = detectedGymID }
+    }
+
+    /// Whoever starts a workout is in the gym. That is the moment to learn where it is.
+    func learnPlace(of gym: Gym) {
+        guard detectsGym, read({ try $0.places() })?.contains(where: { $0.gymID == gym.id }) == false else { return }
+        Task { await setPlace(of: gym) }
+    }
+
+    @discardableResult
+    func setPlace(of gym: Gym) async -> Bool {
+        guard let here = await Location.current() else { return false }
+        return save { try $0.save(GymPlace(gymID: gym.id, latitude: here.latitude, longitude: here.longitude)) }
+    }
+}
+
+/// Cardio the user wants to do on a certain day.
+struct CardioNote: Codable, Equatable {
+    var minutes: Int
+    var day: Date
+
+    var isToday: Bool { Calendar.current.isDateInToday(day) }
+}

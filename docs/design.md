@@ -57,7 +57,7 @@ on destructive buttons that iOS colors itself.
 This is a decision per screen, not the system's dark mode:
 
 - **Dark (`ink`)** while lifting or doing cardio: set, barbell, swap, cardio. Also the very first screen. Cards are `raised`, second lines `steel`.
-- **Light (`ground`)** for everything else, including the plain logbook mode.
+- **Light (`ground`)** for everything else, including the plain logbook mode (`LogbookView`).
 - **Black** on the Watch.
 
 ## Type

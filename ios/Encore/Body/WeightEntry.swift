@@ -30,8 +30,10 @@ struct WeightEntry: View {
                     .textStyle(.headline)
                 Spacer(minLength: 0)
                 Button("Save") {
-                    guard let weight, model.save({ try $0.save(BodyWeight(weight: weight, measuredAt: date)) })
-                    else { return }
+                    guard let weight else { return }
+                    let entry = BodyWeight(weight: weight, measuredAt: date)
+                    guard model.save({ try $0.save(entry) }) else { return }
+                    model.saved(entry)
                     dismiss()
                 }
                 .buttonStyle(.primary)
