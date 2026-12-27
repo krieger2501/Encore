@@ -24,7 +24,10 @@ struct ExerciseList: View {
                             HStack(spacing: 12) {
                                 RhythmPlate(isCurrent: exercise.id == currentID, isRest: !exercise.isDone)
                                     .frame(width: 34)
-                                TwoLineLabel(title: Text(exercise.slot.name), detail: Text(detail(of: exercise)))
+                                VStack(alignment: .leading, spacing: 2) {
+                                    TwoLineLabel(title: Text(exercise.slot.name), detail: Text(detail(of: exercise)))
+                                    if log.group(of: exercise.id).count > 1 { PairLabel().foregroundStyle(Palette.quiet) }
+                                }
                                 Spacer(minLength: 0)
                                 if exercise.isDone { Image(systemName: "checkmark").textStyle(.headline) }
                             }

@@ -77,13 +77,16 @@ struct TodayView: View {
     }
 
     private func minutes(for day: TrainingSetup.Day) -> Int {
-        day.slots.reduce(0) { $0 + ShortWorkout.minutes(sets: $1.sets, restSeconds: model.restSeconds) }
+        ShortWorkout.total(ShortWorkout.blocks(of: day.slots.exercises, restSeconds: model.restSeconds))
     }
 
     private func slotCard(for day: TrainingSetup.Day) -> some View {
         VStack(spacing: 0) {
-            ForEach(day.slots) { slot in
-                if slot.id != day.slots.first?.id { Divider() }
+            ForEach(day.slots.indices, id: \.self) { index in
+                let slot = day.slots[index]
+                if index > 0 {
+                    if day.slots[index - 1].pairsWithNext { PairDivider() } else { Divider() }
+                }
                 SlotRow(slot: slot, gym: model.currentGym) { exercise, gym in
                     newMachine = NewMachine(gym: gym, exercise: exercise)
                 }

@@ -19,15 +19,18 @@ public struct ImportRequest: Sendable {
     public var gyms: [GymSuggester.Clue: UUID]
     /// Exercises that are missing here keep their name.
     public var choices: [ExerciseKey: ExerciseChoice]
+    /// Replaces the plan in Encore.
+    public var plan: PlanTemplate?
 
     public init(
         history: ImportedHistory, assignments: [GymSuggester.Assignment?],
-        gyms: [GymSuggester.Clue: UUID], choices: [ExerciseKey: ExerciseChoice]
+        gyms: [GymSuggester.Clue: UUID], choices: [ExerciseKey: ExerciseChoice], plan: PlanTemplate? = nil
     ) {
         self.history = history
         self.assignments = assignments
         self.gyms = gyms
         self.choices = choices
+        self.plan = plan
     }
 }
 
@@ -37,6 +40,7 @@ public struct ImportSummary: Equatable, Sendable {
     public var sets: Int
     /// Workouts that were imported before and left alone.
     public var duplicates: Int
+    public var weights = 0
 }
 
 /// Old names are kept as identifiers with this prefix.
@@ -109,13 +113,26 @@ extension TrainingStore {
                     }
                 }
             }
+            if let plan = request.plan { try Self.replacePlan(with: plan, db) }
+            var measured = Set(
+                try Date.fetchAll(db, sql: "SELECT measuredAt FROM bodyWeight").map(calendar.startOfDay))
+            // Newest first, because only the last value of a day counts.
+            for imported in request.history.weights.reversed() {
+                guard let date = calendar.date(from: imported.date),
+                    measured.insert(calendar.startOfDay(for: date)).inserted
+                else { continue }
+                try BodyWeight(weight: imported.weight, measuredAt: date, importID: summary.importID).insert(db)
+                summary.weights += 1
+            }
             return summary
         }
     }
 
+    /// Takes back workouts and body weights. A plan stays, because it may have been changed since.
     public func undoImport(_ importID: UUID) throws {
         try writer.write { db in
             try db.execute(sql: "DELETE FROM workout WHERE importID = ?", arguments: [importID])
+            try db.execute(sql: "DELETE FROM bodyWeight WHERE importID = ?", arguments: [importID])
         }
     }
 

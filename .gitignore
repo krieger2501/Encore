@@ -8,7 +8,7 @@ xcuserdata/
 exports/
 *.csv
 !packages/TrainingCore/Tests/TrainingCoreTests/Fixtures/*.csv
-!ios/EncoreUITests/SampleImport.csv
+!ios/EncoreUITests/Sample*.csv
 
 # Team and bundle identifier of whoever builds the app
 ios/Local.xcconfig

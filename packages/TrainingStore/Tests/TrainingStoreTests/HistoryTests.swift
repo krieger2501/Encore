@@ -252,3 +252,85 @@ struct PlaceTests {
         #expect(try store.lastVisits() == [gym.id: start])
     }
 }
+
+struct PlanAndWeightImportTests {
+    @Test func replacesThePlanAndAddsWeights() throws {
+        let store = try TrainingStore.inMemory()
+        try store.setUp(plan: .fullBody, gym: Gym(name: "North"), machines: [])
+        func weight(day: Int, hour: Int, _ value: Double) -> ImportedWeight {
+            .init(date: .init(year: 2026, month: 1, day: day, hour: hour, minute: 0), weight: .kilograms(value))
+        }
+        var plan = PlanTemplate.torsoLimbs
+        plan.days[0].slots[0].pairsWithNext = true
+        let request = ImportRequest(
+            history: ImportedHistory(weights: [weight(day: 1, hour: 8, 80), weight(day: 1, hour: 9, 81), weight(day: 2, hour: 8, 82)]),
+            assignments: [], gyms: [:], choices: [:], plan: plan)
+
+        let summary = try store.importHistory(request)
+        #expect(summary.weights == 2 && summary.workouts == 0)
+        #expect(try store.bodyWeights().map(\.weight) == [.kilograms(81), .kilograms(82)])
+        #expect(try store.setup().days.count == 6)
+        #expect(try store.setup().days[0].slots.map(\.pairsWithNext).prefix(2) == [true, false])
+
+        #expect(try store.importHistory(request).weights == 0)
+        try store.undoImport(summary.importID)
+        #expect(try store.bodyWeights().isEmpty)
+        #expect(try store.setup().days.count == 6)
+    }
+}
+
+struct PairTests {
+    private let store: TrainingStore
+    private let gym = Gym(name: "North")
+    private let day: TrainingSetup.Day
+
+    /// Of the first day, the exercises 1 and 2 are a pair.
+    init() throws {
+        store = try .inMemory()
+        var plan = PlanTemplate.torsoLimbs
+        plan.days[0].slots[1].pairsWithNext = true
+        try store.setUp(plan: plan, gym: gym, machines: [])
+        day = try #require(try store.setup().days.first)
+    }
+
+    private func log() throws -> WorkoutLog { try #require(try store.setup().activeWorkout) }
+
+    @Test func alternatesAndRestsAfterEachRound() throws {
+        try store.startWorkout(on: day.day, in: gym)
+        let ids = try log().exercises.map(\.id)
+        #expect(try log().group(of: ids[2]).map(\.id) == [ids[1], ids[2]])
+        #expect(try log().turn(after: ids[0]) == nil)
+
+        var turns: [(index: Int?, isAfterRest: Bool?)] = []
+        for index in [1, 2, 1, 2] {
+            // The screen asks before the set is saved, and again afterwards.
+            let expected = try log().turn(after: ids[index], extraSets: 1)
+            try store.logSet(SetRecord(load: .kilograms(20), reps: 8), in: try log().exercises[index].slot)
+            let turn = try log().turn(after: ids[index])
+            #expect(turn?.exercise.id == expected?.exercise.id && turn?.isAfterRest == expected?.isAfterRest)
+            turns.append((turn.flatMap { turn in ids.firstIndex(of: turn.exercise.id) }, turn?.isAfterRest))
+        }
+        #expect(turns.map(\.index) == [2, 1, 2, nil])
+        #expect(turns.map(\.isAfterRest) == [false, true, false, nil])
+    }
+
+    @Test func aShortDayKeepsOnlyWholePairs() throws {
+        try store.startWorkout(on: day.day, in: gym, sets: [day.slots[1].id: 2, day.slots[3].id: 2])
+        #expect(try log().exercises.map(\.slot.pairsWithNext) == [false, false])
+        try store.discard(try log().workout)
+        try store.startWorkout(
+            on: day.day, in: gym, sets: [day.slots[1].id: 2, day.slots[3].id: 2], pairs: [day.slots[1].id])
+        #expect(try log().exercises.map(\.slot.pairsWithNext) == [true, false])
+    }
+
+    @Test func aSwappedExerciseStaysInItsPair() throws {
+        try store.startWorkout(on: day.day, in: gym, sets: [day.slots[1].id: 2, day.slots[2].id: 2])
+        let second = try log().exercises[1].slot
+        try store.logSet(SetRecord(load: .zero, reps: 8), in: second)
+        try store.swap(second, to: "cable-lateral-raise", machineID: nil)
+        let log = try log()
+        #expect(log.exercises.count == 3)
+        #expect(log.group(of: log.exercises[0].id).count == 3)
+        #expect(log.turn(after: log.exercises[0].id, extraSets: 1)?.exercise.slot.exerciseID == "cable-lateral-raise")
+    }
+}

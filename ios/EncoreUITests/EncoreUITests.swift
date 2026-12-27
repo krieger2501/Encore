@@ -9,9 +9,10 @@ final class EncoreUITests: XCTestCase {
     override func setUp() async throws {
         continueAfterFailure = false
         app.launchArguments = ["-inMemory", "-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "-appLanguage", "de"]
-        if let sample = Bundle(for: Self.self).path(forResource: "SampleImport", ofType: "csv") {
-            app.launchArguments += ["-importFile", sample]
+        let samples = ["SampleImport", "SamplePlans", "SampleMeasurements"].compactMap {
+            Bundle(for: Self.self).path(forResource: $0, ofType: "csv")
         }
+        app.launchArguments += ["-importFile", samples.joined(separator: ",")]
         app.launch()
     }
 
@@ -19,7 +20,8 @@ final class EncoreUITests: XCTestCase {
         setUpLargeGym(capturing: false)
         app.tabBars.buttons["Verlauf"].tap()
         tap("Verlauf importieren", on: "30-empty-history")
-        tap("Datei wählen", on: "31-import-source")
+        tap("Dateien wählen", on: "31-import-source")
+        tap("Weiter", on: "31b-import-selection")
         tap("Weiter", on: "32-import-gyms")
         tap("Weiter", on: "33-import-exercises")
         tap("Importieren", on: "34-import-check")
@@ -40,6 +42,15 @@ final class EncoreUITests: XCTestCase {
         tap(app.cells.buttons.matching(startsWith("Butterfly,")).firstMatch)
         XCTAssert(app.staticTexts["Letztes Mal"].waitForExistence(timeout: 5))
         capture("40-machine-after-import")
+
+        // In turns: straight on to the partner, the rest comes after both.
+        tap("Satz 1 fertig")
+        XCTAssert(app.staticTexts["Seitheben am Kabelzug"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Satz 2 starten"].exists)
+        tap("Satz 1 fertig", on: "41-partner")
+        XCTAssert(app.buttons["Satz 2 starten"].waitForExistence(timeout: 5))
+        XCTAssert(app.staticTexts["Butterfly"].exists)
+        capture("42-back-after-round")
     }
 
     func testCardioAndBodyWeight() {
@@ -219,8 +230,8 @@ final class EncoreUITests: XCTestCase {
         XCTAssert(connect.waitForExistence(timeout: 5))
         capture("70-health-off")
         flip(connect)
-        // On a fresh simulator Apple Health needs a while. The sheet runs in a process that tests cannot look into: wait until it covers the switch,
-        // then tap where the buttons are.
+        // On a fresh simulator Apple Health needs a while. The sheet runs in a process that tests cannot look into:
+        // wait until it covers the switch, then tap where the buttons are.
         let isCovered = expectation(for: NSPredicate(format: "isHittable == false"), evaluatedWith: connect)
         wait(for: [isCovered], timeout: 150)
         Thread.sleep(forTimeInterval: 2)

@@ -190,18 +190,39 @@ struct ShortWorkoutTests {
         .init(definition: try #require(ExerciseCatalog.definition(id: id)), sets: sets)
     }
 
+    private func chosen(_ day: [ShortWorkout.Exercise], _ minutes: Int) -> [[Int]] {
+        ShortWorkout.selection(from: day, minutes: minutes, restSeconds: 150).map(\.indices)
+    }
+
     @Test func coversDifferentMusclesFirst() throws {
         let day = try ["pec-deck", "chest-press-machine", "lat-pulldown-wide", "cable-lateral-raise"].map { try exercise($0) }
         // Eight minutes each: press and pulldown train several muscles, the lateral raise adds a new one.
-        #expect(ShortWorkout.minutes(sets: 2, restSeconds: 150) == 8)
-        #expect(ShortWorkout.selection(from: day, minutes: 25, restSeconds: 150) == [1, 2, 3])
-        #expect(ShortWorkout.selection(from: day, minutes: 60, restSeconds: 150) == [0, 1, 2, 3])
-        #expect(ShortWorkout.selection(from: day, minutes: 5, restSeconds: 150).isEmpty)
+        #expect(ShortWorkout.minutes(sets: [2], restSeconds: 150) == 8)
+        #expect(chosen(day, 25) == [[1], [2], [3]])
+        #expect(chosen(day, 60) == [[0], [1], [2], [3]])
+        #expect(chosen(day, 5).isEmpty)
     }
 
     @Test func fillsUpWithWhatFits() throws {
         let day = try [exercise("chest-press-machine", sets: 5), exercise("lat-pulldown-wide"), exercise("pec-deck")]
-        #expect(ShortWorkout.selection(from: day, minutes: 16, restSeconds: 150) == [1, 2])
+        #expect(chosen(day, 16) == [[1], [2]])
+    }
+
+    @Test func pairsSmallExercisesOnlyToMakeRoom() throws {
+        let day = try ["chest-press-machine", "pec-deck", "cable-lateral-raise"].map { try exercise($0) }
+        #expect(ShortWorkout.minutes(sets: [2, 2], restSeconds: 150) == 11)
+        #expect(chosen(day, 24) == [[0], [1], [2]])
+        #expect(chosen(day, 20) == [[0], [1, 2]])
+        #expect(chosen(day, 18) == [[0], [2]])
+    }
+
+    @Test func keepsThePairsOfThePlan() throws {
+        var day = try ["pec-deck", "cable-lateral-raise", "chest-press-machine"].map { try exercise($0) }
+        day[0].pairsWithNext = true
+        #expect(ShortWorkout.blocks(of: day, restSeconds: 150).map(\.indices) == [[0, 1], [2]])
+        #expect(ShortWorkout.total(ShortWorkout.blocks(of: day, restSeconds: 150)) == 19)
+        // Its partner is left out.
+        #expect(chosen(day, 8) == [[2]])
     }
 }
 

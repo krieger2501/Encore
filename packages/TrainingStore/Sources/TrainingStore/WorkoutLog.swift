@@ -20,6 +20,37 @@ public struct WorkoutLog: Equatable, Identifiable, Sendable {
         exercises.flatMap(\.sets).max { $0.completedAt < $1.completedAt }
     }
 
+    public var setCount: Int {
+        exercises.reduce(0) { $0 + $1.sets.count }
+    }
+
+    /// Exercises done in turns with this one, itself included.
+    public func group(of id: Exercise.ID) -> [Exercise] {
+        guard let index = exercises.firstIndex(where: { $0.id == id }) else { return [] }
+        var first = index
+        while first > 0, exercises[first - 1].slot.pairsWithNext { first -= 1 }
+        var last = index
+        while last + 1 < exercises.count, exercises[last].slot.pairsWithNext { last += 1 }
+        return Array(exercises[first...last])
+    }
+
+    public struct Turn: Equatable, Sendable {
+        public var exercise: Exercise
+        /// The round is over, so there is a rest first.
+        public var isAfterRest: Bool
+    }
+
+    /// Whose turn it is after a set of this exercise. `nil` if it is done on its own or the whole group is finished.
+    /// - Parameter extraSets: Counts sets of this exercise that are not saved yet.
+    public func turn(after id: Exercise.ID, extraSets: Int = 0) -> Turn? {
+        let group = group(of: id)
+        func done(_ exercise: Exercise) -> Int { exercise.sets.count + (exercise.id == id ? extraSets : 0) }
+        guard group.count > 1, let current = group.first(where: { $0.id == id }),
+            let next = group.filter({ done($0) < $0.slot.sets }).min(by: { done($0) < done($1) })
+        else { return nil }
+        return Turn(exercise: next, isAfterRest: done(next) >= done(current))
+    }
+
     static func fetch(_ workout: Workout, _ db: Database) throws -> WorkoutLog {
         let slots = try WorkoutSlot.filter(Column("workoutID") == workout.id).order(Column("position")).fetchAll(db)
         let sets = try SetEntry.filter(slots.map(\.id).contains(Column("workoutSlotID")))
@@ -38,22 +69,29 @@ public struct PastSession: Equatable, Sendable {
 
 extension TrainingStore {
     /// Starts a workout with a copy of the plan day. Picks the first matching machine of the gym.
-    /// - Parameter sets: Sets per plan slot for today only. Slots that are not listed are left out.
+    /// - Parameters:
+    ///   - sets: Sets per plan slot for today only. Slots that are not listed are left out.
+    ///   - pairs: Slots done in turns with the next chosen one, for today only. `nil` keeps the pairs of the plan.
     @discardableResult
     public func startWorkout(
-        on day: PlanDay, in gym: Gym, sets: [PlanSlot.ID: Int]? = nil, at date: Date = .now
+        on day: PlanDay, in gym: Gym, sets: [PlanSlot.ID: Int]? = nil, pairs: Set<PlanSlot.ID>? = nil,
+        at date: Date = .now
     ) throws -> Workout {
         try writer.write { db in
             guard try Workout.filter(Column("finishedAt") == nil).isEmpty(db) else {
                 throw TrainingStoreError.workoutIsRunning
             }
             let setup = try TrainingSetup.fetch(db)
-            var slots = setup.days.first { $0.id == day.id }?.slots ?? []
+            let planned = setup.days.first { $0.id == day.id }?.slots ?? []
+            var slots = planned
             if let sets {
-                slots = slots.compactMap { slot in
+                slots = planned.indices.compactMap { index in
+                    var slot = planned[index]
                     guard let count = sets[slot.id], count > 0 else { return nil }
-                    var slot = slot
                     slot.sets = count
+                    // Without its partner an exercise is on its own.
+                    let hasPartner = index + 1 < planned.count && sets[planned[index + 1].id, default: 0] > 0
+                    slot.pairsWithNext = pairs?.contains(slot.id) ?? (slot.pairsWithNext && hasPartner)
                     return slot
                 }
             }
@@ -64,7 +102,7 @@ extension TrainingStore {
                 try WorkoutSlot(
                     id: UUID(), workoutID: workout.id, position: position, exerciseID: slot.exerciseID,
                     machineID: setup.machines(for: slot.exerciseID, in: gym.id).first?.id,
-                    sets: slot.sets, minReps: slot.minReps, maxReps: slot.maxReps
+                    sets: slot.sets, minReps: slot.minReps, maxReps: slot.maxReps, pairsWithNext: slot.pairsWithNext
                 ).insert(db)
             }
             return workout
@@ -98,6 +136,10 @@ extension TrainingStore {
             }
             var finished = slot
             finished.sets = done
+            // The new one takes its place in the pair, wherever the partner stands.
+            let previous = try WorkoutSlot.filter(
+                Column("workoutID") == slot.workoutID && Column("position") == slot.position - 1).fetchOne(db)
+            finished.pairsWithNext = slot.pairsWithNext || previous?.pairsWithNext == true
             try finished.update(db)
             try db.execute(
                 sql: "UPDATE workoutSlot SET position = position + 1 WHERE workoutID = ? AND position > ?",

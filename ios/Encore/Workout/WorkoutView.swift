@@ -44,7 +44,8 @@ struct WorkoutView: View {
                 VStack(spacing: 16) {
                     topBar(log, exercise)
                     SetView(
-                        exercise: exercise, gym: gym, next: nextOpen(after: exercise, in: log),
+                        exercise: exercise, partners: log.group(of: exercise.id).filter { $0.id != exercise.id },
+                        turn: log.turn(after: exercise.id, extraSets: 1), gym: gym, next: nextOpen(after: exercise, in: log),
                         restStart: restStart(in: log),
                         onSkipRest: { skippedRestAfter = log.lastSet?.id },
                         onNext: { currentID = $0?.id },
@@ -72,6 +73,13 @@ struct WorkoutView: View {
             } else {
                 Palette.ink.ignoresSafeArea().onAppear { if model.isLoaded { dismiss() } }
             }
+        }
+        .onChange(of: model.setup.activeWorkout?.setCount ?? 0) { old, new in
+            // Exercises in turns: after a set the partner is next, without a tap.
+            guard new > old, let log = model.setup.activeWorkout, let last = log.lastSet,
+                last.workoutSlotID == currentID, let turn = log.turn(after: last.workoutSlotID)
+            else { return }
+            withAnimation(.snappy) { currentID = turn.exercise.id }
         }
         .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
@@ -123,7 +131,9 @@ struct WorkoutView: View {
     }
 
     private func restStart(in log: WorkoutLog) -> Date? {
-        guard let last = log.lastSet, last.id != skippedRestAfter else { return nil }
+        guard let last = log.lastSet, last.id != skippedRestAfter,
+            log.turn(after: last.workoutSlotID)?.isAfterRest != false
+        else { return nil }
         return last.completedAt
     }
 

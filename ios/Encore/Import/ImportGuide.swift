@@ -3,10 +3,10 @@ import TrainingCore
 import TrainingStore
 import UniformTypeIdentifiers
 
-/// Brings the history of another app along: file, gyms, exercises, check. Saved only at the end.
+/// Brings the data of another app along: files, selection, gyms, exercises, check. Saved only at the end.
 struct ImportGuide: View {
     private enum Step: Int, CaseIterable {
-        case source, gyms, exercises, check
+        case source, selection, gyms, exercises, check
     }
 
     @Environment(AppModel.self) private var model
@@ -24,10 +24,11 @@ struct ImportGuide: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     if let result, let draft {
-                        ImportResult(result: result, tonnes: draft.tonnes) { undo(result) }
+                        ImportResult(result: result, tonnes: draft.tonnes, plan: draft.takesPlan ? draft.plan : nil) { undo(result) }
                     } else if let draft, step != .source {
                         switch step {
                         case .source: EmptyView()
+                        case .selection: ImportSelectionStep(draft: binding(draft))
                         case .gyms: ImportGymsStep(draft: binding(draft)) { isAddingGym = true }
                         case .exercises: ImportExercisesStep(draft: binding(draft))
                         case .check: ImportCheckStep(draft: draft)
@@ -42,19 +43,23 @@ struct ImportGuide: View {
             .id("\(step) \(result != nil)")
             Button(action: next) { Text(buttonTitle) }
                 .buttonStyle(.primary)
+                .disabled(step == .selection && draft?.takesSomething == false)
                 .padding(.horizontal, Metrics.screenMargin)
                 .padding(.vertical, 12)
         }
         .background(Palette.ground)
-        .fileImporter(isPresented: $isPickingFile, allowedContentTypes: [.commaSeparatedText, .plainText]) { picked in
-            if case .success(let url) = picked { read(url) }
+        .fileImporter(
+            isPresented: $isPickingFile, allowedContentTypes: [.commaSeparatedText, .plainText],
+            allowsMultipleSelection: true
+        ) { picked in
+            if case .success(let urls) = picked, !urls.isEmpty { read(urls) }
         }
         .fullScreenCover(isPresented: $isAddingGym) { SetupGuide(mode: .newGym) }
     }
 
     private var topBar: some View {
         HStack(spacing: 8) {
-            if let previous = Step(rawValue: step.rawValue - 1) {
+            if let previous = neighbour(-1) {
                 Button { step = previous } label: {
                     Image(systemName: "chevron.left").textStyle(.section).frame(
                         width: Metrics.Height.touch, height: Metrics.Height.touch)
@@ -73,10 +78,23 @@ struct ImportGuide: View {
     private var buttonTitle: LocalizedStringKey {
         if result != nil { return "Done" }
         switch step {
-        case .source: return "Choose file"
-        case .gyms, .exercises: return "Continue"
+        case .source: return "Choose files"
+        case .selection, .gyms, .exercises: return "Continue"
         case .check: return "Import"
         }
+    }
+
+    /// The step before or behind. Only questions that matter for the selection are asked.
+    private func neighbour(_ direction: Int) -> Step? {
+        var next = Step(rawValue: step.rawValue + direction)
+        while let candidate = next, let draft {
+            switch candidate {
+            case .gyms where !draft.takesHistory, .exercises where !draft.takesHistory && !draft.takesPlan:
+                next = Step(rawValue: candidate.rawValue + direction)
+            default: return candidate
+            }
+        }
+        return next
     }
 
     private func binding(_ draft: ImportDraft) -> Binding<ImportDraft> {
@@ -89,26 +107,30 @@ struct ImportGuide: View {
         case .source:
             #if DEBUG
             // UI tests cannot use the file picker of iOS.
-            if let path = UserDefaults.standard.string(forKey: "importFile") { return read(URL(filePath: path)) }
+            if let path = UserDefaults.standard.string(forKey: "importFile") { 
+                return read(path.split(separator: ",").map { URL(filePath: String($0)) })
+            }
             #endif
             isPickingFile = true
-        case .gyms: step = .exercises
-        case .exercises: step = .check
+        case .selection, .gyms, .exercises: step = neighbour(1) ?? .check
         case .check:
             guard let draft else { return }
             model.save { result = try $0.importHistory(draft.request) }
         }
     }
 
-    private func read(_ url: URL) {
-        let isScoped = url.startAccessingSecurityScopedResource()
-        defer { if isScoped { url.stopAccessingSecurityScopedResource() } }
+    private func read(_ urls: [URL]) {
         do {
-            draft = try ImportDraft(text: String(contentsOf: url, encoding: .utf8), gyms: model.setup.gyms)
+            let texts = try urls.map { url in
+                let isScoped = url.startAccessingSecurityScopedResource()
+                defer { if isScoped { url.stopAccessingSecurityScopedResource() } }
+                return try String(contentsOf: url, encoding: .utf8)
+            }
+            draft = try ImportDraft(texts: texts, gyms: model.setup.gyms, knowsWeights: model.usesHealth)
             problem = nil
-            step = .gyms
+            step = .selection
         } catch {
-            problem = localized("This file does not come from Alpha Progression, or it is a different export. Choose the one with your workouts.")
+            problem = localized("This file does not come from Alpha Progression, or it is a different export. Choose the files with your workouts, plans or measurements.")
         }
     }
 

@@ -6,6 +6,10 @@ import TrainingStore
 struct SetView: View {
     @Environment(AppModel.self) private var model
     let exercise: WorkoutLog.Exercise
+    /// Exercises done in turns with this one.
+    let partners: [WorkoutLog.Exercise]
+    /// Whose turn it is after the set that is being done now.
+    let turn: WorkoutLog.Turn?
     let gym: Gym
     let next: WorkoutLog.Exercise?
     /// When the last set of the workout ended, unless the rest was skipped.
@@ -64,6 +68,11 @@ struct SetView: View {
                     .textStyle(.body)
                     .foregroundStyle(Palette.steel)
                     .lineLimit(1)
+                if !partners.isEmpty {
+                    PairLabel(text: Text("In turns with \(partners.map(\.slot.name).joined(separator: ", "))"))
+                        .foregroundStyle(Palette.steel)
+                        .lineLimit(1)
+                }
             }
             // Stack and body weight show the figure further down, where there is more room.
             if definition.usesBarOrDumbbells {
@@ -383,7 +392,9 @@ struct SetView: View {
         let done = exercise.sets.count + 1
         guard model.save({ try $0.logSet(SetRecord(load: currentLoad, reps: reps), in: exercise.slot) }) else { return }
         reps = target(for: done)
-        if done < exercise.slot.sets {
+        if let turn {
+            RestAlarm.scheduleTurn(turn, in: model.restSeconds)
+        } else if done < exercise.slot.sets {
             RestAlarm.schedule(
                 in: model.restSeconds, next: definition.localizedName,
                 detail: "\(localized("Set \(done + 1)")), \(definition.label(for: currentLoad))")

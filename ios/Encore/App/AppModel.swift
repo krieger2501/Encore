@@ -205,12 +205,14 @@ final class AppModel {
             : planner.repetition(of: past, firstLoad: loading.firstLoad)
     }
 
-    /// - Parameter slots: Only these exercises, for a shorter workout.
+    /// - Parameters:
+    ///   - slots: Only these exercises, for a shorter workout.
+    ///   - pairs: The ones of them that are done in turns with the next. `nil` keeps the pairs of the plan.
     @discardableResult
-    func start(_ day: TrainingSetup.Day, in gym: Gym, only slots: [PlanSlot]? = nil) -> Bool {
+    func start(_ day: TrainingSetup.Day, in gym: Gym, only slots: [PlanSlot]? = nil, pairs: Set<PlanSlot.ID>? = nil) -> Bool {
         let slots = slots ?? day.slots
         let sets = Dictionary(uniqueKeysWithValues: slots.map { ($0.id, lightSlotIDs.contains($0.id) ? 1 : $0.sets) })
-        guard save({ try $0.startWorkout(on: day.day, in: gym, sets: sets) }) else { return false }
+        guard save({ try $0.startWorkout(on: day.day, in: gym, sets: sets, pairs: pairs) }) else { return false }
         lightSlotIDs.subtract(slots.map(\.id))
         learnPlace(of: gym)
         isTraining = true

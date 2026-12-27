@@ -75,7 +75,7 @@ public final class TrainingStore: Sendable {
         try writer.write { db in try Self.replacePlan(with: template, db) }
     }
 
-    private static func replacePlan(with template: PlanTemplate, _ db: Database) throws {
+    static func replacePlan(with template: PlanTemplate, _ db: Database) throws {
         try PlanDay.deleteAll(db)
         for (position, templateDay) in template.days.enumerated() {
             let day = PlanDay(position: position, name: templateDay.name, isRest: templateDay.slots.isEmpty)
@@ -83,7 +83,7 @@ public final class TrainingStore: Sendable {
             for (position, slot) in templateDay.slots.enumerated() {
                 try PlanSlot(
                     planDayID: day.id, position: position, exerciseID: slot.exerciseID,
-                    sets: slot.sets, reps: slot.reps
+                    sets: slot.sets, reps: slot.reps, pairsWithNext: slot.pairsWithNext
                 ).insert(db)
             }
         }

@@ -88,10 +88,12 @@ public struct PlanSlot: Codable, Hashable, Identifiable, Sendable {
     public var sets: Int
     public var minReps: Int
     public var maxReps: Int
+    /// Done in turns with the exercise behind it, with a rest only after both.
+    public var pairsWithNext: Bool
 
     public init(
         id: UUID = UUID(), planDayID: UUID, position: Int = 0, exerciseID: String,
-        sets: Int = 2, reps: ClosedRange<Int> = 8...12
+        sets: Int = 2, reps: ClosedRange<Int> = 8...12, pairsWithNext: Bool = false
     ) {
         self.id = id
         self.planDayID = planDayID
@@ -100,6 +102,7 @@ public struct PlanSlot: Codable, Hashable, Identifiable, Sendable {
         self.sets = sets
         self.minReps = reps.lowerBound
         self.maxReps = reps.upperBound
+        self.pairsWithNext = pairsWithNext
     }
 }
 
@@ -128,6 +131,8 @@ public struct WorkoutSlot: Codable, Hashable, Identifiable, Sendable {
     public var sets: Int
     public var minReps: Int
     public var maxReps: Int
+    /// Done in turns with the exercise behind it, with a rest only after both.
+    public var pairsWithNext = false
 }
 
 /// One finished set. It remembers exercise and machine itself, because a slot can be swapped.
@@ -216,11 +221,14 @@ public struct BodyWeight: Codable, Hashable, Identifiable, Sendable {
     public var id: UUID
     public var weight: Weight
     public var measuredAt: Date
+    /// Set for values from another app, so an import can be undone.
+    public var importID: UUID?
 
-    public init(id: UUID = UUID(), weight: Weight, measuredAt: Date = .now) {
+    public init(id: UUID = UUID(), weight: Weight, measuredAt: Date = .now, importID: UUID? = nil) {
         self.id = id
         self.weight = weight
         self.measuredAt = measuredAt
+        self.importID = importID
     }
 }
 
