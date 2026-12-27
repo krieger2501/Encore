@@ -9,6 +9,7 @@ struct GymView: View {
     let gymID: UUID
 
     @State private var isPicking = false
+    @State private var hasSetPlace = false
     @State private var isRenaming = false
     @State private var isEditingWeights = false
     @State private var isConfirmingRemoval = false
@@ -42,6 +43,16 @@ struct GymView: View {
                             }
                         }
                     }
+                }
+            }
+            if model.detectsGym, let gym {
+                Section {
+                    Button("I am here right now", systemImage: "location") {
+                        Task { hasSetPlace = await model.setPlace(of: gym) }
+                    }
+                    .textStyle(.headline)
+                } footer: {
+                    Hint(text: Text(hasSetPlace ? "Encore knows this place now." : "Tells Encore where this gym is."))
                 }
             }
             Section {

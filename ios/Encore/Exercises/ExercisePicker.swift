@@ -10,6 +10,8 @@ struct ExercisePicker: View {
     var onlyMachines = false
     let onPick: (ExerciseDefinition) -> Void
 
+    @Environment(AppModel.self) private var model
+    @State private var results: [String: String] = [:]
     @State private var search = ""
     @State private var region: BodyRegion
 
@@ -30,14 +32,14 @@ struct ExercisePicker: View {
                 VStack(alignment: .leading, spacing: 16) {
                     if search.isEmpty { RegionChips(selection: $region) }
                     LazyVGrid(columns: [GridItem(spacing: 8), GridItem()], spacing: 8) {
-                        ForEach(results) { exercise in
+                        ForEach(matches) { exercise in
                             Button {
                                 onPick(exercise)
                                 dismiss()
                             } label: {
                                 FigureTile(
                                     exerciseID: exercise.id, title: exercise.localizedName,
-                                    detail: exercise.equipment.name)
+                                    detail: results[exercise.id].map { localized("last \($0)") } ?? exercise.equipment.name)
                             }
                             .buttonStyle(.plain)
                         }
@@ -49,10 +51,11 @@ struct ExercisePicker: View {
             }
             .background(Palette.ground)
             .overlay {
-                if results.isEmpty { ContentUnavailableView.search(text: search) }
+                if matches.isEmpty { ContentUnavailableView.search(text: search) }
             }
             .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("Search"))
             .navigationTitle(title)
+            .task { results = model.lastResults() }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
@@ -60,7 +63,7 @@ struct ExercisePicker: View {
         }
     }
 
-    private var results: [ExerciseDefinition] {
+    private var matches: [ExerciseDefinition] {
         let offered = ExerciseCatalog.all.filter { !onlyMachines || $0.needsMachine }
         guard search.isEmpty else {
             return byName(offered.filter { $0.localizedName.localizedStandardContains(search) })

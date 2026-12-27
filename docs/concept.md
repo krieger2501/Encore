@@ -37,6 +37,7 @@ Off means off: no cards, no notifications, no health queries, no influence on su
 - **Shared trend:** a new machine joins at the current level of the exercise. After that only its own change counts.
 - **Swap:** "Taken?" shows other machines for the same exercise first, then the closest exercises this gym has.
   Then: only today, or also in the plan.
+- **Gym by location:** optional. The app learns the place at a workout and later chooses the gym when it is opened.
 - **Plates:** for barbells the app draws one side of the bar. Yellow is what goes on next. From warm-up to work, plates
   are only added where possible.
 - **Figures:** the app draws every exercise from a start and an end pose. The working muscle is blue. No image files, no
@@ -77,7 +78,8 @@ Expected repetitions come from the Epley formula: load × (1 + reps ÷ 30). The 
 | Build | +0.15 to +0.5 % | More weight or repetitions |
 
 - The seven-day average is large, single days are small dots. There is no target weight and no reminder to weigh in.
-- No calorie counting. Optional later: waist, a daily protein tick.
+- Waist is optional and off at first. A guide leads to the same spot every time.
+- No calorie counting. Maybe later: a daily protein tick.
 
 ## Crew
 

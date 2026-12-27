@@ -87,6 +87,13 @@ extension PlanDay {
     }
 }
 
+extension TrainingSetup {
+    /// Exercises at the same cable tower share its name. The user sees one machine there.
+    func stationCount(in gymID: UUID) -> Int {
+        Set(machines(in: gymID).map(\.name)).count
+    }
+}
+
 extension Machine {
     /// "5 kg to 100 kg in steps of 5 kg"
     var loadSummary: String {

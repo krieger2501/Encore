@@ -82,6 +82,7 @@ struct StepBar: View {
 struct RoundStepButton: View {
     let systemImage: String
     let label: Text
+    var isOnDark = true
     let action: () -> Void
 
     var body: some View {
@@ -89,8 +90,8 @@ struct RoundStepButton: View {
             Image(systemName: systemImage)
                 .textStyle(.section)
                 .frame(width: Metrics.Height.stepper, height: Metrics.Height.stepper)
-                .background(Palette.raised, in: .rect(cornerRadius: Metrics.Radius.group))
-                .foregroundStyle(Palette.card)
+                .background(isOnDark ? Palette.raised : Palette.ground, in: .rect(cornerRadius: Metrics.Radius.group))
+                .foregroundStyle(isOnDark ? Palette.card : Palette.ink)
         }
         .buttonStyle(.plain)
         .buttonRepeatBehavior(.enabled)

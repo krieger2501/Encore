@@ -117,6 +117,22 @@ enum Schema {
             }
         }
 
+        migrator.registerMigration("7-places-pulse-waist") { db in
+            try db.create(table: "gymPlace") { table in
+                table.primaryKey("gymID", .blob).references("gym", onDelete: .cascade)
+                table.column("latitude", .double).notNull()
+                table.column("longitude", .double).notNull()
+            }
+            try db.alter(table: "cardioEntry") { table in
+                table.add(column: "pulse", .integer)
+            }
+            try db.create(table: "waist") { table in
+                table.primaryKey("id", .blob)
+                table.column("millimeters", .integer).notNull()
+                table.column("measuredAt", .datetime).notNull().indexed()
+            }
+        }
+
         return migrator
     }
 }

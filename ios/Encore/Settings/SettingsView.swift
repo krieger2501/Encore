@@ -59,9 +59,23 @@ struct SettingsView: View {
                             module("Sets per muscle", "How much each muscle got this week", $model.showsMuscles)
                             Divider()
                             module("Body weight", "Average and goal, only on this iPhone", $model.showsBody)
+                            Divider()
+                            module("Waist", "Every two weeks, part of the body view", $model.showsWaist)
                         }
                         .padding(.horizontal, 16)
                         .card()
+                    }
+                    if Health.isAvailable {
+                        group("Apple Health") {
+                            Toggle(isOn: Binding { model.usesHealth } set: { connect($0) }) {
+                                TwoLineLabel(
+                                    title: Text("Connect"),
+                                    detail: Text("Saves your workouts there and reads steps, pulse and weight"))
+                            }
+                            .padding(.horizontal, 16)
+                            .frame(minHeight: Metrics.Height.row)
+                            .card()
+                        }
                     }
                     group("Backup") {
                         BackupRows().padding(.horizontal, 16).card()
@@ -86,8 +100,17 @@ struct SettingsView: View {
             } message: {
                 Text("Workouts you did in Encore stay.")
             }
+            // A module that was switched on later needs its own permission. iOS only asks for what is new.
+            .onChange(of: [model.showsCardio, model.showsBody, model.showsWaist]) {
+                if model.usesHealth { Task { await model.connectHealth() } }
+            }
+            .onChange(of: model.showsWaist) { _, isOn in if isOn { model.showsBody = true } }
             .task(id: model.revision) { latestImport = model.read { try $0.latestImport() } ?? nil }
         }
+    }
+
+    private func connect(_ isOn: Bool) {
+        if isOn { Task { await model.connectHealth() } } else { model.usesHealth = false }
     }
 
     private func module(

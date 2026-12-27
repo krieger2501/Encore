@@ -8,7 +8,9 @@ struct BodySection: View {
     @Environment(AppModel.self) private var model
     @State private var weights: [BodyWeight] = []
     @State private var strength: (held: Int, total: Int) = (0, 0)
+    @State private var waists: [Waist] = []
     @State private var isAdding = false
+    @State private var isMeasuring = false
     @State private var isReady = false
 
     private var trend: BodyWeightTrend {
@@ -25,13 +27,16 @@ struct BodySection: View {
                 }
                 if !weights.isEmpty { weightCard(trend) }
                 if strength.total > 0 { strengthCard }
+                if model.showsWaist { waistCard }
                 Button("Add weight") { isAdding = true }.buttonStyle(.quiet)
                 if !weights.isEmpty { values }
-                Hint(text: Text("Only on this iPhone."))
+                Hint(text: Text(model.usesHealth ? "Only on this iPhone and in Apple Health." : "Only on this iPhone."))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .task(id: model.revision) { load() }
+        .task { await model.readWeights() }
+        .fullScreenCover(isPresented: $isMeasuring) { WaistGuide(last: waists.last) }
         .sheet(isPresented: $isAdding) { WeightEntry(last: weights.last?.weight) }
     }
 
@@ -101,6 +106,32 @@ struct BodySection: View {
         .accessibilityElement(children: .combine)
     }
 
+    private var waistCard: some View {
+        Button { isMeasuring = true } label: {
+            HStack(spacing: 12) {
+                TwoLineLabel(title: Text("Waist"), detail: waistDetail).multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                if let last = waists.last {
+                    Text(centimeters(last.millimeters) + " cm").textStyle(.number)
+                } else {
+                    Image(systemName: "plus").textStyle(.headline)
+                }
+            }
+            .foregroundStyle(Palette.ink)
+            .padding(16)
+            .card()
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var waistDetail: Text {
+        guard let last = waists.last else { return Text("Shows progress when your weight stands still") }
+        guard let first = waists.first, first.id != last.id else { return Text("Measured \(last.measuredAt.shortDay)") }
+        let change = last.millimeters - first.millimeters
+        let sign = change > 0 ? "+" : change < 0 ? "−" : "±"
+        return Text("\(sign)\(centimeters(abs(change))) cm since \(first.measuredAt.shortDay)")
+    }
+
     private var values: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Latest values").textStyle(.section).accessibilityAddTraits(.isHeader)
@@ -114,7 +145,7 @@ struct BodySection: View {
                         Text(entry.weight.oneDecimal + " kg").textStyle(.number)
                         Menu {
                             Button("Delete", systemImage: "trash", role: .destructive) {
-                                model.save { try $0.delete(entry) }
+                                if model.save({ try $0.delete(entry) }) { model.deleted(entry.id, isWeight: true) }
                             }
                         } label: {
                             Image(systemName: "ellipsis").textStyle(.headline)
@@ -135,6 +166,7 @@ struct BodySection: View {
     private func load() {
         weights = model.read { try $0.bodyWeights() } ?? []
         strength = model.strengthHeld()
+        waists = model.read { try $0.waists() } ?? []
         isReady = true
     }
 }

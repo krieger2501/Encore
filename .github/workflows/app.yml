@@ -34,7 +34,7 @@ jobs:
           xcodebuild test -project Encore.xcodeproj -scheme Encore \
             -destination 'platform=iOS Simulator,name=iPhone 17' \
             -resultBundlePath "$RUNNER_TEMP/Encore.xcresult" \
-            CODE_SIGNING_ALLOWED=NO -quiet
+            CODE_SIGN_IDENTITY=- -quiet
       - name: Explain failures
         if: failure()
         run: xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/Encore.xcresult" | grep -E '"(failureText|testName)"'

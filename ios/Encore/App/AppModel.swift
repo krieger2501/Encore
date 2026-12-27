@@ -43,11 +43,30 @@ final class AppModel {
     var showsBody: Bool {
         didSet { UserDefaults.standard.set(showsBody, forKey: Keys.body) }
     }
+    var showsWaist: Bool {
+        didSet { UserDefaults.standard.set(showsWaist, forKey: Keys.waist) }
+    }
     var showsSuggestions: Bool {
         didSet { UserDefaults.standard.set(showsSuggestions, forKey: Keys.suggestions) }
     }
     var showsMuscles: Bool {
         didSet { UserDefaults.standard.set(showsMuscles, forKey: Keys.muscles) }
+    }
+    /// Whether workouts, weight, steps and pulse are exchanged with Apple Health.
+    var usesHealth: Bool {
+        didSet { UserDefaults.standard.set(usesHealth, forKey: Keys.health) }
+    }
+    /// Newer values from the scale have not been read yet.
+    var weightsReadUntil: Date? {
+        didSet { UserDefaults.standard.set(weightsReadUntil, forKey: Keys.weightsRead) }
+    }
+    var detectsGym: Bool {
+        didSet { UserDefaults.standard.set(detectsGym, forKey: Keys.detectsGym) }
+    }
+    /// The gym around the user, as far as the location says.
+    var detectedGymID: UUID?
+    var cardioNote: CardioNote? {
+        didSet { UserDefaults.standard.set(cardioNote.flatMap { try? JSONEncoder().encode($0) }, forKey: Keys.cardioNote) }
     }
     /// Plan slots that get only one set in the next workout.
     var lightSlotIDs: Set<UUID> {
@@ -66,8 +85,13 @@ final class AppModel {
         static let body = "showsBody"
         static let suggestions = "showsSuggestions"
         static let muscles = "showsMuscles"
+        static let waist = "showsWaist"
         static let light = "lightSlotIDs"
         static let stalls = "snoozedStalls"
+        static let health = "usesHealth"
+        static let weightsRead = "weightsReadUntil"
+        static let detectsGym = "detectsGym"
+        static let cardioNote = "cardioNote"
     }
 
     init(store: TrainingStore) {
@@ -80,7 +104,14 @@ final class AppModel {
         showsCardio = UserDefaults.standard.object(forKey: Keys.cardio) as? Bool ?? true
         showsBody = UserDefaults.standard.object(forKey: Keys.body) as? Bool ?? true
         showsSuggestions = UserDefaults.standard.object(forKey: Keys.suggestions) as? Bool ?? true
+        showsWaist = UserDefaults.standard.bool(forKey: Keys.waist)
         showsMuscles = UserDefaults.standard.object(forKey: Keys.muscles) as? Bool ?? true
+        usesHealth = UserDefaults.standard.bool(forKey: Keys.health)
+        weightsReadUntil = UserDefaults.standard.object(forKey: Keys.weightsRead) as? Date
+        detectsGym = UserDefaults.standard.bool(forKey: Keys.detectsGym)
+        cardioNote = UserDefaults.standard.data(forKey: Keys.cardioNote).flatMap {
+            try? JSONDecoder().decode(CardioNote.self, from: $0)
+        }
         lightSlotIDs = Set((UserDefaults.standard.stringArray(forKey: Keys.light) ?? []).compactMap(UUID.init))
         AppLanguage.current = language
     }
@@ -101,6 +132,14 @@ final class AppModel {
             lastTrained: setup.days.firstIndex { $0.id == last?.planDayID },
             daysSince: last.map { Self.days(since: $0.startedAt) } ?? 0)
         return index.map { setup.days[$0] }
+    }
+
+    /// Whether the rhythm has a rest day tomorrow.
+    var isTomorrowRest: Bool {
+        guard let current = currentDay, let index = setup.days.firstIndex(where: { $0.id == current.id }) else { return true }
+        let hasTrainedToday = setup.lastWorkout.map { Self.days(since: $0.startedAt) == 0 } ?? false
+        // After today's workout the current day already is the next one.
+        return setup.days[hasTrainedToday ? index : (index + 1) % setup.days.count].day.isRest
     }
 
     func observe() async {
@@ -166,11 +205,16 @@ final class AppModel {
             : planner.repetition(of: past, firstLoad: loading.firstLoad)
     }
 
-    func start(_ day: TrainingSetup.Day, in gym: Gym) {
-        let sets = Dictionary(uniqueKeysWithValues: day.slots.map { ($0.id, lightSlotIDs.contains($0.id) ? 1 : $0.sets) })
-        guard save({ try $0.startWorkout(on: day.day, in: gym, sets: sets) }) else { return }
-        lightSlotIDs.subtract(day.slots.map(\.id))
+    /// - Parameter slots: Only these exercises, for a shorter workout.
+    @discardableResult
+    func start(_ day: TrainingSetup.Day, in gym: Gym, only slots: [PlanSlot]? = nil) -> Bool {
+        let slots = slots ?? day.slots
+        let sets = Dictionary(uniqueKeysWithValues: slots.map { ($0.id, lightSlotIDs.contains($0.id) ? 1 : $0.sets) })
+        guard save({ try $0.startWorkout(on: day.day, in: gym, sets: sets) }) else { return false }
+        lightSlotIDs.subtract(slots.map(\.id))
+        learnPlace(of: gym)
         isTraining = true
+        return true
     }
 
     /// Three sessions without progress, not counting those before the user said to leave it.
@@ -207,6 +251,19 @@ final class AppModel {
                         Strength.estimatedOneRepMax(load: $0.load + body, reps: $0.reps)
                     }.max() ?? 0)
             })
+    }
+
+    /// Best set of the latest session per exercise, like "45 kg × 7".
+    func lastResults() -> [String: String] {
+        var results: [String: String] = [:]
+        for exercise in ExerciseCatalog.all {
+            guard let sets = read({ try $0.sessions(of: exercise.id) })?.last?.sets,
+                let best = sets.max(by: { ($0.load, $0.reps) < ($1.load, $1.reps) })
+            else { continue }
+            results[exercise.id] = exercise.movesBodyWeight && best.load == .zero
+                ? "× \(best.reps)" : "\(exercise.label(for: best.load)) × \(best.reps)"
+        }
+        return results
     }
 
     /// How many exercises of the last three weeks are as strong as before.

@@ -28,6 +28,7 @@ struct CardioCard: View {
     }
 
     private var detail: Text {
+        if let note = model.cardioNote, note.isToday { return Text("Noted for today: \(note.minutes) min") }
         guard let last else { return Text("After the workout or on a rest day") }
         if Calendar.current.isDateInToday(last.endedAt) { return Text("Done today: \(last.load.summary)") }
         return Text("\(last.kind.name), \(CardioAdvisor.next(after: last.load, feeling: last.feeling).summary)")
@@ -53,7 +54,7 @@ struct CardioWeek: View {
                         HStack(spacing: 12) {
                             TwoLineLabel(
                                 title: Text(entry.kind.name),
-                                detail: Text("\(entry.endedAt.shortDay), \(entry.load.summary)"))
+                                detail: Text(detail(of: entry)))
                             Spacer(minLength: 0)
                             Image(systemName: "chevron.right").textStyle(.caption).foregroundStyle(Palette.darkSteel)
                         }
@@ -67,5 +68,67 @@ struct CardioWeek: View {
             .card()
         }
         .fullScreenCover(item: $edited) { entry in CardioView(entry: entry) { edited = nil } }
+    }
+
+    private func detail(of entry: CardioEntry) -> String {
+        let summary = "\(entry.endedAt.shortDay), \(entry.load.summary)"
+        return entry.pulse.map { "\(summary), " + localized("pulse \($0)") } ?? summary
+    }
+}
+
+/// What would complete the week, with a note for tomorrow.
+struct CardioIdea: View {
+    @Environment(AppModel.self) private var model
+    /// Minutes until the weekly goal.
+    let missing: Int
+
+    var body: some View {
+        if missing > 0 {
+            VStack(alignment: .leading, spacing: 12) {
+                TwoLineLabel(title: title, detail: detail)
+                if model.cardioNote == nil {
+                    Button("Note for tomorrow") {
+                        let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: .now) ?? .now
+                        withAnimation(.snappy) { model.cardioNote = CardioNote(minutes: minutes, day: tomorrow) }
+                    }
+                    .buttonStyle(.primary)
+                }
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .card()
+        }
+    }
+
+    /// Never more than fits into one evening.
+    private var minutes: Int { min(45, max(10, (missing + 4) / 5 * 5)) }
+
+    private var title: Text {
+        if let note = model.cardioNote, !note.isToday { return Text("Noted: \(note.minutes) minutes tomorrow") }
+        return missing <= 45
+            ? Text("\(minutes) minutes of brisk walking complete your week")
+            : Text("\(minutes) minutes of brisk walking are a good next step")
+    }
+
+    private var detail: Text {
+        model.isTomorrowRest ? Text("Tomorrow is a rest day, that fits.") : Text("After the workout or whenever it suits you.")
+    }
+}
+
+/// A calmer pulse at the same effort.
+struct PulseCard: View {
+    let change: PulseTrend.Change
+
+    var body: some View {
+        HStack(spacing: 12) {
+            TwoLineLabelOnDark(
+                title: Text("Same speed, calmer pulse"),
+                detail: Text("\(change.now) instead of \(change.before). A good sign for your endurance."))
+            Spacer(minLength: 0)
+            Text(verbatim: "−\(change.before - change.now)").textStyle(.numberMedium).foregroundStyle(Palette.card)
+        }
+        .padding(16)
+        .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.card))
+        .accessibilityElement(children: .combine)
     }
 }
