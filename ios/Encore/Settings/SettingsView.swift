@@ -58,7 +58,7 @@ struct SettingsView: View {
                             Divider()
                             module("Sets per muscle", "How much each muscle got this week", $model.showsMuscles)
                             Divider()
-                            module("Body weight", "Average and goal, only on this iPhone", $model.showsBody)
+                            module("Body weight", "Average and goal", $model.showsBody)
                             Divider()
                             module("Waist", "Every two weeks, part of the body view", $model.showsWaist)
                         }

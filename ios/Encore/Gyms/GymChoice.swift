@@ -64,7 +64,12 @@ struct GymChoice: View {
         .background(Palette.ground)
         .onAppear { visits = model.read { try $0.lastVisits() } ?? [:] }
         .onChange(of: model.detectsGym) { _, isOn in
-            if isOn { Task { await model.detectGym() } } else { model.save { try $0.forgetPlaces() } }
+            if isOn {
+                Task { await model.turnOnDetection() }
+            } else {
+                model.detectedGymID = nil
+                model.save { try $0.forgetPlaces() }
+            }
         }
         .fullScreenCover(isPresented: $isAdding) { SetupGuide(mode: .newGym) }
     }

@@ -78,6 +78,17 @@ extension AppModel {
 
     // MARK: - Location
 
+    /// Asks for permission right at the switch, not later when a workout starts.
+    func turnOnDetection() async {
+        _ = await Location.current()
+        if Location.isDenied {
+            detectsGym = false
+            failure = localized("Encore may not use your location. You can allow it in the settings of iOS.")
+        } else {
+            await detectGym()
+        }
+    }
+
     /// Chooses the gym the user is in. Never during a workout.
     func detectGym() async {
         guard detectsGym, setup.activeWorkout == nil, read({ try $0.places() })?.isEmpty == false,

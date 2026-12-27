@@ -2,6 +2,10 @@ import CoreLocation
 
 /// Asks once where the iPhone is. Nothing runs in the background and nothing is recorded.
 enum Location {
+    static var isDenied: Bool {
+        [.denied, .restricted].contains(CLLocationManager().authorizationStatus)
+    }
+
     /// `nil` without permission or without a usable position.
     static func current() async -> CLLocationCoordinate2D? {
         let session = CLServiceSession(authorization: .whenInUse)
