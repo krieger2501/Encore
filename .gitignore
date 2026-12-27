@@ -1,0 +1,14 @@
+.DS_Store
+.build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+
+# Real exports contain personal training and body data
+exports/
+*.csv
+!packages/TrainingCore/Tests/TrainingCoreTests/Fixtures/*.csv
+!ios/EncoreUITests/SampleImport.csv
+
+# Team and bundle identifier of whoever builds the app
+ios/Local.xcconfig

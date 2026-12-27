@@ -1,0 +1,254 @@
+import SwiftUI
+import TrainingCore
+import TrainingStore
+
+/// What is up next. One tap starts the workout.
+struct TodayView: View {
+    @Environment(AppModel.self) private var model
+    @State private var isAddingGym = false
+    @State private var isManagingGyms = false
+    @State private var isShowingSettings = false
+    @State private var newMachine: NewMachine?
+    @State private var shortened: TrainingSetup.Day?
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack {
+                    GymMenu(isManagingGyms: $isManagingGyms)
+                    Spacer()
+                    Button { isShowingSettings = true } label: {
+                        Image(systemName: "gearshape").chip()
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text("Settings"))
+                }
+                if let day = model.currentDay {
+                    header(for: day)
+                    RhythmBar()
+                    if !day.day.isRest, !day.slots.isEmpty { slotCard(for: day) }
+                    if model.showsCardio { CardioCard() }
+                } else if model.isLoaded {
+                    ContentUnavailableView(
+                        "No plan yet", systemImage: "calendar",
+                        description: Text("Add your first training day in the Plan tab."))
+                }
+            }
+            .padding(Metrics.screenMargin)
+        }
+        .safeAreaInset(edge: .bottom) { nextStep }
+        .background(Palette.ground)
+        .fullScreenCover(item: $shortened) { day in
+            if let gym = model.currentGym { ShortWorkoutSheet(day: day, gym: gym) }
+        }
+        .fullScreenCover(isPresented: $isAddingGym) { SetupGuide(mode: .newGym) }
+        .sheet(isPresented: $isManagingGyms) { GymsView() }
+        .sheet(isPresented: $isShowingSettings) { SettingsView() }
+        .sheet(item: $newMachine) { MachineEditor(gym: $0.gym, exercise: $0.exercise) }
+    }
+
+    private func header(for day: TrainingSetup.Day) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(day.day.displayName)
+                .textStyle(.display)
+                .lineLimit(2)
+                .minimumScaleFactor(0.5)
+                .accessibilityAddTraits(.isHeader)
+            HStack {
+                Group {
+                    if day.day.isRest {
+                        Text("Your muscles grow today.")
+                    } else {
+                        Text("\(day.slots.count) exercises, \(minutes(for: day)) min")
+                    }
+                }
+                .textStyle(.body)
+                .foregroundStyle(Palette.quiet)
+                Spacer(minLength: 0)
+                if !day.slots.isEmpty, model.currentGym != nil, model.setup.activeWorkout == nil {
+                    Button("Less time?") { shortened = day }
+                        .textStyle(.headline)
+                        .underline()
+                        .buttonStyle(.plain)
+                        .frame(minHeight: Metrics.Height.touch)
+                }
+            }
+        }
+    }
+
+    private func minutes(for day: TrainingSetup.Day) -> Int {
+        day.slots.reduce(0) { $0 + ShortWorkout.minutes(sets: $1.sets, restSeconds: model.restSeconds) }
+    }
+
+    private func slotCard(for day: TrainingSetup.Day) -> some View {
+        VStack(spacing: 0) {
+            ForEach(day.slots) { slot in
+                if slot.id != day.slots.first?.id { Divider() }
+                SlotRow(slot: slot, gym: model.currentGym) { exercise, gym in
+                    newMachine = NewMachine(gym: gym, exercise: exercise)
+                }
+            }
+        }
+        .padding(.horizontal, 16)
+        .card()
+    }
+
+    @ViewBuilder
+    private var nextStep: some View {
+        Group {
+            if model.setup.activeWorkout != nil {
+                Button("Continue workout") { model.isTraining = true }.buttonStyle(.primary)
+            } else if let gym = model.currentGym {
+                if let day = model.currentDay, !day.slots.isEmpty {
+                    Button("Start workout") {
+                        model.start(day, in: gym)
+                    }
+                    .buttonStyle(.primary)
+                }
+            } else {
+                Button("Set up your gym") { isAddingGym = true }.buttonStyle(.primary)
+            }
+        }
+        .padding(.horizontal, Metrics.screenMargin)
+        .padding(.vertical, 8)
+        .background(Palette.ground)
+    }
+}
+
+/// A machine that is about to be created.
+struct NewMachine: Identifiable {
+    let gym: Gym
+    let exercise: ExerciseDefinition
+    var id: String { "\(gym.id) \(exercise.id)" }
+}
+
+private struct GymMenu: View {
+    @Environment(AppModel.self) private var model
+    @Binding var isManagingGyms: Bool
+
+    var body: some View {
+        if let gym = model.currentGym {
+            Menu {
+                ForEach(model.setup.gyms) { other in
+                    Button {
+                        model.currentGymID = other.id
+                    } label: {
+                        if other.id == gym.id {
+                            Label(other.name, systemImage: "checkmark")
+                        } else {
+                            Text(other.name)
+                        }
+                    }
+                }
+                Divider()
+                Button("Gyms and machines", systemImage: "dumbbell") { isManagingGyms = true }
+            } label: {
+                HStack(spacing: 8) {
+                    Text(gym.name).lineLimit(1)
+                    Image(systemName: "chevron.down").imageScale(.small)
+                }
+                .chip()
+            }
+            .disabled(model.setup.activeWorkout != nil)
+            .accessibilityLabel(Text("Gym: \(gym.name)"))
+        }
+    }
+}
+
+/// The days of the plan as a row of plates. Tapping one shows that day.
+private struct RhythmBar: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 4) {
+            ForEach(model.setup.days) { day in
+                let isCurrent = day.id == model.currentDay?.id
+                Button {
+                    model.pickedDayID = day.id
+                } label: {
+                    VStack(spacing: 6) {
+                        RhythmPlate(isCurrent: isCurrent, isRest: day.day.isRest)
+                        Text(day.day.isRest ? localized("Rest") : day.day.name)
+                            .textStyle(.caption)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                            .foregroundStyle(isCurrent ? Palette.ink : Palette.quiet)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: Metrics.Height.touch, alignment: .top)
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(day.day.displayName))
+                .accessibilityAddTraits(isCurrent ? .isSelected : [])
+            }
+        }
+    }
+}
+
+private struct SlotRow: View {
+    @Environment(AppModel.self) private var model
+    let slot: PlanSlot
+    let gym: Gym?
+    let addMachine: (ExerciseDefinition, Gym) -> Void
+
+    @State private var isShowingInfo = false
+    @State private var isShowingStall = false
+
+    var body: some View {
+        let next = nextSession
+        let isStalled = isStalled
+        HStack(spacing: 12) {
+            ExerciseFigure(exerciseID: slot.exerciseID).frame(width: 60, height: 52)
+            TwoLineLabel(title: Text(slot.name), detail: Text(isStalled ? localized("On a plateau, tap for ideas") : detail(next)))
+            Spacer(minLength: 0)
+            Text(next.map { slot.exercise?.label(for: $0.load) ?? $0.load.formatted } ?? slot.target)
+                .textStyle(.number)
+                .fixedSize()
+        }
+        .padding(.vertical, 8)
+        .frame(minHeight: Metrics.Height.row)
+        .contentShape(.rect)
+        .onTapGesture {
+            if let exercise = slot.exercise, let gym, needsMachine {
+                addMachine(exercise, gym)
+            } else if isStalled {
+                isShowingStall = true
+            } else {
+                isShowingInfo = slot.exercise != nil
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .sheet(isPresented: $isShowingInfo) { if let exercise = slot.exercise { ExerciseInfo(exercise: exercise) } }
+        .fullScreenCover(isPresented: $isShowingStall) { StallView(slot: slot, machine: machine) }
+    }
+
+    private var isStalled: Bool {
+        !needsMachine && model.isStalled(slot.exerciseID, on: machine)
+    }
+
+    private var machine: Machine? {
+        gym.flatMap { model.setup.machines(for: slot.exerciseID, in: $0.id).first }
+    }
+
+    private var needsMachine: Bool {
+        gym != nil && slot.exercise?.needsMachine == true && machine == nil
+    }
+
+    /// Only with a history. A guess would look like a recommendation.
+    private var nextSession: SessionPlanner.Session? {
+        guard let gym, let exercise = slot.exercise, !needsMachine else { return nil }
+        let session = model.nextSession(
+            of: exercise, on: machine, in: gym, sets: slot.sets, reps: slot.minReps...slot.maxReps)
+        return session.reason == .firstTime ? nil : session
+    }
+
+    private func detail(_ next: SessionPlanner.Session?) -> String {
+        if needsMachine { return localized("No machine here yet") }
+        if let next { return "\(slot.target), \(next.reason.explanation.lowercasedFirst)" }
+        guard let exercise = slot.exercise else { return "" }
+        guard let machine else { return exercise.equipment.name }
+        let ownName = machine.name == slot.name ? exercise.equipment.name : machine.name
+        return machine.setup.isEmpty ? ownName : "\(ownName), \(machine.setup)"
+    }
+}

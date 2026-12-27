@@ -1,0 +1,124 @@
+import Foundation
+import GRDB
+import Testing
+import TrainingCore
+
+@testable import TrainingStore
+
+struct WorkoutTests {
+    private let store: TrainingStore
+    private let gym = Gym(name: "North")
+    private let machine: Machine
+
+    init() throws {
+        store = try .inMemory()
+        machine = Machine(
+            gymID: gym.id, exerciseID: "pec-deck", name: "Pec deck",
+            lightest: .kilograms(5), heaviest: .kilograms(100), step: .kilograms(5))
+        try store.setUp(plan: .torsoLimbs, gym: gym, machines: [machine])
+    }
+
+    private func start(at date: Date = .now) throws -> WorkoutLog {
+        try store.startWorkout(on: store.setup().days[0].day, in: gym, at: date)
+        return try #require(store.setup().activeWorkout)
+    }
+
+    private func slot(_ exerciseID: String) throws -> WorkoutSlot {
+        try #require(store.setup().activeWorkout?.exercises.first { $0.slot.exerciseID == exerciseID }).slot
+    }
+
+    private func set(_ load: Double, _ reps: Int) -> SetRecord {
+        SetRecord(load: .kilograms(load), reps: reps)
+    }
+
+    @Test func copiesThePlanAndPicksMachines() throws {
+        let log = try start()
+        #expect(log.exercises.count == 8)
+        #expect(try slot("pec-deck").machineID == machine.id)
+        #expect(try slot("chest-dip").machineID == nil)
+        try store.usePlan(.fullBody)
+        #expect(try store.setup().activeWorkout?.exercises.count == 8)
+    }
+
+    @Test func onlyOneWorkoutAtATime() throws {
+        _ = try start()
+        #expect(throws: TrainingStoreError.workoutIsRunning) { _ = try start() }
+    }
+
+    @Test func historyBelongsToTheMachine() throws {
+        let first = try start(at: .now.addingTimeInterval(-86_400 * 3))
+        try store.logSet(set(40, 10), in: slot("pec-deck"))
+        try store.logSet(set(40, 9), in: slot("pec-deck"))
+        #expect(try store.history(of: "pec-deck", machineID: machine.id).isEmpty)
+        try store.finish(first.workout)
+
+        let second = try start()
+        try store.logSet(set(45, 8), in: slot("pec-deck"))
+        try store.finish(second.workout)
+
+        let history = try store.history(of: "pec-deck", machineID: machine.id)
+        #expect(history.map(\.sets) == [[set(45, 8)], [set(40, 10), set(40, 9)]])
+        #expect(try store.history(of: "pec-deck", machineID: nil).isEmpty)
+        #expect(try store.history(of: "pec-deck", machineID: machine.id, limit: 1).count == 1)
+        #expect(try store.setup().lastWorkout?.id == second.workout.id)
+    }
+
+    @Test func swappingKeepsFinishedSets() throws {
+        let log = try start()
+        let pecDeck = try slot("pec-deck")
+        try store.logSet(set(40, 10), in: pecDeck)
+        try store.swap(pecDeck, to: "low-to-high-cable-fly", machineID: nil)
+
+        let exercises = try store.log(of: log.workout).exercises
+        #expect(exercises.count == 9)
+        #expect(exercises[3].sets.count == 1 && exercises[3].isDone)
+        #expect(exercises[4].slot.exerciseID == "low-to-high-cable-fly")
+        #expect(exercises[4].slot.sets == 1)
+        #expect(exercises.map(\.slot.position) == Array(0..<9))
+    }
+
+    @Test func swappingAnUntouchedExerciseReplacesIt() throws {
+        let log = try start()
+        try store.swap(slot("pec-deck"), to: "chest-dip", machineID: nil)
+        #expect(try store.log(of: log.workout).exercises.count == 8)
+    }
+
+    @Test func emptyWorkoutsLeaveNoTrace() throws {
+        let log = try start()
+        try store.finish(log.workout)
+        #expect(try store.setup().activeWorkout == nil)
+        #expect(try store.setup().lastWorkout == nil)
+    }
+
+    @Test func undoRemovesOneSet() throws {
+        let log = try start()
+        try store.logSet(set(40, 10), in: slot("pec-deck"))
+        try store.delete(try #require(store.log(of: log.workout).lastSet))
+        #expect(try store.log(of: log.workout).lastSet == nil)
+    }
+
+    @Test func setupIsAllOrNothing() throws {
+        let store = try TrainingStore.inMemory()
+        var broken = machine
+        broken.step = .zero
+        #expect(throws: TrainingStoreError.invalidLoads) {
+            try store.setUp(plan: .torsoLimbs, gym: gym, machines: [broken])
+        }
+        #expect(try store.setup().days.isEmpty)
+        #expect(try store.setup().gyms.isEmpty)
+    }
+
+    /// Someone who installed the first version must keep the gym and get the usual equipment.
+    @Test func updatesADatabaseOfTheFirstVersion() throws {
+        let queue = try DatabaseQueue()
+        try Schema.migrator.migrate(queue, upTo: "1-gyms-machines-plan")
+        try queue.write { db in
+            try db.execute(
+                sql: "INSERT INTO gym (id, name, createdAt) VALUES (?, 'Old gym', ?)", arguments: [UUID(), Date.now])
+        }
+        try Schema.migrator.migrate(queue)
+        let gyms = try queue.read { db in try TrainingSetup.fetch(db).gyms }
+        #expect(gyms.map(\.name) == ["Old gym"])
+        #expect(gyms.first?.equipment == GymEquipment())
+    }
+}

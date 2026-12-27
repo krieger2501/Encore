@@ -1,0 +1,40 @@
+﻿"Push · Day 1 · Week 2 · Sample Plan";"2026-03-05 18:10 Uhr";"1:07 Std."
+
+"1. Brustpresse · Maschine · 6 Wdh"
+#;KG;WDH
+1;40;8
+2;40;6
+
+"2. Schrägbankdrücken · Kurzhanteln · 8 Wdh · Superset 1"
+#;KG;WDH;RIR
+1;22,5;8;1,5
+2;22,5;7;0
+
+"3. Klimmzüge weit mit Obergriff · Körpergewicht · 8 Wdh · Superset 1"
+#;KG;WDH
+1;+5;6
+2;-10;8
+3;-0;8
+4;-;-
+
+"4. Seitheben · Kabelzug · 12 Wdh · 2 Dropsets"
+#;KG;WDH
+1;7,5;12
+2;5;10
+3;2,5;9
+
+"OK · Einzelnes Workout";"2026-03-02 0:35 Uhr";"58 Min."
+
+"1. Plank · Körpergewicht"
+#;MIN.
+1;1:30
+
+"2. Hammer Curls · Kurzhanteln · 10 Wdh"
+#;KG;WDH
+1;16;10
+
+"Skipped";"2026-03-01 9:00 Uhr";"1 Std."
+
+"1. Beinpresse · Maschine · 8 Wdh"
+#;KG;WDH
+1;-;-

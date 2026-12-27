@@ -1,0 +1,165 @@
+import Foundation
+import GRDB
+import TrainingCore
+
+/// What happens to an exercise of another app.
+public enum ExerciseChoice: Hashable, Sendable {
+    case catalog(String)
+    /// Stays in the history under its old name.
+    case keepName
+    case skip
+}
+
+/// Everything the user decided in the guided import.
+public struct ImportRequest: Sendable {
+    public var history: ImportedHistory
+    /// One suggestion per workout, from `GymSuggester`.
+    public var assignments: [GymSuggester.Assignment?]
+    /// The gym for each group. Groups without one stay open and are settled at the machine later.
+    public var gyms: [GymSuggester.Clue: UUID]
+    /// Exercises that are missing here keep their name.
+    public var choices: [ExerciseKey: ExerciseChoice]
+
+    public init(
+        history: ImportedHistory, assignments: [GymSuggester.Assignment?],
+        gyms: [GymSuggester.Clue: UUID], choices: [ExerciseKey: ExerciseChoice]
+    ) {
+        self.history = history
+        self.assignments = assignments
+        self.gyms = gyms
+        self.choices = choices
+    }
+}
+
+public struct ImportSummary: Equatable, Sendable {
+    public var importID: UUID
+    public var workouts: Int
+    public var sets: Int
+    /// Workouts that were imported before and left alone.
+    public var duplicates: Int
+}
+
+/// Old names are kept as identifiers with this prefix.
+public enum ImportedExerciseID {
+    private static let prefix = "imported:"
+
+    public static func make(for key: ExerciseKey) -> String {
+        prefix + key.name + " · " + key.equipment
+    }
+
+    /// The old name, or `nil` for exercises from the catalog.
+    public static func name(of id: String) -> String? {
+        id.hasPrefix(prefix) ? String(id.dropFirst(prefix.count)) : nil
+    }
+}
+
+extension TrainingStore {
+    /// Adds the history of another app in one step. Either everything is saved or nothing.
+    public func importHistory(_ request: ImportRequest, calendar: Calendar = .current) throws -> ImportSummary {
+        precondition(request.assignments.count == request.history.workouts.count)
+        return try writer.write { db in
+            var summary = ImportSummary(importID: UUID(), workouts: 0, sets: 0, duplicates: 0)
+            let machines = try TrainingSetup.fetch(db).machines
+            let known = Set(try Date.fetchAll(db, sql: "SELECT startedAt FROM workout WHERE importID IS NOT NULL"))
+            let openGym = try Self.gymForOpenImports(db)
+
+            for (workout, assignment) in zip(request.history.workouts, request.assignments) {
+                guard let start = calendar.date(from: workout.start) else { continue }
+                if known.contains(start) {
+                    summary.duplicates += 1
+                    continue
+                }
+                let gymID = assignment.flatMap { request.gyms[$0.clue] }
+                let exercises = workout.exercises.compactMap { exercise -> (id: String, imported: ImportedExercise)? in
+                    switch request.choices[exercise.key] ?? .keepName {
+                    case .catalog(let id): (id, exercise)
+                    case .keepName: (ImportedExerciseID.make(for: exercise.key), exercise)
+                    case .skip: nil
+                    }
+                }
+                .filter { !$0.imported.sets.compactMap(\.record).isEmpty }
+                guard !exercises.isEmpty else { continue }
+
+                let entry = Workout(
+                    id: UUID(), gymID: gymID ?? openGym.id, planDayID: nil, name: Self.shortTitle(workout.title),
+                    startedAt: start, finishedAt: start.addingTimeInterval(Double(workout.durationInMinutes ?? 60) * 60),
+                    importID: summary.importID)
+                try entry.insert(db)
+                summary.workouts += 1
+
+                var time = start
+                for (position, exercise) in exercises.enumerated() {
+                    let machineID = gymID.flatMap { gymID in
+                        machines.first { $0.gymID == gymID && $0.exerciseID == exercise.id }?.id
+                    }
+                    let records = exercise.imported.sets.compactMap(\.record)
+                    let target = exercise.imported.targetReps ?? records.map(\.reps).max() ?? 1
+                    let slot = WorkoutSlot(
+                        id: UUID(), workoutID: entry.id, position: position, exerciseID: exercise.id,
+                        machineID: machineID, sets: records.count, minReps: target, maxReps: target)
+                    try slot.insert(db)
+                    for record in records {
+                        // The file has no time per set. One second each keeps the order.
+                        time.addTimeInterval(1)
+                        try SetEntry(
+                            id: UUID(), workoutSlotID: slot.id, exerciseID: exercise.id, machineID: machineID,
+                            load: record.load, reps: record.reps, completedAt: time
+                        ).insert(db)
+                        summary.sets += 1
+                    }
+                }
+            }
+            return summary
+        }
+    }
+
+    public func undoImport(_ importID: UUID) throws {
+        try writer.write { db in
+            try db.execute(sql: "DELETE FROM workout WHERE importID = ?", arguments: [importID])
+        }
+    }
+
+    /// The most recent import that is still there.
+    public func latestImport() throws -> ImportSummary? {
+        try writer.read { db in
+            guard let importID = try UUID.fetchOne(
+                db, sql: "SELECT importID FROM workout WHERE importID IS NOT NULL ORDER BY rowid DESC LIMIT 1")
+            else { return nil }
+            let workouts = try Workout.filter(Column("importID") == importID).fetchCount(db)
+            return ImportSummary(importID: importID, workouts: workouts, sets: 0, duplicates: 0)
+        }
+    }
+
+    /// The user confirmed that old sets of this exercise were done on this machine.
+    public func assignOpenSets(of exerciseID: String, to machine: Machine) throws {
+        try writer.write { db in
+            try db.execute(
+                sql: "UPDATE setEntry SET machineID = ? WHERE exerciseID = ? AND machineID IS NULL",
+                arguments: [machine.id, exerciseID])
+        }
+    }
+
+    /// Workouts need a gym. The ones that nobody assigned share a hidden one.
+    private static func gymForOpenImports(_ db: Database) throws -> Gym {
+        let name = "Import"
+        if let gym = try Gym.filter(Column("name") == name && Column("archivedAt") != nil).fetchOne(db) { return gym }
+        var gym = Gym(name: name)
+        gym.archivedAt = .now
+        try gym.insert(db)
+        return gym
+    }
+
+    /// "Torso B · Tag 3 · Woche 9 · Plan" becomes "Torso B".
+    private static func shortTitle(_ title: String) -> String {
+        let first = title.split(separator: "·").first.map(String.init) ?? title
+        return first.trimmingCharacters(in: .whitespaces)
+    }
+}
+
+extension Calendar {
+    fileprivate func date(from timestamp: LocalTimestamp) -> Date? {
+        date(from: DateComponents(
+            year: timestamp.year, month: timestamp.month, day: timestamp.day,
+            hour: timestamp.hour, minute: timestamp.minute))
+    }
+}

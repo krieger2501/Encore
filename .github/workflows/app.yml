@@ -1,0 +1,58 @@
+name: App
+
+# macOS runs take a while, so this only runs when the app changes.
+on:
+  workflow_dispatch:
+  push:
+    paths: ["ios/**", ".github/workflows/app.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      # The same generation of Xcode as on the developer's Mac. Newer compilers check more.
+      - name: Choose the newest Xcode
+        run: |
+          ls -d /Applications/Xcode*.app
+          newest=$(ls -d /Applications/Xcode_27*.app | grep -vi beta | sort -V | tail -1)
+          sudo xcode-select -s "$newest"
+          xcrun simctl list devices available | grep iPhone | head -20
+      - name: Build and test
+        working-directory: ios
+        run: |
+          xcodebuild -version
+          set -o pipefail
+          xcodebuild test -project Encore.xcodeproj -scheme Encore \
+            -destination 'platform=iOS Simulator,name=iPhone 17' \
+            -resultBundlePath "$RUNNER_TEMP/Encore.xcresult" \
+            CODE_SIGNING_ALLOWED=NO -quiet
+      - name: Explain failures
+        if: failure()
+        run: xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/Encore.xcresult" | grep -E '"(failureText|testName)"'
+      - name: Collect screenshots
+        if: always()
+        run: xcrun xcresulttool export attachments --path "$RUNNER_TEMP/Encore.xcresult" --output-path "$RUNNER_TEMP/screens"
+      # Coding agents can read logs but not the artifact storage.
+      - name: Print small screenshots
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/screens"
+          python3 -c "import json; [print(a['exportedFileName'], a['suggestedHumanReadableName'].replace(' ', '-')) for t in json.load(open('manifest.json')) for a in t['attachments']]" | while read -r file name; do
+            sips -Z 900 -s format jpeg -s formatOptions 50 "$file" --out small.jpg > /dev/null 2>&1 || continue
+            echo "SCREEN $name $(base64 -i small.jpg | tr -d '\n')"
+          done
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screens
+          path: ${{ runner.temp }}/screens
+          retention-days: 7

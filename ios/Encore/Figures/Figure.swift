@@ -1,0 +1,90 @@
+import CoreGraphics
+import Foundation
+
+/// Start and end position of an exercise and the equipment around it. The data is in `Figures.json`.
+///
+/// All numbers live in a box of about 160 by 120 with the floor at y = 112. Side views look to the right,
+/// front views are symmetric around x = 80.
+nonisolated struct Figure: Decodable, Sendable {
+    enum Perspective: String, Decodable, Sendable {
+        case side, front
+    }
+
+    /// What is held or moved, besides the lines in `move`.
+    enum Load: String, Decodable, Sendable {
+        case bell, bells
+        /// A plate seen from the side: in the hands, on the back, or a small one on the EZ bar.
+        case bar, back, ez
+        /// The roll of a leg machine: in front of the foot, behind it, or above it when lying.
+        case rollFront, rollBack, rollUp
+    }
+
+    /// Positions of one moment. The end pose only names what differs from the start.
+    struct Pose: Decodable, Sendable {
+        // Side view
+        var hip: CGPoint?
+        /// Degrees from upright, forward is positive.
+        var lean: Double?
+        var nod: Double?
+        var foot: CGPoint?
+        var toe: CGPoint?
+        /// The far arm and leg, drawn in gray.
+        var hand2: CGPoint?
+        var foot2: CGPoint?
+        var toe2: CGPoint?
+        // Front view, measured from the middle of the body
+        var y: Double?
+        var el: CGPoint?
+        var kn: CGPoint?
+        /// The resting arm when only one works.
+        var other: [CGPoint]?
+        // Both
+        var hand: CGPoint?
+    }
+
+    /// A fixed point, or one that follows a part of the body.
+    enum Anchor: Decodable, Sendable {
+        case fixed(CGPoint)
+        case follows(String, CGVector)
+
+        init(from decoder: any Decoder) throws {
+            var values = try decoder.unkeyedContainer()
+            if let part = try? values.decode(String.self) {
+                self = .follows(part, CGVector(dx: try values.decode(Double.self), dy: try values.decode(Double.self)))
+            } else {
+                self = .fixed(CGPoint(x: try values.decode(Double.self), y: try values.decode(Double.self)))
+            }
+        }
+    }
+
+    var view: Perspective
+    /// x, y, width and height of the visible part.
+    var box: [Double]
+    var a: Pose
+    var b: Pose
+    var load: Load?
+    /// Which way elbow and knee bend: 1 or -1.
+    var elbow: Double?
+    var knee: Double?
+    /// Only the right arm works.
+    var one: Bool?
+    /// Degrees the whole body leans to the side.
+    var tilt: Double?
+    var pads: [[CGPoint]]?
+    var frame: [[CGPoint]]?
+    var move: [[Anchor]]?
+
+    var bounds: CGRect { CGRect(x: box[0], y: box[1], width: box[2], height: box[3]) }
+
+    static let all: [String: Figure] = {
+        guard let url = Bundle.main.url(forResource: "Figures", withExtension: "json"),
+            let data = try? Data(contentsOf: url)
+        else { return [:] }
+        do {
+            return try JSONDecoder().decode([String: Figure].self, from: data)
+        } catch {
+            assertionFailure("Figures.json: \(error)")
+            return [:]
+        }
+    }()
+}

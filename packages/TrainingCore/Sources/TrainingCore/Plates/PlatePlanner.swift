@@ -1,0 +1,111 @@
+/// Plans which plates go on each side of a barbell, including the way there from the warm-up.
+public struct PlatePlanner: Sendable {
+    public struct Stage: Equatable, Sendable {
+        public var total: Weight
+        /// Plates to add per side in this stage, innermost first.
+        public var added: [Weight]
+
+        public init(total: Weight, added: [Weight]) {
+            self.total = total
+            self.added = added
+        }
+    }
+
+    public struct Plan: Equatable, Sendable {
+        /// All plates on one side for the working load, innermost first.
+        public var perSide: [Weight]
+        /// Warm-up stages followed by the working load. Plates are only ever added.
+        public var stages: [Stage]
+        /// What could not be loaded with the available plates. Zero for an exact match.
+        public var missing: Weight
+    }
+
+    public static let standardPlates = [25, 20, 15, 10, 5, 2.5, 1.25].map(Weight.kilograms)
+
+    public var bar: Weight
+    /// Plate sizes of this gym. Enough pairs of each size are assumed.
+    public var plates: [Weight]
+
+    public init(bar: Weight = .kilograms(20), plates: [Weight] = PlatePlanner.standardPlates) {
+        self.bar = bar
+        self.plates = Set(plates).filter { $0 > .zero }.sorted(by: >)
+    }
+
+    /// - Parameter warmUpShares: Desired warm-up loads as a share of `target`, lightest first.
+    /// - Returns: `nil` if `target` is lighter than the bar.
+    public func plan(for target: Weight, warmUpShares: [Double] = [0.6, 0.8]) -> Plan? {
+        guard target >= bar else { return nil }
+
+        let simplest = heaviestFirst(for: target)
+        let loaded = simplest.reduce(Weight.zero, +)
+        let perSide = combinations(of: loaded, maximumCount: simplest.count + 1)
+            .min { cost($0, target: target, shares: warmUpShares) < cost($1, target: target, shares: warmUpShares) }
+            ?? simplest
+
+        return Plan(
+            perSide: perSide,
+            stages: stages(for: perSide, target: target, shares: warmUpShares),
+            missing: target - bar - loaded * 2
+        )
+    }
+
+    private func heaviestFirst(for target: Weight) -> [Weight] {
+        var remaining = Weight(grams: (target - bar).grams / 2)
+        var result: [Weight] = []
+        for plate in plates {
+            while plate <= remaining {
+                result.append(plate)
+                remaining = remaining - plate
+            }
+        }
+        return result
+    }
+
+    /// All ways to build exactly `load` with plates in descending order.
+    private func combinations(of load: Weight, maximumCount: Int) -> [[Weight]] {
+        func build(_ remaining: Weight, from index: Int, current: [Weight]) -> [[Weight]] {
+            if remaining == .zero { return [current] }
+            guard current.count < maximumCount else { return [] }
+            return plates.indices.dropFirst(index).flatMap { next -> [[Weight]] in
+                guard plates[next] <= remaining else { return [] }
+                return build(remaining - plates[next], from: next, current: current + [plates[next]])
+            }
+        }
+        return build(load, from: 0, current: [])
+    }
+
+    /// Lower is better: warm-up loads close to the wanted ones, then few plates.
+    private func cost(_ perSide: [Weight], target: Weight, shares: [Double]) -> Double {
+        let totals = prefixTotals(of: perSide)
+        let distance = shares.reduce(0.0) { sum, share in
+            let wanted = target.kilograms * share
+            return sum + (totals.map { abs($0.kilograms - wanted) }.min() ?? 0) / target.kilograms
+        }
+        return distance + 0.02 * Double(perSide.count)
+    }
+
+    private func prefixTotals(of perSide: [Weight]) -> [Weight] {
+        var total = bar
+        return [bar] + perSide.map { plate in
+            total = total + plate * 2
+            return total
+        }
+    }
+
+    private func stages(for perSide: [Weight], target: Weight, shares: [Double]) -> [Stage] {
+        let totals = prefixTotals(of: perSide)
+        var counts = shares.compactMap { share -> Int? in
+            let wanted = target.kilograms * share
+            return totals.indices.min { abs(totals[$0].kilograms - wanted) < abs(totals[$1].kilograms - wanted) }
+        }
+        counts.append(perSide.count)
+
+        var done = -1
+        return counts.compactMap { count in
+            guard count > done else { return nil }
+            let stage = Stage(total: totals[count], added: Array(perSide[max(done, 0)..<count]))
+            done = count
+            return stage
+        }
+    }
+}

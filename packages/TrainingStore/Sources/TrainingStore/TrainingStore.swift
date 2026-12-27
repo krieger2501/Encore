@@ -1,0 +1,164 @@
+import Foundation
+import GRDB
+import TrainingCore
+
+/// The only way to read and change saved data. Everything stays in one SQLite file on the device.
+public final class TrainingStore: Sendable {
+    let writer: any DatabaseWriter
+
+    private init(_ writer: any DatabaseWriter) throws {
+        self.writer = writer
+        try Schema.migrator.migrate(writer)
+    }
+
+    public static func open(at url: URL) throws -> TrainingStore {
+        try FileManager.default.createDirectory(
+            at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        return try TrainingStore(DatabasePool(path: url.path))
+    }
+
+    /// For previews and tests. Nothing is kept.
+    public static func inMemory() throws -> TrainingStore {
+        try TrainingStore(DatabaseQueue())
+    }
+
+    // MARK: - Reading
+
+    public func setup() throws -> TrainingSetup {
+        try writer.read(TrainingSetup.fetch)
+    }
+
+    /// Delivers the current state and then every change.
+    public func setupUpdates() -> some AsyncSequence<TrainingSetup, any Error> {
+        ValueObservation.tracking(TrainingSetup.fetch).removeDuplicates().values(in: writer)
+    }
+
+    // MARK: - Gyms and machines
+
+    public func save(_ gym: Gym) throws {
+        guard gym.equipment.isValid else { throw TrainingStoreError.invalidLoads }
+        try writer.write { db in try gym.save(db) }
+    }
+
+    /// Hides the gym. Its machines stay in the database, because sets will refer to them.
+    public func archive(_ gym: Gym) throws {
+        var gym = gym
+        gym.archivedAt = .now
+        try save(gym)
+    }
+
+    public func save(_ machine: Machine) throws {
+        guard machine.hasValidLoads else { throw TrainingStoreError.invalidLoads }
+        try writer.write { db in try machine.save(db) }
+    }
+
+    public func archive(_ machine: Machine) throws {
+        var machine = machine
+        machine.archivedAt = .now
+        try writer.write { [machine] db in try machine.save(db) }
+    }
+
+    /// Saves everything from the setup guide at once, or nothing.
+    public func setUp(plan: PlanTemplate?, gym: Gym, machines: [Machine]) throws {
+        guard gym.equipment.isValid, machines.allSatisfy(\.hasValidLoads) else { throw TrainingStoreError.invalidLoads }
+        try writer.write { db in
+            if let plan { try Self.replacePlan(with: plan, db) }
+            try gym.save(db)
+            for machine in machines { try machine.save(db) }
+        }
+    }
+
+    // MARK: - Plan
+
+    /// Replaces the whole plan.
+    public func usePlan(_ template: PlanTemplate) throws {
+        try writer.write { db in try Self.replacePlan(with: template, db) }
+    }
+
+    private static func replacePlan(with template: PlanTemplate, _ db: Database) throws {
+        try PlanDay.deleteAll(db)
+        for (position, templateDay) in template.days.enumerated() {
+            let day = PlanDay(position: position, name: templateDay.name, isRest: templateDay.slots.isEmpty)
+            try day.insert(db)
+            for (position, slot) in templateDay.slots.enumerated() {
+                try PlanSlot(
+                    planDayID: day.id, position: position, exerciseID: slot.exerciseID,
+                    sets: slot.sets, reps: slot.reps
+                ).insert(db)
+            }
+        }
+    }
+
+    /// Adds a day at the end of the rhythm.
+    public func add(_ day: PlanDay) throws {
+        try writer.write { db in
+            var day = day
+            day.position = try PlanDay.nextPosition(in: PlanDay.all(), db)
+            try day.insert(db)
+        }
+    }
+
+    public func update(_ day: PlanDay) throws {
+        try writer.write { db in try day.update(db) }
+    }
+
+    public func delete(_ day: PlanDay) throws {
+        _ = try writer.write { db in try day.delete(db) }
+    }
+
+    /// Adds an exercise at the end of its day.
+    public func add(_ slot: PlanSlot) throws {
+        try writer.write { db in
+            var slot = slot
+            slot.position = try PlanSlot.nextPosition(in: PlanSlot.filter(Column("planDayID") == slot.planDayID), db)
+            try slot.insert(db)
+        }
+    }
+
+    public func update(_ slot: PlanSlot) throws {
+        guard slot.sets > 0, slot.minReps > 0, slot.minReps <= slot.maxReps else {
+            throw TrainingStoreError.invalidRange
+        }
+        try writer.write { db in try slot.update(db) }
+    }
+
+    public func delete(_ slot: PlanSlot) throws {
+        _ = try writer.write { db in try slot.delete(db) }
+    }
+
+    /// Saves a new order. Pass all days.
+    public func reorder(_ days: [PlanDay]) throws {
+        try writer.write { db in
+            for (position, var day) in days.enumerated() {
+                day.position = position
+                try day.update(db)
+            }
+        }
+    }
+
+    /// Saves a new order. Pass all exercises of one day.
+    public func reorder(_ slots: [PlanSlot]) throws {
+        try writer.write { db in
+            for (position, var slot) in slots.enumerated() {
+                slot.position = position
+                try slot.update(db)
+            }
+        }
+    }
+}
+
+public enum TrainingStoreError: Error {
+    case invalidLoads
+    case invalidRange
+    case workoutIsRunning
+    case nothingToTrain
+    /// Not from Encore, damaged, or from a newer version.
+    case notABackup
+}
+
+extension TableRecord {
+    fileprivate static func nextPosition(in request: QueryInterfaceRequest<Self>, _ db: Database) throws -> Int {
+        let last = try request.select(max(Column("position")), as: Int.self).fetchOne(db)
+        return last.map { $0 + 1 } ?? 0
+    }
+}

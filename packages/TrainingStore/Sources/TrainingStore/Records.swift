@@ -1,0 +1,204 @@
+import Foundation
+import GRDB
+import TrainingCore
+
+/// A place to train. Archived gyms are hidden, their machines keep their history.
+public struct Gym: Codable, Hashable, Identifiable, Sendable {
+    public var id: UUID
+    public var name: String
+    /// Dumbbells, plates and bars.
+    public var equipment: GymEquipment
+    public var createdAt: Date
+    public var archivedAt: Date?
+
+    public init(id: UUID = UUID(), name: String, equipment: GymEquipment = .init(), createdAt: Date = .now) {
+        self.id = id
+        self.name = name
+        self.equipment = equipment
+        self.createdAt = createdAt
+    }
+}
+
+/// One particular machine or cable station. The training history will hang on it.
+public struct Machine: Codable, Hashable, Identifiable, Sendable {
+    public var id: UUID
+    public var gymID: UUID
+    /// Refers to `ExerciseCatalog`.
+    public var exerciseID: String
+    public var name: String
+    public var lightest: Weight
+    public var heaviest: Weight
+    public var step: Weight
+    /// A small extra weight that fits between two plates.
+    public var addOn: Weight?
+    /// Personal setup, for example the seat position.
+    public var setup: String
+    public var createdAt: Date
+    public var archivedAt: Date?
+
+    public init(
+        id: UUID = UUID(), gymID: UUID, exerciseID: String, name: String,
+        lightest: Weight, heaviest: Weight, step: Weight, addOn: Weight? = nil,
+        setup: String = "", createdAt: Date = .now
+    ) {
+        self.id = id
+        self.gymID = gymID
+        self.exerciseID = exerciseID
+        self.name = name
+        self.lightest = lightest
+        self.heaviest = heaviest
+        self.step = step
+        self.addOn = addOn
+        self.setup = setup
+        self.createdAt = createdAt
+    }
+
+    public var hasValidLoads: Bool {
+        lightest >= .zero && heaviest >= lightest && step > .zero
+            && (heaviest - lightest).grams / step.grams <= 200
+            && addOn.map { $0 > .zero } ?? true
+    }
+
+    public var ladder: LoadLadder {
+        LoadLadder(from: lightest, through: heaviest, step: step, addOn: addOn)
+    }
+}
+
+/// One day of the training rhythm.
+public struct PlanDay: Codable, Hashable, Identifiable, Sendable {
+    public var id: UUID
+    public var position: Int
+    public var name: String
+    public var isRest: Bool
+
+    public init(id: UUID = UUID(), position: Int = 0, name: String, isRest: Bool = false) {
+        self.id = id
+        self.position = position
+        self.name = name
+        self.isRest = isRest
+    }
+}
+
+/// One exercise of a plan day.
+public struct PlanSlot: Codable, Hashable, Identifiable, Sendable {
+    public var id: UUID
+    public var planDayID: UUID
+    public var position: Int
+    public var exerciseID: String
+    public var sets: Int
+    public var minReps: Int
+    public var maxReps: Int
+
+    public init(
+        id: UUID = UUID(), planDayID: UUID, position: Int = 0, exerciseID: String,
+        sets: Int = 2, reps: ClosedRange<Int> = 8...12
+    ) {
+        self.id = id
+        self.planDayID = planDayID
+        self.position = position
+        self.exerciseID = exerciseID
+        self.sets = sets
+        self.minReps = reps.lowerBound
+        self.maxReps = reps.upperBound
+    }
+}
+
+/// One visit to the gym. It keeps its own copy of the plan, so later changes do not rewrite the past.
+public struct Workout: Codable, Hashable, Identifiable, Sendable {
+    public var id: UUID
+    public var gymID: UUID
+    /// The day it came from. That day may be gone by now.
+    public var planDayID: UUID?
+    public var name: String
+    public var startedAt: Date
+    /// `nil` while training.
+    public var finishedAt: Date?
+    /// Set for workouts from another app. All of one import share it, so it can be undone.
+    public var importID: UUID?
+}
+
+/// One exercise of a workout.
+public struct WorkoutSlot: Codable, Hashable, Identifiable, Sendable {
+    public var id: UUID
+    public var workoutID: UUID
+    public var position: Int
+    public var exerciseID: String
+    /// `nil` for free weights and for exercises without a machine yet.
+    public var machineID: UUID?
+    public var sets: Int
+    public var minReps: Int
+    public var maxReps: Int
+}
+
+/// One finished set. It remembers exercise and machine itself, because a slot can be swapped.
+public struct SetEntry: Codable, Hashable, Identifiable, Sendable {
+    public var id: UUID
+    public var workoutSlotID: UUID
+    public var exerciseID: String
+    public var machineID: UUID?
+    /// Negative for assistance, relative to body weight for body weight exercises.
+    public var load: Weight
+    public var reps: Int
+    public var completedAt: Date
+
+    public var record: SetRecord { SetRecord(load: load, reps: reps) }
+}
+
+/// One finished cardio session.
+public struct CardioEntry: Codable, Hashable, Identifiable, Sendable {
+    public var id: UUID
+    public var kind: CardioKind
+    public var minutes: Int
+    /// Meters per hour.
+    public var speed: Int?
+    /// Tenths of a percent.
+    public var incline: Int?
+    public var feeling: CardioFeeling
+    public var endedAt: Date
+
+    public init(
+        id: UUID = UUID(), kind: CardioKind, load: CardioLoad, feeling: CardioFeeling, endedAt: Date = .now
+    ) {
+        self.id = id
+        self.kind = kind
+        self.minutes = load.minutes
+        self.speed = load.speed
+        self.incline = load.incline
+        self.feeling = feeling
+        self.endedAt = endedAt
+    }
+
+    public var load: CardioLoad { CardioLoad(minutes: minutes, speed: speed, incline: incline) }
+}
+
+/// One look at the scale.
+public struct BodyWeight: Codable, Hashable, Identifiable, Sendable {
+    public var id: UUID
+    public var weight: Weight
+    public var measuredAt: Date
+
+    public init(id: UUID = UUID(), weight: Weight, measuredAt: Date = .now) {
+        self.id = id
+        self.weight = weight
+        self.measuredAt = measuredAt
+    }
+}
+
+extension BodyWeight: FetchableRecord, PersistableRecord {}
+extension CardioEntry: FetchableRecord, PersistableRecord {}
+extension Workout: FetchableRecord, PersistableRecord {}
+extension WorkoutSlot: FetchableRecord, PersistableRecord {}
+extension SetEntry: FetchableRecord, PersistableRecord {}
+extension Gym: FetchableRecord, PersistableRecord {}
+extension Machine: FetchableRecord, PersistableRecord {}
+extension PlanDay: FetchableRecord, PersistableRecord {}
+extension PlanSlot: FetchableRecord, PersistableRecord {}
+
+/// Weights are stored as whole grams.
+extension Weight: @retroactive DatabaseValueConvertible {
+    public var databaseValue: DatabaseValue { grams.databaseValue }
+
+    public static func fromDatabaseValue(_ value: DatabaseValue) -> Weight? {
+        Int.fromDatabaseValue(value).map(Weight.init(grams:))
+    }
+}

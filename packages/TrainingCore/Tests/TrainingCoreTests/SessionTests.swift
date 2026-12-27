@@ -1,0 +1,217 @@
+import Testing
+
+@testable import TrainingCore
+
+struct SessionPlannerTests {
+    private let kg = Weight.kilograms
+    private let planner = SessionPlanner(
+        advisor: ProgressionAdvisor(
+            range: 5...8, plannedSets: 2,
+            ladder: LoadLadder(from: .kilograms(20), through: .kilograms(60), step: .kilograms(2))))
+
+    private func past(_ daysAgo: Int, _ load: Double, _ reps: Int...) -> SessionPlanner.PastSession {
+        .init(daysAgo: daysAgo, sets: reps.map { SetRecord(load: kg(load), reps: $0) })
+    }
+
+    @Test func startsCarefullyWithoutHistory() {
+        #expect(planner.session(after: [], firstLoad: kg(25)) == .init(load: kg(24), reps: [5, 5], reason: .firstTime))
+    }
+
+    @Test func followsTheAdvisor() {
+        #expect(planner.session(after: [past(3, 32, 8, 8)], firstLoad: kg(20)) == .init(load: kg(34), reps: [5, 5], reason: .heavier))
+        #expect(planner.session(after: [past(3, 32, 8, 6)], firstLoad: kg(20)) == .init(load: kg(32), reps: [8, 7], reason: .moreReps))
+    }
+
+    @Test func startsLighterAfterABreak() {
+        #expect(planner.session(after: [past(10, 32, 8, 8)], firstLoad: kg(20)) == .init(load: kg(30), reps: [5, 5], reason: .afterBreak))
+    }
+
+    @Test func givesOneTargetPerPlannedSet() {
+        #expect(planner.session(after: [past(3, 32, 8, 6, 5)], firstLoad: kg(20)).reps.count == 2)
+    }
+
+    @Test func lessHelpIsProgress() {
+        let ladder = LoadLadder(from: kg(5), through: kg(50), step: kg(5)).asAssistance
+        let planner = SessionPlanner(
+            advisor: ProgressionAdvisor(
+                range: 5...8, plannedSets: 2, ladder: ladder, baseLoad: SessionPlanner.assumedBodyWeight))
+        let next = planner.session(after: [past(3, -20, 10, 10)], firstLoad: kg(-40))
+        #expect(next.load == kg(-15))
+        #expect(next.reason == .heavier)
+    }
+
+    @Test(arguments: [60.0, 100.0])
+    func assumedBodyWeightHardlyMatters(bodyWeight: Double) throws {
+        let assumed = try #require(Strength.repsNeeded(
+            at: kg(15), toReach: kg(17.5), minimumReps: 5, baseLoad: SessionPlanner.assumedBodyWeight))
+        let real = try #require(Strength.repsNeeded(
+            at: kg(15), toReach: kg(17.5), minimumReps: 5, baseLoad: kg(bodyWeight)))
+        #expect(abs(assumed - real) <= 1)
+    }
+}
+
+struct SessionResultTests {
+    private func mark(_ load: Double, _ reps: Int...) -> SessionMark {
+        SessionMark(reps.map { SetRecord(load: .kilograms(load), reps: $0) })!
+    }
+
+    @Test func comparesWithTheLastTime() {
+        #expect(SessionResult(today: mark(40, 8), before: nil) == .first)
+        #expect(SessionResult(today: mark(45, 5, 5), before: mark(40, 8, 8)) == .heavier(by: .kilograms(5)))
+        #expect(SessionResult(today: mark(40, 8, 7), before: mark(40, 8, 6)) == .moreReps(1))
+        #expect(SessionResult(today: mark(40, 8, 6), before: mark(40, 8, 6)) == .held)
+        #expect(SessionResult(today: mark(40, 7, 6), before: mark(40, 8, 6)) == .below)
+        #expect(SessionResult(today: mark(35, 12), before: mark(40, 8)) == .below)
+    }
+}
+
+struct RhythmTests {
+    private let twoOnOneOff = [false, false, true, false, false, true]
+
+    @Test func startsWithTheFirstTrainingDay() {
+        #expect(Rhythm.nextDay(isRest: twoOnOneOff, lastTrained: nil, daysSince: 0) == 0)
+        #expect(Rhythm.nextDay(isRest: [true, false], lastTrained: nil, daysSince: 0) == 1)
+        #expect(Rhythm.nextDay(isRest: [], lastTrained: nil, daysSince: 0) == nil)
+    }
+
+    @Test func waitsForTheNextTrainingDay() {
+        #expect(Rhythm.nextDay(isRest: twoOnOneOff, lastTrained: 0, daysSince: 0) == 1)
+        #expect(Rhythm.nextDay(isRest: twoOnOneOff, lastTrained: 0, daysSince: 9) == 1)
+    }
+
+    @Test func restTakesOneDay() {
+        #expect(Rhythm.nextDay(isRest: twoOnOneOff, lastTrained: 1, daysSince: 0) == 2)
+        #expect(Rhythm.nextDay(isRest: twoOnOneOff, lastTrained: 1, daysSince: 1) == 2)
+        #expect(Rhythm.nextDay(isRest: twoOnOneOff, lastTrained: 1, daysSince: 2) == 3)
+        #expect(Rhythm.nextDay(isRest: twoOnOneOff, lastTrained: 4, daysSince: 5) == 0)
+    }
+
+    @Test func survivesAPlanOfRestDays() {
+        #expect(Rhythm.nextDay(isRest: [true, true], lastTrained: 0, daysSince: 30) != nil)
+    }
+}
+
+struct GymPresetTests {
+    @Test func everyMachineExerciseHasExactlyOneStation() {
+        let covered = Station.all.flatMap(\.exerciseIDs)
+        #expect(Set(covered).count == covered.count)
+        #expect(Set(covered) == Set(ExerciseCatalog.all.filter(\.needsMachine).map(\.id)))
+    }
+
+    @Test func presetsAreUsable() {
+        let known = Set(Station.all.map(\.id))
+        for preset in GymPreset.all {
+            #expect(preset.stationIDs.isSubset(of: known))
+            #expect(preset.equipment.isValid)
+            #expect(!preset.equipment.dumbbells.loads.isEmpty)
+        }
+    }
+
+    @Test func largeGymFitsEveryTemplate() {
+        let available = Set(Station.all.filter { GymPreset.large.stationIDs.contains($0.id) }.flatMap(\.exerciseIDs))
+        for slot in PlanTemplate.all.flatMap(\.days).flatMap(\.slots) {
+            let exercise = ExerciseCatalog.definition(id: slot.exerciseID)
+            #expect(exercise?.needsMachine == false || available.contains(slot.exerciseID), "\(slot.exerciseID)")
+        }
+    }
+
+    @Test func barbellStepsUseTheSmallestPlateTwice() {
+        #expect(GymEquipment().barbell(.kilograms(20)).next(after: .kilograms(60)) == .kilograms(62.5))
+        #expect(GymEquipment(plates: [.kilograms(5)]).barbell(.kilograms(20)).next(after: .kilograms(60)) == .kilograms(70))
+    }
+}
+
+struct MuscleVolumeTests {
+    @Test func helpersCountHalf() throws {
+        let press = try #require(ExerciseCatalog.definition(id: "chest-press-machine"))
+        let fly = try #require(ExerciseCatalog.definition(id: "pec-deck"))
+        let volume = MuscleVolume.sets([(press, 2), (fly, 3)])
+        #expect(volume[.chest] == 5)
+        #expect(volume[.triceps] == 1)
+        #expect(volume[.frontDelts] == 2.5)
+        #expect(volume[.quads] == nil)
+    }
+}
+
+struct CardioAdvisorTests {
+    @Test func changesOneThingAtATime() {
+        let walk = CardioLoad(minutes: 25, speed: 5500, incline: 30)
+        #expect(CardioAdvisor.next(after: walk, feeling: .easy) == .init(minutes: 25, speed: 5700, incline: 30))
+        #expect(CardioAdvisor.next(after: walk, feeling: .moderate) == walk)
+        #expect(CardioAdvisor.next(after: walk, feeling: .hard) == .init(minutes: 25, speed: 5300, incline: 30))
+    }
+
+    @Test func usesTimeWithoutASpeed() {
+        #expect(CardioAdvisor.next(after: .init(minutes: 20), feeling: .easy) == .init(minutes: 25))
+        #expect(CardioAdvisor.next(after: .init(minutes: 5), feeling: .hard) == .init(minutes: 5))
+        #expect(CardioAdvisor.next(after: .init(minutes: 20, speed: 2100), feeling: .hard).speed == 2000)
+    }
+}
+
+struct BodyWeightTrendTests {
+    private func trend(perWeek change: Double, days: Int = 28) -> BodyWeightTrend {
+        BodyWeightTrend((0..<days).map { daysAgo in
+            // Goes up and down by 300 g like a real scale.
+            let noise = daysAgo.isMultiple(of: 2) ? 0.3 : -0.3
+            return .init(daysAgo: daysAgo, weight: .kilograms(80 - change * Double(daysAgo) / 7 + noise))
+        })
+    }
+
+    @Test func seesTheDirectionThroughTheNoise() throws {
+        let change = try #require(trend(perWeek: -0.4).changePerWeek)
+        #expect(abs(change.grams + 400) < 30)
+        #expect(trend(perWeek: -0.4).average().map { abs($0.grams - 80_170) < 60 } == true)
+    }
+
+    @Test(arguments: [
+        (Phase.leaner, -0.4, BodyWeightTrend.Verdict.onTrack), (.leaner, -1.0, .tooLow), (.leaner, 0.1, .tooHigh),
+        (.hold, 0, .onTrack), (.hold, -0.4, .tooLow), (.build, 0.25, .onTrack), (.build, 0.8, .tooHigh),
+    ])
+    func comparesWithThePhase(phase: Phase, change: Double, verdict: BodyWeightTrend.Verdict) {
+        #expect(trend(perWeek: change).verdict(for: phase) == verdict)
+    }
+
+    @Test func staysQuietWithFewValues() {
+        #expect(trend(perWeek: -0.4, days: 7).verdict(for: .leaner) == .tooEarly)
+        #expect(BodyWeightTrend([]).average() == nil)
+        #expect(BodyWeightTrend([.init(daysAgo: 0, weight: .kilograms(80))]).changePerWeek == nil)
+    }
+
+    @Test func knowsWhetherStrengthIsHeld() {
+        #expect(ExerciseTrend.isHeld(index: [1, 1.1, 1.08], daysAgo: [40, 25, 3]) == true)
+        #expect(ExerciseTrend.isHeld(index: [1, 1.1, 1.0], daysAgo: [40, 25, 3]) == false)
+        #expect(ExerciseTrend.isHeld(index: [1, 1.1], daysAgo: [10, 3]) == nil)
+        #expect(ExerciseTrend.isHeld(index: [1, 1.1], daysAgo: [60, 30]) == nil)
+    }
+}
+
+struct ShortWorkoutTests {
+    private func exercise(_ id: String, sets: Int = 2) throws -> ShortWorkout.Exercise {
+        .init(definition: try #require(ExerciseCatalog.definition(id: id)), sets: sets)
+    }
+
+    @Test func coversDifferentMusclesFirst() throws {
+        let day = try ["pec-deck", "chest-press-machine", "lat-pulldown-wide", "cable-lateral-raise"].map { try exercise($0) }
+        // Eight minutes each: press and pulldown train several muscles, the lateral raise adds a new one.
+        #expect(ShortWorkout.minutes(sets: 2, restSeconds: 150) == 8)
+        #expect(ShortWorkout.selection(from: day, minutes: 25, restSeconds: 150) == [1, 2, 3])
+        #expect(ShortWorkout.selection(from: day, minutes: 60, restSeconds: 150) == [0, 1, 2, 3])
+        #expect(ShortWorkout.selection(from: day, minutes: 5, restSeconds: 150).isEmpty)
+    }
+
+    @Test func fillsUpWithWhatFits() throws {
+        let day = try [exercise("chest-press-machine", sets: 5), exercise("lat-pulldown-wide"), exercise("pec-deck")]
+        #expect(ShortWorkout.selection(from: day, minutes: 16, restSeconds: 150) == [1, 2])
+    }
+}
+
+struct RepeatedSessionTests {
+    @Test func offersTheLastNumbersWithoutASuggestion() throws {
+        let ladder = LoadLadder(from: .kilograms(5), through: .kilograms(100), step: .kilograms(5))
+        let planner = SessionPlanner(advisor: ProgressionAdvisor(range: 5...8, plannedSets: 2, ladder: ladder))
+        let past = SessionPlanner.PastSession(
+            daysAgo: 3, sets: [.init(load: .kilograms(40), reps: 8), .init(load: .kilograms(40), reps: 7)])
+        #expect(planner.repetition(of: [past], firstLoad: .kilograms(20)) == .init(load: .kilograms(40), reps: [8, 7], reason: .lastTime))
+        #expect(planner.repetition(of: [], firstLoad: .kilograms(20)).reason == .firstTime)
+    }
+}

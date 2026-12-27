@@ -1,0 +1,185 @@
+import SwiftUI
+
+/// The explanation below a group in a list or form.
+struct Hint: View {
+    let text: Text
+
+    var body: some View {
+        text.textStyle(.caption).foregroundStyle(Palette.quiet)
+    }
+}
+
+/// The one yellow button of a screen.
+struct PrimaryButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .textStyle(.action)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, minHeight: Metrics.Height.primary)
+            .background(isEnabled ? Palette.pin : Palette.steel, in: .rect(cornerRadius: Metrics.Radius.card))
+            .foregroundStyle(Palette.ink)
+            .opacity(configuration.isPressed ? 0.7 : 1)
+    }
+}
+
+/// The main action while training: taller and with larger letters.
+struct TrainingButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .textStyle(.training)
+            .lineLimit(2)
+            .minimumScaleFactor(0.7)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, minHeight: Metrics.Height.training)
+            .background(Palette.pin, in: .rect(cornerRadius: Metrics.Radius.card))
+            .foregroundStyle(Palette.ink)
+            .opacity(configuration.isPressed ? 0.7 : 1)
+    }
+}
+
+/// The main action where yellow would push or disappear.
+struct QuietButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .textStyle(.action)
+            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, minHeight: Metrics.Height.primary)
+            .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.card))
+            .foregroundStyle(Palette.card)
+            .opacity(configuration.isPressed ? 0.7 : 1)
+    }
+}
+
+/// A second choice next to the main action.
+struct OutlinedButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .textStyle(.action)
+            .padding(.horizontal, 12)
+            .frame(maxWidth: .infinity, minHeight: Metrics.Height.primary)
+            .overlay {
+                RoundedRectangle(cornerRadius: Metrics.Radius.card)
+                    .strokeBorder(Palette.ink, lineWidth: Metrics.selectionLine)
+            }
+            .contentShape(.rect)
+            .foregroundStyle(Palette.ink)
+            .opacity(configuration.isPressed ? 0.7 : 1)
+    }
+}
+
+extension ButtonStyle where Self == OutlinedButtonStyle {
+    static var outlined: OutlinedButtonStyle { .init() }
+}
+
+extension ButtonStyle where Self == PrimaryButtonStyle {
+    static var primary: PrimaryButtonStyle { .init() }
+}
+
+extension ButtonStyle where Self == TrainingButtonStyle {
+    static var training: TrainingButtonStyle { .init() }
+}
+
+extension ButtonStyle where Self == QuietButtonStyle {
+    static var quiet: QuietButtonStyle { .init() }
+}
+
+/// A small choice that is either on or off.
+struct ChipButton: View {
+    let title: Text
+    let isOn: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            title.chip(isOn: isOn)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+}
+
+/// One plate of the rhythm. Yellow is today, black is training, steel is rest.
+struct RhythmPlate: View {
+    let isCurrent: Bool
+    let isRest: Bool
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: Metrics.Radius.plate)
+            .fill(isCurrent ? Palette.pin : isRest ? Palette.steel : Palette.ink)
+            .frame(height: 14)
+    }
+}
+
+/// Name on the left, details below it.
+struct TwoLineLabel: View {
+    let title: Text
+    let detail: Text?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            title.textStyle(.headline).foregroundStyle(Palette.ink)
+            if let detail {
+                detail.textStyle(.caption).foregroundStyle(Palette.quiet)
+            }
+        }
+    }
+}
+
+/// The same on training screens.
+struct TwoLineLabelOnDark: View {
+    let title: Text
+    let detail: Text
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            title.textStyle(.headline).foregroundStyle(Palette.card)
+            detail.textStyle(.caption).foregroundStyle(Palette.steel)
+        }
+    }
+}
+
+extension View {
+    func card() -> some View {
+        background(Palette.card, in: .rect(cornerRadius: Metrics.Radius.card))
+    }
+
+    /// The look of small buttons and menus.
+    func chip(isOn: Bool = false) -> some View {
+        textStyle(.headline)
+            .padding(.horizontal, 14)
+            .frame(minHeight: Metrics.Height.touch)
+            .background(isOn ? Palette.ink : Palette.card, in: .rect(cornerRadius: Metrics.Radius.control))
+            .foregroundStyle(isOn ? Palette.card : Palette.ink)
+    }
+
+    /// The same on training screens.
+    func darkChip(isOn: Bool = false) -> some View {
+        textStyle(.headline)
+            .padding(.horizontal, 14)
+            .frame(minHeight: Metrics.Height.touch)
+            .background(isOn ? Palette.card : Palette.raised, in: .rect(cornerRadius: Metrics.Radius.control))
+            .foregroundStyle(isOn ? Palette.ink : Palette.card)
+    }
+
+    /// Dark screens for lifting and cardio, with a readable status bar.
+    func trainingScreen() -> some View {
+        frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Palette.ink)
+            .foregroundStyle(Palette.card)
+            .preferredColorScheme(.dark)
+    }
+
+    /// Keeps the status bar readable when only one step of a light screen is dark.
+    func statusBarOnDark(_ isDark: Bool) -> some View {
+        preferredColorScheme(isDark ? .dark : .light)
+    }
+
+    /// The common look of lists and forms.
+    func groundedList() -> some View {
+        listRowBackground(Palette.card).scrollContentBackground(.hidden).background(Palette.ground)
+    }
+}
