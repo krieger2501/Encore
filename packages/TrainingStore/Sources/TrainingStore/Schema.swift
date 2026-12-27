@@ -1,0 +1,122 @@
+import GRDB
+
+/// The history of the database schema.
+///
+/// A released migration must never change. New columns and tables get their own migration and a test.
+enum Schema {
+    static var migrator: DatabaseMigrator {
+        var migrator = DatabaseMigrator()
+
+        migrator.registerMigration("1-gyms-machines-plan") { db in
+            try db.create(table: "gym") { table in
+                table.primaryKey("id", .blob)
+                table.column("name", .text).notNull()
+                table.column("createdAt", .datetime).notNull()
+                table.column("archivedAt", .datetime)
+            }
+            try db.create(table: "machine") { table in
+                table.primaryKey("id", .blob)
+                table.column("gymID", .blob).notNull().indexed().references("gym", onDelete: .restrict)
+                table.column("exerciseID", .text).notNull()
+                table.column("name", .text).notNull()
+                table.column("lightest", .integer).notNull()
+                table.column("heaviest", .integer).notNull()
+                table.column("step", .integer).notNull()
+                table.column("addOn", .integer)
+                table.column("setup", .text).notNull()
+                table.column("createdAt", .datetime).notNull()
+                table.column("archivedAt", .datetime)
+            }
+            try db.create(table: "planDay") { table in
+                table.primaryKey("id", .blob)
+                table.column("position", .integer).notNull()
+                table.column("name", .text).notNull()
+                table.column("isRest", .boolean).notNull()
+            }
+            try db.create(table: "planSlot") { table in
+                table.primaryKey("id", .blob)
+                table.column("planDayID", .blob).notNull().indexed().references("planDay", onDelete: .cascade)
+                table.column("position", .integer).notNull()
+                table.column("exerciseID", .text).notNull()
+                table.column("sets", .integer).notNull()
+                table.column("minReps", .integer).notNull()
+                table.column("maxReps", .integer).notNull()
+            }
+        }
+
+        migrator.registerMigration("2-equipment-workouts") { db in
+            try db.alter(table: "gym") { table in
+                // Written out on purpose: a migration must not change when the defaults in the code do.
+                table.add(column: "equipment", .text).notNull().defaults(
+                    to: """
+                        {"bar":20000,"ezBar":10000,"plates":[25000,20000,15000,10000,5000,2500,1250],\
+                        "lightestDumbbell":2000,"heaviestDumbbell":50000,"dumbbellStep":2000}
+                        """)
+            }
+            try db.create(table: "workout") { table in
+                table.primaryKey("id", .blob)
+                table.column("gymID", .blob).notNull().references("gym", onDelete: .restrict)
+                table.column("planDayID", .blob)
+                table.column("name", .text).notNull()
+                table.column("startedAt", .datetime).notNull()
+                table.column("finishedAt", .datetime).indexed()
+            }
+            try db.create(table: "workoutSlot") { table in
+                table.primaryKey("id", .blob)
+                table.column("workoutID", .blob).notNull().indexed().references("workout", onDelete: .cascade)
+                table.column("position", .integer).notNull()
+                table.column("exerciseID", .text).notNull()
+                table.column("machineID", .blob).references("machine", onDelete: .restrict)
+                table.column("sets", .integer).notNull()
+                table.column("minReps", .integer).notNull()
+                table.column("maxReps", .integer).notNull()
+            }
+            try db.create(table: "setEntry") { table in
+                table.primaryKey("id", .blob)
+                table.column("workoutSlotID", .blob).notNull().indexed().references("workoutSlot", onDelete: .cascade)
+                table.column("exerciseID", .text).notNull()
+                table.column("machineID", .blob).references("machine", onDelete: .restrict)
+                table.column("load", .integer).notNull()
+                table.column("reps", .integer).notNull()
+                table.column("completedAt", .datetime).notNull()
+            }
+            try db.create(index: "setEntry_history", on: "setEntry", columns: ["exerciseID", "machineID", "completedAt"])
+        }
+
+        migrator.registerMigration("3-import") { db in
+            try db.alter(table: "workout") { table in
+                table.add(column: "importID", .blob)
+            }
+        }
+
+        migrator.registerMigration("4-cardio") { db in
+            try db.create(table: "cardioEntry") { table in
+                table.primaryKey("id", .blob)
+                table.column("kind", .text).notNull()
+                table.column("minutes", .integer).notNull()
+                table.column("speed", .integer)
+                table.column("incline", .integer)
+                table.column("feeling", .text).notNull()
+                table.column("endedAt", .datetime).notNull().indexed()
+            }
+        }
+
+        migrator.registerMigration("5-body-weight") { db in
+            try db.create(table: "bodyWeight") { table in
+                table.primaryKey("id", .blob)
+                table.column("weight", .integer).notNull()
+                table.column("measuredAt", .datetime).notNull().indexed()
+            }
+        }
+
+        migrator.registerMigration("6-machine-photos") { db in
+            // A table of its own, so lists of machines never load pictures.
+            try db.create(table: "machinePhoto") { table in
+                table.primaryKey("machineID", .blob).references("machine", onDelete: .cascade)
+                table.column("jpeg", .blob).notNull()
+            }
+        }
+
+        return migrator
+    }
+}

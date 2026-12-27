@@ -1,0 +1,23 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSCameraUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photos of your machines help you recognise them. They stay on your iPhone."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotos deiner Geräte helfen dir, sie wiederzuerkennen. Sie bleiben auf deinem iPhone."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

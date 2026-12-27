@@ -1,0 +1,36 @@
+name: Packages
+
+on:
+  push:
+    paths: ["packages/**", "ios/**", "scripts/**", ".github/workflows/packages.yml"]
+  pull_request:
+    paths: ["packages/**", "ios/**", "scripts/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  design:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check colors, fonts and translations
+        run: python3 scripts/check_design.py
+
+  test:
+    runs-on: ubuntu-26.04
+    container: swift:6.4
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: apt-get update -q && apt-get install -yq libsqlite3-dev
+      - name: Test TrainingCore
+        working-directory: packages/TrainingCore
+        run: |
+          swift build --build-tests -Xswiftc -warnings-as-errors
+          swift test --skip-build
+          swift run import-check Tests/TrainingCoreTests/Fixtures/alpha-progression.csv
+      - name: Test TrainingStore
+        working-directory: packages/TrainingStore
+        run: swift test

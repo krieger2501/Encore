@@ -1,0 +1,9 @@
+# Opens a pull request when something newer is available.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+  - package-ecosystem: swift
+    directories: [/packages/TrainingCore, /packages/TrainingStore]
+    schedule: { interval: weekly }

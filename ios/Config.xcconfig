@@ -1,0 +1,8 @@
+// Settings for the whole project. Your own values go into Local.xcconfig, which git ignores:
+//
+//   DEVELOPMENT_TEAM = ABCDE12345
+//   BUNDLE_ID = com.example.encore
+
+BUNDLE_ID = com.krieger2501.encore
+
+#include? "Local.xcconfig"

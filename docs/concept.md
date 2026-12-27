@@ -1,0 +1,106 @@
+# Concept
+
+What Encore should become. The [mockups](mockups/README.md) show how it looks, the [design guide](design.md) says why,
+and [decisions](decisions.md) holds the technical choices. Example numbers are made up.
+
+## In short
+
+Encore is an iPhone training tracker: a fast logbook with modules that can be switched on one by one.
+Four decisions carry everything else:
+
+- **History belongs to the machine, not to the exercise.** A chest press in one gym and a chest press in another have
+  their own loads, steps and records. A shared trend still shows whether the exercise moves forward.
+- **Fixed rules instead of an AI coach.** Every suggestion can be recalculated by hand and explains itself in one line.
+- **Holding is progress.** While getting leaner, the same strength at a lower body weight is a success.
+- **Friends see training, never body weight.** That is built in and not a setting.
+
+## Modules
+
+A mode is only a preset. Every module can be changed on its own afterwards, and nothing is deleted by switching it off.
+
+| Module | Logbook | Standard | Everything |
+| --- | --- | --- | --- |
+| Sets, rest timer, gyms and machines, swapping | on | on | on |
+| Suggestion for the next weight | off | on | on |
+| Cardio | off | on | on |
+| Sets per muscle | off | off | on |
+| Crew | off | off | on |
+| Body weight and goal | off | off | on |
+
+Off means off: no cards, no notifications, no health queries, no influence on suggestions.
+
+## Exercises and machines
+
+- A set is always logged on one machine in one gym. The machine remembers its name, steps, add-on weight, the personal
+  setup ("Seat 4, narrow grip"), a photo and its own history.
+- Dumbbells, barbells and body weight are the same everywhere and have one history.
+- **Shared trend:** a new machine joins at the current level of the exercise. After that only its own change counts.
+- **Swap:** "Taken?" shows other machines for the same exercise first, then the closest exercises this gym has.
+  Then: only today, or also in the plan.
+- **Plates:** for barbells the app draws one side of the bar. Yellow is what goes on next. From warm-up to work, plates
+  are only added where possible.
+- **Figures:** the app draws every exercise from a start and an end pose. The working muscle is blue. No image files, no
+  licences of others.
+
+## Progression
+
+First more repetitions, then more weight. A heavier load is only suggested if the lower end of the range is still likely.
+Examples for 2 sets of 5 to 8:
+
+| Last time | Next step | Suggestion | Why |
+| --- | --- | --- | --- |
+| 32 kg × 8, 8 | 34 kg | 34 kg × 5–8 | 5 to 6 repetitions expected, that fits |
+| 32 kg × 8, 6 | 34 kg | 32 kg, second set × 7 | The range is not full yet |
+| 40 kg × 8, 8 | 45 kg | 40 kg until 10, 10 works | The jump is too large |
+| 40 kg × 10, 10 | 45 kg | 45 kg × 5–8 | Now the jump fits |
+| Twice below 5 | – | One step back | Too heavy right now |
+| New machine | – | No suggestion | Nothing to compare with yet |
+
+Expected repetitions come from the Epley formula: load × (1 + reps ÷ 30). The step back is a rule of our own.
+
+- **Plateau:** after three sessions without progress the app offers four ways: heavier and shorter, another exercise, one
+  light session, or leave it. While getting leaner only a real drop counts.
+- **After a break** of ten days or more the first session starts one step lighter.
+- **Sets per muscle:** direct work counts as one set, helping muscles as half a set.
+- **Less time:** 30, 45 or 60 minutes. Exercises for several muscles and muscles without any set yet come first.
+
+## Cardio and body
+
+- Cardio follows the last set or fills a rest day: duration, speed, incline and how it felt. Easy means a small step up,
+  too hard a small step down. The goal is 150 minutes of moderate activity per week.
+- A goal (leaner, hold, build) changes what counts as good:
+
+| Goal | Weight trend per week | Success |
+| --- | --- | --- |
+| Leaner | −0.25 to −1 % | Strength held |
+| Hold | ±0.25 % | Small steps |
+| Build | +0.15 to +0.5 % | More weight or repetitions |
+
+- The seven-day average is large, single days are small dots. There is no target weight and no reminder to weigh in.
+- No calorie counting. Optional later: waist, a daily protein tick.
+
+## Crew
+
+A small group with an invitation code, not a public network.
+
+- **Shared gyms:** if one person sets up a machine, everyone has it. Loads and personal setups stay private.
+- **Weekly duel:** points for beating your own last time, so beginners can win. Extra sessions give no extra points.
+- **Shared goal, own badges, cheering.** No streaks: a rest day counts as done.
+- Body weight, goal, protein and notes never leave the iPhone.
+
+## Apple Watch and Apple Health
+
+- Everything works without a Watch. With one, the iPhone can stay in the pocket: set, rest, cardio.
+- Written: strength and cardio workouts. Read, each asked for separately and only when its module is on: steps, pulse
+  during cardio, body weight.
+- A lower pulse at the same speed is called a good sign, not proof. Calories from the Watch are not shown.
+
+## Stages
+
+1. **Daily use:** logbook, gyms and machines, plans, import, swap, suggestions, plates, cardio, Apple Health, weekly
+   balance, body weight, history.
+2. **Watch and crew test:** Watch app, shared gyms, duel, badges.
+3. **App Store 1.0:** onboarding, modes, polish, a note that suggestions are not medical advice, deleting an account
+   inside the app as soon as there are accounts.
+
+Later maybe: checking a plan for gaps, more exercises, Android.

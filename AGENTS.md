@@ -1,0 +1,18 @@
+# Notes for coding agents
+
+- The app is called Encore. Use that name in app texts, targets and identifiers.
+- Code, comments, commits and docs are in English. App texts are localised, German first.
+- Prefer small, readable types over clever ones. No new dependency without a clear reason.
+- Training rules belong in `packages/TrainingCore` and need a test. The app only displays their result.
+- `TrainingCore` must not import Foundation, SwiftUI or a database. The command line tool and tests may use Foundation.
+- Loads are `Weight` (whole grams), never `Double`.
+- Exercise IDs in `ExerciseCatalog` are stored in user data. Never rename or reuse one.
+- Never commit a real export or any personal training or body data. Fixtures are made up.
+- Saved data belongs in `packages/TrainingStore`. Never change a released migration, add a new one with a test.
+- Every visible text needs a German translation in `Localizable.xcstrings`, exercise names in `Exercises.xcstrings`.
+- Strings outside of `Text` go through `localized(_:)`, never `String(localized:)`. The app language can differ from the iPhone.
+- `docs/concept.md` and `docs/mockups` say what to build. Change them first if the plan changes, and keep the state table in `docs/mockups/README.md` current.
+- This repository is public. No names, places, numbers or files from real people, also not in tests, comments or commit messages.
+- Drawing code and shapes run outside of the main actor. Mark such types `nonisolated`.
+- **Read `docs/design.md` before touching anything visible.** It is binding. Colors, fonts, radii and heights only come from `ios/Encore/Style` and `ios/Shared`.
+- Before finishing: `swift test` in both packages, `python3 scripts/check_design.py`, and the UI test of the app if a screen changed.

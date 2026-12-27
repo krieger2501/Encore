@@ -1,0 +1,228 @@
+import Foundation
+import Observation
+import TrainingCore
+import TrainingStore
+
+/// Keeps the screens in step with the database and holds the settings.
+@Observable
+final class AppModel {
+    private(set) var setup = TrainingSetup()
+    private(set) var isLoaded = false
+    /// Goes up with every saved change. Screens that read the history reload with it.
+    private(set) var revision = 0
+    /// Set when saving failed. The root view shows it.
+    var failure: String?
+    var isTraining = false
+    /// Opens the import from anywhere, for example at the end of the setup guide.
+    var isImporting = false
+
+    /// Where the user trains right now.
+    var currentGymID: UUID? {
+        didSet { UserDefaults.standard.set(currentGymID?.uuidString, forKey: Keys.gym) }
+    }
+    /// A day picked by hand. Without one, the rhythm decides.
+    var pickedDayID: UUID?
+    var language: AppLanguage {
+        didSet {
+            AppLanguage.current = language
+            UserDefaults.standard.set(language.rawValue, forKey: AppLanguage.storageKey)
+            // Texts that come from iOS itself follow after the next launch.
+            UserDefaults.standard.set([language.rawValue], forKey: "AppleLanguages")
+        }
+    }
+    var restSeconds: Int {
+        didSet { UserDefaults.standard.set(restSeconds, forKey: Keys.rest) }
+    }
+
+    var phase: Phase {
+        didSet { UserDefaults.standard.set(phase.rawValue, forKey: Keys.phase) }
+    }
+    var showsCardio: Bool {
+        didSet { UserDefaults.standard.set(showsCardio, forKey: Keys.cardio) }
+    }
+    var showsBody: Bool {
+        didSet { UserDefaults.standard.set(showsBody, forKey: Keys.body) }
+    }
+    var showsSuggestions: Bool {
+        didSet { UserDefaults.standard.set(showsSuggestions, forKey: Keys.suggestions) }
+    }
+    var showsMuscles: Bool {
+        didSet { UserDefaults.standard.set(showsMuscles, forKey: Keys.muscles) }
+    }
+    /// Plan slots that get only one set in the next workout.
+    var lightSlotIDs: Set<UUID> {
+        didSet { UserDefaults.standard.set(lightSlotIDs.map(\.uuidString), forKey: Keys.light) }
+    }
+    /// The latest value from the scale, or an average person.
+    private(set) var bodyWeight = SessionPlanner.assumedBodyWeight
+
+    @ObservationIgnored private let store: TrainingStore
+
+    private enum Keys {
+        static let gym = "currentGymID"
+        static let rest = "restSeconds"
+        static let phase = "phase"
+        static let cardio = "showsCardio"
+        static let body = "showsBody"
+        static let suggestions = "showsSuggestions"
+        static let muscles = "showsMuscles"
+        static let light = "lightSlotIDs"
+        static let stalls = "snoozedStalls"
+    }
+
+    init(store: TrainingStore) {
+        self.store = store
+        bodyWeight = (try? store.latestBodyWeight()?.weight) ?? SessionPlanner.assumedBodyWeight
+        currentGymID = UserDefaults.standard.string(forKey: Keys.gym).flatMap(UUID.init)
+        language = .initial
+        restSeconds = UserDefaults.standard.object(forKey: Keys.rest) as? Int ?? 150
+        phase = UserDefaults.standard.string(forKey: Keys.phase).flatMap(Phase.init) ?? .hold
+        showsCardio = UserDefaults.standard.object(forKey: Keys.cardio) as? Bool ?? true
+        showsBody = UserDefaults.standard.object(forKey: Keys.body) as? Bool ?? true
+        showsSuggestions = UserDefaults.standard.object(forKey: Keys.suggestions) as? Bool ?? true
+        showsMuscles = UserDefaults.standard.object(forKey: Keys.muscles) as? Bool ?? true
+        lightSlotIDs = Set((UserDefaults.standard.stringArray(forKey: Keys.light) ?? []).compactMap(UUID.init))
+        AppLanguage.current = language
+    }
+
+    var needsSetup: Bool {
+        isLoaded && setup.days.isEmpty && setup.gyms.isEmpty
+    }
+
+    var currentGym: Gym? {
+        setup.gyms.first { $0.id == currentGymID } ?? setup.gyms.first
+    }
+
+    var currentDay: TrainingSetup.Day? {
+        if let picked = setup.days.first(where: { $0.id == pickedDayID }) { return picked }
+        let last = setup.lastWorkout
+        let index = Rhythm.nextDay(
+            isRest: setup.days.map(\.day.isRest),
+            lastTrained: setup.days.firstIndex { $0.id == last?.planDayID },
+            daysSince: last.map { Self.days(since: $0.startedAt) } ?? 0)
+        return index.map { setup.days[$0] }
+    }
+
+    func observe() async {
+        do {
+            for try await setup in store.setupUpdates() {
+                self.setup = setup
+                isLoaded = true
+            }
+        } catch {
+            failure = error.localizedDescription
+        }
+    }
+
+    /// Runs a change and reports whether it was saved.
+    @discardableResult
+    func save(_ change: (TrainingStore) throws -> Void) -> Bool {
+        do {
+            try change(store)
+            // The observation follows a moment later. Screens that open now already need the new state.
+            setup = try store.setup()
+            bodyWeight = try store.latestBodyWeight()?.weight ?? SessionPlanner.assumedBodyWeight
+            revision += 1
+            return true
+        } catch {
+            failure = error.localizedDescription
+            return false
+        }
+    }
+
+    /// Replaces everything with a backup.
+    func restore(from url: URL) {
+        do {
+            try store.restoreBackup(from: url)
+            save { _ in }
+        } catch TrainingStoreError.notABackup {
+            failure = localized("This file is not a backup from Encore, or it comes from a newer version.")
+        } catch {
+            failure = error.localizedDescription
+        }
+    }
+
+    /// Reads something that is not part of `setup`, or `nil` if that fails.
+    func read<Value>(_ query: (TrainingStore) throws -> Value) -> Value? {
+        try? query(store)
+    }
+
+    // MARK: - Training
+
+    /// What to do next with this exercise, based on the sessions on the same machine.
+    func nextSession(
+        of exercise: ExerciseDefinition, on machine: Machine?, in gym: Gym, sets: Int, reps: ClosedRange<Int>
+    ) -> SessionPlanner.Session {
+        let loading = Loading(exercise: exercise, machine: machine, equipment: gym.equipment)
+        let advisor = ProgressionAdvisor(
+            range: reps, plannedSets: sets, ladder: loading.ladder,
+            baseLoad: exercise.movesBodyWeight ? bodyWeight : .zero)
+        let past = history(of: exercise.id, on: machine).map {
+            SessionPlanner.PastSession(daysAgo: Self.days(since: $0.date), sets: $0.sets)
+        }
+        let planner = SessionPlanner(advisor: advisor)
+        return showsSuggestions
+            ? planner.session(after: past, firstLoad: loading.firstLoad)
+            : planner.repetition(of: past, firstLoad: loading.firstLoad)
+    }
+
+    func start(_ day: TrainingSetup.Day, in gym: Gym) {
+        let sets = Dictionary(uniqueKeysWithValues: day.slots.map { ($0.id, lightSlotIDs.contains($0.id) ? 1 : $0.sets) })
+        guard save({ try $0.startWorkout(on: day.day, in: gym, sets: sets) }) else { return }
+        lightSlotIDs.subtract(day.slots.map(\.id))
+        isTraining = true
+    }
+
+    /// Three sessions without progress, not counting those before the user said to leave it.
+    func isStalled(_ exerciseID: String, on machine: Machine?) -> Bool {
+        guard showsSuggestions else { return false }
+        let snoozed = UserDefaults.standard.dictionary(forKey: Keys.stalls)?[stallKey(exerciseID, machine)] as? Date
+        let sessions = history(of: exerciseID, on: machine).filter { $0.date > snoozed ?? .distantPast }
+        return StallDetector.isStalled(sessions.map(\.sets), phase: phase)
+    }
+
+    func snoozeStall(of exerciseID: String, on machine: Machine?) {
+        var stalls = UserDefaults.standard.dictionary(forKey: Keys.stalls) ?? [:]
+        stalls[stallKey(exerciseID, machine)] = Date.now
+        UserDefaults.standard.set(stalls, forKey: Keys.stalls)
+        revision += 1
+    }
+
+    private func stallKey(_ exerciseID: String, _ machine: Machine?) -> String {
+        "\(exerciseID) \(machine?.id.uuidString ?? "")"
+    }
+
+    func history(of exerciseID: String, on machine: Machine?) -> [PastSession] {
+        (try? store.history(of: exerciseID, machineID: machine?.id)) ?? []
+    }
+
+    /// Best strength per session, compared across machines. The first session is 1.
+    func strengthIndex(of exerciseID: String, in sessions: [ExerciseSession]) -> [Double] {
+        let body = ExerciseCatalog.definition(id: exerciseID)?.movesBodyWeight == true ? bodyWeight : .zero
+        return ExerciseTrend.index(
+            for: sessions.map { session in
+                ExerciseTrend.Entry(
+                    machineID: session.machineID?.uuidString ?? "",
+                    estimatedStrength: session.sets.map {
+                        Strength.estimatedOneRepMax(load: $0.load + body, reps: $0.reps)
+                    }.max() ?? 0)
+            })
+    }
+
+    /// How many exercises of the last three weeks are as strong as before.
+    func strengthHeld() -> (held: Int, total: Int) {
+        let results = (read { try $0.trainedExerciseIDs() } ?? []).compactMap { id -> Bool? in
+            let sessions = read { try $0.sessions(of: id) } ?? []
+            return ExerciseTrend.isHeld(
+                index: strengthIndex(of: id, in: sessions), daysAgo: sessions.map { Self.days(since: $0.date) })
+        }
+        return (results.count(where: \.self), results.count)
+    }
+
+    static func days(since date: Date) -> Int {
+        let calendar = Calendar.current
+        let days = calendar.dateComponents(
+            [.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: .now)).day
+        return max(0, days ?? 0)
+    }
+}

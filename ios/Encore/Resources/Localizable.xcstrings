@@ -1,0 +1,4845 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%@ is on a plateau": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ steht gerade"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%@ on %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ am %2$@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%@ to %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ bis %2$@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%@ to %@ in steps of %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ bis %2$@ in Schritten von %3$@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%@, %lld sets": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$lld Sätze"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%@, %lld times": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$lld-mal"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%lld %%": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld %%"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%lld %% below %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld %% unter %2$@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%lld %% stronger since %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld %% stärker seit %2$@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%lld exercises": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld exercise"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld exercises"
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Übung"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Übungen"
+                }
+              }
+            }
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%lld exercises use it": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld exercise uses it"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld exercises use it"
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Übung nutzt sie"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Übungen nutzen sie"
+                }
+              }
+            }
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%lld exercises, %lld min": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld Übungen, %2$lld min"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%lld in your plan": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "In your plan"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld in your plan"
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "In deinem Plan"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld in deinem Plan"
+                }
+              }
+            }
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%lld machines": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Geräte"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%lld min": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%lld of %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld von %2$lld"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%lld of %lld workouts": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld von %2$lld Einheiten"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%lld sets": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Sätze"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%lld t": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld t"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%lld training days": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Trainingstage"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%lld wins today": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld win today"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld wins today"
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Sieg heute"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Siege heute"
+                }
+              }
+            }
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%lld workouts were already there.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Einheiten waren schon da."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "1 year": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Jahr"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "3 months": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 Monate"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "A bit fast": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etwas zu schnell"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "A suggestion with the reason": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorschlag mit Begründung"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Ab machine": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bauchmaschine"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Abductor machine": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abduktoren-Maschine"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Abductors": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abduktoren"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "About this exercise": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Über diese Übung"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Abs": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bauch"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Account, then data export": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konto, dann Datenexport"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Add %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch drauf: %@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Add exercise": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übung hinzufügen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Add machine": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerät hinzufügen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Add photo": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto hinzufügen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Add rest day": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruhetag hinzufügen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Add training day": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trainingstag hinzufügen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Add weight": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gewicht eintragen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Add your first training day in the Plan tab.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lege im Tab Plan deinen ersten Trainingstag an."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Add-on": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zusatz"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Add-on weight": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zusatzgewicht"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "After %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach %@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "After about ten days with a few values you see where it goes.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach etwa zehn Tagen mit ein paar Werten siehst du, wohin es geht."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "After the last day, the rhythm starts over.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach dem letzten Tag beginnt der Rhythmus von vorn."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "After the workout and on rest days": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach dem Training und am Pausentag"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "After the workout or on a rest day": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach dem Training oder am Pausentag"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "All": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "All %lld machines together": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle %lld Geräte zusammen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "All exercises": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Übungen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "All sets of today are deleted.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Sätze von heute werden gelöscht."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Almost everything fits": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fast alles passt schon"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Also in the plan": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auch im Plan"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Another exercise": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andere Übung"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Arms and cable": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arme und Kabelzug"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "As strong as in %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So stark wie im %@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Assisted dips and pull-ups": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dips und Klimmzüge mit Unterstützung"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Average and goal, only on this iPhone": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schnitt und Ziel, nur auf diesem iPhone"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Average of the last 7 days": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schnitt der letzten 7 Tage"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Back": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurück"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Back muscles": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rücken"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Back to Today": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurück zu Heute"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Backup": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Barbell": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Langhantel"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Biceps": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bizeps"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Bike": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fahrrad"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Blue shows which muscle works.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blau zeigt, welcher Muskel arbeitet."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Body": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Körper"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Body weight": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Körpergewicht"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Bring your history along": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bring deinen Verlauf mit"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Bring your history along, then the weights fit right away.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bring deinen Verlauf mit, dann passen die Gewichte sofort."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Build": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufbauen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Cable": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kabelzug"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Cable row": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rudern am Kabelzug"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Cable tower": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kabelzug"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Calves": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waden"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Cancel": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbrechen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Cardio": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cardio"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Cardio done": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cardio fertig"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Cardio is done, strength is open": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cardio sitzt, Kraft fehlt noch"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Change kind": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andere Art"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Change photo": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto ändern"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Chest": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brust"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Chest press": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brustpresse"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Choose file": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datei wählen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Choose from the catalog": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus dem Katalog wählen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Choose photo": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto auswählen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Continue": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Continue workout": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weitertrainieren"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Cross trainer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crosstrainer"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Day": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Day %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag %lld"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Delete": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Löschen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Delete this entry?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diesen Eintrag löschen?"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Delete this workout?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Einheit löschen?"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Delete workout": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einheit löschen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Discard this workout?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Training verwerfen?"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Discard workout": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Training verwerfen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Does this look right?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passt das so?"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Done": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fertig"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Done today: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute geschafft: %@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Dumbbells": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurzhanteln"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Dumbbells and plates": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurzhanteln und Scheiben"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Dumbbells go up in steps of": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurzhanteln in Schritten von"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Dumbbells in steps of 2 kg": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurzhanteln in 2-kg-Schritten"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Dumbbells in steps of 2.5 kg": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurzhanteln in 2,5-kg-Schritten"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Dumbbells up to %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurzhanteln bis %@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Dumbbells, kg": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurzhanteln, kg"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Duration": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dauer"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "EZ bar": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SZ-Stange"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Each side, the bar weighs %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro Seite, die Stange wiegt %@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Easy": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leicht"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Edit": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bearbeiten"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Encore looks again after three sessions": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In drei Einheiten schaut Encore nochmal"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Encore remembers every machine in every gym and tells you what comes next.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encore merkt sich jedes Gerät in jedem Gym und sagt dir, was als Nächstes dran ist."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Equipment": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerät"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Estimated from your best set": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geschätzt aus deinem besten Satz"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Every exercise fits": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles passt"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Every gym has its own machines, and every machine its own history.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jedes Gym hat eigene Geräte, jedes Gerät einen eigenen Verlauf."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Everything": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Exercise": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übung"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Exercises": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übungen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Exercises of the last three weeks": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übungen der letzten drei Wochen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Extra %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zusatz +%@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Finish workout": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Training beenden"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "First time, feel your way": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erstes Mal, taste dich heran"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Fits into %lld minutes, the most important first": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passt in %lld Minuten, das Wichtigste zuerst"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "For this goal it may go up more slowly.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für dieses Ziel darf es langsamer steigen."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "For this goal you can eat a little more.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für dieses Ziel darfst du etwas mehr essen."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "From the import": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus dem Import"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Front delts": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vordere Schulter"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Full Body": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ganzkörper"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Full Body A": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ganzkörper A"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Full Body B": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ganzkörper B"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Glute machine": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glute-Maschine"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Glutes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gesäß"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Good work": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gut gemacht"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Gym: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gym: %@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Gyms": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gyms"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Gyms and machines": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gyms und Geräte"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Hack squat": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hackenschmidt"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Hamstrings": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oberschenkel hinten"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Heavier": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schwerer"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Heavier and shorter": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schwerer und kürzer"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Heavier than suggested": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schwerer als vorgeschlagen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Heaviest": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schwerste"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Held": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gehalten"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Help, less is stronger": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hilfe, weniger ist stärker"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Helps": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hilft mit"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "History": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verlauf"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Hold": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halten"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Holding steady": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bleibt gerade gleich"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "How did it feel?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie hat es sich angefühlt?"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "How do you want to train?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie willst du trainieren?"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "How is your weight going?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie läuft dein Gewicht?"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "How much Encore do you want?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie viel Encore willst du?"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "How much each muscle got this week": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wochenumfang im Blick"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "How much time do you have?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie viel Zeit hast du?"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Import": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importieren"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Import history": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verlauf importieren"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "In %lld workouts with %lld sets. From now on it goes on here.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In %1$lld Einheiten mit %2$lld Sätzen. Ab jetzt geht es hier weiter."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "In every gym": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In jedem Gym"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "In the last seven days": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In den letzten sieben Tagen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Incline": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steigung"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Incline chest press": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schräge Brustpresse"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "It disappears from your lists together with its machines.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es verschwindet mit seinen Geräten aus deinen Listen."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Its sets no longer count for your next weights.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihre Sätze zählen dann nicht mehr für deine nächsten Gewichte."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Just right": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passt"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Keep my plan": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mein Plan bleibt"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Keep the name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name behalten"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Kind": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Art"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Language": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprache"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Large gym": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Großes Gym"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Last time": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letztes Mal"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Last time: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letztes Mal: %@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Lat pulldown": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latzug"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Lat pulldown machine": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latzug-Maschine"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Lateral raise machine": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seithebe-Maschine"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Latest values": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letzte Werte"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Latest workouts": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letzte Einheiten"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Lats": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lat"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Leaner": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leaner"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Leave it": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So lassen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Leave out": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weglassen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Left out today: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute nicht dabei: %@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Leg extension": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beinstrecker"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Leg press": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beinpresse"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Leg press, independent legs": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beinpresse, Beine einzeln"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Legs": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beine"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Less": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weniger"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Less extra weight": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weniger Zusatzgewicht"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Less time?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weniger Zeit?"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Let's go": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los geht's"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Lighter": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leichter"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Lighter after the break": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leichter nach der Pause"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Lighter and longer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leichter und länger"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Lighter than suggested": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leichter als vorgeschlagen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Lightest": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leichtestes"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Like last time": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie letztes Mal"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Limbs A": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limbs A"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Limbs B": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limbs B"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Lines I could not read": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlesbare Zeilen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Logbook": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logbuch"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Lower back": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unterer Rücken"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Lying leg curl": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beinbeuger liegend"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Machine": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerät"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Machine not assigned": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerät nicht zugeordnet"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Machines": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geräte"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Matched automatically": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatisch zugeordnet"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "More": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehr"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "More extra weight": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehr Zusatzgewicht"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "More reps with %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehr Wiederholungen mit %@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Moved so far, about": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bisher bewegt, rund"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Muscles that only help count half.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muskeln, die nur mithelfen, zählen halb."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "My gym": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mein Gym"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "My own plan": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigener Plan"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "My setup": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meine Einstellung"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Name of the gym": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name des Gyms"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "New": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neu"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "New gym": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neues Gym"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "New machine": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neues Gerät"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "New step": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Stufe"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "New step: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Stufe: %@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Next time %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nächstes Mal %@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Next time one more rep": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nächstes Mal eine mehr"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Next time one step lighter": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nächstes Mal eine Stufe leichter"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Next time with every set": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nächstes Mal mit jedem Satz"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Next time: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nächstes Mal: %@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Next weight": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nächstes Gewicht"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Next: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter: %@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "No": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nein"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "No clear hint": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein klarer Hinweis"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "No gym yet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch kein Gym"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "No machine here yet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier noch kein Gerät"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "No plan yet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch kein Plan"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "None": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Nothing has been saved so far.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bis hier ist noch nichts gespeichert."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Nothing was deleted. Restart Encore and try again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es wurde nichts gelöscht. Starte Encore neu und versuch es noch einmal."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Nothing yet this week": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Woche noch nichts"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Now %@ instead of %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ab jetzt %1$@ statt %2$@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Now with every set": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jetzt mit jedem Satz"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "OK": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Off to a good start": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guter Anfang"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "On a plateau, tap for ideas": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steht gerade, tippe für Ideen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "One day on, one off": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Tag an, einer aus"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "One file with all your workouts, gyms and settings of your machines.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Datei mit allen Einheiten, Gyms und Einstellungen deiner Geräte."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "One light session": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine leichte Einheit"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "One more rep": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Wiederholung mehr"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "One more.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einer geht noch."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "One rep less": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Wiederholung weniger"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "One rep more": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Wiederholung mehr"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "One step back": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Stufe zurück"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "One value every few days is enough. Encore looks at the average, not at single days.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Wert alle paar Tage reicht. Encore schaut auf den Schnitt, nicht auf einzelne Tage."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Only on this iPhone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur auf diesem iPhone."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Only the bar": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur die Stange"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Only the gym is new": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur das Gym ist neu"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Only today": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur heute"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Open Alpha Progression and tap Profile": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Alpha Progression auf Profil tippen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Open the settings at the top right": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oben rechts die Einstellungen öffnen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Open the setup guide": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einrichtung öffnen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Or bring it along from another app. Then Encore knows your weights from day one.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oder bring ihn aus einer anderen App mit. Dann kennt Encore deine Gewichte vom ersten Tag an."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Pec deck": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Butterfly"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Plan": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Plates": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scheiben"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Preacher curl machine": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preacher-Curl-Maschine"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Pull": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pull"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Push": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Push"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Push/Pull/Legs": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Push/Pull/Beine"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Put on %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drauf: %@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Quads": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oberschenkel vorn"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Range for this goal": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bereich für dieses Ziel"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Rare exercises stay in your history under their old name.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seltene Übungen bleiben unter ihrem alten Namen im Verlauf."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Reach the upper number in every set, and more weight is next.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schaffst du in jedem Satz die obere Zahl, ist mehr Gewicht dran."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Ready when you are": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bereit, wenn du es bist"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Rear delts": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hintere Schulter"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Recognised by the weights": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An den Gewichten erkannt"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Remove %lld workouts": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Einheiten entfernen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Remove gym": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gym entfernen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Remove machine": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerät entfernen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Remove photo": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto entfernen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Remove the last import": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letzten Import entfernen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Remove the last import?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letzten Import entfernen?"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Remove this gym?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Gym entfernen?"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Remove this machine?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Gerät entfernen?"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Rename gym": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gym umbenennen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Replace everything?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles ersetzen?"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Replace with the backup": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durch das Backup ersetzen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Reps": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiederholungen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Reps from": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiederholungen von"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Reps to": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiederholungen bis"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Rest": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Rest between sets": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause zwischen den Sätzen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Rest day": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruhetag"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Rest is over": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause vorbei"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Restore a backup": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup einspielen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Right on track": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genau im Plan"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Row with chest pad": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rudern mit Brustauflage"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Rowing machine": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rudergerät"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Run outside": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laufen draußen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Same exercise, other machine": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gleiche Übung, anderes Gerät"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Same muscles, new movement": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gleiche Muskeln, neue Bewegung"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Same weight, only one set next time": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gleiches Gewicht, nächstes Mal nur ein Satz"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Same weights for the whole station": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gleiche Gewichte für die ganze Station"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Save": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sichern"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Save a backup": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup sichern"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Save gym": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gym sichern"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Save machine": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerät sichern"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Save the file with your workouts, then choose it here": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Datei mit deinen Workouts sichern und hier wählen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Saved": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gespeichert"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Search": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suchen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Seat 4, narrow grip": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sitz 4, Griff eng"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Seated calf raise": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wadenheben sitzend"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Seated leg curl": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beinbeuger sitzend"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Set": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satz"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Set %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satz %lld"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Set %lld done": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satz %lld fertig"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Set up another gym": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiteres Gym einrichten"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Set up your gym": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gym einrichten"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Sets": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sätze"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Sets per muscle": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sätze pro Muskel"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Settings": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Several or unsure": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehrere oder unklar"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Shoulder press": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schulterpresse"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Shoulders": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schultern"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Side delts": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seitliche Schulter"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Skip": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Überspringen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Skip for now": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erst mal überspringen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Slow enough to gain mostly muscle.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Langsam genug, um vor allem Muskeln aufzubauen."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Slow enough to keep your strength.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Langsam genug, um deine Kraft zu halten."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Slower is easier on your strength. You can eat a little more.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Langsamer schont deine Kraft. Du darfst etwas mehr essen."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Small gym": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kleines Gym"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Speed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempo"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Stairs": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treppe"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Standard": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standard"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Standing calf raise": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wadenheben stehend"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Start set %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satz %lld starten"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Start workout": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Training starten"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Step": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schritt"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Step %lld of %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schritt %1$lld von %2$lld"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Strength": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kraft"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Strength held": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kraft gehalten"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Strength is done, cardio is open": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kraft sitzt, Cardio fehlt noch"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Strong start": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starker Anfang"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Swap": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tauschen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Swap exercise": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übung tauschen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Take photo": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto aufnehmen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Taken?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Besetzt?"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Tap a plate if there is none.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe auf eine Scheibe, wenn es sie nicht gibt."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Tap what is missing.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe an, was fehlt."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "That is fine for a while. For this goal it may go down slowly.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist eine Weile völlig in Ordnung. Für dieses Ziel darf es langsam sinken."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "That was not saved": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das wurde nicht gespeichert"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "The file does not name any gym. Your weights often give it away.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Datei nennt kein Gym. Deine Gewichte verraten es oft trotzdem."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "The file is only read on your iPhone. Other apps follow later.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Datei wird nur auf deinem iPhone gelesen. Andere Apps folgen später."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "The first time is for finding out": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das erste Mal ist zum Herantasten"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "The rest you settle at the machine": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den Rest klärst du am Gerät"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "There is no machine for this in %@ yet. Add it once, then Encore remembers it. Or tap “Taken?” and do something else.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In %@ gibt es dafür noch kein Gerät. Leg es einmal an, dann merkt Encore es sich. Oder tippe auf „Besetzt?“ und mach etwas anderes."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "These numbers do not fit together yet.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Zahlen passen noch nicht zusammen."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "They are left out": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie bleiben weg"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "This file does not come from Alpha Progression, or it is a different export. Choose the one with your workouts.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Datei kommt nicht aus Alpha Progression oder ist ein anderer Export. Wähle die mit deinen Workouts."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "This file is not a backup from Encore, or it comes from a newer version.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Datei ist kein Backup aus Encore oder stammt aus einer neueren Version."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Three days on, one off": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drei Tage an, einer aus"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Three sessions without a step forward. That is normal and usually easy to solve.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drei Einheiten ohne Verbesserung. Das ist normal und lässt sich meist leicht lösen."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "To the first workout": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum ersten Training"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Today": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Tomorrow or whenever it suits you": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Morgen oder wann es dir passt"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Too early for a trend": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch zu früh für einen Trend"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Too hard": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu hart"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Torso A": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Torso A"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Torso B": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Torso B"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Torso/Limbs": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Torso/Limbs"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Tracked somewhere else before?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schon woanders getrackt?"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Train like this": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So trainieren"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Treadmill": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laufband"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Trending down": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trend zeigt abwärts"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Trending up": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trend zeigt aufwärts"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Triceps": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trizeps"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Triceps press machine": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trizeps-Maschine"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Try it": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausprobieren"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Two days on, one off": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zwei Tage an, einer aus"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Undo import": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import zurücknehmen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Undo last set": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satz zurücknehmen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Up next": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als Nächstes"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Upper back": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oberer Rücken"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Walk outside": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gehen draußen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Warm-up": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufwärmen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Warmed up, go on": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufgewärmt, weiter"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Was it this machine?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "War das dieses Gerät?"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Week": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Woche"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Weight": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gewicht"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Weight in kilograms": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gewicht in Kilogramm"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Weights": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gewichte"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Weights in pounds": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gewichte in Pfund"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "What are these?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was ist das?"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "What instead?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was stattdessen?"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "What is in Encore now is lost. Save a backup of it first if you still need it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was jetzt in Encore ist, geht verloren. Sichere es vorher, falls du es noch brauchst."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "What is it called?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie heißt es?"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "What is it for?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wofür ist das Gerät?"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "What is there?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was gibt es dort?"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Where do you train?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wo trainierst du?"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Which exercise is it?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welche Übung ist es?"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Which gym was it?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welches Gym war das?"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Which weights are there?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welche Gewichte liegen da?"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "With %lld sets": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit %lld Sätzen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "With a gym": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Gym"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Work": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arbeit"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Workouts": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einheiten"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Workouts you did in Encore stay.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einheiten aus Encore bleiben."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Works": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trainiert"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Yes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ja"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "You add days and exercises yourself": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tage und Übungen legst du selbst an"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "You can undo the whole import in the settings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den ganzen Import kannst du in den Einstellungen zurücknehmen."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "You settle these later at the machine": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das klärst du später am Gerät"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Your data could not be opened": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Daten ließen sich nicht öffnen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Your history is here": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Verlauf ist da"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Your history starts with the first set": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Verlauf beginnt mit dem ersten Satz"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Your muscles grow then.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da wachsen deine Muskeln."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Your muscles grow today.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute wachsen deine Muskeln."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Your old sets become suggestions and trends.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine alten Sätze werden zu Vorschlägen und Trends."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Your week is full": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Woche ist voll"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Your weight stays where it is.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Gewicht bleibt, wo es ist."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "minute": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minute"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "minutes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minuten"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "moved": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bewegt"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "of %lld min": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "von %lld min"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "of %lld workouts": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "von %lld Einheiten"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "open": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "offen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "per week": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pro Woche"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "reps": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wdh."
+          }
+        }
+      },
+      "extractionState": "manual"
+    }
+  },
+  "version": "1.0"
+}

@@ -1,0 +1,77 @@
+import SwiftUI
+import TrainingCore
+
+/// Finds an exercise by picture, part of the body or name. When swapping, the closest matches come first.
+struct ExercisePicker: View {
+    @Environment(\.dismiss) private var dismiss
+    let title: LocalizedStringKey
+    var replacing: ExerciseDefinition?
+    /// Only offers exercises that need a machine.
+    var onlyMachines = false
+    let onPick: (ExerciseDefinition) -> Void
+
+    @State private var search = ""
+    @State private var region: BodyRegion
+
+    init(
+        title: LocalizedStringKey, replacing: ExerciseDefinition? = nil, onlyMachines: Bool = false,
+        onPick: @escaping (ExerciseDefinition) -> Void
+    ) {
+        self.title = title
+        self.replacing = replacing
+        self.onlyMachines = onlyMachines
+        self.onPick = onPick
+        _region = State(initialValue: replacing?.region ?? .chest)
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    if search.isEmpty { RegionChips(selection: $region) }
+                    LazyVGrid(columns: [GridItem(spacing: 8), GridItem()], spacing: 8) {
+                        ForEach(results) { exercise in
+                            Button {
+                                onPick(exercise)
+                                dismiss()
+                            } label: {
+                                FigureTile(
+                                    exerciseID: exercise.id, title: exercise.localizedName,
+                                    detail: exercise.equipment.name)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    Hint(text: Text("Blue shows which muscle works."))
+                }
+                .padding(.horizontal, Metrics.screenMargin)
+                .padding(.vertical, 8)
+            }
+            .background(Palette.ground)
+            .overlay {
+                if results.isEmpty { ContentUnavailableView.search(text: search) }
+            }
+            .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("Search"))
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+            }
+        }
+    }
+
+    private var results: [ExerciseDefinition] {
+        let offered = ExerciseCatalog.all.filter { !onlyMachines || $0.needsMachine }
+        guard search.isEmpty else {
+            return byName(offered.filter { $0.localizedName.localizedStandardContains(search) })
+        }
+        let here = offered.filter { $0.region == region }
+        guard let replacing, replacing.region == region else { return byName(here) }
+        let close = ExerciseCatalog.alternatives(to: replacing).filter { $0.region == region }
+        return close + byName(here.filter { $0.id != replacing.id && !close.contains($0) })
+    }
+
+    private func byName(_ exercises: [ExerciseDefinition]) -> [ExerciseDefinition] {
+        exercises.sorted { $0.localizedName.localizedStandardCompare($1.localizedName) == .orderedAscending }
+    }
+}
