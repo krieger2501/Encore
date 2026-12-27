@@ -61,3 +61,10 @@ swift run import-check ~/Downloads/Workouts.csv
 ```
 
 Real exports are personal data. `.gitignore` keeps CSV files out of the repository, tests use made-up ones.
+
+## License
+
+All rights reserved. You are welcome to read the code, but there is no permission to copy, change or distribute it.
+
+The typeface Archivo in `ios/Encore/Resources` belongs to the Archivo Project Authors. It comes under the SIL Open Font License,
+see `Archivo-OFL.txt` next to it.
