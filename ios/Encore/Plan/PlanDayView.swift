@@ -30,7 +30,12 @@ struct PlanDayView: View {
                     } label: {
                         HStack {
                             ExerciseFigure(exerciseID: slot.exerciseID).frame(width: 60, height: 52)
-                            TwoLineLabel(title: Text(slot.name), detail: slot.exercise.map { Text($0.equipment.name) })
+                            VStack(alignment: .leading, spacing: 2) {
+                                TwoLineLabel(title: Text(slot.name), detail: slot.exercise.map { Text($0.equipment.name) })
+                                if slot.pairsWithNext, let next = next(after: slot) {
+                                    PairLabel(text: Text("In turns with \(next.name)")).foregroundStyle(Palette.quiet)
+                                }
+                            }
                             Spacer()
                             Text(slot.target).textStyle(.number).foregroundStyle(Palette.ink).fixedSize()
                         }
@@ -53,7 +58,12 @@ struct PlanDayView: View {
                 model.save { try $0.add(PlanSlot(planDayID: dayID, exerciseID: exercise.id)) }
             }
         }
-        .sheet(item: $editedSlot) { SlotEditor(slot: $0) }
+        .sheet(item: $editedSlot) { SlotEditor(slot: $0, next: next(after: $0)) }
+    }
+
+    private func next(after slot: PlanSlot) -> PlanSlot? {
+        guard let slots = day?.slots, let index = slots.firstIndex(where: { $0.id == slot.id }) else { return nil }
+        return index + 1 < slots.count ? slots[index + 1] : nil
     }
 
     private func rename() {

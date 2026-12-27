@@ -7,6 +7,8 @@ struct SlotEditor: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State var slot: PlanSlot
+    /// The exercise behind it, if there is one.
+    let next: PlanSlot?
     @State private var isSwapping = false
 
     var body: some View {
@@ -18,6 +20,15 @@ struct SlotEditor: View {
                     Stepper(value: $slot.maxReps, in: slot.minReps...50) { value("Reps to", slot.maxReps) }
                 } footer: {
                     Hint(text: Text("Reach the upper number in every set, and more weight is next."))
+                }
+                if let next {
+                    Section {
+                        Toggle(isOn: $slot.pairsWithNext) {
+                            TwoLineLabel(title: Text("In turns with the next one"), detail: Text(next.name))
+                        }
+                    } footer: {
+                        Hint(text: Text("One set of each, then the rest. Saves time with small muscles that do not tire each other."))
+                    }
                 }
                 Section {
                     Button("Swap exercise", systemImage: "arrow.left.arrow.right") { isSwapping = true }

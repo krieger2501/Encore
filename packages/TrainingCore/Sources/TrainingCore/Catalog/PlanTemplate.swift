@@ -4,6 +4,8 @@ public struct PlanTemplate: Hashable, Identifiable, Sendable {
         public var exerciseID: String
         public var sets: Int
         public var reps: ClosedRange<Int>
+        /// Done in turns with the exercise behind it.
+        public var pairsWithNext = false
 
         public init(_ exerciseID: String, sets: Int = 2, reps: ClosedRange<Int>) {
             self.exerciseID = exerciseID

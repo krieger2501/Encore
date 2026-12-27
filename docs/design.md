@@ -104,6 +104,7 @@ Use these before inventing something new.
 | --- | --- |
 | **Plate** | A rectangle with radius 4 stands for one unit of something real: a load step, a point, a session, a day. Full is `ink`, `steel` on dark screens. Free is `steel`, `raised` on dark screens. Never a plate as pure decoration |
 | **Stack** | Plates on top of each other, 44 high while training so each can be tapped. The pin marks the chosen load, a hollow steel pin the last one |
+| **Pair** (`PairDivider`, `PairLabel`) | Exercises in turns: the line between two rows carries a repeat sign and “Im Wechsel” |
 | **Rhythm** (`RhythmPlate`) | One plate per plan day, 14 high: yellow today, `ink` training, `steel` rest |
 | **Primary button** (`.buttonStyle(.primary)`) | One per screen, at the bottom, full width. Says what happens: "Satz 1 fertig", not "OK" |
 | **Secondary button** (`.buttonStyle(.outlined)`) | 3 pt line in `ink`, no fill. At most one next to a primary button |

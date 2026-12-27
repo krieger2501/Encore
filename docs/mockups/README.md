@@ -10,7 +10,7 @@ in German. When a screen changes on purpose, change its mockup first, then the a
 | [setup-1-welcome](setup-1-welcome.png), [2](setup-2-plan.png), [3](setup-3-gym.png), [4](setup-4-weights.png), [5](setup-5-machines.png), [6](setup-6-ready.png) | Built |
 | [today](today.png) | Partly: cardio is a card of its own, no profile yet |
 | [today-logbook](today-logbook.png) | Built, opens when "next weight" is switched off |
-| [less-time](less-time.png) | Partly: exercises are not paired to save rests |
+| [less-time](less-time.png) | Built |
 | [plateau](plateau.png) | Built |
 | [set-stack](set-stack.png), [set-barbell](set-barbell.png), [set-dumbbells](set-dumbbells.png), [set-body-weight](set-body-weight.png) | Built |
 | [swap](swap.png) | Built |
@@ -25,6 +25,6 @@ in German. When a screen changes on purpose, change its mockup first, then the a
 | [history-exercises](history-exercises.png) | Built |
 | [history-body](history-body.png) | Built |
 | [waist](waist.png) | Built, switched off at first |
-| [import-1-source](import-1-source.png), [2](import-2-selection.png), [3](import-3-gyms.png), [4](import-4-exercises.png), [5](import-5-done.png) | Partly: only the history is imported, so step 2 does not exist yet |
+| [import-1-source](import-1-source.png), [2](import-2-selection.png), [3](import-3-gyms.png), [4](import-4-exercises.png), [5](import-5-done.png) | Built. Several files can be chosen at once, because the source exports one per kind |
 | [crew](crew.png) | Open, stage 2 |
 | [watch-set](watch-set.png), [watch-rest](watch-rest.png), [watch-cardio](watch-cardio.png) | Open, stage 2 |

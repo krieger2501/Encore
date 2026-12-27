@@ -158,3 +158,78 @@ struct AlternativesTests {
         }
     }
 }
+
+struct AlphaProgressionPlanTests {
+    private let plans = """
+        "Newer Plan";2026-02-01
+        "Tag 1 · Upper"
+        "1. Brustpresse · Maschine";"2 Sätze";"5 Wdh"
+        "2. Made up · Maschine";"3 Sätze";"8 Wdh"
+        "3. Seitheben · Kabelzug · Superset 1";"2 Sätze";"8 Wdh"
+        "4. Butterfly Reverse weit · Maschine · Superset 1";"1 Satz";"10 Wdh"
+        "5. Handstand · Körpergewicht";"1 Satz"
+        "Tag 2 · Lower"
+        "1. Beinpresse · Maschine";"2 Sätze";"6 Wdh"
+
+        Older;2025-02-01
+        "Tag 1 · Full"
+        "1. Beinpresse · Maschine";"2 Sätze";"6 Wdh"
+        """
+
+    private func template(days: Int) -> PlanTemplate {
+        let day = ImportedPlan.Day(
+            name: "Day", slots: [.init(key: .init(name: "A", equipment: "B"), sets: 2, reps: 8, superset: nil)])
+        let plan = ImportedPlan(
+            name: "Plan", created: .init(year: 2026, month: 1, day: 1, hour: 0, minute: 0),
+            days: Array(repeating: day, count: days))
+        return plan.template { _ in "leg-press" }
+    }
+
+    @Test func readsDaysSetsAndSupersets() throws {
+        let history = try #require(HistoryConnectors.matching(plans)).read(plans)
+        #expect(history.workouts.isEmpty && history.unreadLines.isEmpty)
+        #expect(history.plans.map(\.name) == ["Newer Plan", "Older"])
+        let plan = try #require(history.currentPlan)
+        #expect(plan.name == "Newer Plan")
+        #expect(plan.days.map(\.name) == ["Upper", "Lower"])
+        #expect(plan.days[0].slots.map(\.sets) == [2, 3, 2, 1, 1])
+        #expect(plan.days[0].slots.map(\.reps) == [5, 8, 8, 10, nil])
+        #expect(plan.days[0].slots.map(\.superset) == [nil, nil, 1, 1, nil])
+    }
+
+    @Test func becomesAPlanWithRestDays() throws {
+        let plan = try #require(try AlphaProgressionConnector().read(plans).currentPlan)
+        let template = plan.template { ExerciseMapper().definition(for: $0)?.id }
+        #expect(template.days.map(\.name) == ["Upper", "", "Lower", ""])
+        #expect(template.days[0].slots.map(\.exerciseID) == ["chest-press-machine", "cable-lateral-raise", "reverse-pec-deck"])
+        #expect(template.days[0].slots.map(\.reps) == [5...8, 8...12, 10...15])
+        #expect(template.days[0].slots.map(\.pairsWithNext) == [false, true, false])
+        #expect(self.template(days: 4).days.map(\.slots.isEmpty) == [false, false, true, false, false, true])
+        #expect(self.template(days: 5).days.map(\.slots.isEmpty) == [false, false, true, false, false, true, false, true])
+    }
+
+    @Test func readsOnlyTheBodyWeight() throws {
+        let text = """
+            Körperfettanteil
+            DATUM;%
+            "2026-02-01 8:05 Uhr";20
+
+            Körpergewicht
+            DATUM;KG
+            "2026-02-01 8:05 Uhr";80,5
+            "2026-01-01 9:00 Uhr";81
+            """
+        let history = try #require(HistoryConnectors.matching(text)).read(text)
+        #expect(history.weights.map(\.weight) == [.kilograms(81), .kilograms(80.5)])
+        #expect(history.weights.map(\.date.month) == [1, 2])
+        #expect(history.unreadLines.isEmpty)
+    }
+
+    @Test func filesAddUp() throws {
+        var history = try AlphaProgressionConnector().read(plans)
+        history.add(ImportedHistory(weights: [
+            .init(date: .init(year: 2026, month: 1, day: 1, hour: 8, minute: 0), weight: .kilograms(80))
+        ]))
+        #expect(history.plans.count == 2 && history.weights.count == 1)
+    }
+}

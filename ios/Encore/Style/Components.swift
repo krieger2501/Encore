@@ -129,6 +129,32 @@ struct TwoLineLabel: View {
     }
 }
 
+/// Marks exercises that are done in turns.
+struct PairLabel: View {
+    var text = Text("In turns")
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "repeat").imageScale(.small).accessibilityHidden(true)
+            text
+        }
+        .textStyle(.caption)
+    }
+}
+
+/// Between two rows that belong together, in place of the plain line.
+struct PairDivider: View {
+    var body: some View {
+        HStack(spacing: 8) {
+            line
+            PairLabel().foregroundStyle(Palette.quiet).fixedSize()
+            line
+        }
+    }
+
+    private var line: some View { VStack { Divider() } }
+}
+
 /// The same on training screens.
 struct TwoLineLabelOnDark: View {
     let title: Text

@@ -27,7 +27,10 @@ struct LogbookView: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
                         .accessibilityAddTraits(.isHeader)
-                    LogbookCard(exercise: current, gym: gym, next: nextOpen, onDone: { nextOpen.map(onPick) })
+                    LogbookCard(
+                        exercise: current, partners: log.group(of: current.id).filter { $0.id != current.id },
+                        turn: log.turn(after: current.id, extraSets: 1), gym: gym, next: nextOpen,
+                        onDone: { nextOpen.map(onPick) })
                         .id("\(current.id) \(current.slot.exerciseID) \(current.slot.machineID?.uuidString ?? "")")
                     others
                 }
@@ -145,6 +148,8 @@ private struct LogbookCard: View {
 
     @Environment(AppModel.self) private var model
     let exercise: WorkoutLog.Exercise
+    let partners: [WorkoutLog.Exercise]
+    let turn: WorkoutLog.Turn?
     let gym: Gym
     let next: WorkoutLog.Exercise?
     let onDone: () -> Void
@@ -166,6 +171,10 @@ private struct LogbookCard: View {
                         title: Text(definition.localizedName),
                         detail: Text([machine?.name, machine?.setup].compactMap(\.self)
                             .filter { !$0.isEmpty && $0 != definition.localizedName }.joined(separator: ", ")))
+                }
+                if !partners.isEmpty {
+                    PairLabel(text: Text("In turns with \(partners.map(\.slot.name).joined(separator: ", "))"))
+                        .foregroundStyle(Palette.quiet)
                 }
                 if definition.needsMachine, machine == nil {
                     Button("Add machine") { newMachine = NewMachine(gym: gym, exercise: definition) }.buttonStyle(.quiet)
@@ -278,7 +287,10 @@ private struct LogbookCard: View {
     private func log(_ definition: ExerciseDefinition) {
         let done = exercise.sets.count + 1
         guard model.save({ try $0.logSet(SetRecord(load: load, reps: reps), in: exercise.slot) }) else { return }
-        if done < exercise.slot.sets {
+        if let turn {
+            // The screen moves on by itself.
+            RestAlarm.scheduleTurn(turn, in: model.restSeconds)
+        } else if done < exercise.slot.sets {
             RestAlarm.schedule(
                 in: model.restSeconds, next: definition.localizedName,
                 detail: "\(localized("Set \(done + 1)")), \(definition.label(for: load))")

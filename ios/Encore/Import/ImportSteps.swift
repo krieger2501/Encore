@@ -7,7 +7,7 @@ struct ImportSourceStep: View {
 
     private let steps: [LocalizedStringKey] = [
         "Open Alpha Progression and tap Profile", "Open the settings at the top right",
-        "Account, then data export", "Save the file with your workouts, then choose it here",
+        "Account, then data export", "Save the files, then choose them all here",
     ]
 
     var body: some View {
@@ -31,7 +31,81 @@ struct ImportSourceStep: View {
         if let problem {
             Text(problem).textStyle(.headline)
         }
-        Hint(text: Text("The file is only read on your iPhone. Other apps follow later."))
+        Hint(text: Text("The files are only read on your iPhone. Other apps follow later."))
+    }
+}
+
+struct ImportSelectionStep: View {
+    @Environment(AppModel.self) private var model
+    @Binding var draft: ImportDraft
+
+    var body: some View {
+        StepHeader(title: draft.years > 1 ? "\(draft.years) years of training found" : "Your training was found")
+        if !draft.history.workouts.isEmpty {
+            HStack(spacing: 8) {
+                tile(draft.history.workouts.count, "Workouts")
+                tile(draft.setCount, "Sets")
+            }
+        }
+        Text("What should come along?").textStyle(.section).accessibilityAddTraits(.isHeader)
+        VStack(spacing: 0) {
+            row("History", history, isOn: $draft.takesHistory, isThere: !draft.history.workouts.isEmpty)
+            Divider()
+            row("Current plan", plan, isOn: $draft.takesPlan, isThere: draft.history.currentPlan != nil)
+            Divider()
+            row("Body weight", weights, isOn: $draft.takesWeights, isThere: !draft.history.weights.isEmpty)
+        }
+        .padding(.horizontal, 16)
+        .card()
+        if draft.takesPlan, !model.setup.days.isEmpty {
+            Hint(text: Text("The plan replaces the one in Encore. You can change it at any time, also the rest days."))
+        }
+        Hint(text: Text("Old plans, body fat and empty sets stay behind."))
+    }
+
+    private func tile(_ count: Int, _ title: LocalizedStringKey) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(count, format: .number.locale(AppLanguage.current.locale))
+                .textStyle(.numberLarge)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+            Text(title).textStyle(.body).foregroundStyle(Palette.quiet)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .card()
+        .accessibilityElement(children: .combine)
+    }
+
+    private func row(_ title: LocalizedStringKey, _ detail: String, isOn: Binding<Bool>, isThere: Bool) -> some View {
+        Toggle(isOn: isOn) { TwoLineLabel(title: Text(title), detail: Text(detail)) }
+            .frame(minHeight: Metrics.Height.row)
+            .disabled(!isThere)
+    }
+
+    private var history: String {
+        guard let first = draft.history.workouts.first?.start else { return missing }
+        return localized("All sets since \(first.monthAndYear)")
+    }
+
+    private var plan: String {
+        guard let plan = draft.history.currentPlan else { return missing }
+        return localized("\(plan.name), \(plan.days.count) days")
+    }
+
+    private var weights: String {
+        guard !draft.history.weights.isEmpty else { return missing }
+        return localized("\(draft.history.weights.count) values")
+    }
+
+    private var missing: String { localized("Not in your files") }
+}
+
+extension LocalTimestamp {
+    /// "March 2024"
+    fileprivate var monthAndYear: String {
+        guard let date = Calendar.current.date(from: DateComponents(year: year, month: month, day: 1)) else { return "\(year)" }
+        return date.formatted(.dateTime.month(.wide).year().locale(AppLanguage.current.locale))
     }
 }
 
@@ -105,7 +179,7 @@ struct ImportExercisesStep: View {
 
     var body: some View {
         StepHeader(
-            title: draft.unknown.isEmpty ? "Every exercise fits" : "Almost everything fits",
+            title: draft.asked.isEmpty ? "Every exercise fits" : "Almost everything fits",
             text: "Rare exercises stay in your history under their old name.")
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
@@ -123,15 +197,17 @@ struct ImportExercisesStep: View {
         }
         .padding(16)
         .card()
-        if !draft.unknown.isEmpty {
+        if !draft.asked.isEmpty {
             Text("What are these?").textStyle(.section).accessibilityAddTraits(.isHeader)
             VStack(spacing: 0) {
-                ForEach(draft.unknown) { exercise in
-                    if exercise.id != draft.unknown.first?.id { Divider() }
+                ForEach(draft.asked) { exercise in
+                    if exercise.id != draft.asked.first?.id { Divider() }
                     HStack(spacing: 12) {
                         TwoLineLabel(
                             title: Text(exercise.key.name),
-                            detail: Text("\(exercise.key.equipment), \(exercise.count) times"))
+                            detail: exercise.count > 0
+                                ? Text("\(exercise.key.equipment), \(exercise.count) times")
+                                : Text("\(exercise.key.equipment), in your plan"))
                         Spacer(minLength: 0)
                         menu(for: exercise)
                     }
@@ -177,16 +253,33 @@ struct ImportCheckStep: View {
     var body: some View {
         StepHeader(title: "Does this look right?", text: "Nothing has been saved so far.")
         VStack(spacing: 0) {
-            CountLabel(
-                title: localized("Workouts"), detail: Text("With \(draft.setCount) sets"),
-                count: draft.history.workouts.count
-            )
-            .frame(minHeight: Metrics.Height.row)
-            Divider()
-            CountLabel(
-                title: localized("With a gym"), detail: Text("The rest you settle at the machine"), count: assigned
-            )
-            .frame(minHeight: Metrics.Height.row)
+            if draft.takesHistory {
+                CountLabel(
+                    title: localized("Workouts"), detail: Text("With \(draft.setCount) sets"),
+                    count: draft.history.workouts.count
+                )
+                .frame(minHeight: Metrics.Height.row)
+                Divider()
+                CountLabel(
+                    title: localized("With a gym"), detail: Text("The rest you settle at the machine"), count: assigned
+                )
+                .frame(minHeight: Metrics.Height.row)
+            }
+            if draft.takesPlan, let plan = draft.plan {
+                if draft.takesHistory { Divider() }
+                CountLabel(
+                    title: localized("Training days"), detail: Text(plan.name), count: plan.days.count { !$0.slots.isEmpty }
+                )
+                .frame(minHeight: Metrics.Height.row)
+            }
+            if draft.takesWeights {
+                if draft.takesHistory || draft.takesPlan { Divider() }
+                CountLabel(
+                    title: localized("Body weight"), detail: Text("Days with a value stay as they are"),
+                    count: draft.history.weights.count
+                )
+                .frame(minHeight: Metrics.Height.row)
+            }
             if !draft.history.unreadLines.isEmpty {
                 Divider()
                 CountLabel(
@@ -198,7 +291,13 @@ struct ImportCheckStep: View {
         }
         .padding(.horizontal, 16)
         .card()
-        Hint(text: Text("You can undo the whole import in the settings."))
+        if draft.takesPlan, !draft.missingInPlan.isEmpty {
+            let names = draft.missingInPlan.formatted(.list(type: .and).locale(AppLanguage.current.locale))
+            Hint(text: Text("Missing in the plan, because Encore does not know them: \(names)"))
+        }
+        if draft.takesHistory {
+            Hint(text: Text("You can undo the import in the settings. Only the plan stays."))
+        }
     }
 
     private var assigned: Int {
@@ -209,10 +308,31 @@ struct ImportCheckStep: View {
 struct ImportResult: View {
     let result: ImportSummary
     let tonnes: Double
+    let plan: PlanTemplate?
     let onUndo: () -> Void
 
     var body: some View {
-        StepHeader(title: "Your history is here")
+        StepHeader(title: result.workouts > 0 ? "Your history is here" : "All done")
+        if result.workouts > 0 { moved }
+        if let plan {
+            Hint(text: Text("\(plan.name) is your plan now. Missing machines are added when you get to them."))
+        }
+        if result.weights > 0 {
+            Hint(text: Text("\(result.weights) values for your body weight came along."))
+        }
+        if result.duplicates > 0 {
+            Hint(text: Text("\(result.duplicates) workouts were already there."))
+        }
+        if result.workouts > 0 || result.weights > 0 {
+            Button("Undo import", action: onUndo)
+                .textStyle(.headline)
+                .underline()
+                .foregroundStyle(Palette.ink)
+                .frame(maxWidth: .infinity, minHeight: Metrics.Height.touch)
+        }
+    }
+
+    private var moved: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Moved so far, about").textStyle(.body).foregroundStyle(Palette.steel)
             Text("\(Int(tonnes.rounded())) t")
@@ -225,14 +345,6 @@ struct ImportResult: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.card))
         .foregroundStyle(Palette.card)
-        if result.duplicates > 0 {
-            Hint(text: Text("\(result.duplicates) workouts were already there."))
-        }
-        Button("Undo import", action: onUndo)
-            .textStyle(.headline)
-            .underline()
-            .foregroundStyle(Palette.ink)
-            .frame(maxWidth: .infinity, minHeight: Metrics.Height.touch)
     }
 }
 

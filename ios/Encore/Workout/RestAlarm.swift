@@ -1,5 +1,6 @@
 import ActivityKit
 import Foundation
+import TrainingStore
 import UserNotifications
 
 /// Counts the rest down on the Lock Screen and tells the user when it is over.
@@ -17,6 +18,13 @@ enum RestAlarm {
         let state = RestAttributes.ContentState(
             start: now, end: now.addingTimeInterval(TimeInterval(seconds)), next: next, detail: detail)
         Task { await show(state) }
+    }
+
+    /// For exercises in turns: the partner follows at once, the rest comes after both.
+    static func scheduleTurn(_ turn: WorkoutLog.Turn, in seconds: Int) {
+        guard turn.isAfterRest else { return cancel() }
+        schedule(
+            in: seconds, next: turn.exercise.slot.name, detail: localized("Set \(turn.exercise.sets.count + 1)"))
     }
 
     static func cancel() {

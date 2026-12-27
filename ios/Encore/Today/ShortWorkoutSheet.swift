@@ -17,12 +17,13 @@ struct ShortWorkoutSheet: View {
             Button { dismiss() } label: { Text("Cancel").chip() }.buttonStyle(.plain)
             Text("How much time do you have?").textStyle(.title).accessibilityAddTraits(.isHeader)
             SegmentBar(options: Self.choices.map { ($0, "\($0)") }, selection: $minutes)
-            Text("Fits into \(total) minutes, the most important first")
+            Text("Fits into \(ShortWorkout.total(blocks)) minutes, the most important first")
                 .textStyle(.body)
                 .foregroundStyle(Palette.quiet)
             ScrollView {
-                VStack(spacing: 6) { ForEach(chosen) { row($0) } }
-                if chosen.count < day.slots.count {
+                let blocks = blocks
+                VStack(spacing: 6) { ForEach(blocks, id: \.indices) { row($0) } }
+                if !leftOut.isEmpty {
                     Text("Left out today: \(leftOut)")
                         .textStyle(.body)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -30,7 +31,7 @@ struct ShortWorkoutSheet: View {
                 }
             }
             .scrollIndicators(.hidden)
-            Button("Train like this", action: start).buttonStyle(.primary).disabled(chosen.isEmpty)
+            Button("Train like this", action: start).buttonStyle(.primary).disabled(blocks.isEmpty)
         }
         .foregroundStyle(Palette.ink)
         .animation(.snappy, value: minutes)
@@ -40,12 +41,22 @@ struct ShortWorkoutSheet: View {
         .background(Palette.ground)
     }
 
-    private func row(_ slot: PlanSlot) -> some View {
-        HStack(spacing: 12) {
-            ExerciseFigure(exerciseID: slot.exerciseID, isOnDark: true).frame(width: 60, height: 52)
-            TwoLineLabelOnDark(title: Text(slot.name), detail: Text("\(slot.sets) sets"))
+    private func row(_ block: ShortWorkout.Block) -> some View {
+        let slots = block.indices.map { known[$0] }
+        return HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(slots) { slot in
+                    HStack(spacing: 12) {
+                        ExerciseFigure(exerciseID: slot.exerciseID, isOnDark: true).frame(width: 60, height: 52)
+                        TwoLineLabelOnDark(title: Text(slot.name), detail: Text("\(slot.sets) sets"))
+                    }
+                }
+                if slots.count > 1 {
+                    PairLabel(text: Text("In turns, saves a rest")).foregroundStyle(Palette.steel)
+                }
+            }
             Spacer(minLength: 0)
-            Text("\(needed(slot)) min").textStyle(.number).fixedSize()
+            Text("\(block.minutes) min").textStyle(.number).fixedSize()
         }
         .foregroundStyle(Palette.card)
         .padding(.horizontal, 12)
@@ -56,25 +67,28 @@ struct ShortWorkoutSheet: View {
 
     private var known: [PlanSlot] { day.slots.filter { $0.exercise != nil } }
 
-    private var chosen: [PlanSlot] {
-        let exercises = known.compactMap { slot in
-            slot.exercise.map { ShortWorkout.Exercise(definition: $0, sets: slot.sets) }
-        }
-        return ShortWorkout.selection(from: exercises, minutes: minutes, restSeconds: model.restSeconds).map { known[$0] }
+    private var blocks: [ShortWorkout.Block] {
+        ShortWorkout.selection(from: known.exercises, minutes: minutes, restSeconds: model.restSeconds)
     }
 
     private var leftOut: String {
-        day.slots.filter { !chosen.contains($0) }.map(\.name)
+        let chosen = Set(blocks.flatMap(\.indices).map { known[$0].id })
+        return day.slots.filter { !chosen.contains($0.id) }.map(\.name)
             .formatted(.list(type: .and).locale(AppLanguage.current.locale))
     }
 
-    private var total: Int { chosen.reduce(0) { $0 + needed($1) } }
-
-    private func needed(_ slot: PlanSlot) -> Int {
-        ShortWorkout.minutes(sets: slot.sets, restSeconds: model.restSeconds)
-    }
-
     private func start() {
-        if model.start(day, in: gym, only: chosen) { dismiss() }
+        let slots = blocks.flatMap(\.indices).map { known[$0] }
+        let pairs = blocks.flatMap { $0.indices.dropLast() }.map { known[$0].id }
+        if model.start(day, in: gym, only: slots, pairs: Set(pairs)) { dismiss() }
+    }
+}
+
+extension [PlanSlot] {
+    /// For estimating the time. Exercises that Encore does not know are left out.
+    var exercises: [ShortWorkout.Exercise] {
+        compactMap { slot in
+            slot.exercise.map { .init(definition: $0, sets: slot.sets, pairsWithNext: slot.pairsWithNext) }
+        }
     }
 }

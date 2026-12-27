@@ -12,6 +12,17 @@
       },
       "extractionState": "manual"
     },
+    "%@ is your plan now. Missing machines are added when you get to them.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ist jetzt dein Plan. Fehlende Geräte legst du an, wenn du davor stehst."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "%@ on %@": {
       "localizations": {
         "de": {
@@ -56,6 +67,17 @@
       },
       "extractionState": "manual"
     },
+    "%@, %lld days": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$lld Tage"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "%@, %lld sets": {
       "localizations": {
         "de": {
@@ -73,6 +95,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@, %2$lld-mal"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%@, in your plan": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, in deinem Plan"
           }
         }
       },
@@ -355,6 +388,28 @@
       },
       "extractionState": "manual"
     },
+    "%lld values": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Werte"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%lld values for your body weight came along.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Werte zum Körpergewicht sind mitgekommen."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "%lld wins today": {
       "localizations": {
         "en": {
@@ -402,6 +457,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld Einheiten waren schon da."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%lld years of training found": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Jahre Training gefunden"
           }
         }
       },
@@ -715,6 +781,17 @@
       },
       "extractionState": "manual"
     },
+    "All done": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles übernommen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "All exercises": {
       "localizations": {
         "de": {
@@ -732,6 +809,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Alle Sätze von heute werden gelöscht."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "All sets since %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Sätze seit %@"
           }
         }
       },
@@ -1133,12 +1221,12 @@
       },
       "extractionState": "manual"
     },
-    "Choose file": {
+    "Choose files": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Datei wählen"
+            "value": "Dateien wählen"
           }
         }
       },
@@ -1210,6 +1298,17 @@
       },
       "extractionState": "manual"
     },
+    "Current plan": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktueller Plan"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Day": {
       "localizations": {
         "de": {
@@ -1227,6 +1326,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tag %lld"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Days with a value stay as they are": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tage mit einem Wert bleiben, wie sie sind"
           }
         }
       },
@@ -2123,6 +2233,50 @@
       },
       "extractionState": "manual"
     },
+    "In turns": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Wechsel"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "In turns with %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Wechsel mit %@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "In turns with the next one": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Wechsel mit der nächsten"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "In turns, saves a rest": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Wechsel, spart Pausen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Incline": {
       "localizations": {
         "de": {
@@ -2673,6 +2827,17 @@
       },
       "extractionState": "manual"
     },
+    "Missing in the plan, because Encore does not know them: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fehlt im Plan, weil Encore es nicht kennt: %@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "More": {
       "localizations": {
         "de": {
@@ -2981,6 +3146,17 @@
       },
       "extractionState": "manual"
     },
+    "Not in your files": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht in deinen Dateien"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Not trained here yet": {
       "localizations": {
         "de": {
@@ -3113,6 +3289,17 @@
       },
       "extractionState": "manual"
     },
+    "Old plans, body fat and empty sets stay behind.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alte Pläne, Körperfett und leere Sätze bleiben weg."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "On a plateau, tap for ideas": {
       "localizations": {
         "de": {
@@ -3196,6 +3383,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eine Wiederholung mehr"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "One set of each, then the rest. Saves time with small muscles that do not tire each other.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je ein Satz, dann erst die Pause. Spart Zeit bei kleinen Muskeln, die sich nicht gegenseitig ermüden."
           }
         }
       },
@@ -3850,12 +4048,12 @@
       },
       "extractionState": "manual"
     },
-    "Save the file with your workouts, then choose it here": {
+    "Save the files, then choose them all here": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Datei mit deinen Workouts sichern und hier wählen"
+            "value": "Die Dateien sichern und hier alle zusammen wählen"
           }
         }
       },
@@ -4422,12 +4620,12 @@
       },
       "extractionState": "manual"
     },
-    "The file is only read on your iPhone. Other apps follow later.": {
+    "The files are only read on your iPhone. Other apps follow later.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Datei wird nur auf deinem iPhone gelesen. Andere Apps folgen später."
+            "value": "Die Dateien werden nur auf deinem iPhone gelesen. Andere Apps folgen später."
           }
         }
       },
@@ -4439,6 +4637,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Das erste Mal ist zum Herantasten"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "The plan replaces the one in Encore. You can change it at any time, also the rest days.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Plan ersetzt den in Encore. Du kannst ihn jederzeit ändern, auch die Ruhetage."
           }
         }
       },
@@ -4499,12 +4708,12 @@
       },
       "extractionState": "manual"
     },
-    "This file does not come from Alpha Progression, or it is a different export. Choose the one with your workouts.": {
+    "This file does not come from Alpha Progression, or it is a different export. Choose the files with your workouts, plans or measurements.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diese Datei kommt nicht aus Alpha Progression oder ist ein anderer Export. Wähle die mit deinen Workouts."
+            "value": "Diese Datei kommt nicht aus Alpha Progression oder ist ein anderer Export. Wähle die Dateien mit deinen Workouts, Plänen oder Messwerten."
           }
         }
       },
@@ -4670,6 +4879,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "So trainieren"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Training days": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trainingstage"
           }
         }
       },
@@ -4972,6 +5192,17 @@
       },
       "extractionState": "manual"
     },
+    "What should come along?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was soll mit?"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Where do you train?": {
       "localizations": {
         "de": {
@@ -5115,12 +5346,12 @@
       },
       "extractionState": "manual"
     },
-    "You can undo the whole import in the settings.": {
+    "You can undo the import in the settings. Only the plan stays.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Den ganzen Import kannst du in den Einstellungen zurücknehmen."
+            "value": "Den Import kannst du in den Einstellungen zurücknehmen. Nur der Plan bleibt."
           }
         }
       },
@@ -5198,6 +5429,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deine alten Sätze werden zu Vorschlägen und Trends."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Your training was found": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Training ist gefunden"
           }
         }
       },

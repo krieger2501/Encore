@@ -133,6 +133,17 @@ enum Schema {
             }
         }
 
+        migrator.registerMigration("8-pairs-imported-weights") { db in
+            for table in ["planSlot", "workoutSlot"] {
+                try db.alter(table: table) { table in
+                    table.add(column: "pairsWithNext", .boolean).notNull().defaults(to: false)
+                }
+            }
+            try db.alter(table: "bodyWeight") { table in
+                table.add(column: "importID", .blob)
+            }
+        }
+
         return migrator
     }
 }

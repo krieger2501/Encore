@@ -1,4 +1,4 @@
-/// Training history in a neutral form, before gyms and exercises are mapped.
+/// Everything from another app in a neutral form, before gyms and exercises are mapped.
 ///
 /// Every connector produces this type, so the guided import works the same for all sources.
 public struct ImportedHistory: Equatable, Sendable {
@@ -6,10 +6,30 @@ public struct ImportedHistory: Equatable, Sendable {
     public var workouts: [ImportedWorkout]
     /// Lines the connector did not understand. They are shown to the user instead of being dropped silently.
     public var unreadLines: [UnreadLine]
+    public var plans: [ImportedPlan]
+    public var weights: [ImportedWeight]
 
-    public init(workouts: [ImportedWorkout], unreadLines: [UnreadLine] = []) {
+    public init(
+        workouts: [ImportedWorkout] = [], unreadLines: [UnreadLine] = [], plans: [ImportedPlan] = [],
+        weights: [ImportedWeight] = []
+    ) {
         self.workouts = workouts
         self.unreadLines = unreadLines
+        self.plans = plans
+        self.weights = weights
+    }
+
+    /// Adds what another file of the same app contains.
+    public mutating func add(_ other: ImportedHistory) {
+        workouts = (workouts + other.workouts).sorted { $0.start < $1.start }
+        unreadLines += other.unreadLines
+        plans += other.plans
+        weights = (weights + other.weights).sorted { $0.date < $1.date }
+    }
+
+    /// The plan that was made last.
+    public var currentPlan: ImportedPlan? {
+        plans.max { $0.created < $1.created }
     }
 
     public struct UnreadLine: Equatable, Sendable {

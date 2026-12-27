@@ -16,3 +16,5 @@
 - **Apple Health is a mirror, not the storage.** Everything is saved in the app first. With the switch on, workouts, cardio, weight and waist are also written there, steps, pulse and values from the scale are read. Only `Health.swift` talks to it, and every call may fail without consequences. Body data never goes to the server.
 - **The gym place is learned, not entered.** With detection on, the first workout in a gym saves its place, and opening the app looks once within 150 m. Nothing runs in the background.
 - **Entitlements can be switched off** in `Local.xcconfig`, in case a free Apple ID may not use HealthKit.
+- **A pair is a flag on the first exercise.** `pairsWithNext` survives sorting and deleting without numbers to keep in step. After a set the partner is next at once, the rest comes after the round. `WorkoutLog.turn(after:)` is the only place that knows the order.
+- **An import never adds rest days or exercises silently.** What Encore adds to or leaves out of a plan is written on the screen before the final tap.
