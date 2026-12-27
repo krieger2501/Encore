@@ -814,12 +814,12 @@
       },
       "extractionState": "manual"
     },
-    "Average and goal, only on this iPhone": {
+    "Average and goal": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schnitt und Ziel, nur auf diesem iPhone"
+            "value": "Schnitt und Ziel"
           }
         }
       },
@@ -1491,6 +1491,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "In drei Einheiten schaut Encore nochmal"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Encore may not use your location. You can allow it in the settings of iOS.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encore darf deinen Standort nicht nutzen. Du kannst das in den iOS-Einstellungen erlauben."
           }
         }
       },
