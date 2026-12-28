@@ -35,7 +35,7 @@ Ask these questions about every screen, in this order:
 | `Palette.work` | `#3F5BFF` | Cardio, and the muscle that works |
 | `Palette.workText` | `#2340E0` | The same meaning as text on light surfaces |
 
-Two exceptions exist: `Palette.target` (`#FFE9A3`) for the target range in the weight chart, and `#FF5A4F` for the heart next to a pulse.
+Two exceptions exist: `Palette.target` (`#FFE9A3`) for the target range in the weight chart, and `Palette.heart` (`#FF5A4F`) for the heart next to a pulse.
 
 **Yellow means "now".** It is allowed for exactly these things:
 

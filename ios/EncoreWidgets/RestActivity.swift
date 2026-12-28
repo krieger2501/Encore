@@ -21,7 +21,7 @@ struct RestActivity: Widget {
                     RestBar(state: context.state).padding(.horizontal, 8)
                 }
             } compactLeading: {
-                Image(systemName: "dumbbell.fill").foregroundStyle(Palette.pin)
+                Image(systemName: context.attributes.symbol).foregroundStyle(Palette.pin)
             } compactTrailing: {
                 Countdown(context: context, size: 16).frame(maxWidth: 44)
             } minimal: {

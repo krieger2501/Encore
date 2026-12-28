@@ -65,8 +65,11 @@ final class AppModel {
     }
     /// The gym around the user, as far as the location says.
     var detectedGymID: UUID?
-    var cardioNote: CardioNote? {
-        didSet { UserDefaults.standard.set(cardioNote.flatMap { try? JSONEncoder().encode($0) }, forKey: Keys.cardioNote) }
+    var cardioPlan: CardioPlan? {
+        didSet { UserDefaults.standard.set(cardioPlan.flatMap { try? JSONEncoder().encode($0) }, forKey: Keys.cardioPlan) }
+    }
+    var runningCardio: RunningCardio? {
+        didSet { UserDefaults.standard.set(runningCardio.flatMap { try? JSONEncoder().encode($0) }, forKey: Keys.runningCardio) }
     }
     /// Plan slots that get only one set in the next workout.
     var lightSlotIDs: Set<UUID> {
@@ -91,7 +94,8 @@ final class AppModel {
         static let health = "usesHealth"
         static let weightsRead = "weightsReadUntil"
         static let detectsGym = "detectsGym"
-        static let cardioNote = "cardioNote"
+        static let cardioPlan = "cardioPlan"
+        static let runningCardio = "runningCardio"
     }
 
     init(store: TrainingStore) {
@@ -109,8 +113,11 @@ final class AppModel {
         usesHealth = UserDefaults.standard.bool(forKey: Keys.health)
         weightsReadUntil = UserDefaults.standard.object(forKey: Keys.weightsRead) as? Date
         detectsGym = UserDefaults.standard.bool(forKey: Keys.detectsGym)
-        cardioNote = UserDefaults.standard.data(forKey: Keys.cardioNote).flatMap {
-            try? JSONDecoder().decode(CardioNote.self, from: $0)
+        cardioPlan = UserDefaults.standard.data(forKey: Keys.cardioPlan).flatMap {
+            try? JSONDecoder().decode(CardioPlan.self, from: $0)
+        }
+        runningCardio = UserDefaults.standard.data(forKey: Keys.runningCardio).flatMap {
+            try? JSONDecoder().decode(RunningCardio.self, from: $0)
         }
         lightSlotIDs = Set((UserDefaults.standard.stringArray(forKey: Keys.light) ?? []).compactMap(UUID.init))
         AppLanguage.current = language

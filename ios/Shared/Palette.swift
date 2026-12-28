@@ -23,6 +23,8 @@ nonisolated enum Palette {
     static let work = Color(hex: 0x3F5BFF)
     /// `work` for text on light surfaces.
     static let workText = Color(hex: 0x2340E0)
+    /// Only the heart next to a pulse.
+    static let heart = Color(hex: 0xFF5A4F)
 }
 
 extension Color {

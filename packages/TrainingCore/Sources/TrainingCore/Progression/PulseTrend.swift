@@ -27,6 +27,7 @@ public enum PulseTrend {
         guard let newest = sessions.first, newest.load.speed != nil else { return nil }
         let alike = sessions.filter {
             $0.kind == newest.kind && $0.load.speed == newest.load.speed && $0.load.incline == newest.load.incline
+                && $0.load.intervals == newest.load.intervals
         }
         guard alike.count >= 2 * needed else { return nil }
         func average(_ part: ArraySlice<Session>) -> Int {

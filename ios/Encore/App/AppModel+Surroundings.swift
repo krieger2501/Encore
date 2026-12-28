@@ -25,7 +25,7 @@ extension AppModel {
     }
 
     func saved(_ entry: CardioEntry) {
-        if cardioNote != nil { cardioNote = nil }
+        if cardioPlan != nil { cardioPlan = nil }
         guard usesHealth else { return }
         Task {
             await Health.save(entry)
@@ -109,12 +109,4 @@ extension AppModel {
         guard let here = await Location.current() else { return false }
         return save { try $0.save(GymPlace(gymID: gym.id, latitude: here.latitude, longitude: here.longitude)) }
     }
-}
-
-/// Cardio the user wants to do on a certain day.
-struct CardioNote: Codable, Equatable {
-    var minutes: Int
-    var day: Date
-
-    var isToday: Bool { Calendar.current.isDateInToday(day) }
 }

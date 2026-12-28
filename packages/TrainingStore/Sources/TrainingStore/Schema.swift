@@ -133,7 +133,7 @@ enum Schema {
             }
         }
 
-        migrator.registerMigration("8-pairs-imported-weights") { db in
+        migrator.registerMigration("8-pairs-imports-intervals") { db in
             for table in ["planSlot", "workoutSlot"] {
                 try db.alter(table: table) { table in
                     table.add(column: "pairsWithNext", .boolean).notNull().defaults(to: false)
@@ -141,6 +141,9 @@ enum Schema {
             }
             try db.alter(table: "bodyWeight") { table in
                 table.add(column: "importID", .blob)
+            }
+            try db.alter(table: "cardioEntry") { table in
+                table.add(column: "intervals", .text)
             }
         }
 
