@@ -2921,28 +2921,6 @@
       },
       "extractionState": "manual"
     },
-    "After a week or more you start easier": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ab einer Woche fängst du leichter an"
-          }
-        }
-      },
-      "extractionState": "manual"
-    },
-    "After a week or more, %@ has only one set per exercise. That is enough to get back in.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nach einer Woche oder mehr hat %@ nur einen Satz pro Übung. So findet dein Körper wieder rein."
-          }
-        }
-      },
-      "extractionState": "manual"
-    },
     "After a while of losing weight, a break does you good. Your training adapts.": {
       "localizations": {
         "de": {
@@ -3163,17 +3141,6 @@
       },
       "extractionState": "manual"
     },
-    "An easy start, one set each": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Leichter Einstieg, je ein Satz"
-          }
-        }
-      },
-      "extractionState": "manual"
-    },
     "And %@?": {
       "localizations": {
         "de": {
@@ -3202,6 +3169,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Andere Übung"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Another session": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch einmal Cardio"
           }
         }
       },
@@ -5140,6 +5118,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aus %@, über Apple Health"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "From ten days on you start one step lighter": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ab zehn Tagen startest du eine Stufe leichter"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "From ten days on, the weights start one step lighter. All sets stay, your strength comes back fast.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ab zehn Tagen starten die Gewichte eine Stufe leichter. Alle Sätze bleiben, deine Kraft ist schnell wieder da."
           }
         }
       },

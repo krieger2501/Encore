@@ -116,7 +116,6 @@ struct TodayView: View {
             guard let missed = model.missedDays.first else { return localized("Your muscles grow today.") }
             return localized("\(missed.day.displayName) is still open this week.")
         }
-        if model.isLightStart { return localized("An easy start, one set each") }
         return localized("\(day.slots.count) exercises, \(minutes(for: day)) min")
     }
 

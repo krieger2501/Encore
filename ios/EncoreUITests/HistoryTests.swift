@@ -85,6 +85,7 @@ final class HistoryTests: EncoreTestCase {
 
         // Intervals with the clock.
         tap(app.buttons.matching(startsWith("Cardio")).firstMatch)
+        tap("Noch einmal Cardio", on: "52-again")
         tap("Intervalle")
         tap("Starten", on: "52a-intervals")
         XCTAssert(app.staticTexts["Aufwärmen"].waitForExistence(timeout: 5))

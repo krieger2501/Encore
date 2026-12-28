@@ -20,6 +20,9 @@ struct AimSection: View {
         BodyWeightTrend(weights.map { .init(daysAgo: AppModel.days(since: $0.measuredAt), weight: $0.weight) })
     }
 
+    /// What was switched on when the page opened. A switch further down must not move the page under the finger.
+    @State private var shown = (protein: false, energy: false)
+
     var body: some View {
         @Bindable var model = model
         let trend = trend
@@ -56,6 +59,7 @@ struct AimSection: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .task(id: model.revision) { load() }
+        .onAppear { shown = (model.showsProtein, model.showsEnergy) }
         .task {
             await model.readWeights()
             await model.readEaten()
@@ -123,7 +127,7 @@ struct AimSection: View {
             row(
                 "Weight", pace(aim, trend),
                 trend.since(daysAgo: AppModel.days(since: aim.startedAt)).changePerWeek.map { ($0 > .zero ? "+" : "") + $0.oneDecimal + " kg" } ?? "–")
-            if model.showsEnergy {
+            if shown.energy {
                 Divider()
                 NavigationLink(value: EnergyPage.Link()) { energyRow(trend) }.buttonStyle(.plain)
             }
@@ -131,7 +135,7 @@ struct AimSection: View {
                 Divider()
                 row("Cardio", "In this week", localized("\(model.cardioThisWeek) of \(aim.cardioPerWeek)"))
             }
-            if model.showsProtein {
+            if shown.protein {
                 let days = model.proteinDays
                 Divider()
                 row("Protein", "Days with every portion", localized("\(days.full) of \(days.total)"))

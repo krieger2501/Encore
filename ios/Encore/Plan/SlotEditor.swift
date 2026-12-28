@@ -70,7 +70,8 @@ struct SlotEditor: View {
                 ExercisePicker(title: "Swap exercise", replacing: slot.exercise) { slot.exerciseID = $0.id }
             }
         }
-        .presentationDetents([.fraction(0.85), .large])
+        // Smaller sheets float above the edge and only dock when pulled up.
+        .presentationDetents([.large])
         .presentationBackground(Palette.ground)
     }
 

@@ -11,6 +11,8 @@ struct CardioDone: View {
     let entry: CardioEntry?
     /// Back to the numbers. `nil` after a session with the clock, that one is over.
     let onBack: (() -> Void)?
+    /// Another session. Only when today's is looked at again.
+    var onAgain: (() -> Void)?
     let onSave: (CardioFeeling) -> Void
     let onDiscard: () -> Void
 
@@ -33,6 +35,13 @@ struct CardioDone: View {
                 .padding(.vertical, 8)
             }
             .scrollBounceBehavior(.basedOnSize)
+            if let onAgain {
+                Button("Another session", action: onAgain)
+                    .textStyle(.headline)
+                    .underline()
+                    .buttonStyle(.plain)
+                    .frame(maxWidth: .infinity, minHeight: Metrics.Height.touch)
+            }
             Button("Save") { onSave(feeling) }.buttonStyle(.training).padding(.vertical, 8)
         }
         .padding(.horizontal, Metrics.screenMargin)
@@ -44,6 +53,13 @@ struct CardioDone: View {
 
     private var topBar: some View {
         HStack {
+            if onAgain != nil {
+                Button(action: onDiscard) {
+                    Image(systemName: "chevron.down").textStyle(.section).frame(
+                        width: Metrics.Height.touch, height: Metrics.Height.touch)
+                }
+                .accessibilityLabel(Text("Back to Today"))
+            }
             Text(load.intervals == nil ? kind.name : localized("\(kind.name), intervals"))
                 .textStyle(.body)
                 .foregroundStyle(Palette.steel)

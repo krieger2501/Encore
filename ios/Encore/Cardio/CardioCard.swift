@@ -30,7 +30,11 @@ struct CardioCard: View {
         }
         .buttonStyle(.plain)
         .task(id: model.revision) { last = model.read { try $0.lastCardio() } ?? nil }
-        .fullScreenCover(isPresented: $isLogging) { CardioView { isLogging = false } }
+        .fullScreenCover(isPresented: $isLogging) {
+            // What is done today opens to be adjusted, not to start over.
+            let isReview = isDoneToday && model.runningCardio == nil && planned == nil
+            CardioView(entry: isReview ? last : nil, isReview: isReview) { isLogging = false }
+        }
     }
 
     private var planned: CardioPlan? {

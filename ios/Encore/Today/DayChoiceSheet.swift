@@ -42,7 +42,6 @@ struct DayChoiceSheet: View {
         }
         .foregroundStyle(Palette.ink)
         .background(Palette.ground)
-        .animation(.snappy, value: pickedID)
         .onAppear {
             pickedID = model.choice?.dayID ?? model.missedDays.first?.id ?? model.dueTrainingDay?.id ?? days.first?.id
             keepsDue = model.choice?.keepsDue ?? true
@@ -66,7 +65,7 @@ struct DayChoiceSheet: View {
 
     private func card(_ day: TrainingSetup.Day) -> some View {
         let isOn = day.id == pickedID
-        return Button { pickedID = day.id } label: {
+        return Button { withAnimation(.snappy) { pickedID = day.id } } label: {
             HStack(spacing: 12) {
                 BodyMap(parts: BodyPart.parts(of: day.slots.map(\.exerciseID)))
                     .aspectRatio(80 / 134, contentMode: .fit)

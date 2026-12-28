@@ -13,8 +13,12 @@ struct CardioView: View {
     var context: String?
     /// An existing entry to change.
     var entry: CardioEntry?
+    /// Starts with what was done instead of the numbers.
+    var isReview = false
     let onClose: () -> Void
 
+    /// Another session on the same day, so the entry stays as it is.
+    @State private var isAgain = false
     @State private var step = Step.setup
     @State private var kind = CardioKind.treadmill
     @State private var load = CardioLoad.start(for: .treadmill)
@@ -23,12 +27,14 @@ struct CardioView: View {
     @State private var rounds: Int?
     @State private var endedAt = Date.now
 
+    private var edited: CardioEntry? { isAgain ? nil : entry }
+
     var body: some View {
         Group {
             switch step {
             case .setup:
                 CardioSetup(
-                    kind: $kind, load: $load, context: context, entry: entry, onStart: start, onDone: { step = .done },
+                    kind: $kind, load: $load, context: context, entry: edited, onStart: start, onDone: { step = .done },
                     onClose: onClose)
             case .running:
                 if let running = model.runningCardio {
@@ -37,7 +43,8 @@ struct CardioView: View {
             case .done:
                 CardioDone(
                     kind: kind, load: load, minutes: minutes ?? load.minutes, rounds: rounds ?? load.intervals?.rounds,
-                    entry: entry, onBack: minutes == nil ? { step = .setup } : nil, onSave: save, onDiscard: onClose)
+                    entry: edited, onBack: minutes == nil ? { step = .setup } : nil,
+                    onAgain: isReview && !isAgain ? { again() } : nil, onSave: save, onDiscard: onClose)
             }
         }
         .trainingScreen()
@@ -47,11 +54,18 @@ struct CardioView: View {
     private func prepare() {
         if let entry {
             (kind, load, endedAt) = (entry.kind, entry.load, entry.endedAt)
+            if isReview { step = .done }
         } else if model.runningCardio != nil {
             step = .running
         } else {
             (kind, load) = model.nextCardio()
         }
+    }
+
+    private func again() {
+        isAgain = true
+        (kind, load) = model.nextCardio()
+        step = .setup
     }
 
     private func start() {
@@ -71,10 +85,10 @@ struct CardioView: View {
 
     private func save(_ feeling: CardioFeeling) {
         var changed = CardioEntry(
-            id: entry?.id ?? UUID(), kind: kind, load: load, feeling: feeling, minutes: minutes,
-            endedAt: entry == nil && minutes == nil ? .now : endedAt)
+            id: edited?.id ?? UUID(), kind: kind, load: load, feeling: feeling, minutes: minutes,
+            endedAt: edited == nil && minutes == nil ? .now : endedAt)
         // Another duration means another average, so the pulse is read again.
-        if let entry, entry.minutes == changed.minutes { changed.pulse = entry.pulse }
+        if let entry = edited, entry.minutes == changed.minutes { changed.pulse = entry.pulse }
         guard model.save({ try $0.save(changed) }) else { return }
         model.saved(changed)
         onClose()

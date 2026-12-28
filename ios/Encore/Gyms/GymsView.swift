@@ -72,7 +72,7 @@ struct GymEditor: View {
             }
             .onAppear { isFocused = true }
         }
-        .presentationDetents([.medium])
+        .presentationDetents([.large])
         .presentationBackground(Palette.ground)
     }
 

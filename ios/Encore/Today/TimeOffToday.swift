@@ -16,7 +16,7 @@ struct TimeOffToday: View {
             DayStrip(days: model.strip())
             VStack(alignment: .leading, spacing: 4) {
                 Text("Afterwards it starts easier").textStyle(.headline)
-                Text(easyStart).textStyle(.caption).foregroundStyle(Palette.quiet)
+                Text("From ten days on, the weights start one step lighter. All sets stay, your strength comes back fast.").textStyle(.caption).foregroundStyle(Palette.quiet)
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -38,10 +38,5 @@ struct TimeOffToday: View {
         guard let end = timeOff.end else { return localized("Everything waits for you.") }
         let day = end.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguage.current.locale))
         return localized("Everything waits for you, until \(day).")
-    }
-
-    private var easyStart: String {
-        guard let day = model.dueTrainingDay ?? model.setup.days.first(where: { !$0.slots.isEmpty }) else { return "" }
-        return localized("After a week or more, \(day.day.displayName) has only one set per exercise. That is enough to get back in.")
     }
 }

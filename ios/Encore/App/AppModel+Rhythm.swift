@@ -230,13 +230,7 @@ extension AppModel {
         crewChanged()
     }
 
-    /// After a week or more without training the first workout is a short one.
-    var isLightStart: Bool {
-        guard timeOff == nil, let last = setup.timeOffs.first, let end = last.end, let workout = setup.lastWorkout else { return false }
-        return workout.startedAt < end && last.days(from: last.startedAt, to: end) >= 7
-    }
-
-    func setsToday(of slot: PlanSlot) -> Int { isLightStart || lightSlotIDs.contains(slot.id) ? 1 : slot.sets }
+    func setsToday(of slot: PlanSlot) -> Int { lightSlotIDs.contains(slot.id) ? 1 : slot.sets }
 
     private func crewChanged() {
         Task { await crew.sync() }

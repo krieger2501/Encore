@@ -145,7 +145,8 @@ Whoever likes can look at machines and weights right away. An import is one tap 
 - If another app writes eaten calories to Apple Health, one row shows them and names the source. It is offered once when
   such data is found and stays invisible otherwise.
 - **Time off** for holidays or illness, with or without an end. The weeks of a goal stand still, the crew sees that somebody is
-  away but not why, and weeks in a row are not lost. After a week or more, the first workout has one set per exercise.
+  away but not why, and weeks in a row are not lost. From ten days on the
+  weights start one step lighter. All sets stay: about three weeks off cost hardly any strength or muscle.
 
 ## Crew
 
