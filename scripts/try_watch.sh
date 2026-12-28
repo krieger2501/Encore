@@ -42,6 +42,8 @@ launch() {
   return 1
 }
 
+# Both take minutes to start, so they do it at the same time.
+start "$phone" &
 start "$watch"
 sim install "$watch" "$bundle/Watch/EncoreWatch.app"
 for example in start set rest done cardio intervals feeling machine offline; do
@@ -51,16 +53,20 @@ for example in start set rest done cardio intervals feeling machine offline; do
 done
 
 # The iPhone comes later: it installs the Watch app once more, and nothing starts there meanwhile.
-start "$phone"
+wait
 LIMIT=180 sim install "$phone" "$bundle"
 launch "$phone" $app -inMemory -ready -AppleLanguages "(de)"
 sleep 45
 echo "$(date +%T) training together" && sim list pairs | grep -A2 "$(sim list pairs | grep -B1 "$watch" | head -1 | cut -c1-36)"
 launch "$watch" $app.watchkitapp -tour
-sleep 75
+for _ in $(seq 1 20); do
+  sleep 15
+  LIMIT=60 sim spawn "$watch" log show --last 5m --style compact --predicate "subsystem == '$app' AND category == 'Watch'" > "$work/log" 2> /dev/null || true
+  grep -q "tour done" "$work/log" && break
+done
 shot "$watch" watch-tour
 shot "$phone" phone-tour
 for each in "$phone" "$watch"; do
   echo "== log $each"
-  LIMIT=120 sim spawn "$each" log show --last 5m --style compact --predicate "subsystem == '$app' AND category == 'Watch'" | cut -c1-160 | tail -30
+  LIMIT=120 sim spawn "$each" log show --last 10m --style compact --predicate "subsystem == '$app' AND category == 'Watch'" | cut -c1-160 | tail -30
 done

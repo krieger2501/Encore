@@ -1,5 +1,8 @@
 import HealthKit
+import OSLog
 import WatchConnectivity
+
+nonisolated private let trace = Logger(subsystem: "com.krieger2501.encore", category: "Watch")
 
 /// Talks to the Watch. Without one nothing here does anything.
 ///
@@ -57,7 +60,14 @@ extension WatchBridge: WCSessionDelegate {
         refresh()
     }
 
-    nonisolated func sessionWatchStateDidChange(_ session: WCSession) { refresh() }
+    nonisolated func sessionWatchStateDidChange(_ session: WCSession) {
+        trace.notice("Watch app installed: \(session.isWatchAppInstalled)")
+        refresh()
+    }
+
+    nonisolated func sessionReachabilityDidChange(_ session: WCSession) {
+        trace.notice("Watch reachable: \(session.isReachable)")
+    }
 
     nonisolated func sessionDidBecomeInactive(_ session: WCSession) {}
 

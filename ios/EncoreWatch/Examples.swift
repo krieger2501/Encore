@@ -1,5 +1,6 @@
 #if DEBUG
     import Foundation
+    import OSLog
     import TrainingCore
 
     /// Every screen without an iPhone, for screenshots: `-example rest`.
@@ -48,7 +49,7 @@
         func takeTour() async {
             func wait() async { try? await Task.sleep(for: .seconds(3)) }
             // A fresh pair of simulators needs a while until both apps know each other.
-            for _ in 0..<20 {
+            for _ in 0..<30 {
                 await wait()
                 if await perform(.refresh) { break }
             }
@@ -60,6 +61,8 @@
                 await perform(.extendRest)
                 await perform(.endRest)
             }
+            // The script that takes the screenshots waits for this line.
+            Logger(subsystem: "com.krieger2501.encore", category: "Watch").notice("tour done")
         }
     }
 #endif

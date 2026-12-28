@@ -26,14 +26,20 @@ final class PhoneLink: NSObject {
             return nil
         }
         if !session.isReachable { trace.notice("Not reachable, iPhone app installed: \(session.isCompanionAppInstalled)") }
-        return await withCheckedContinuation { continuation in
-            WCSession.default.sendMessage(WatchMessage.encode(action)) { reply in
-                continuation.resume(returning: WatchMessage.decode(WatchState.self, from: reply))
-            } errorHandler: { error in
-                trace.notice("No answer: \(error.localizedDescription, privacy: .public)")
-                continuation.resume(returning: nil)
-            }
+        let answer = Answer()
+        session.sendMessage(WatchMessage.encode(action)) { reply in
+            let state = WatchMessage.decode(WatchState.self, from: reply)
+            Task { @MainActor in answer.give(state) }
+        } errorHandler: { error in
+            trace.notice("No answer: \(error.localizedDescription, privacy: .public)")
+            Task { @MainActor in answer.give(nil) }
         }
+        // Sometimes neither an answer nor an error comes. Nobody should wait for that with a bar in their hands.
+        Task {
+            try? await Task.sleep(for: .seconds(10))
+            answer.give(nil)
+        }
+        return await answer.value()
     }
 
     nonisolated private func receive(_ message: [String: Any]) {
@@ -42,11 +48,32 @@ final class PhoneLink: NSObject {
     }
 }
 
+/// The first answer counts, whatever comes after it.
+private final class Answer {
+    private var result: WatchState??
+    private var continuation: CheckedContinuation<WatchState?, Never>?
+
+    func give(_ state: WatchState?) {
+        guard result == nil else { return }
+        result = .some(state)
+        continuation?.resume(returning: state)
+    }
+
+    func value() async -> WatchState? {
+        if let result { return result }
+        return await withCheckedContinuation { continuation = $0 }
+    }
+}
+
 /// WatchConnectivity calls from its own queue.
 extension PhoneLink: WCSessionDelegate {
     nonisolated func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: (any Error)?) {
         // The last state that arrived, until the iPhone answers.
         receive(session.receivedApplicationContext)
+    }
+
+    nonisolated func sessionReachabilityDidChange(_ session: WCSession) {
+        trace.notice("iPhone reachable: \(session.isReachable)")
     }
 
     nonisolated func session(_ session: WCSession, didReceiveApplicationContext context: [String: Any]) { receive(context) }
