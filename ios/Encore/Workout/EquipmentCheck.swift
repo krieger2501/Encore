@@ -24,7 +24,7 @@ struct EquipmentCheck: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            TwoLineLabelOnDark(title: Text(question), detail: Text(hint))
+            TwoLineLabelOnDark(title: Text(question), detail: Text(hint)).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {
                 Button { isEditing = true } label: { Text("Adjust").frame(maxWidth: .infinity).chip(isOn: true) }
                 Button(action: confirm) { Text("That's right").frame(maxWidth: .infinity).darkChip(isOn: true) }

@@ -138,7 +138,8 @@ extension AppModel {
             return StripDay(date: date, name: workout.name, state: .done)
         }
         // Before the first workout there is nothing to tell.
-        if setup.recentWorkouts.isEmpty || setup.timeOffs.contains(where: { $0.contains(date) }) { return StripDay(date: date, state: .off) }
+        let hasStarted = setup.recentWorkouts.contains { Self.days(since: $0.startedAt) > 1 }
+        if !hasStarted || setup.timeOffs.contains(where: { $0.contains(date) }) { return StripDay(date: date, state: .off) }
         if setup.hasFixedDays, Self.weekday(of: .now) > 0 {
             let weekday = Self.weekday(of: date)
             if weekPlan().status[weekday] == .missed, let day = setup.day(on: weekday) {

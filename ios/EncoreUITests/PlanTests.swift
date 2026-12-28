@@ -40,6 +40,11 @@ final class PlanTests: EncoreTestCase {
         app.swipeUp()
         capture("140-day-balance")
         app.navigationBars.buttons.firstMatch.tap()
+        // The first plan has no gaps. Without the second leg day it does.
+        app.swipeDown()
+        tap("Feste Tage")
+        tap(app.buttons["weekday-4"])
+        tap("Frei")
         app.swipeUp()
         let gap = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Übung für'")).firstMatch
         tap(gap, on: "141-gap")
