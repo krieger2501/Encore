@@ -1,75 +1,90 @@
-# Encore
+<div align="center">
 
-<img src="docs/mockups/today.png" width="200" alt="Today screen"> <img src="docs/mockups/set-stack.png" width="200" alt="Logging a set"> <img src="docs/mockups/summary.png" width="200" alt="Summary">
+<img src="docs/images/hero.webp" width="100%" alt="Encore: the set after the last set. Two screens, picking a weight on a stack and the workout of today.">
 
-One more. An iPhone training tracker with machine-specific history across several gyms, plain progression rules and a crew of friends.
+**A training tracker for the iPhone that remembers every machine in every gym<br>and tells you what comes next, and why.**
 
-| Folder | Content | State |
-| --- | --- | --- |
-| `packages/TrainingCore` | Training rules, exercise catalog, import | In progress |
-| `packages/TrainingStore` | Database: gyms, machines, plan, workouts, import, backup | In progress |
-| `packages/CrewKit` | Client for the crew server | Works |
-| `ios` | iPhone app, later Watch app and Lock Screen widget | Usable for training, see the [state per screen](docs/mockups/README.md) |
-| `server` | Crew API, TypeScript and Postgres | Works |
-| `infra` | Running the server: containers, deployment, backup | Rehearsed in CI, not online yet. [What to set up](infra/README.md) |
-| `docs` | [Concept](docs/concept.md), [mockups](docs/mockups/README.md), [design guide](docs/design.md), [crew](docs/crew.md), [decisions](docs/decisions.md), [import](docs/import.md) | |
+iOS 27 · Swift and SwiftUI · English and German · Works offline, without an account
 
-## Run the app
+</div>
 
-Needs Xcode 27 or newer.
+## One tap per set
 
-1. Open `ios/Encore.xcodeproj` (not the repository folder or a package) and wait until the packages are loaded.
-2. At the top, choose the scheme **Encore** and an iPhone simulator, then press Run.
+Load and repetitions are filled in already. Do the set, tap once, rest. The clock knows that squats need longer than lateral
+raises.
 
-If an iPhone is listed under "mismatched platform", another scheme is selected, usually `import-check`, which is a Mac tool.
+<img src="docs/images/workout.webp" width="100%" alt="Warming up, one more set after the last one, and finding another exercise when the machine is taken">
 
-On your own iPhone:
+- **Warm up without thinking.** Light sets before the first exercise for a muscle, one tap to skip them.
+- **Feeling strong? Add an encore.** One more set, as often as you like.
+- **Machine taken?** Encore offers what this gym has for the same muscle.
+- **Little time?** Tell it 30, 45 or 60 minutes and it keeps what matters most.
+- **Made a mistake?** Tap the set and correct it, today or next month.
 
-1. Create the file `ios/Local.xcconfig` with your team and an identifier of your own. Git ignores it, so it never gets in
-   the way of updates:
+## The phone stays locked
 
-   ```
-   DEVELOPMENT_TEAM = ABCDE12345
-   BUNDLE_ID = com.yourname.encore
-   ```
+Finish the set and see the rest on the Lock Screen.
 
-2. A free Apple ID is enough. To find the team: choose it once under **Signing & Capabilities**, copy the value of
-   `DEVELOPMENT_TEAM` from `git diff`, then discard that change.
-3. Turn on Developer Mode on the iPhone under Settings, Privacy & Security.
-4. Connect the iPhone, select it and press Run. The first time, trust the developer under Settings, General, VPN & Device Management.
+<img src="docs/images/lock-screen.webp" width="100%" alt="Two cards on the Lock Screen: finishing a set, and the rest with the next exercise">
 
-If Xcode says that your team does not support HealthKit, add the line `ENCORE_ENTITLEMENTS =` to `Local.xcconfig`. Only the
-connection to Apple Health is missing then.
+## Every machine has its own history
 
-With a free Apple ID the app stops opening after 7 days until it is installed again. The data stays.
+45 kg on one chest press is not 45 kg on another. Encore keeps loads, steps and seat settings per machine and gym, and still
+shows whether the exercise as a whole gets stronger.
 
-## Run the tests
+<img src="docs/images/history.webp" width="100%" alt="The week with trained muscles, the progress on one machine, and a year with 742 tonnes">
 
-Needs Swift 6.4 or newer (included in Xcode 27).
+- **Plain rules instead of a black box.** First more repetitions, then more weight, and only if the jump makes sense. Every
+  suggestion says why in one line.
+- **Plates to earn.** Set a goal for an exercise and see about when you get there.
+- **Your old workouts come along.** Import them from Alpha Progression.
 
-```sh
-cd packages/TrainingCore && swift test
-cd packages/TrainingStore && swift test
-cd packages/CrewKit && swift test
-```
+## Not only lifting, and not only you
 
-The app has UI tests in German. In Xcode, press Command-U, or run a single class: `SetupTests`, `TrainingTests`, `HistoryTests`, `CrewTests`
-or `SystemTests`. GitHub runs them every night if something changed, and on demand: Actions, App, Run
-workflow. A push only compiles the app and runs the fast tests of the packages. Screenshots are attached to each run.
+<table>
+<tr>
+<td width="50%"><img src="docs/images/cardio.webp" width="100%" alt="Intervals on the treadmill with a clock"></td>
+<td width="50%"><img src="docs/images/crew.webp" width="100%" alt="The weekly duel of a crew"></td>
+</tr>
+<tr>
+<td valign="top">
 
-## Check an export
+**Cardio with a clock**
 
-Reads an export from another app on your own machine and prints what the import would find. Nothing is stored or sent.
+Steady or in intervals. A sound tells you when to change, and the next session adapts to how this one felt.
 
-```sh
-swift run import-check ~/Downloads/Workouts.csv
-```
+</td>
+<td valign="top">
 
-Real exports are personal data. `.gitignore` keeps CSV files out of the repository, tests use made-up ones.
+**A crew, not a network**
+
+A weekly duel against your own last time, so beginners can win too. One person sets up the gym, everybody has it.
+
+</td>
+</tr>
+</table>
+
+## Your data stays yours
+
+- Everything is stored on the iPhone. Export it as one file whenever you like.
+- Apple Health and the location are optional and asked for separately.
+- A crew only sees what you share with it. Your weights, your body data and where you are never leave the iPhone.
+  [What a crew knows](docs/crew.md)
+
+## What comes next
+
+Encore works, but it is not in the App Store yet. Before that come body goals (leaner, hold, build) and a shorter setup, later an
+Apple Watch app.
+
+## Behind the scenes
+
+The [concept](docs/concept.md) explains what Encore wants to be, the [design guide](docs/design.md) why it looks like this, and the
+[decisions](docs/decisions.md) how it is built. Everything about running, testing and changing it is in
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
 All rights reserved. You are welcome to read the code, but there is no permission to copy, change or distribute it.
 
-The typeface Archivo in `ios/Encore/Resources` belongs to the Archivo Project Authors. It comes under the SIL Open Font License,
-see `Archivo-OFL.txt` next to it.
+The typeface Archivo belongs to the Archivo Project Authors and comes under the
+[SIL Open Font License](ios/Encore/Resources/Archivo-OFL.txt).
