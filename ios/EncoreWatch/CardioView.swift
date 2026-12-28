@@ -115,7 +115,7 @@ private struct PulseCourse: View {
                 let zone = PulseZone(pulse: pulse, age: age)
                 HStack(spacing: 3) {
                     ForEach([PulseZone.easy, .moderate, .hard], id: \.self) { part in
-                        RoundedRectangle(cornerRadius: 3).fill(part == zone ? Palette.work : Palette.raised).frame(height: 10)
+                        RoundedRectangle(cornerRadius: WatchMetrics.plateRadius).fill(part == zone ? Palette.work : Palette.raised).frame(height: 10)
                     }
                 }
                 .overlay {

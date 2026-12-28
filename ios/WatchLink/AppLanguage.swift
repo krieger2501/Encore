@@ -1,14 +1,14 @@
 import Foundation
 
 /// The language of the app. It can differ from the language of the iPhone and changes without a restart.
-enum AppLanguage: String, CaseIterable, Codable, Identifiable {
+nonisolated enum AppLanguage: String, CaseIterable, Codable, Identifiable {
     case german = "de"
     case english = "en"
 
     static let storageKey = "appLanguage"
 
     /// Used by `localized(_:)`. `AppModel.language` keeps it up to date.
-    static var current = initial
+    @MainActor static var current = initial
 
     static var initial: AppLanguage {
         let stored = UserDefaults.standard.string(forKey: storageKey).flatMap(AppLanguage.init)

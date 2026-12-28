@@ -2,8 +2,8 @@ import Foundation
 import TrainingCore
 
 /// What the Watch shows. The iPhone decides everything and keeps the data, the Watch only sends back what was tapped.
-struct WatchState: Codable, Equatable {
-    enum Screen: Codable, Equatable {
+nonisolated struct WatchState: Codable, Equatable, Sendable {
+    enum Screen: Codable, Equatable, Sendable {
         /// There is no plan yet.
         case setup
         case start(Start)
@@ -15,7 +15,7 @@ struct WatchState: Codable, Equatable {
     }
 
     /// Texts are already in the language of the app.
-    struct Start: Codable, Equatable {
+    struct Start: Codable, Equatable, Sendable {
         /// "Up today"
         var caption: String
         /// "Torso B"
@@ -28,7 +28,7 @@ struct WatchState: Codable, Equatable {
         var cardio: String?
     }
 
-    struct NextSet: Codable, Equatable {
+    struct NextSet: Codable, Equatable, Sendable {
         var slotID: UUID
         var name: String
         /// "Seat 4"
@@ -44,13 +44,13 @@ struct WatchState: Codable, Equatable {
         var rest: ClosedRange<Date>?
     }
 
-    struct Load: Codable, Equatable {
+    struct Load: Codable, Equatable, Sendable {
         var grams: Int
         /// "45", or "+15" with a belt
         var label: String
     }
 
-    struct Cardio: Codable, Equatable {
+    struct Cardio: Codable, Equatable, Sendable {
         /// "Treadmill"
         var name: String
         var clock: CardioClock
@@ -75,7 +75,7 @@ struct WatchState: Codable, Equatable {
 }
 
 /// What can be tapped on the Watch.
-enum WatchAction: Codable, Equatable {
+nonisolated enum WatchAction: Codable, Equatable, Sendable {
     /// Only asks how things are.
     case refresh
     case startWorkout

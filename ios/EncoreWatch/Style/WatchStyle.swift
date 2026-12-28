@@ -38,6 +38,7 @@ enum WatchMetrics {
     static let smallButton = 42 * scale
     static let card = 92 * scale
     static let cardRadius = 17 * scale
+    static let plateRadius = 3 * scale
     static let bar = 11 * scale
 }
 

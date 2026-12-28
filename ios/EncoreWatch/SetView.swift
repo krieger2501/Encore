@@ -103,7 +103,7 @@ struct RestView: View {
                     .foregroundStyle(left > 0 ? Palette.card : Palette.pin)
                 HStack(spacing: 3) {
                     ForEach(0..<10, id: \.self) { index in
-                        RoundedRectangle(cornerRadius: 3)
+                        RoundedRectangle(cornerRadius: WatchMetrics.plateRadius)
                             .fill(Double(index) < left / total * 10 ? Palette.steel : Palette.raised)
                             .frame(height: WatchMetrics.bar)
                     }
