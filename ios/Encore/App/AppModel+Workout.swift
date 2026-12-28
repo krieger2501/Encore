@@ -168,10 +168,6 @@ extension AppModel {
         }
         lockScreenTask?.cancel()
         await updateLockScreen()
-        // iOS sometimes swallows an update that comes while the button is still at work, so it gets the same again.
-        // It only waits here, because the app may sleep as soon as this returns.
-        try? await Task.sleep(for: .milliseconds(600))
-        await updateLockScreen()
         trace.notice("Button done: \(action.name, privacy: .public)")
     }
 }
