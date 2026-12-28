@@ -142,7 +142,7 @@ private struct LogbookCard: View {
     @State private var edited = Value.load
     @State private var lastTime = ""
     @State private var newMachine: NewMachine?
-    @State private var edited: SetEntry?
+    @State private var corrected: SetEntry?
     /// One more set than planned.
     @State private var isEncore = false
 
@@ -184,7 +184,7 @@ private struct LogbookCard: View {
             .onAppear { prepare(definition) }
             .sensoryFeedback(.impact(weight: .light), trigger: exercise.sets.count)
             .sheet(item: $newMachine) { MachineEditor(gym: $0.gym, exercise: $0.exercise) }
-            .sheet(item: $edited) { SetEditor(exercise: exercise, gym: gym, day: day, selected: $0.id) }
+            .sheet(item: $corrected) { SetEditor(exercise: exercise, gym: gym, day: day, selected: $0.id) }
             .onChange(of: draft) { model.draft = draft }
             .onChange(of: exercise.sets.count) { old, new in if new > old { prepare(definition) } }
             .onChange(of: model.setup.machines.count) { useNewMachine() }
@@ -201,7 +201,7 @@ private struct LogbookCard: View {
                 .foregroundStyle(Palette.quiet)
             Spacer(minLength: 0)
             if isDone {
-                Button { edited = exercise.sets[index] } label: {
+                Button { corrected = exercise.sets[index] } label: {
                     HStack(spacing: 8) {
                         Text(definition.label(for: exercise.sets[index].load))
                         Text("× \(exercise.sets[index].reps)")

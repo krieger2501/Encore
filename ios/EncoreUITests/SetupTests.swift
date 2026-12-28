@@ -31,7 +31,8 @@ final class SetupTests: EncoreTestCase {
         tap(app.buttons["today-pec-deck"], on: "11-list")
         app.steppers["stack"].coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.8)).tap()
         tap("Satz 1 fertig", on: "12-stack")
-        tap("Satz zurücknehmen")
+        tap(app.buttons["set-1"], on: "12b-first-weight")
+        tap("Satz löschen", on: "12c-change-set")
         XCTAssert(app.buttons["Satz 1 fertig"].waitForExistence(timeout: 5))
 
         // The machine is taken.
@@ -51,6 +52,7 @@ final class SetupTests: EncoreTestCase {
         XCTAssert(app.staticTexts["Für heute geschafft"].waitForExistence(timeout: 5))
         tap(app.buttons["Torso A"], on: "16-next-day")
         tap("Training starten", on: "17-suggestions")
+        tap("Bin schon warm", on: "17b-warm-up")
         app.buttons["Eine Wiederholung mehr"].tap()
         app.buttons["Eine Wiederholung mehr"].tap()
         tap("Satz 1 fertig", on: "18-second-time")
@@ -66,7 +68,11 @@ final class SetupTests: EncoreTestCase {
         tap(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Übungen' AND label CONTAINS ','")).firstMatch, on: "19b-week")
         tap(app.buttons.matching(startsWith("Torso A")).firstMatch, on: "19c-day")
         XCTAssert(app.staticTexts["besser als davor"].waitForExistence(timeout: 5))
-        capture("19d-workout")
+        tap(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'sets-'")).firstMatch, on: "19d-workout")
+        tap("Eine Wiederholung mehr", on: "19e-correct")
+        tap("Satz hinzufügen")
+        tap("Sichern", on: "19f-added")
+        capture("19g-corrected")
     }
 
     func testLanguageChangesWithoutRestart() {

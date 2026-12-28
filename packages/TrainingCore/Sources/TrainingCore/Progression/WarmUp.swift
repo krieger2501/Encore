@@ -24,6 +24,8 @@ public enum WarmUp {
     public static func isUseful(for exercise: ExerciseDefinition, after done: [ExerciseDefinition]) -> Bool {
         guard exercise.region != .core, !exercise.isAssisted else { return false }
         let warm = done.reduce(into: Set<Muscle>()) { $0.formUnion($1.direct.union($1.indirect)) }
+        // The shoulder is one joint, whichever part of it worked.
+        if exercise.region == .shoulders { return !warm.contains { $0.region == .shoulders } }
         return warm.isDisjoint(with: exercise.direct)
     }
 }

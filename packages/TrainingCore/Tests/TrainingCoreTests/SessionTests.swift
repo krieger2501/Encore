@@ -427,6 +427,8 @@ struct InTheGymTests {
         #expect(!WarmUp.isUseful(for: fly, after: [press]))
         #expect(WarmUp.isUseful(for: row, after: [press]))
         #expect(!WarmUp.isUseful(for: curl, after: [press, row]))
+        #expect(!WarmUp.isUseful(for: try exercise("cable-lateral-raise"), after: [press]))
+        #expect(WarmUp.isUseful(for: try exercise("cable-lateral-raise"), after: [curl]))
         #expect(!WarmUp.isUseful(for: try exercise("ab-crunch-machine"), after: []))
     }
 

@@ -47,7 +47,7 @@ class EncoreTestCase: XCTestCase {
     func capture(_ name: String) {
         // Sheets need a moment to settle.
         Thread.sleep(forTimeInterval: 0.4)
-        let attachment = XCTAttachment(screenshot: app.screenshot())
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)

@@ -28,8 +28,76 @@ final class TrainingTests: EncoreTestCase {
         tap("Satz 1 fertig", on: "22-barbell")
     }
 
+    func testEncoreCorrectionAndExtraExercise() {
+        tap("Training starten")
+        tap("Satz 1 fertig")
+        // A new machine or dumbbell asks once.
+        tap(app.buttons.matching(startsWith("Viele")).firstMatch, on: "90-first-weight")
+        tap("30 Sekunden länger ruhen", on: "91-heavier")
+        tap("Satz 2 starten")
+        tap("Satz 2 fertig")
+
+        tap(app.buttons["set-1"], on: "92-exercise-done")
+        app.buttons["Eine Wiederholung mehr"].tap()
+        tap("Satz 1 sichern", on: "93-change-set")
+        tap("Zugabe")
+        tap("Satz 3 starten")
+        tap("Satz 3 fertig", on: "94-encore")
+
+        tap(app.buttons["exercise-list"], on: "95-after-encore")
+        tap("Übung hinzufügen", on: "96-list")
+        tap("Arme und Kabel")
+        tap(app.buttons.matching(startsWith("Hammer Curls")).firstMatch)
+        tap(app.buttons["today-hammer-curl"], on: "97-added")
+        tap("Satz 1 fertig")
+        tap(app.buttons["exercise-list"])
+        tap("Training beenden")
+        tap("In den Plan", on: "98-summary")
+        XCTAssertFalse(app.buttons["In den Plan"].exists)
+        tap("Fertig")
+        app.tabBars.buttons["Plan"].tap()
+        tap(app.staticTexts["Torso A"].firstMatch)
+        app.swipeUp()
+        tap(app.staticTexts["Hammer Curls"].firstMatch)
+        flip(app.switches.matching(startsWith("Eigene Pause")).firstMatch)
+        XCTAssert(app.staticTexts["1:30"].waitForExistence(timeout: 5))
+        capture("99-own-rest")
+    }
+
+    func testSetOnTheLockScreen() {
+        app.terminate()
+        app.launchArguments.append("-lockScreen")
+        app.launch()
+        tap("Training starten")
+        XCTAssert(app.buttons["Satz 1 fertig"].waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 2)
+        // XCTest has no public way to lock the iPhone.
+        let lock = NSSelectorFromString("pressLockButton")
+        XCUIDevice.shared.perform(lock)
+        Thread.sleep(forTimeInterval: 2)
+        XCUIDevice.shared.perform(lock)
+        Thread.sleep(forTimeInterval: 3)
+        capture("100-lock-screen")
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        tap(springboard.buttons["Satz 1 fertig"].firstMatch)
+        XCTAssert(springboard.buttons["Pause beenden"].firstMatch.waitForExistence(timeout: 10))
+        capture("101-lock-screen-rest")
+        springboard.buttons["+30 s"].firstMatch.tap()
+        springboard.buttons["Pause beenden"].firstMatch.tap()
+        XCTAssert(springboard.buttons["Satz 2 fertig"].firstMatch.waitForExistence(timeout: 10))
+        capture("102-lock-screen-second")
+        XCUIDevice.shared.press(.home)
+        app.activate()
+        XCTAssert(app.buttons["set-1"].waitForExistence(timeout: 10))
+        capture("103-back-in-app")
+    }
+
     func testLogbookAndWaist() {
         tap("Einstellungen")
+        tap("Pause zwischen Sätzen")
+        tap("Immer gleich", on: "79-rest")
+        tap("Passend", on: "79b-rest-fixed")
+        tap("Fertig")
         app.swipeUp()
         tap("Logbuch", on: "80-modules")
         let waist = app.switches.matching(startsWith("Taille")).firstMatch

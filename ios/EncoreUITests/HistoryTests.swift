@@ -42,6 +42,9 @@ final class HistoryTests: EncoreTestCase {
         XCTAssert(app.staticTexts["Letztes Mal"].waitForExistence(timeout: 5))
         capture("40-machine-after-import")
 
+        tap("Aufgewärmt, weiter")
+        tap("Bin schon warm", on: "40b-warm-up-2")
+
         // In turns: straight on to the partner, the rest comes after both.
         tap("Satz 1 fertig")
         XCTAssert(app.staticTexts["Seitheben am Kabelzug"].waitForExistence(timeout: 5))
