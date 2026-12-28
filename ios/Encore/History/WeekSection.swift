@@ -163,7 +163,7 @@ struct WeekSection: View {
     @ViewBuilder
     private var tiles: some View {
         let showsSteps = steps != nil && offset == 0
-        if model.showsCardio || showsSteps {
+        if model.showsCardio && (offset == 0 || minutes > 0) || showsSteps {
             HStack(spacing: 8) {
                 if model.showsCardio {
                     tile(
@@ -221,7 +221,9 @@ struct WeekSection: View {
     }
 
     private var daysTitle: LocalizedStringKey {
-        model.showsCardio ? "\(logs.count) workouts, \(minutes) minutes of cardio" : "\(logs.count) of \(model.plannedPerWeek) workouts"
+        if offset == 0, minutes == 0 || !model.showsCardio { return "\(logs.count) of \(model.plannedPerWeek) workouts" }
+        if minutes == 0 { return "\(logs.count) workouts" }
+        return logs.isEmpty ? "\(minutes) minutes of cardio" : "\(logs.count) workouts, \(minutes) minutes of cardio"
     }
 
     private func detail(of win: Win) -> String {

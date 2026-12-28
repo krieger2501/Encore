@@ -144,7 +144,10 @@ struct CardioRunning: View {
             if isLast {
                 Button("Done") { onFinish(running) }.buttonStyle(.training)
             } else {
-                Button("Next part") { model.changeCardio { $0.skipPhase(at: $1) } }.buttonStyle(.training)
+                Button { model.changeCardio { $0.skipPhase(at: $1) } } label: {
+                    Text("Next part").lineLimit(1).minimumScaleFactor(0.7)
+                }
+                .buttonStyle(.training)
             }
         }
     }

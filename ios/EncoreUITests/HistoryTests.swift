@@ -17,7 +17,7 @@ final class HistoryTests: EncoreTestCase {
         tap("Woche davor")
         capture("36b-week-before")
         tap("Übungen")
-        tap(app.buttons.matching(startsWith("Butterfly")).firstMatch, on: "37-exercises")
+        tap(app.buttons.matching(startsWith("Dein größter Sprung")).firstMatch, on: "37-exercises")
         tap(app.buttons.matching(startsWith("Ziel setzen")).firstMatch, on: "37b-exercise")
         app.buttons["Schwerer"].firstMatch.tap()
         tap("Ziel setzen", on: "37c-goal")

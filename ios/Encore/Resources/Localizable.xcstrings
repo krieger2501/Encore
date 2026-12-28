@@ -410,6 +410,17 @@
       },
       "extractionState": "manual"
     },
+    "%lld minutes of cardio": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Minuten Cardio"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "%lld more reps in total until then": {
       "localizations": {
         "en": {
@@ -654,6 +665,47 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld Siege heute"
+                }
+              }
+            }
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%lld workouts": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld workout"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld workouts"
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Training"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Trainings"
                 }
               }
             }

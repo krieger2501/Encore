@@ -96,7 +96,7 @@ struct WorkoutDetail: View {
 
     private func row(_ item: Item) -> some View {
         HStack(spacing: 12) {
-            ExerciseFigure(exerciseID: item.exerciseID).frame(width: 60, height: 52)
+            ExerciseFigure(exerciseID: item.exerciseID).frame(width: 52, height: 45)
             TwoLineLabel(title: Text(exerciseName(item.exerciseID)), detail: Text(item.load))
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -106,7 +106,7 @@ struct WorkoutDetail: View {
                     Text(set.text)
                         .textStyle(.plate)
                         .padding(.horizontal, 8)
-                        .frame(minWidth: 40, minHeight: 32)
+                        .frame(minWidth: 36, minHeight: 32)
                         .background(set.isBetter ? Palette.ink : Palette.ground, in: .rect(cornerRadius: Metrics.Radius.plate * 2))
                         .foregroundStyle(set.isBetter ? Palette.card : Palette.ink)
                 }
