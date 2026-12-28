@@ -1,6 +1,10 @@
 import Foundation
+import OSLog
 import TrainingCore
 import TrainingStore
+
+/// Nobody can see what happens behind a locked screen, so it leaves a trace. No loads and no names.
+private let trace = Logger(subsystem: "com.krieger2501.encore", category: "LockScreen")
 
 /// What the user has picked for a set that is not saved yet.
 struct SetDraft: Equatable {
@@ -152,6 +156,7 @@ extension AppModel {
 
     func perform(_ action: LockScreen.Action) async {
         loadIfNeeded()
+        trace.notice("Button pressed: \(action.name, privacy: .public)")
         switch action {
         case .finishSet(let slotID, let number, let grams, let reps):
             // A second tap on the same button must not count twice.
@@ -163,6 +168,7 @@ extension AppModel {
         }
         lockScreenTask?.cancel()
         await updateLockScreen()
+        trace.notice("Button done: \(action.name, privacy: .public)")
     }
 }
 

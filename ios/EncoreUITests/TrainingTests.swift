@@ -100,6 +100,7 @@ final class TrainingTests: EncoreTestCase {
         for attempt in 1...3 {
             if springboard.buttons["Allow"].exists { springboard.buttons["Allow"].tap() }
             if springboard.buttons[button].firstMatch.exists { springboard.buttons[button].firstMatch.tap() }
+            NSLog("Tapped \(button), attempt \(attempt)")
             let isThere = springboard.buttons[next].firstMatch.waitForExistence(timeout: 20)
             capture(isThere ? screen : "\(screen)-attempt-\(attempt)")
             if isThere { return }

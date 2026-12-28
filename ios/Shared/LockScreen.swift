@@ -7,6 +7,14 @@ enum LockScreen {
         case finishSet(slotID: UUID, number: Int, load: Int, reps: Int)
         case extendRest
         case endRest
+
+        var name: String {
+            switch self {
+            case .finishSet(_, let number, _, _): "finish set \(number)"
+            case .extendRest: "extend rest"
+            case .endRest: "end rest"
+            }
+        }
     }
 
     static var perform: (@MainActor (Action) async -> Void)?

@@ -112,6 +112,11 @@ jobs:
             -resultBundlePath "$RUNNER_TEMP/Encore.xcresult" -collect-test-diagnostics never > test.log 2>&1 || failed=1
           grep -E "^Test [Cc]ase .*(passed|failed)|error:" test.log || tail -40 test.log
           exit ${failed:-0}
+      - name: Show what happened on the Lock Screen
+        if: always() && matrix.tests == 'TrainingTests'
+        run: |
+          xcrun simctl spawn booted log show --last 20m --style compact \
+            --predicate 'subsystem == "com.krieger2501.encore"' | cut -c1-200 | tail -60
       - name: Collect screenshots
         if: always()
         run: xcrun xcresulttool export attachments --path "$RUNNER_TEMP/Encore.xcresult" --output-path "$RUNNER_TEMP/screens"
