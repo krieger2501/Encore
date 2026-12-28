@@ -57,47 +57,6 @@ struct CardioCard: View {
     }
 }
 
-/// Cardio of the last seven days on the History tab.
-struct CardioWeek: View {
-    let entries: [CardioEntry]
-    @State private var edited: CardioEntry?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Cardio").textStyle(.section).accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 0)
-                Text("\(entries.reduce(0) { $0 + $1.minutes }) min").textStyle(.number).foregroundStyle(Palette.workText)
-            }
-            VStack(spacing: 0) {
-                ForEach(entries) { entry in
-                    if entry.id != entries.first?.id { Divider() }
-                    Button { edited = entry } label: {
-                        HStack(spacing: 12) {
-                            TwoLineLabel(
-                                title: Text(entry.kind.name),
-                                detail: Text(detail(of: entry)))
-                            Spacer(minLength: 0)
-                            Image(systemName: "chevron.right").textStyle(.caption).foregroundStyle(Palette.darkSteel)
-                        }
-                        .frame(minHeight: Metrics.Height.row)
-                        .contentShape(.rect)
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            .padding(.horizontal, 16)
-            .card()
-        }
-        .fullScreenCover(item: $edited) { entry in CardioView(entry: entry) { edited = nil } }
-    }
-
-    private func detail(of entry: CardioEntry) -> String {
-        let summary = "\(entry.endedAt.shortDay), \(entry.load.summary)" + (entry.intervals == nil ? "" : ", \(entry.minutes) min")
-        return entry.pulse.map { "\(summary), " + localized("pulse \($0)") } ?? summary
-    }
-}
-
 /// What would complete the week, with a note for tomorrow.
 struct CardioIdea: View {
     @Environment(AppModel.self) private var model

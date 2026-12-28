@@ -2,241 +2,369 @@ import SwiftUI
 import TrainingCore
 import TrainingStore
 
-/// The last seven days: sessions, sets per muscle and the latest workouts.
+/// One calendar week: which muscles had enough, what happened on which day, and what got better.
 struct WeekSection: View {
     @Environment(AppModel.self) private var model
     let onImport: () -> Void
-    @State private var week: [WorkoutLog] = []
-    @State private var recent: [WorkoutLog] = []
+
+    /// 0 is this week, -1 the one before.
+    @State private var offset = 0
+    @State private var logs: [WorkoutLog] = []
     @State private var cardio: [CardioEntry] = []
-    @State private var shown: WorkoutLog?
+    @State private var wins: [Win] = []
     @State private var steps: Int?
     @State private var pulse: PulseTrend.Change?
+    @State private var hasHistory = false
     @State private var isReady = false
-
-    var body: some View {
-        // Not a `Group`: an empty one would never appear and therefore never load.
-        VStack(alignment: .leading, spacing: 0) {
-            if isReady, recent.isEmpty, cardio.isEmpty {
-                EmptyHistory(onImport: onImport)
-            } else if isReady {
-                VStack(alignment: .leading, spacing: 24) {
-                    sessions
-                    if model.showsCardio {
-                        CardioIdea(missing: Self.cardioGoal - cardio.reduce(0) { $0 + $1.minutes })
-                        if let pulse, pulse.now < pulse.before { PulseCard(change: pulse) }
-                    }
-                    if model.showsMuscles, !muscles.isEmpty { volume }
-                    if model.showsCardio, !cardio.isEmpty { CardioWeek(entries: cardio) }
-                    if !recent.isEmpty { latest }
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .task(id: model.revision) { load() }
-        .task {
-            guard model.usesHealth else { return }
-            steps = await Health.dailySteps()
-            await model.readPulse()
-        }
-        .sheet(item: $shown) { WorkoutDetail(log: $0) }
-    }
+    @State private var editedCardio: CardioEntry?
+    @State private var pickedDay: PickedDay?
 
     /// Minutes per week. The WHO recommends at least 150 minutes of moderate activity.
     private static let cardioGoal = 150
     /// Per day. Most of the benefit is reached around here.
     private static let stepGoal = 8000
 
-    private var sessions: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(headline).textStyle(.title).accessibilityAddTraits(.isHeader)
-                Text("In the last seven days").textStyle(.body).foregroundStyle(Palette.quiet)
-            }
-            HStack(alignment: .bottom, spacing: 16) {
-                WeekStack(
-                    title: "Strength", value: "\(week.count)", goal: Text("of \(planned) workouts"),
-                    plates: max(planned, week.count), filled: week.count, color: Palette.ink)
-                if model.showsCardio {
-                    let minutes = cardio.reduce(0) { $0 + $1.minutes }
-                    WeekStack(
-                        title: "Cardio", value: "\(minutes) min", goal: Text("of \(Self.cardioGoal) min"), plates: 8,
-                        filled: min(8, minutes * 8 / Self.cardioGoal), color: Palette.work)
-                }
-                if let steps {
-                    WeekStack(
-                        title: "Steps", value: steps.formatted(.number.locale(AppLanguage.current.locale)),
-                        goal: Text("a day, goal \(Self.stepGoal.formatted(.number.locale(AppLanguage.current.locale)))"),
-                        plates: 8, filled: min(8, steps * 8 / Self.stepGoal), color: Palette.ink)
-                }
-            }
-        }
+    private struct PickedDay: Identifiable {
+        let id: Date
+        let logs: [WorkoutLog]
+        let cardio: [CardioEntry]
     }
 
-    private var headline: LocalizedStringKey {
-        let minutes = cardio.reduce(0) { $0 + $1.minutes }
-        if week.isEmpty, minutes == 0 { return "Nothing yet this week" }
-        let isStrong = week.count >= planned
-        guard model.showsCardio else { return isStrong ? "Your week is full" : "\(week.count) of \(planned) workouts" }
-        let isFit = minutes >= Self.cardioGoal
-        return switch (isStrong, isFit) {
-        case (true, true): "Your week is full"
-        case (true, false): "Strength is done, cardio is open"
-        case (false, true): "Cardio is done, strength is open"
-        case (false, false): "Off to a good start"
-        }
+    private struct Win: Identifiable {
+        let id: String
+        let mark: SessionMark
+        let result: SessionResult
     }
 
-    private var volume: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Sets per muscle").textStyle(.section).accessibilityAddTraits(.isHeader)
-            VStack(spacing: 0) {
-                ForEach(muscles, id: \.muscle) { item in
-                    if item.muscle != muscles.first?.muscle { Divider() }
-                    HStack(spacing: 12) {
-                        Text(item.muscle.name).textStyle(.headline)
-                        Spacer(minLength: 0)
-                        Text(item.sets.formatted(
-                            .number.precision(.fractionLength(0...1)).locale(AppLanguage.current.locale)))
-                            .textStyle(.number)
+    var body: some View {
+        // Not a `Group`: an empty one would never appear and therefore never load.
+        VStack(alignment: .leading, spacing: 0) {
+            if isReady, !hasHistory {
+                EmptyHistory(onImport: onImport)
+            } else if isReady {
+                VStack(alignment: .leading, spacing: 16) {
+                    header
+                    if model.showsMuscles { muscles }
+                    days
+                    if offset == 0, let next = model.nextTrainingDay { nextCard(next) }
+                    if !wins.isEmpty { winCard }
+                    tiles
+                    if model.showsCardio, offset == 0 {
+                        if let pulse, pulse.now < pulse.before { PulseCard(change: pulse) }
+                        CardioIdea(missing: Self.cardioGoal - minutes)
                     }
-                    .frame(minHeight: Metrics.Height.touch)
-                    .accessibilityElement(children: .combine)
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 4)
-            .card()
-            Hint(text: Text("Muscles that only help count half."))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .foregroundStyle(Palette.ink)
+        .task(id: "\(model.revision) \(offset)") { load() }
+        .task {
+            guard model.usesHealth else { return }
+            steps = await Health.dailySteps()
+            await model.readPulse()
+        }
+        .fullScreenCover(item: $editedCardio) { entry in CardioView(entry: entry) { editedCardio = nil } }
+        .sheet(item: $pickedDay) { DaySheet(date: $0.id, logs: $0.logs, cardio: $0.cardio) }
+    }
+
+    // MARK: - Parts
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 0) {
+                Text(period).textStyle(.body).foregroundStyle(Palette.quiet)
+                Spacer(minLength: 0)
+                Button { offset -= 1 } label: { arrow("chevron.left") }.accessibilityLabel(Text("Week before"))
+                Button { offset += 1 } label: { arrow("chevron.right") }
+                    .disabled(offset == 0)
+                    .opacity(offset == 0 ? 0.3 : 1)
+                    .accessibilityLabel(Text("Week after"))
+            }
+            .buttonStyle(.plain)
+            Text(headline).textStyle(.title).accessibilityAddTraits(.isHeader)
         }
     }
 
-    private var latest: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Latest workouts").textStyle(.section).accessibilityAddTraits(.isHeader)
+    private func arrow(_ name: String) -> some View {
+        Image(systemName: name).textStyle(.headline).frame(width: Metrics.Height.touch, height: Metrics.Height.touch)
+            .contentShape(.rect)
+    }
+
+    private var muscles: some View {
+        HStack(spacing: 20) {
+            MuscleMap(work: work).frame(maxWidth: 236)
+            VStack(alignment: .leading, spacing: 12) {
+                legend(Palette.work, "Enough")
+                legend(Palette.workLight, "Started")
+                legend(Palette.steel, "Still open")
+            }
+            .fixedSize()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func legend(_ color: Color, _ title: LocalizedStringKey) -> some View {
+        HStack(spacing: 8) {
+            RoundedRectangle(cornerRadius: Metrics.Radius.plate).fill(color).frame(width: 16, height: 16)
+            Text(title).textStyle(.caption).foregroundStyle(Palette.quiet)
+        }
+        .accessibilityHidden(true)
+    }
+
+    private var days: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(daysTitle).textStyle(.headline)
+            PlateColumns(columns: columns, height: 104) { index in
+                guard let date = date(of: index) else { return }
+                pickedDay = PickedDay(id: date, logs: logs(on: date), cardio: cardio(on: date))
+            }
+        }
+        .padding(16)
+        .card()
+    }
+
+    private func nextCard(_ day: TrainingSetup.Day) -> some View {
+        HStack(spacing: 12) {
+            TwoLineLabel(title: Text("Next: \(day.day.displayName)"), detail: missing(on: day))
+            Spacer(minLength: 0)
+            if let first = day.slots.first { ExerciseFigure(exerciseID: first.exerciseID).frame(width: 72, height: 62) }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .card()
+        .accessibilityElement(children: .combine)
+    }
+
+    private var winCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(offset == 0 ? "New this week" : "New in this week").textStyle(.section).accessibilityAddTraits(.isHeader)
             VStack(spacing: 0) {
-                ForEach(recent) { log in
-                    if log.id != recent.first?.id { Divider() }
-                    Button { shown = log } label: {
+                ForEach(wins) { win in
+                    if win.id != wins.first?.id { Palette.raised.frame(height: 1) }
+                    NavigationLink(value: ExercisePage(exerciseID: win.id)) {
                         HStack(spacing: 12) {
-                            TwoLineLabel(
-                                title: Text(log.workout.name),
-                                detail: Text("\(log.workout.startedAt.shortDay), \(log.setCount) sets"))
+                            ExerciseFigure(exerciseID: win.id, isOnDark: true).frame(width: 64, height: 55)
+                            TwoLineLabelOnDark(title: Text(exerciseName(win.id)), detail: Text(detail(of: win)))
+                                .multilineTextAlignment(.leading)
                             Spacer(minLength: 0)
-                            Image(systemName: "chevron.right").textStyle(.caption).foregroundStyle(Palette.darkSteel)
+                            Text(win.result.gain).textStyle(.numberMedium).foregroundStyle(Palette.card).fixedSize()
                         }
-                        .frame(minHeight: Metrics.Height.row)
-                        .contentShape(.rect)
+                        .padding(.vertical, 8)
                     }
                     .buttonStyle(.plain)
                 }
             }
             .padding(.horizontal, 16)
-            .card()
+            .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.card))
         }
     }
 
-    /// Training days that fit into seven days of the rhythm.
-    private var planned: Int {
-        let days = model.setup.days
-        guard !days.isEmpty else { return 1 }
-        return max(1, days.count { !$0.day.isRest } * 7 / days.count)
+    @ViewBuilder
+    private var tiles: some View {
+        let showsSteps = steps != nil && offset == 0
+        if model.showsCardio || showsSteps {
+            HStack(spacing: 8) {
+                if model.showsCardio {
+                    tile(
+                        "Cardio", "\(minutes) min", Text("of \(Self.cardioGoal) min"),
+                        filled: min(8, minutes * 8 / Self.cardioGoal), Palette.work)
+                }
+                if showsSteps, let steps {
+                    tile(
+                        "Steps", number(steps), Text("a day, goal \(number(Self.stepGoal))"),
+                        filled: min(8, steps * 8 / Self.stepGoal), Palette.ink)
+                }
+            }
+        }
     }
 
-    private var muscles: [(muscle: Muscle, sets: Double)] {
-        let done = week.flatMap(\.exercises).flatMap(\.sets).compactMap { ExerciseCatalog.definition(id: $0.exerciseID) }
-        let volume = MuscleVolume.sets(done.map { ($0, 1) })
-        return Muscle.allCases.compactMap { muscle in volume[muscle].map { (muscle, $0) } }.sorted { $0.sets > $1.sets }
+    private func tile(_ title: LocalizedStringKey, _ value: String, _ goal: Text, filled: Int, _ color: Color) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).textStyle(.caption).foregroundStyle(Palette.quiet)
+            Text(value).textStyle(.numberMedium).lineLimit(1).minimumScaleFactor(0.6)
+            goal.textStyle(.caption).foregroundStyle(Palette.quiet)
+            PlateProgress(filled: filled, total: 8, color: color).padding(.top, 8)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .card()
+        .accessibilityElement(children: .combine)
+    }
+
+    private func number(_ value: Int) -> String {
+        value.formatted(.number.locale(AppLanguage.current.locale))
+    }
+
+    // MARK: - Texts
+
+    private var period: String {
+        guard let first = date(of: 0), let last = date(of: 6) else { return "" }
+        if offset == 0 { return localized("This week") }
+        if offset == -1 { return localized("Last week") }
+        let format = Date.FormatStyle.dateTime.day().month(.abbreviated).locale(AppLanguage.current.locale)
+        return "\(first.formatted(format)) – \(last.formatted(format))"
+    }
+
+    private var headline: LocalizedStringKey {
+        guard model.showsMuscles else {
+            return logs.isEmpty ? "Nothing yet this week" : "\(logs.count) of \(model.plannedPerWeek) workouts"
+        }
+        if offset < 0 { return logs.isEmpty ? "A quiet week" : "\(logs.count) workouts, \(setCount) sets" }
+        return switch WeekBalance.verdict(work) {
+        case .nothing: "Nothing yet this week"
+        case .started: "Off to a good start"
+        case .upperDone: "Upper body done, legs are open"
+        case .lowerDone: "Legs done, upper body is open"
+        case .full: "Your week is full"
+        }
+    }
+
+    private var daysTitle: LocalizedStringKey {
+        model.showsCardio ? "\(logs.count) workouts, \(minutes) minutes of cardio" : "\(logs.count) of \(model.plannedPerWeek) workouts"
+    }
+
+    private func detail(of win: Win) -> String {
+        if case .heavier = win.result { return localized("New step: \(win.mark.load.formatted)") }
+        return localized("More reps with \(win.mark.load.formatted)")
+    }
+
+    /// What the next workout fills up.
+    private func missing(on day: TrainingSetup.Day) -> Text {
+        let trained = day.slots.compactMap(\.exercise).reduce(into: Set<Muscle>()) { $0.formUnion($1.direct) }
+        let work = work
+        let names = Muscle.allCases.filter { trained.contains($0) && work[$0] == .open }.prefix(3).map(\.name)
+        guard !names.isEmpty else { return Text("\(day.slots.count) exercises") }
+        return Text("Still open there: \(names.formatted(.list(type: .and).locale(AppLanguage.current.locale)))")
+    }
+
+    // MARK: - Data
+
+    private var minutes: Int { cardio.reduce(0) { $0 + $1.minutes } }
+    private var setCount: Int { logs.reduce(0) { $0 + $1.setCount } }
+
+    private var work: [Muscle: MuscleWork] {
+        let done = logs.flatMap(\.exercises).flatMap(\.sets).compactMap { ExerciseCatalog.definition(id: $0.exerciseID) }
+        return WeekBalance.work(done: MuscleVolume.sets(done.map { ($0, 1) }), planned: model.plannedVolumePerWeek)
+    }
+
+    private func date(of index: Int) -> Date? {
+        let calendar = Calendar.current
+        return calendar.dateInterval(of: .weekOfYear, for: .now)
+            .flatMap { calendar.date(byAdding: .day, value: 7 * offset + index, to: $0.start) }
+    }
+
+    private func logs(on date: Date) -> [WorkoutLog] {
+        logs.filter { Calendar.current.isDate($0.workout.startedAt, inSameDayAs: date) }
+    }
+
+    private func cardio(on date: Date) -> [CardioEntry] {
+        cardio.filter { Calendar.current.isDate($0.endedAt, inSameDayAs: date) }
+    }
+
+    /// A plate stands for an exercise, or for ten minutes of cardio.
+    private var columns: [PlateColumns.Column] {
+        (0..<7).compactMap { index in
+            guard let date = date(of: index) else { return nil }
+            let locale = AppLanguage.current.locale
+            let exercises = logs(on: date).flatMap(\.exercises).count { !$0.sets.isEmpty }
+            let cardio = cardio(on: date).reduce(0) { $0 + ($1.minutes + 9) / 10 }
+            return PlateColumns.Column(
+                id: index,
+                label: String(date.formatted(.dateTime.weekday(.abbreviated).locale(locale)).prefix(2)),
+                plates: min(12, exercises), cardio: min(6, cardio), isNow: Calendar.current.isDateInToday(date),
+                accessibilityText: "\(date.shortDay), \(localized("\(exercises) exercises"))")
+        }
     }
 
     private func load() {
-        let start = Calendar.current.date(byAdding: .day, value: -6, to: Calendar.current.startOfDay(for: .now))
-        week = model.read { try $0.finishedWorkouts(since: start) } ?? []
-        recent = model.read { try $0.finishedWorkouts(limit: 20) } ?? []
-        cardio = model.read { try $0.cardio(since: start) } ?? []
+        defer { isReady = true }
+        guard let start = date(of: 0), let end = date(of: 7) else { return }
+        logs = model.read { try $0.finishedWorkouts(since: start, until: end) } ?? []
+        cardio = (model.read { try $0.cardio(since: start) } ?? []).filter { $0.endedAt < end }
+        hasHistory = !logs.isEmpty || !cardio.isEmpty || model.read { try $0.finishedWorkoutCount() } ?? 0 > 0
+            || model.lastCardio() != nil
         let withPulse = (model.read { try $0.cardio(limit: 60) } ?? []).compactMap { entry in
             entry.pulse.map { PulseTrend.Session(kind: entry.kind, load: entry.load, pulse: $0) }
         }
         pulse = PulseTrend.change(in: withPulse)
-        isReady = true
+        wins = findWins()
     }
-}
 
-/// A small weight stack that fills up during the week.
-private struct WeekStack: View {
-    let title: LocalizedStringKey
-    let value: String
-    let goal: Text
-    let plates: Int
-    let filled: Int
-    let color: Color
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            VStack(spacing: 4) {
-                ForEach(0..<plates, id: \.self) { index in
-                    RoundedRectangle(cornerRadius: Metrics.Radius.plate)
-                        .fill(index >= plates - filled ? color : Palette.steel)
-                }
-            }
-            .frame(height: 132)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).textStyle(.headline)
-                Text(value).textStyle(.numberMedium)
-                goal.textStyle(.caption).foregroundStyle(Palette.quiet)
+    /// The best result per exercise in this week against the last session before it, on the same machine.
+    private func findWins() -> [Win] {
+        guard let start = date(of: 0) else { return [] }
+        var wins: [Win] = []
+        for exercise in logs.flatMap(\.exercises) {
+            guard let set = exercise.sets.first, let mark = SessionMark(exercise.sets.map(\.record)) else { continue }
+            let result = SessionResult(today: mark, before: SessionMark(model.sets(before: start, like: exercise)))
+            guard result.isWin else { continue }
+            if let index = wins.firstIndex(where: { $0.id == set.exerciseID }) {
+                if wins[index].mark < mark { wins[index] = Win(id: set.exerciseID, mark: mark, result: result) }
+            } else {
+                wins.append(Win(id: set.exerciseID, mark: mark, result: result))
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
+        func isHeavier(_ win: Win) -> Bool { if case .heavier = win.result { true } else { false } }
+        return Array((wins.filter(isHeavier) + wins.filter { !isHeavier($0) }).prefix(4))
     }
 }
 
-extension WorkoutLog {
-    var setCount: Int { exercises.reduce(0) { $0 + $1.sets.count } }
-}
-
-/// One finished workout with every set.
-struct WorkoutDetail: View {
-    @Environment(AppModel.self) private var model
+/// Everything of one day, opened from its column.
+private struct DaySheet: View {
     @Environment(\.dismiss) private var dismiss
-    let log: WorkoutLog
-    @State private var isConfirmingRemoval = false
+    let date: Date
+    let logs: [WorkoutLog]
+    let cardio: [CardioEntry]
+    @State private var edited: CardioEntry?
 
     var body: some View {
         NavigationStack {
-            List {
-                Section {
-                    ForEach(log.exercises.filter { !$0.sets.isEmpty }) { exercise in
-                        TwoLineLabel(title: Text(exerciseName(exercise.sets[0].exerciseID)), detail: Text(sets(of: exercise)))
+            Group {
+                if logs.count == 1, let log = logs.first {
+                    WorkoutDetail(log: log, cardio: cardio) { edited = $0 }
+                } else {
+                    ScrollView {
+                        VStack(spacing: 8) {
+                            ForEach(logs) { log in
+                                NavigationLink(value: log) {
+                                    row(Text(log.workout.name), Text("\(log.setCount) sets"))
+                                }
+                            }
+                            ForEach(cardio) { entry in
+                                Button { edited = entry } label: {
+                                    row(Text(entry.kind.name), Text("\(entry.load.summary), \(entry.minutes) min"))
+                                }
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        .padding(Metrics.screenMargin)
                     }
-                } header: {
-                    Text(log.workout.startedAt.shortDay)
-                }
-                Section {
-                    Button("Delete workout", systemImage: "trash", role: .destructive) { isConfirmingRemoval = true }
-                        .textStyle(.headline)
+                    .background(Palette.ground)
+                    .navigationTitle(date.shortDay)
+                    .navigationBarTitleDisplayMode(.inline)
                 }
             }
-            .groundedList()
-            .navigationTitle(log.workout.name)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } }
-            }
-            .confirmationDialog("Delete this workout?", isPresented: $isConfirmingRemoval, titleVisibility: .visible) {
-                Button("Delete workout", role: .destructive) {
-                    if model.save({ try $0.discard(log.workout) }) {
-                        model.deleted(log.id)
-                        dismiss()
-                    }
-                }
-            } message: {
-                Text("Its sets no longer count for your next weights.")
+            .navigationDestination(for: WorkoutLog.self) { WorkoutDetail(log: $0) }
+            .navigationDestination(for: ExercisePage.self) { ExerciseDetail(exerciseID: $0.exerciseID) }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } } }
+        }
+        .fullScreenCover(item: $edited) { entry in
+            CardioView(entry: entry) {
+                edited = nil
+                dismiss()
             }
         }
     }
 
-    private func sets(of exercise: WorkoutLog.Exercise) -> String {
-        exercise.sets.map { "\($0.load.number) × \($0.reps)" }.joined(separator: ", ")
+    private func row(_ title: Text, _ detail: Text) -> some View {
+        HStack(spacing: 12) {
+            TwoLineLabel(title: title, detail: detail)
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right").textStyle(.caption).foregroundStyle(Palette.darkSteel)
+        }
+        .padding(.horizontal, 16)
+        .frame(minHeight: Metrics.Height.row)
+        .card()
     }
 }

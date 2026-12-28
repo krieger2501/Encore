@@ -345,3 +345,27 @@ struct IntervalStoreTests {
         #expect(entry.distance == load.distance(after: 1200))
     }
 }
+
+struct GoalStoreTests {
+    @Test func aGoalIsReachedWithTheWorkout() throws {
+        let store = try TrainingStore.inMemory()
+        let gym = Gym(name: "North")
+        try store.setUp(plan: .torsoLimbs, gym: gym, machines: [])
+        let day = try #require(try store.setup().days.first)
+        let exerciseID = day.slots[0].exerciseID
+        try store.save(Goal(exerciseID: exerciseID, machineID: nil, load: .kilograms(50), reps: 5, startStrength: 40))
+        // A second one replaces it.
+        try store.save(Goal(exerciseID: exerciseID, machineID: nil, load: .kilograms(30), reps: 8, startStrength: 40))
+        #expect(try store.goals().map(\.load) == [.kilograms(30)])
+
+        for (reps, isReached) in [(7, false), (8, true)] {
+            try store.startWorkout(on: day.day, in: gym)
+            let log = try #require(try store.setup().activeWorkout)
+            try store.logSet(SetRecord(load: .kilograms(32), reps: reps), in: log.exercises[0].slot)
+            #expect(try store.finish(log.workout).count == (isReached ? 1 : 0))
+        }
+        #expect(try store.goals().first?.reachedAt != nil)
+        #expect(try store.loggedSets().map(\.reps) == [7, 8])
+        #expect(try store.loggedSets(since: .now.addingTimeInterval(60)).isEmpty)
+    }
+}

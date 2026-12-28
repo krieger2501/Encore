@@ -147,6 +147,19 @@ enum Schema {
             }
         }
 
+        migrator.registerMigration("9-goals") { db in
+            try db.create(table: "goal") { table in
+                table.primaryKey("id", .blob)
+                table.column("exerciseID", .text).notNull().indexed()
+                table.column("machineID", .blob).references("machine", onDelete: .cascade)
+                table.column("load", .integer).notNull()
+                table.column("reps", .integer).notNull()
+                table.column("startStrength", .double).notNull()
+                table.column("createdAt", .datetime).notNull()
+                table.column("reachedAt", .datetime)
+            }
+        }
+
         return migrator
     }
 }

@@ -41,6 +41,11 @@ func exerciseName(_ id: String) -> String {
 
 extension Date {
     /// "Sat, 27 Dec"
+    /// "Tuesday, 22 December"
+    var longDay: String {
+        formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguage.current.locale))
+    }
+
     var shortDay: String {
         formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguage.current.locale))
     }

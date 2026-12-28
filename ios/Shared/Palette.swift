@@ -21,6 +21,8 @@ nonisolated enum Palette {
     static let target = Color(hex: 0xFFE9A3)
     /// Cardio and working muscles.
     static let work = Color(hex: 0x3F5BFF)
+    /// A muscle that got some work, but not enough yet.
+    static let workLight = Color(hex: 0xA9B6FF)
     /// `work` for text on light surfaces.
     static let workText = Color(hex: 0x2340E0)
     /// Only the heart next to a pulse.

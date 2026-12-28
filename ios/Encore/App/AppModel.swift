@@ -140,6 +140,12 @@ final class AppModel {
         pickedDayID != nil && currentDay?.id != nextDayIndex.map { setup.days[$0].id }
     }
 
+    /// Today's workout is done and the user has not picked another day.
+    var isDoneForToday: Bool {
+        !isBrowsing && pickedDayID == nil && setup.activeWorkout == nil
+            && setup.recentWorkouts.first.map { Self.days(since: $0.startedAt) == 0 } == true
+    }
+
     private var nextDayIndex: Int? {
         let last = setup.lastWorkout
         return Rhythm.nextDay(
@@ -157,6 +163,12 @@ final class AppModel {
         let done = Rhythm.doneDays(next: next, trained: recent.map(\.index))
         return Dictionary(
             recent.filter { done.contains($0.index) }.map { (setup.days[$0.index].id, $0.date) }, uniquingKeysWith: { newest, _ in newest })
+    }
+
+    /// The next day of the rhythm with exercises, today included.
+    var nextTrainingDay: TrainingSetup.Day? {
+        guard let current = currentDay, let index = setup.days.firstIndex(where: { $0.id == current.id }) else { return nil }
+        return (setup.days[index...] + setup.days[..<index]).first { !$0.slots.isEmpty }
     }
 
     /// Whether the rhythm has a rest day tomorrow.
@@ -267,6 +279,12 @@ final class AppModel {
         (try? store.history(of: exerciseID, machineID: machine?.id)) ?? []
     }
 
+    /// Estimated strength of a set, body weight included where it moves.
+    func strength(of exerciseID: String, _ set: SetRecord) -> Double {
+        let isOwnWeight = ExerciseCatalog.definition(id: exerciseID)?.movesBodyWeight == true
+        return Strength.estimatedOneRepMax(load: isOwnWeight ? set.load + bodyWeight : set.load, reps: set.reps)
+    }
+
     /// Best strength per session, compared across machines. The first session is 1.
     func strengthIndex(of exerciseID: String, in sessions: [ExerciseSession]) -> [Double] {
         let body = ExerciseCatalog.definition(id: exerciseID)?.movesBodyWeight == true ? bodyWeight : .zero
@@ -301,6 +319,43 @@ final class AppModel {
                 index: strengthIndex(of: id, in: sessions), daysAgo: sessions.map { Self.days(since: $0.date) })
         }
         return (results.count(where: \.self), results.count)
+    }
+
+    /// Training days that fit into seven days of the rhythm.
+    var plannedPerWeek: Int {
+        guard !setup.days.isEmpty else { return 1 }
+        return max(1, setup.days.count { !$0.day.isRest } * 7 / setup.days.count)
+    }
+
+    /// Sets per muscle in seven days of the plan.
+    var plannedVolumePerWeek: [Muscle: Double] {
+        guard !setup.days.isEmpty else { return [:] }
+        let planned = setup.days.flatMap(\.slots).compactMap { slot in slot.exercise.map { ($0, slot.sets) } }
+        return MuscleVolume.sets(planned).mapValues { $0 * 7 / Double(setup.days.count) }
+    }
+
+    /// Kilograms moved with one set, body weight included where it counts.
+    func moved(_ exerciseID: String, _ load: Weight, _ reps: Int) -> Double {
+        let isOwnWeight = ExerciseCatalog.definition(id: exerciseID)?.movesBodyWeight == true
+        return (isOwnWeight ? load + bodyWeight : load).kilograms * Double(reps)
+    }
+
+    func moved(in log: WorkoutLog) -> Double {
+        log.exercises.flatMap(\.sets).reduce(0) { $0 + moved($1.exerciseID, $1.load, $1.reps) }
+    }
+
+    /// The last session with this exercise on the same machine before a point in time.
+    func sets(before date: Date, like exercise: WorkoutLog.Exercise) -> [SetRecord] {
+        guard let first = exercise.sets.first else { return [] }
+        return (read { try $0.sessions(of: first.exerciseID) } ?? [])
+            .last { $0.date < date && $0.machineID == first.machineID }?.sets ?? []
+    }
+
+    func wins(in log: WorkoutLog) -> Int {
+        log.exercises.count { exercise in
+            guard let mark = SessionMark(exercise.sets.map(\.record)) else { return false }
+            return SessionResult(today: mark, before: SessionMark(sets(before: log.workout.startedAt, like: exercise))).isWin
+        }
     }
 
     static func days(since date: Date) -> Int {

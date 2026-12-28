@@ -259,3 +259,36 @@ extension Weight: @retroactive DatabaseValueConvertible {
         Int.fromDatabaseValue(value).map(Weight.init(grams:))
     }
 }
+
+/// A load the user wants to reach in one exercise.
+public struct Goal: Codable, Hashable, Identifiable, Sendable {
+    public var id: UUID
+    public var exerciseID: String
+    /// `nil` for free weights. Loads of different machines cannot be compared.
+    public var machineID: UUID?
+    public var load: Weight
+    public var reps: Int
+    /// Estimated strength when the goal was set, so the way can be shown.
+    public var startStrength: Double
+    public var createdAt: Date
+    public var reachedAt: Date?
+
+    public init(
+        id: UUID = UUID(), exerciseID: String, machineID: UUID?, load: Weight, reps: Int, startStrength: Double,
+        createdAt: Date = .now
+    ) {
+        self.id = id
+        self.exerciseID = exerciseID
+        self.machineID = machineID
+        self.load = load
+        self.reps = reps
+        self.startStrength = startStrength
+        self.createdAt = createdAt
+    }
+
+    public func isReached(by set: SetRecord) -> Bool {
+        set.load >= load && set.reps >= reps
+    }
+}
+
+extension Goal: FetchableRecord, PersistableRecord {}
