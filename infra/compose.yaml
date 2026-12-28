@@ -16,7 +16,7 @@ services:
 
   # For `pnpm dev` and the tests, start only this: docker compose -f infra/compose.yaml up postgres
   postgres:
-    image: postgres:18
+    image: postgres:19
     environment:
       POSTGRES_PASSWORD: local
     ports: ["127.0.0.1:5432:5432"]
