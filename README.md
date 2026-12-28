@@ -19,6 +19,7 @@ raises.
 - **Feeling strong? Add an encore.** One more set, as often as you like.
 - **Machine taken?** Encore offers what this gym has for the same muscle.
 - **Little time?** Tell it 30, 45 or 60 minutes and it keeps what matters most.
+- **Your days, or whichever day it is.** Trainings follow each other or have fixed weekdays. Miss one and nothing is lost.
 - **Made a mistake?** Tap the set and correct it, today or next month.
 
 ## The phone stays locked
