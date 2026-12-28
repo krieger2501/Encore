@@ -157,6 +157,17 @@ struct AlternativesTests {
             #expect(ExerciseCatalog.alternatives(to: exercise).count >= 2, "\(exercise.id)")
         }
     }
+
+    @Test func theSamePartOfTheBodyAlwaysComesFirst() throws {
+        for exercise in ExerciseCatalog.all {
+            let isSame = ExerciseCatalog.alternatives(to: exercise).map { $0.region == exercise.region }
+            #expect(isSame == isSame.filter(\.self) + isSame.filter { !$0 }, "\(exercise.id)")
+            #expect(!(ExerciseCatalog.alternatives(to: exercise) + ExerciseCatalog.neighbours(of: exercise)).isEmpty)
+            #expect(ExerciseCatalog.neighbours(of: exercise).allSatisfy { $0.region == exercise.region })
+        }
+        #expect(ExerciseCatalog.definition(id: "barbell-deadlift")?.region == .legs)
+        #expect(ExerciseCatalog.definition(id: "close-grip-bench-press")?.region == .arms)
+    }
 }
 
 struct AlphaProgressionPlanTests {

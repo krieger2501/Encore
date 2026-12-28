@@ -6,6 +6,8 @@ struct ExercisePicker: View {
     @Environment(\.dismiss) private var dismiss
     let title: LocalizedStringKey
     var replacing: ExerciseDefinition?
+    /// Where to start without an exercise to replace.
+    var near: BodyRegion?
     /// Only offers exercises that need a machine.
     var onlyMachines = false
     let onPick: (ExerciseDefinition) -> Void
@@ -16,14 +18,15 @@ struct ExercisePicker: View {
     @State private var region: BodyRegion
 
     init(
-        title: LocalizedStringKey, replacing: ExerciseDefinition? = nil, onlyMachines: Bool = false,
+        title: LocalizedStringKey, replacing: ExerciseDefinition? = nil, near: BodyRegion? = nil, onlyMachines: Bool = false,
         onPick: @escaping (ExerciseDefinition) -> Void
     ) {
         self.title = title
         self.replacing = replacing
+        self.near = near
         self.onlyMachines = onlyMachines
         self.onPick = onPick
-        _region = State(initialValue: replacing?.region ?? .chest)
+        _region = State(initialValue: replacing?.region ?? near ?? .chest)
     }
 
     var body: some View {
@@ -66,7 +69,9 @@ struct ExercisePicker: View {
     private var matches: [ExerciseDefinition] {
         let offered = ExerciseCatalog.all.filter { !onlyMachines || $0.needsMachine }
         guard search.isEmpty else {
-            return byName(offered.filter { $0.localizedName.localizedStandardContains(search) })
+            let found = byName(offered.filter { $0.localizedName.localizedStandardContains(search) })
+            guard let replacing else { return found }
+            return found.filter { $0.region == replacing.region } + found.filter { $0.region != replacing.region }
         }
         let here = offered.filter { $0.region == region }
         guard let replacing, replacing.region == region else { return byName(here) }

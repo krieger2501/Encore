@@ -86,6 +86,17 @@ struct RhythmTests {
         #expect(Rhythm.nextDay(isRest: twoOnOneOff, lastTrained: 4, daysSince: 5) == 0)
     }
 
+    @Test(arguments: [
+        (1, [0], [0]), (3, [1, 0], [0, 1]), (4, [3, 1, 0, 4, 3], [0, 1, 3]),
+        // Day 1 was skipped, and the round before does not count.
+        (3, [0, 4, 3, 1], [0]),
+        // A new round, and the first day of all.
+        (0, [4, 3, 1, 0], []), (0, [], []),
+    ] as [(Int, [Int], Set<Int>)])
+    func knowsWhatIsDoneInThisRound(next: Int, trained: [Int], done: Set<Int>) {
+        #expect(Rhythm.doneDays(next: next, trained: trained) == done)
+    }
+
     @Test func survivesAPlanOfRestDays() {
         #expect(Rhythm.nextDay(isRest: [true, true], lastTrained: 0, daysSince: 30) != nil)
     }

@@ -18,6 +18,8 @@ public struct TrainingSetup: Equatable, Sendable {
     /// The workout that was started and not finished yet.
     public var activeWorkout: WorkoutLog?
     public var lastWorkout: Workout?
+    /// The latest finished workouts from the plan, newest first. Enough for one round.
+    public var recentWorkouts: [Workout] = []
 
     public init() {}
 
@@ -54,6 +56,9 @@ public struct TrainingSetup: Equatable, Sendable {
             .order(Column("startedAt").desc).fetchOne(db).map { try WorkoutLog.fetch($0, db) }
         setup.lastWorkout = try Workout.filter(Column("finishedAt") != nil)
             .order(Column("finishedAt").desc).fetchOne(db)
+        setup.recentWorkouts = try Workout
+            .filter(Column("finishedAt") != nil && Column("planDayID") != nil && Column("importID") == nil)
+            .order(Column("finishedAt").desc).limit(max(1, setup.days.count)).fetchAll(db)
         return setup
     }
 }

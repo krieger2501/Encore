@@ -1,0 +1,86 @@
+import XCTest
+
+/// Import, history and body data.
+final class HistoryTests: EncoreTestCase {
+    func testImportFeedsHistoryAndSuggestions() {
+        app.tabBars.buttons["Verlauf"].tap()
+        tap("Verlauf importieren", on: "30-empty-history")
+        tap("Dateien wählen", on: "31-import-source")
+        tap("Weiter", on: "31b-import-selection")
+        tap("Weiter", on: "32-import-gyms")
+        tap("Weiter", on: "33-import-exercises")
+        tap("Importieren", on: "34-import-check")
+        XCTAssert(app.staticTexts["Dein Verlauf ist da"].waitForExistence(timeout: 10))
+        tap("Fertig", on: "35-import-done")
+        XCTAssert(app.staticTexts["Letzte Einheiten"].waitForExistence(timeout: 5))
+        capture("36-week")
+        tap("Übungen")
+        Thread.sleep(forTimeInterval: 1)
+        capture("37-trend")
+
+        app.tabBars.buttons["Heute"].tap()
+        // Pull-ups have not moved for weeks.
+        tap(app.buttons.matching(startsWith("Klimmzüge weit")).firstMatch, on: "38-today-after-import")
+        tap("Abbrechen", on: "38b-plateau")
+        tap("Training starten")
+        tap(app.buttons["exercise-list"], on: "39-set-after-import")
+        tap(app.cells.buttons.matching(startsWith("Butterfly,")).firstMatch)
+        XCTAssert(app.staticTexts["Letztes Mal"].waitForExistence(timeout: 5))
+        capture("40-machine-after-import")
+
+        // In turns: straight on to the partner, the rest comes after both.
+        tap("Satz 1 fertig")
+        XCTAssert(app.staticTexts["Seitheben am Kabelzug"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Satz 2 starten"].exists)
+        tap("Satz 1 fertig", on: "41-partner")
+        XCTAssert(app.buttons["Satz 2 starten"].waitForExistence(timeout: 5))
+        XCTAssert(app.staticTexts["Butterfly"].exists)
+        capture("42-back-after-round")
+    }
+
+    func testOpenSetsAreAskedAtTheMachine() {
+        app.tabBars.buttons["Verlauf"].tap()
+        tap("Verlauf importieren")
+        tap("Dateien wählen")
+        // Only the old workouts, the plan of today stays.
+        flip(app.switches.matching(startsWith("Aktueller Plan")).firstMatch)
+        tap("Weiter")
+        // Nobody knows the gym, so every machine has to ask.
+        tap(app.buttons["Mehrere oder unklar"].firstMatch)
+        for _ in 0..<2 { tap("Weiter") }
+        tap("Importieren")
+        tap("Fertig")
+        app.tabBars.buttons["Heute"].tap()
+        tap("Training starten")
+        tap(app.buttons["exercise-list"])
+        tap(app.cells.buttons.matching(startsWith("Butterfly,")).firstMatch)
+        tap("Ja", on: "41-was-it-this-machine")
+        XCTAssert(app.staticTexts["Letztes Mal"].waitForExistence(timeout: 5))
+        capture("42-machine-took-over")
+    }
+
+    func testCardioAndBodyWeight() {
+        tap(app.buttons.matching(startsWith("Cardio")).firstMatch, on: "50-today-cardio")
+        app.buttons["Mehr"].firstMatch.tap()
+        tap("Leicht", on: "51-cardio")
+        tap("Cardio fertig", on: "52-cardio-easy")
+        app.tabBars.buttons["Verlauf"].tap()
+        XCTAssert(app.staticTexts["Laufband"].waitForExistence(timeout: 5))
+        tap("Für morgen vormerken", on: "53-cardio-week")
+        XCTAssert(app.staticTexts.matching(startsWith("Vorgemerkt")).firstMatch.waitForExistence(timeout: 5))
+
+        tap("Körper")
+        tap("Gewicht eintragen", on: "54-body-empty")
+        app.textFields.firstMatch.typeText("81,4")
+        tap("Sichern", on: "55-weight")
+        XCTAssert(app.staticTexts["81,4"].waitForExistence(timeout: 5))
+        capture("56-body")
+
+        app.tabBars.buttons["Heute"].tap()
+        tap("Einstellungen")
+        app.swipeUp()
+        tap("Backup sichern", on: "57-settings-end")
+        Thread.sleep(forTimeInterval: 2)
+        capture("58-backup")
+    }
+}

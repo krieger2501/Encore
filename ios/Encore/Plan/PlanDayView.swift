@@ -54,7 +54,7 @@ struct PlanDayView: View {
         .onAppear { name = day?.day.name ?? "" }
         .onDisappear(perform: rename)
         .sheet(isPresented: $isAddingExercise) {
-            ExercisePicker(title: "Add exercise") { exercise in
+            ExercisePicker(title: "Add exercise", near: day?.slots.last?.exercise?.region) { exercise in
                 model.save { try $0.add(PlanSlot(planDayID: dayID, exerciseID: exercise.id)) }
             }
         }

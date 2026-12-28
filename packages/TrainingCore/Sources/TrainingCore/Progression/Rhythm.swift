@@ -19,4 +19,18 @@ public enum Rhythm {
         }
         return day
     }
+
+    /// The days that are already done in the current round of the plan.
+    /// - Parameters:
+    ///   - next: The day that is up next, from `nextDay`.
+    ///   - trained: Positions of the finished training days, newest first.
+    public static func doneDays(next: Int, trained: [Int]) -> Set<Int> {
+        var done: Set<Int> = []
+        // Going back in time the position falls. Where it rises again, the round before ends.
+        for day in trained {
+            guard day < (done.min() ?? next) else { break }
+            done.insert(day)
+        }
+        return done
+    }
 }

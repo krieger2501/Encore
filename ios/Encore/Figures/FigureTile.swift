@@ -39,13 +39,17 @@ struct RegionChips: View {
     @Binding var selection: BodyRegion
 
     var body: some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: 8) {
-                ForEach(BodyRegion.allCases, id: \.self) { region in
-                    ChipButton(title: Text(region.name), isOn: region == selection) { selection = region }
+        ScrollViewReader { chips in
+            ScrollView(.horizontal) {
+                HStack(spacing: 8) {
+                    ForEach(BodyRegion.allCases, id: \.self) { region in
+                        ChipButton(title: Text(region.name), isOn: region == selection) { selection = region }
+                    }
                 }
+                .padding(.horizontal, Metrics.screenMargin)
             }
-            .padding(.horizontal, Metrics.screenMargin)
+            // Otherwise "Legs" is chosen but out of sight.
+            .onAppear { chips.scrollTo(selection, anchor: .center) }
         }
         .scrollIndicators(.hidden)
         .padding(.horizontal, -Metrics.screenMargin)

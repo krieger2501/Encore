@@ -1,0 +1,52 @@
+import XCTest
+
+/// Uses the app like a real user, in German. Every class runs on its own machine in the cloud, see `app.yml`.
+@MainActor
+class EncoreTestCase: XCTestCase {
+    let app = XCUIApplication()
+
+    /// Starts with a large gym and the first plan. Only a test of the setup guide itself needs an empty app.
+    var startsReady: Bool { true }
+
+    override func setUp() async throws {
+        continueAfterFailure = false
+        app.launchArguments = ["-inMemory", "-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "-appLanguage", "de"]
+        if startsReady { app.launchArguments.append("-ready") }
+        let samples = ["SampleImport", "SamplePlans", "SampleMeasurements"].compactMap {
+            Bundle(for: EncoreTestCase.self).path(forResource: $0, ofType: "csv")
+        }
+        app.launchArguments += ["-importFile", samples.joined(separator: ",")]
+        app.launch()
+    }
+
+    /// The label of a switch does not react, only the knob at its right end.
+    func flip(_ element: XCUIElement) {
+        element.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+    }
+
+    func startsWith(_ text: String) -> NSPredicate {
+        NSPredicate(format: "label BEGINSWITH %@", text)
+    }
+
+    @nonobjc func tap(_ button: String, on screen: String? = nil) {
+        tap(app.buttons[button].firstMatch, on: screen)
+    }
+
+    @nonobjc func tap(_ element: XCUIElement, on screen: String? = nil) {
+        if !element.waitForExistence(timeout: 10) {
+            let labels = app.buttons.allElementsBoundByIndex.map(\.label).joined(separator: " | ")
+            XCTFail("\(element) is missing. Buttons on screen: \(labels)")
+        }
+        if let screen { capture(screen) }
+        element.tap()
+    }
+
+    func capture(_ name: String) {
+        // Sheets need a moment to settle.
+        Thread.sleep(forTimeInterval: 0.4)
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}

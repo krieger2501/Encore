@@ -1254,6 +1254,17 @@
       },
       "extractionState": "manual"
     },
+    "Close to it": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwandt"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Connect": {
       "localizations": {
         "de": {
@@ -1425,6 +1436,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fertig"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Done on %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erledigt am %@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Done today": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute erledigt"
           }
         }
       },
@@ -3207,6 +3240,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bis hier ist noch nichts gespeichert."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Nothing here for exactly these muscles. Close to it:": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für genau diese Muskeln gibt es hier nichts. Verwandt:"
           }
         }
       },
