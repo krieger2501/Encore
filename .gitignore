@@ -12,3 +12,6 @@ exports/
 
 # Team and bundle identifier of whoever builds the app
 ios/Local.xcconfig
+
+node_modules/
+server/.env

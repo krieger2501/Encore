@@ -1,0 +1,273 @@
+import assert from "node:assert/strict";
+import { after, before, beforeEach, test } from "node:test";
+import { createApp } from "../src/app.ts";
+import { newCode, readCode } from "../src/codes.ts";
+import { tidyUp } from "../src/crews.ts";
+import { connect, type Database, migrate } from "../src/database.ts";
+import { Limit } from "../src/limits.ts";
+
+const url = process.env.TEST_DATABASE_URL ?? "postgres://localhost/encore_test";
+const all = { plates: true, weight: true, medals: true, days: true };
+const week = "2026-12-28";
+const month = "2026-12-01";
+
+let sql: Database;
+let app: ReturnType<typeof createApp>;
+
+before(async () => {
+  sql = connect(url);
+  await sql`drop schema public cascade`;
+  await sql`create schema public`;
+  await migrate(sql);
+  await migrate(sql);
+});
+after(() => sql.end());
+beforeEach(async () => {
+  await sql`truncate person, crew cascade`;
+  app = createApp(sql, { address: () => "test" });
+});
+
+class Person {
+  readonly #token: string;
+  constructor(token: string) {
+    this.#token = token;
+  }
+
+  static async create(): Promise<Person> {
+    const answer = await app.request("/v1/people", { method: "POST" });
+    assert.equal(answer.status, 201);
+    return new Person(((await answer.json()) as { token: string }).token);
+  }
+
+  async call(method: string, path: string, body?: unknown) {
+    const answer = await app.request(path, {
+      method,
+      headers: { authorization: `Bearer ${this.#token}`, "content-type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const text = await answer.text();
+    return { status: answer.status, body: text ? JSON.parse(text) : undefined };
+  }
+
+  async crews() {
+    return (await this.call("GET", `/v1/crews?monday=${week}&month=${month}`)).body.crews;
+  }
+
+  async start(name = "Test crew", shares = all) {
+    const answer = await this.call("POST", "/v1/crews", { name, hasDuel: true, hasGoal: true, myName: "Alex", shares });
+    assert.equal(answer.status, 201);
+    return (await this.crews()).find((crew: any) => crew.id === answer.body.id);
+  }
+
+  join(code: string, myName: string, shares = all) {
+    return this.call("POST", "/v1/memberships", { code, myName, shares });
+  }
+
+  train(plates: number, days: number, kilograms: number) {
+    return this.call("PUT", "/v1/progress", { weeks: [{ monday: week, plates, days }], months: [{ first: month, kilograms }] });
+  }
+}
+
+test("codes can be typed in any way", () => {
+  assert.equal(readCode(" hantel 482 719"), "HANTEL-482719");
+  assert.equal(readCode("HANTEL482719"), "HANTEL-482719");
+  assert.equal(readCode("HANTEL-48271"), undefined);
+  for (let round = 0; round < 50; round++) {
+    const code = newCode();
+    assert.equal(readCode(code), code);
+  }
+});
+
+test("limits start again after their period", () => {
+  const limit = new Limit(2, 10);
+  assert.deepEqual([limit.allows("a", 0), limit.allows("a", 1), limit.allows("a", 2), limit.allows("b", 2)], [true, true, false, true]);
+  assert.equal(limit.allows("a", 10_000), true);
+});
+
+test("nothing works without an account", async () => {
+  assert.equal((await app.request("/v1/crews")).status, 401);
+  assert.equal((await new Person("x".repeat(43)).call("GET", "/v1/crews")).status, 401);
+  assert.equal((await app.request("/health")).status, 200);
+});
+
+test("a crew grows by its code", async () => {
+  const [alex, sam] = [await Person.create(), await Person.create()];
+  const crew = await alex.start();
+  assert.equal(crew.members.length, 1);
+  assert.equal(crew.members[0].isOwner, true);
+
+  const typed = crew.code.text.toLowerCase().replace("-", " ");
+  const preview = await sam.call("GET", `/v1/invitations/${encodeURIComponent(typed)}`);
+  assert.deepEqual(preview.body, { name: "Test crew", hasDuel: true, hasGoal: true, members: ["Alex"] });
+  assert.equal((await sam.crews()).length, 0);
+
+  assert.equal((await sam.join(typed, "Sam")).status, 201);
+  // Joining twice changes nothing.
+  assert.equal((await sam.join(typed, "Sam again")).status, 201);
+  const [seen] = await sam.crews();
+  assert.deepEqual(seen.members.map((member: any) => member.name), ["Alex", "Sam"]);
+  assert.equal(seen.members.find((member: any) => member.id !== seen.me).shares, null);
+  assert.deepEqual(seen.events.map((event: any) => event.kind), ["joined"]);
+
+  await alex.call("POST", `/v1/crews/${crew.id}/code`);
+  assert.equal((await (await Person.create()).join(typed, "Late")).status, 404);
+});
+
+test("one person can be in several crews with different names and rules", async () => {
+  const [alex, sam] = [await Person.create(), await Person.create()];
+  await alex.start("Gym");
+  const family = await sam.start("Family");
+  await alex.join(family.code.text, "Al", { plates: false, weight: false, medals: false, days: true });
+  await alex.train(9, 0b0001001, 12_000);
+  await alex.call("POST", "/v1/events", { kind: "medal", key: "workouts-100", subject: "workouts", value: 100 });
+
+  const mine = await alex.crews();
+  assert.deepEqual(mine.map((crew: any) => crew.name), ["Gym", "Family"]);
+  assert.equal(mine[0].members[0].plates, 9);
+  assert.equal(mine[0].kilograms, 12_000);
+  assert.deepEqual(mine[0].events.map((event: any) => event.value), [100]);
+
+  const [theirs] = await sam.crews();
+  const al = theirs.members.find((member: any) => member.name === "Al");
+  assert.deepEqual([al.plates, al.days, theirs.kilograms], [null, 0b0001001, 0]);
+  assert.deepEqual(theirs.events.map((event: any) => event.kind), ["joined"]);
+  // The two memberships cannot be linked by anybody else.
+  assert.equal(JSON.stringify(theirs).includes(mine[0].me), false);
+});
+
+test("what is no longer shared is gone, also from the past", async () => {
+  const alex = await Person.create();
+  const crew = await alex.start();
+  await alex.train(5, 3, 1000);
+  await alex.call("POST", "/v1/events", { kind: "goal", key: "goal-1", subject: "chest-press-machine" });
+  await alex.call("PUT", `/v1/crews/${crew.id}/me`, { name: "Alex", shares: { plates: false, weight: false, medals: false, days: false } });
+  const [seen] = await alex.crews();
+  assert.deepEqual([seen.members[0].plates, seen.members[0].days, seen.kilograms, seen.events.length], [null, null, 0, 0]);
+  assert.equal((await sql`select count(*)::int from month`)[0]!.count, 0);
+});
+
+test("strangers learn nothing about a crew", async () => {
+  const [alex, stranger] = [await Person.create(), await Person.create()];
+  const crew = await alex.start();
+  const gym = crypto.randomUUID();
+  for (const [method, path, body] of [
+    ["PUT", `/v1/crews/${crew.id}`, { name: "Mine", hasDuel: true, hasGoal: true }],
+    ["POST", `/v1/crews/${crew.id}/code`],
+    ["PUT", `/v1/crews/${crew.id}/me`, { name: "Me", shares: all }],
+    ["DELETE", `/v1/crews/${crew.id}/members/${crew.me}`],
+    ["GET", `/v1/crews/${crew.id}/gyms/${gym}`],
+    ["DELETE", `/v1/crews/${crew.id}/gyms/${gym}`],
+    ["PUT", `/v1/crews/${crew.id}/events/${crypto.randomUUID()}/cheer`],
+    ["PUT", "/v1/crews/not-an-id/me", { name: "Me", shares: all }],
+  ] as const) {
+    assert.equal((await stranger.call(method, path, body)).status, 404, `${method} ${path}`);
+  }
+  assert.deepEqual((await alex.crews())[0].members.length, 1);
+});
+
+test("only the owner changes the crew, and there always is one", async () => {
+  const [alex, sam, kim] = [await Person.create(), await Person.create(), await Person.create()];
+  const crew = await alex.start();
+  await sam.join(crew.code.text, "Sam");
+  await kim.join(crew.code.text, "Kim");
+  const kimsID = (await kim.crews())[0].me;
+  assert.equal((await sam.call("PUT", `/v1/crews/${crew.id}`, { name: "Sams", hasDuel: true, hasGoal: true })).status, 403);
+  assert.equal((await sam.call("DELETE", `/v1/crews/${crew.id}/members/${kimsID}`)).status, 403);
+  assert.equal((await alex.call("DELETE", `/v1/crews/${crew.id}/members/${kimsID}`)).status, 204);
+  assert.equal((await kim.crews()).length, 0);
+
+  await alex.call("DELETE", `/v1/crews/${crew.id}/members/${crew.me}`);
+  const [left] = await sam.crews();
+  assert.deepEqual(left.members.map((member: any) => [member.name, member.isOwner]), [["Sam", true]]);
+
+  assert.equal((await sam.call("DELETE", "/v1/me")).status, 204);
+  assert.equal((await sam.call("GET", "/v1/crews")).status, 401);
+  assert.equal((await sql`select count(*)::int from crew`)[0]!.count, 0);
+});
+
+test("cheering counts once and not for yourself", async () => {
+  const [alex, sam] = [await Person.create(), await Person.create()];
+  const crew = await alex.start();
+  await sam.join(crew.code.text, "Sam");
+  const medal = { kind: "medal", key: "tonnes-100", subject: "tonnes", value: 100 };
+  await alex.call("POST", "/v1/events", medal);
+  await alex.call("POST", "/v1/events", medal);
+  const events = (await sam.crews())[0].events.filter((event: any) => event.kind === "medal");
+  assert.equal(events.length, 1);
+  const path = `/v1/crews/${crew.id}/events/${events[0].id}/cheer`;
+  assert.equal((await alex.call("PUT", path)).status, 400);
+  await sam.call("PUT", path);
+  await sam.call("PUT", path);
+  const find = async (person: Person) => (await person.crews())[0].events.find((event: any) => event.id === events[0].id);
+  assert.deepEqual([(await find(alex)).cheers, (await find(alex)).cheered, (await find(sam)).cheered], [1, false, true]);
+  await sam.call("DELETE", path);
+  assert.equal((await find(alex)).cheers, 0);
+});
+
+test("a gym is shared with its machines and nothing personal", async () => {
+  const [alex, sam] = [await Person.create(), await Person.create()];
+  const crew = await alex.start();
+  await sam.join(crew.code.text, "Sam");
+  const gym = crypto.randomUUID();
+  const path = `/v1/crews/${crew.id}/gyms/${gym}`;
+  const machine = { exerciseID: "leg-press", name: "Leg press", lightest: 20_000, heaviest: 200_000, step: 10_000 };
+  const content = {
+    name: "North",
+    equipment: { bar: 20_000, ezBar: 10_000, plates: [20_000], lightestDumbbell: 2000, heaviestDumbbell: 40_000, dumbbellStep: 2000 },
+    machines: [machine],
+  };
+  assert.equal((await alex.call("PUT", path, content)).status, 204);
+  assert.equal((await alex.call("PUT", path, { ...content, machines: [{ ...machine, setup: "Seat 4" }] })).status, 400);
+  assert.deepEqual((await sam.crews())[0].gyms.map((shared: any) => [shared.name, shared.machineCount]), [["North", 1]]);
+  assert.deepEqual((await sam.call("GET", path)).body, content);
+  assert.equal((await sam.call("PUT", path, content)).status, 403);
+  assert.equal((await sam.call("DELETE", path)).status, 404);
+  assert.equal((await alex.call("DELETE", path)).status, 204);
+  assert.equal((await sam.crews())[0].gyms.length, 0);
+});
+
+test("odd input is refused", async () => {
+  const alex = await Person.create();
+  await alex.start();
+  const bad = [
+    { weeks: [{ monday: "2026-12-29", plates: 1, days: 1 }], months: [] },
+    { weeks: [{ monday: week, plates: 13, days: 1 }], months: [] },
+    { weeks: [], months: [{ first: "2026-12-02", kilograms: 1 }] },
+    { weeks: [], months: [], sets: [{ load: 100, reps: 5 }] },
+  ];
+  for (const body of bad) assert.equal((await alex.call("PUT", "/v1/progress", body)).status, 400);
+  const name = await alex.call("POST", "/v1/crews", { name: " \n\u200b ", hasDuel: true, hasGoal: true, myName: "A", shares: all });
+  assert.equal(name.status, 400);
+  assert.equal((await alex.call("POST", "/v1/events", { kind: "medal", key: "x", subject: "squat", value: 200 })).status, 400);
+  assert.equal((await alex.call("POST", "/v1/crews", { name: "x".repeat(70_000) })).status, 413);
+});
+
+test("a crew has room for twelve, a person for ten crews", async () => {
+  const alex = await Person.create();
+  const crew = await alex.start();
+  for (let count = 2; count <= 12; count++) {
+    app = createApp(sql, { address: () => `home ${count}` });
+    assert.equal((await (await Person.create()).join(crew.code.text, `P${count}`)).status, 201);
+  }
+  assert.equal((await (await Person.create()).join(crew.code.text, "P13")).status, 409);
+  for (let count = 2; count <= 10; count++) await alex.start(`Crew ${count}`);
+  const answer = await alex.call("POST", "/v1/crews", { name: "Crew 11", hasDuel: true, hasGoal: true, myName: "Alex", shares: all });
+  assert.equal(answer.status, 409);
+});
+
+test("guessing codes ends soon", async () => {
+  const guesser = await Person.create();
+  const results = [];
+  for (let count = 0; count < 21; count++) results.push((await guesser.call("GET", "/v1/invitations/HANTEL-000000")).body.reason);
+  assert.equal(results[19], "noCode");
+  assert.equal(results[20], "tooManyTries");
+});
+
+test("tidying up keeps everybody who is in a crew", async () => {
+  const [alex, lonely] = [await Person.create(), await Person.create()];
+  await alex.start();
+  await sql`update person set seen_on = current_date - 40`;
+  await tidyUp(sql);
+  assert.equal((await alex.crews()).length, 1);
+  assert.equal((await lonely.call("GET", "/v1/crews")).status, 401);
+});
