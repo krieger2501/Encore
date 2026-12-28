@@ -160,7 +160,7 @@ struct SummaryView: View {
     private func keep(_ slot: WorkoutSlot) {
         guard let planDayID else { return }
         let planned = PlanSlot(
-            planDayID: planDayID, exerciseID: slot.exerciseID, sets: slot.sets, minReps: slot.minReps, maxReps: slot.maxReps)
+            planDayID: planDayID, exerciseID: slot.exerciseID, sets: slot.sets, reps: slot.minReps...slot.maxReps)
         if model.save({ try $0.add(planned) }) { answered.insert(slot.id) }
     }
 

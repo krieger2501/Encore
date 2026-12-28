@@ -94,7 +94,7 @@ final class TrainingTests: EncoreTestCase {
 
     func testLogbookAndWaist() {
         tap("Einstellungen")
-        tap("Pause zwischen Sätzen")
+        tap("Pause zwischen den Sätzen")
         tap("Immer gleich", on: "79-rest")
         tap("Passend", on: "79b-rest-fixed")
         tap("Fertig")
