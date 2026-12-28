@@ -160,7 +160,10 @@ own view of that person. [Crew](crew.md) has all rules and what the server knows
 
 ## Apple Watch and Apple Health
 
-- Everything works without a Watch. With one, the iPhone can stay in the pocket: set, rest, cardio.
+- Everything works without a Watch. With one, the iPhone can stay in the pocket: start, set, rest, cardio and how it felt.
+  Weight and repetitions change with the Digital Crown, and a tap on the wrist says that the rest is over.
+- The iPhone has to be near, because it keeps the plan and the history. Swapping exercises and the summary stay there too.
+- The pulse shows during rest and cardio. If the age is known from Apple Health, cardio says light, moderate or hard.
 - Written: strength and cardio workouts. Read, each asked for separately and only when its module is on: steps, pulse
   during cardio, body weight.
 - A lower pulse at the same speed is called a good sign, not proof. Calories from the Watch are not shown.

@@ -23,6 +23,7 @@ in German. When a screen changes on purpose, change its mockup first, then the a
 | [Lock Screen](lock-screen.png) | Built |
 | [swap](swap.png) | Built |
 | [cardio](cardio.png), [running](cardio-running.png), [done](cardio-done.png) | Built. Sounds and the Lock Screen need a real iPhone to judge |
+| [cardio of today, looked at again](cardio-today.png) | Built |
 | [cardio-intervals](cardio-intervals.png), [running](cardio-intervals-running.png) | Built |
 | [summary](summary.png), [summary-first-time](summary-first-time.png) | Built. Goals and plates reach the crew by themselves, if shared |
 | [plan in order](plan.png), [with fixed days](plan-days.png) | Built |
@@ -45,4 +46,6 @@ in German. When a screen changes on purpose, change its mockup first, then the a
 | [crew-code](crew-code.png), [join](crew-join.png) | Built |
 | [crew](crew.png), [without a contest](crew-presence.png), [result of the week](crew-week.png) | Built. No notifications yet, see [crew](../crew.md) |
 | [crew-settings](crew-settings.png), [shared gym](crew-gym.png) | Built. One's own gym is shared in the gym itself |
-| [watch-set](watch-set.png), [watch-rest](watch-rest.png), [watch-cardio](watch-cardio.png) | Open, stage 2 |
+| [watch-start](watch-start.png), [set](watch-set.png), [rest](watch-rest.png), [all done](watch-done.png) | Built |
+| [watch-cardio](watch-cardio.png), [pause or finish](watch-cardio-controls.png), [how was it](watch-feeling.png) | Built. The zone needs the age from Apple Health |
+| [without the iPhone](watch-offline.png) | Built |

@@ -16,6 +16,7 @@
 - What a crew may know is listed in `docs/crew.md`. Never send anything else to the server, and nothing at all before the user is in a crew.
 - App and server share a contract: `packages/CrewKit` and `server/src/input.ts` change together. `LiveServerTests` checks it.
 - Drawing code and shapes run outside of the main actor. Mark such types `nonisolated`.
-- **Read `docs/design.md` before touching anything visible.** It is binding. Colors, fonts, radii and heights only come from `ios/Encore/Style` and `ios/Shared`.
+- **Read `docs/design.md` before touching anything visible.** It is binding. Colors, fonts, radii and heights only come from `ios/Encore/Style`,
+  `ios/SharedStyle` and `ios/EncoreWatch/Style`.
 - `infra/prod` follows the contract of the edge repository. Check it with `bin/edge check encore -f infra/prod/compose.yaml`. No open port, no Caddy of our own, no secrets.
 - Before finishing: `pnpm check` and `pnpm test` in `server`, `swift test` in all packages, `python3 scripts/check_design.py`, and the UI test of the app if a screen changed.

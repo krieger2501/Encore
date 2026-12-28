@@ -17,7 +17,8 @@ you write code, so nobody works for nothing.
 
 ## Run the app
 
-Needs Xcode 27 or newer.
+Needs Xcode 27 or newer with the platforms iOS and watchOS (Xcode > Settings > Components). The app contains the Watch app, so it
+does not build without watchOS.
 
 1. Open `ios/Encore.xcodeproj` (not the repository folder or a package) and wait until the packages are loaded.
 2. At the top, choose the scheme **Encore** and an iPhone simulator, then press Run.

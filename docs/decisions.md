@@ -36,3 +36,6 @@
 - **Fixed weekdays are bits on the plan day.** As long as no day has one, the days follow each other. There is no second setting that could disagree.
 - **Time off is a row with a start and an end** (`TimeOff`). Goals, streaks and the crew subtract its days instead of being paused one by one.
 - **Weights nobody has seen are a guess** (`checkedAt` on machines and gyms). They come from the setup with common values, and `EquipmentCheck` asks at the first set.
+- **The Watch is a second screen, not a second app.** The iPhone sends one `WatchState` with everything to show, the Watch sends back what was tapped (`WatchAction`) and gets the new state as the answer. No data lives there, so nothing has to be merged. Each tap says which set it means, so one that arrives twice counts once.
+- **The Watch measures the pulse in a workout session but does not save it.** The iPhone writes the workout into Apple Health as before, otherwise it would be there twice.
+- **Pulse zones come from an average for the age** (208 minus 0.7 per year, limits at 64 and 77 percent). People differ by ten beats, so the zone is a word and a bar, never advice.

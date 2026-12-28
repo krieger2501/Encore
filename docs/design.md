@@ -5,7 +5,7 @@ guide first, in the same commit, and say why. `python3 scripts/check_design.py` 
 
 The [mockups](mockups/README.md) show every screen and what is still missing. They say what a screen contains, this guide
 says how it is built. All values live in `ios/Encore/Style`
-and `ios/Shared`. Screens never contain
+and `ios/SharedStyle`, for the Watch in `ios/EncoreWatch/Style`. Screens never contain
 their own colors, fonts, radii or heights.
 
 ## The idea
@@ -221,13 +221,16 @@ Numbers: `45 kg`, `2,5 kg`, `+15 kg` for extra weight, `45 kg × 7` for a set, `
 
 - One card for the whole workout, `ink` background. During a set: name and load, one yellow button to finish it. During the
   rest: what comes next, the time, a yellow bar that fills up, and two quiet buttons.
-- Widgets cannot use Archivo. They use the system font, heavy, and narrow for numbers. Colors come from `Shared/Palette`.
+- Widgets cannot use Archivo. They use the system font, heavy, and narrow for numbers. Colors come from `SharedStyle/Palette`.
 
 ## Apple Watch
 
 - Black background, `raised` cards, one yellow button in the shape of a pill.
 - One question per screen, at most two numbers. Every value works with the Digital Crown.
-- Pulse with the red heart, zones as three bars in `work`.
+- Pulse with the red heart, zones as three bars in `work`. Without a known age there is only the number.
+- Sizes belong to the 46 mm case. Smaller cases shrink everything alike (`WatchMetrics.scale`).
+- Pause and finish of cardio are one swipe to the left, so nobody hits them while running.
+- Longer choices belong to the iPhone. The Watch says so instead of offering a small version.
 
 ## Before you finish a screen
 

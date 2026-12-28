@@ -76,7 +76,7 @@ A weekly duel against your own last time, so beginners can win too. One person s
 
 ## What comes next
 
-Encore works, but it is not in the App Store yet. An Apple Watch app comes next.
+Encore works, but it is not in the App Store yet. The Apple Watch app is new and still has to prove itself in a real gym.
 
 ## Behind the scenes
 
