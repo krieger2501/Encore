@@ -26,15 +26,15 @@ in German. When a screen changes on purpose, change its mockup first, then the a
 | [find-exercise](find-exercise.png) | Built |
 | [machine](machine.png) | Built. The number follows with the collection of the crew |
 | [choose-gym](choose-gym.png) | Built |
-| [modules](modules.png) | Partly: protein follows. Crew only appears with a server |
+| [modules](modules.png) | Built. Crew only appears with a server |
 | [history-week](history-week.png) | Built. Steps and pulse need Apple Health |
 | [history-exercises](history-exercises.png), [one exercise](history-exercise.png), [one workout](history-workout.png) | Built |
 | [correct a set later](history-correct-set.png) | Built |
 | [history-year](history-year.png) | Built |
 | [goal](goal.png) | Built |
-| [history-body](history-body.png) | Built |
-| [choose the goal](aim-choose.png), [today](aim-today.png), [summary](aim-summary.png), [goal](aim.png), [energy](aim-energy.png), [review](aim-review.png) | Open, next |
-| [break](break-today.png) | Open |
+| [history-body](history-body.png) | Built, now below the goal |
+| [choose the goal](aim-choose.png), [today](aim-today.png), [summary](aim-summary.png), [goal](aim.png), [energy](aim-energy.png), [review](aim-review.png) | Built, as a part of the history. The setup starts with the goal |
+| [rest day with a goal](break-today.png) | Built |
 | [waist](waist.png) | Built, switched off at first |
 | [import-1-source](import-1-source.png), [2](import-2-selection.png), [3](import-3-gyms.png), [4](import-4-exercises.png), [5](import-5-done.png) | Built. Several files can be chosen at once, because the source exports one per kind |
 | [crew-empty](crew-empty.png), [new](crew-new.png), [invite](crew-invite.png) | Built |

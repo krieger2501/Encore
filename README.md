@@ -37,6 +37,8 @@ shows whether the exercise as a whole gets stronger.
 - **Plain rules instead of a black box.** First more repetitions, then more weight, and only if the jump makes sense. Every
   suggestion says why in one line.
 - **Plates to earn.** Set a goal for an exercise and see about when you get there.
+- **Leaner, hold or build.** Encore looks at your average weight and your strength, and proposes a change when something
+  drifts. You decide.
 - **Your old workouts come along.** Import them from Alpha Progression.
 
 ## Not only lifting, and not only you
@@ -73,8 +75,8 @@ A weekly duel against your own last time, so beginners can win too. One person s
 
 ## What comes next
 
-Encore works, but it is not in the App Store yet. Before that come body goals (leaner, hold, build) and a shorter setup, later an
-Apple Watch app.
+Encore works, but it is not in the App Store yet. Before that come a shorter setup and a break mode, later an Apple
+Watch app.
 
 ## Behind the scenes
 

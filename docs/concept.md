@@ -25,7 +25,8 @@ A mode is only a preset. Every module can be changed on its own afterwards, and 
 | Cardio | off | on | on |
 | Sets per muscle | off | off | on |
 | Crew | own switch | own switch | own switch |
-| Body weight and goal | off | off | on |
+| Goal for the body and weight | off | off | on |
+| Protein, energy, waist | own switch | own switch | own switch |
 
 Off means off: no cards, no notifications, no health queries, no influence on suggestions.
 
@@ -106,10 +107,23 @@ Expected repetitions come from the Epley formula: load × (1 + reps ÷ 30). The 
 - The seven-day average is large, single days are small dots. There is no target weight and no reminder to weigh in.
 - Waist is optional and off at first. A guide leads to the same spot every time.
 - **The goal suggests, the user confirms.** If the trend does not fit, Encore proposes one change with the reason. Nothing
-  changes by itself. Losing weight too fast is mentioned first.
-- **Review** after twelve weeks: strength, weight and waist, then keep going, hold or build.
+  changes by itself. The first two weeks stay quiet, because the trend still shows the time before. After a "no" the same idea
+  rests for two weeks.
+
+| Goal | What happened | Proposal |
+| --- | --- | --- |
+| Leaner | Too fast. Always comes first | Eat a little more, and one cardio session less if there are more than two |
+| Leaner | Fewer than 60 % of the exercises kept their strength | Hold for four weeks |
+| Leaner | No change for three weeks | One more cardio session, four at most. Never less food |
+| Build | Weight goes down | Eat a little more |
+| Build | A main muscle gets fewer than eight sets in a week | One more set of the exercise with the fewest |
+
+- **Holding counts as a win** while getting leaner, in the summary, the history and on the Today tab. The crew duel stays the
+  same for everybody.
+- **Review** after twelve weeks: strength, weight and waist, then keep going, hold or build. After getting leaner, four weeks of
+  holding come first.
 - No food diary, no barcode scanner. Two small extras are off until somebody switches them on: a daily tick for protein, and
-  an estimate of the daily energy from the weight trend.
+  an estimate of the daily energy from the weight trend. The estimate needs three weeks with eight values and is always a range.
 - If another app writes eaten calories to Apple Health, one row shows them and names the source. It is offered once when
   such data is found and stays invisible otherwise.
 - **Break:** holidays or illness can be switched on. Weeks towards a goal and the crew duel pause, and the first workout

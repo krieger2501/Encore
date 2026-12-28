@@ -29,3 +29,6 @@
 - **The Lock Screen card carries everything its button needs** (`WorkoutAttributes.NextSet`). The button runs inside the app, also if iOS starts the app just for it. The set number protects against a second tap.
 - **When the rest ends, iOS draws the card again by itself**, because that moment is its stale date. Then the next set shows. No push, no background task.
 - **The effort of a set is one of three answers and belongs to the exercise of a workout.** The answer for a new machine only changes the second set and is not stored.
+- **A goal for the body is called `Aim` in code**, because `Goal` already is a load to reach. Every aim is a row with start and end, so the history knows on which days holding counted as a win.
+- **Energy comes from the slope of the weight** (7700 kcal per kilogram) with twice its standard error as the range, but at least 150 kcal. More exact numbers would only pretend.
+- **Food is only read from one app at a time**, the one with the most days, because two apps would count the same meal twice.
