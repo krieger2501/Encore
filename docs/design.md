@@ -42,7 +42,7 @@ heart next to a pulse, `Palette.workLight` (`#A9B6FF`) for a muscle that got som
 **Yellow means "now".** It is allowed for exactly these things:
 
 - the one primary button of a screen
-- the pin in a stack, the plate to add next, today in the rhythm, the latest point of a trend
+- the pin in a stack, the plate to add next, today in the strip of days, the latest point of a trend
 - the background of the summary after a workout and of the crew's week, where the primary button turns `ink`
 
 Yellow is never text on a light surface (contrast 1.6), never a selection, a badge, a warning or decoration. A list of
@@ -108,7 +108,7 @@ Use these before inventing something new.
 | **Plate** | A rectangle with radius 4 stands for one unit of something real: a load step, a point, a session, a day. Full is `ink`, `steel` on dark screens. Free is `steel`, `raised` on dark screens. Never a plate as pure decoration |
 | **Stack** | Plates on top of each other, 44 high while training so each can be tapped. The pin marks the chosen load, a hollow steel pin the last one |
 | **Pair** (`PairDivider`, `PairLabel`) | Exercises in turns: the line between two rows carries a repeat sign and “Im Wechsel” |
-| **Rhythm** (`RhythmPlate`) | One plate per plan day: yellow the day on screen, `ink` training, `steel` rest. On the Today tab 20 high and with the state of the current round: done has a tick, open training days are only an outline |
+| **Days** (`DayStrip`, `DayPlate`) | Seven real days with their weekday. Yellow is today, `ink` with a tick is done, an outline comes next, dashed was missed. A day without training is only a line, never a plate. In lists of the plan 14 high and without ticks |
 | **Primary button** (`.buttonStyle(.primary)`) | One per screen, at the bottom, full width. Says what happens: "Satz 1 fertig", not "OK" |
 | **Secondary button** (`.buttonStyle(.outlined)`) | 3 pt line in `ink`, no fill. At most one next to a primary button |
 | **Quiet main button** (`.buttonStyle(.quiet)`) | `ink` with white text, for body data. The app never pushes anyone to enter their weight |
@@ -201,6 +201,7 @@ German first, English as the source language in code. Every text needs both.
 | Pause (between sets and as a day in the rhythm), Ruhetag (in the plan) | Rest, Off-Day |
 | Leaner, Halten, Aufbauen | Diät, Cut, Bulk |
 | Zusatz | Mikrogewicht |
+| Auszeit (holidays, illness) | Pause, Urlaubsmodus |
 | Zugabe (one more set than planned) | Extrasatz, Bonussatz |
 | Sichern | Speichern, OK |
 | Übung tauschen | Alternative, ersetzen |

@@ -7,9 +7,13 @@ in German. When a screen changes on purpose, change its mockup first, then the a
 
 | Mockup | State in the app |
 | --- | --- |
-| [setup-1-welcome](setup-1-welcome.png), [2](setup-2-plan.png), [3](setup-3-gym.png), [4](setup-4-weights.png), [5](setup-5-machines.png), [6](setup-6-ready.png) | Built |
-| [today](today.png) | Partly: cardio is a card of its own, no profile yet |
+| [setup-1-welcome](setup-1-welcome.png), [2](aim-choose.png), [3](setup-2-plan.png), [4](setup-3-gym.png) | Built |
+| [weights](setup-4-weights.png) and [machines](setup-5-machines.png) in the setup | Built, only for those who want to look |
+| [check a machine](machine-check.png) at the first set | Built, also for dumbbells and plates |
+| [today](today.png) | Built. Cardio is a card of its own, and there is a gear instead of a profile |
+| [another day](day-choice.png) | Built |
 | [today-done](today-done.png) | Built |
+| [time off](time-off.png), [today](time-off-today.png) | Built |
 | [today-logbook](today-logbook.png) | Built, opens when "next weight" is switched off |
 | [less-time](less-time.png) | Built |
 | [plateau](plateau.png) | Built |
@@ -21,7 +25,7 @@ in German. When a screen changes on purpose, change its mockup first, then the a
 | [cardio](cardio.png), [running](cardio-running.png), [done](cardio-done.png) | Built. Sounds and the Lock Screen need a real iPhone to judge |
 | [cardio-intervals](cardio-intervals.png), [running](cardio-intervals-running.png) | Built |
 | [summary](summary.png), [summary-first-time](summary-first-time.png) | Built. Goals and plates reach the crew by themselves, if shared |
-| [plan](plan.png) | Built |
+| [plan in order](plan.png), [with fixed days](plan-days.png) | Built |
 | [rest](rest.png) | Built |
 | [find-exercise](find-exercise.png) | Built |
 | [machine](machine.png) | Built. The number follows with the collection of the crew |

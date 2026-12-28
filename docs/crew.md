@@ -31,6 +31,7 @@ The duel has to be fair between two and five workouts a week, and between beginn
 - Points are divided by what your plan allows in a week and turned into twelve plates. Somebody with two planned workouts can fill
   all twelve, just like somebody with five.
 - More workouts than planned do not add anything. A rest day never costs anything.
+- Somebody on a break is not in the duel. Their column says so and stands last.
 - The week starts on Monday, everywhere.
 
 `CrewScore` in `TrainingCore` calculates this on the iPhone. The server only stores the result.
@@ -43,6 +44,7 @@ The duel has to be fair between two and five workouts a week, and between beginn
 | Your name in this crew, chosen by you | Single sets, weights, repetitions |
 | Plates per week, if shared | Body weight, waist, pulse, steps |
 | Training days of a week, if shared | Location, time of day |
+| That you are on a break this week, if plates or days are shared | Why, since when, or until when |
 | Kilograms per month as one sum, if shared. Others only see the sum of the whole crew | Notes and personal machine settings |
 | Reached goals as the name of the exercise, plates for workouts, weeks and tonnes | How much was lifted for it |
 | Machines of a gym that you share yourself | |

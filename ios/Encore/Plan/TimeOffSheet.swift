@@ -65,7 +65,7 @@ struct TimeOffSheet: View {
     private var effects: [String] {
         [
             model.aim == nil ? nil : localized("The weeks of your goal stand still"),
-            model.crew.crews.contains(where: \.hasDuel) ? localized("The weekly duel does not wait for your plates") : nil,
+            model.crew.crews.contains(where: \.hasDuel) ? localized("You are not part of the weekly duel") : nil,
             localized("Weeks in a row are not lost"),
             localized("After a week or more you start easier"),
         ].compactMap(\.self)

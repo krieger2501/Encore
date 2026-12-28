@@ -32,3 +32,7 @@
 - **A goal for the body is called `Aim` in code**, because `Goal` already is a load to reach. Every aim is a row with start and end, so the history knows on which days holding counted as a win.
 - **Energy comes from the slope of the weight** (7700 kcal per kilogram) with twice its standard error as the range, but at least 150 kcal. More exact numbers would only pretend.
 - **Food is only read from one app at a time**, the one with the most days, because two apps would count the same meal twice.
+- **The rhythm is played through, not stored.** `Rhythm` goes through the latest workouts and ends where the plan is today, so a deleted or corrected workout needs no repair. The only thing a workout remembers is `keepsDue`: it was done instead of the day that was up, and that day still comes.
+- **Fixed weekdays are bits on the plan day.** As long as no day has one, the days follow each other. There is no second setting that could disagree.
+- **Time off is a row with a start and an end** (`TimeOff`). Goals, streaks and the crew subtract its days instead of being paused one by one.
+- **Weights nobody has seen are a guess** (`checkedAt` on machines and gyms). They come from the setup with common values, and `EquipmentCheck` asks at the first set.

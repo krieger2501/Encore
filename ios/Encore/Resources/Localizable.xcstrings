@@ -2926,7 +2926,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ab einer Woche fängst du leichter wieder an"
+            "value": "Ab einer Woche fängst du leichter an"
           }
         }
       },
@@ -10062,17 +10062,6 @@
       },
       "extractionState": "manual"
     },
-    "The weekly duel does not wait for your plates": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Im Wochenduell zählst du so lange nicht mit"
-          }
-        }
-      },
-      "extractionState": "manual"
-    },
     "The weeks of your goal stand still": {
       "localizations": {
         "de": {
@@ -11242,6 +11231,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Du bist schon in zehn Crews. Verlasse zuerst eine."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "You are not part of the weekly duel": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Wochenduell zählst du nicht mit"
           }
         }
       },

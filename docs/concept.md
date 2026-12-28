@@ -83,6 +83,24 @@ Expected repetitions come from the Epley formula: load × (1 + reps ÷ 30). The 
   without a plan.
 - **Lock Screen:** the next set with one button to finish it, then the rest. Changes to load or repetitions happen in the app.
 
+## Which training is up
+
+- **Today says what is up**, with a strip of seven real days below it: yesterday, today and the next five. Yellow is always
+  today, never just the day on screen.
+- **In order** is the start: the days of the plan follow each other, whatever the weekday. A missed day waits, and everything
+  behind it moves along.
+- **Fixed days** give every training a weekday. A missed one stays open until the end of the week and can be caught up on any day.
+- **Something else today:** a tap on the name of the day shows all trainings. In order, one question decides about the day that
+  was up: it comes afterwards, or it is left out. The strip shows what that means before anything is chosen.
+- **Does everything get its turn?** The plan shows the body with the sets of a week. Four sets are enough, less than one is a gap,
+  and a tap on a missing muscle leads to exercises for it.
+
+## The first minutes
+
+Goal, plan and gym, then the first training can start. Nobody has to know in front of the couch how heavy the stack in the gym is:
+standing at a machine for the first time, Encore asks once whether its weights are right, and whether the machine exists at all.
+Whoever likes can look at machines and weights right away. An import is one tap away.
+
 ## History and goals
 
 - **Week:** which muscles had enough, what happened on which day, what got better.
@@ -126,8 +144,8 @@ Expected repetitions come from the Epley formula: load × (1 + reps ÷ 30). The 
   an estimate of the daily energy from the weight trend. The estimate needs three weeks with eight values and is always a range.
 - If another app writes eaten calories to Apple Health, one row shows them and names the source. It is offered once when
   such data is found and stays invisible otherwise.
-- **Break:** holidays or illness can be switched on. Weeks towards a goal and the crew duel pause, and the first workout
-  afterwards starts lighter.
+- **Time off** for holidays or illness, with or without an end. The weeks of a goal stand still, the crew sees that somebody is
+  away but not why, and weeks in a row are not lost. After a week or more, the first workout has one set per exercise.
 
 ## Crew
 
@@ -154,4 +172,4 @@ own view of that person. [Crew](crew.md) has all rules and what the server knows
 3. **App Store 1.0:** onboarding, modes, polish, a note that suggestions are not medical advice, deleting an account
    inside the app as soon as there are accounts.
 
-Later maybe: checking a plan for gaps, more exercises, Android.
+Later maybe: more exercises, Android.
