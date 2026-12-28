@@ -171,6 +171,21 @@ enum Schema {
             }
         }
 
+        migrator.registerMigration("11-aims-protein") { db in
+            try db.create(table: "aim") { table in
+                table.primaryKey("id", .blob)
+                table.column("phase", .text).notNull()
+                table.column("startedAt", .datetime).notNull()
+                table.column("weeks", .integer).notNull()
+                table.column("cardioPerWeek", .integer).notNull()
+                table.column("endedAt", .datetime)
+            }
+            try db.create(table: "proteinDay") { table in
+                table.primaryKey("day", .text)
+                table.column("portions", .integer).notNull()
+            }
+        }
+
         return migrator
     }
 }

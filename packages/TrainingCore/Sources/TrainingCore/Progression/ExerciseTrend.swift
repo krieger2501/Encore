@@ -40,4 +40,12 @@ extension ExerciseTrend {
         else { return nil }
         return newest >= index[before] * (1 - heldTolerance)
     }
+
+    /// The same since a point in time. Without a session before it, the first one after it counts.
+    public static func isHeld(index: [Double], daysAgo: [Int], since start: Int) -> Bool? {
+        guard index.count == daysAgo.count, let newest = index.last, let newestDay = daysAgo.last, newestDay < start else { return nil }
+        let before = daysAgo.lastIndex { $0 >= start } ?? 0
+        guard before < index.count - 1 else { return nil }
+        return newest >= index[before] * (1 - heldTolerance)
+    }
 }

@@ -233,6 +233,46 @@ public struct Waist: Codable, Hashable, Identifiable, Sendable {
 
 extension Waist: FetchableRecord, PersistableRecord {}
 
+/// A stretch of time with one goal for the body. Not to be confused with a `Goal`, which is a load to reach.
+public struct Aim: Codable, Hashable, Identifiable, Sendable {
+    public var id: UUID
+    public var phase: Phase
+    public var startedAt: Date
+    /// When it is time to look back.
+    public var weeks: Int
+    public var cardioPerWeek: Int
+    public var endedAt: Date?
+
+    public init(id: UUID = UUID(), phase: Phase, startedAt: Date = .now, weeks: Int = Phase.usualWeeks) {
+        self.id = id
+        self.phase = phase
+        self.startedAt = startedAt
+        self.weeks = weeks
+        cardioPerWeek = phase.cardioPerWeek
+    }
+}
+
+extension Phase: @retroactive DatabaseValueConvertible {}
+extension Aim: FetchableRecord, PersistableRecord {}
+
+/// Portions of protein on one day.
+public struct ProteinDay: Codable, Hashable, Sendable {
+    /// "2026-12-28", so a trip through time zones moves nothing.
+    public var day: String
+    public var portions: Int
+
+    public static func key(for date: Date, calendar: Calendar = .current) -> String {
+        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+        func digits(_ value: Int?, _ count: Int) -> String {
+            let text = "\(value ?? 0)"
+            return String(repeating: "0", count: max(0, count - text.count)) + text
+        }
+        return "\(digits(parts.year, 4))-\(digits(parts.month, 2))-\(digits(parts.day, 2))"
+    }
+}
+
+extension ProteinDay: FetchableRecord, PersistableRecord {}
+
 /// One look at the scale.
 public struct BodyWeight: Codable, Hashable, Identifiable, Sendable {
     public var id: UUID

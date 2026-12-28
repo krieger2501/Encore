@@ -91,6 +91,34 @@ struct WorkoutTests {
         #expect(try exercise().sets.count == 1)
     }
 
+    @Test func oneGoalForTheBodyAtATime() throws {
+        #expect(try store.setup().aim == nil)
+        let start = Date.now.addingTimeInterval(-86_400 * 90)
+        try store.start(Aim(phase: .leaner, startedAt: start), at: start)
+        #expect(try store.setup().aim?.cardioPerWeek == 2)
+        var hold = Aim(phase: .hold, weeks: 4)
+        try store.start(hold)
+        #expect(try store.setup().aims.map(\.phase) == [.hold, .leaner])
+        #expect(try store.setup().aims[1].endedAt != nil)
+        hold.cardioPerWeek = 3
+        try store.update(hold)
+        #expect(try store.setup().aim?.cardioPerWeek == 3)
+        // Another choice on the same day leaves nothing behind.
+        try store.start(Aim(phase: .build))
+        #expect(try store.setup().aims.map(\.phase) == [.build, .leaner])
+        try store.start(nil)
+        #expect(try store.setup().aim == nil && store.setup().aims.count == 1)
+    }
+
+    @Test func proteinBelongsToTheDay() throws {
+        let yesterday = Date.now.addingTimeInterval(-86_400)
+        try store.setProtein(4, on: yesterday)
+        try store.setProtein(1)
+        try store.setProtein(2)
+        #expect(try store.protein(since: yesterday) == [ProteinDay.key(for: yesterday): 4, ProteinDay.key(for: .now): 2])
+        #expect(try store.protein(since: .now).count == 1)
+    }
+
     @Test func onlyOneWorkoutAtATime() throws {
         _ = try start()
         #expect(throws: TrainingStoreError.workoutIsRunning) { _ = try start() }

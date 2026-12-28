@@ -10,6 +10,15 @@ public enum Phase: String, CaseIterable, Codable, Sendable {
         case .build: 0.0015...0.005
         }
     }
+
+    /// How long before it is worth looking back.
+    public static let usualWeeks = 12
+
+    /// Cardio sessions per week to start with.
+    public var cardioPerWeek: Int { self == .leaner ? 2 : 1 }
+
+    /// Keeping the strength while the body gets lighter is what this phase is about.
+    public var countsHeldAsWin: Bool { self == .leaner }
 }
 
 /// Looks through the daily ups and downs of the scale.
@@ -48,11 +57,16 @@ public struct BodyWeightTrend: Equatable, Sendable {
         return Weight(grams: week.reduce(0) { $0 + $1.weight.grams } / week.count)
     }
 
-    /// Slope of the last four weeks. Needs four values over at least ten days.
+    /// Direction of the last four weeks. Needs four values over at least ten days.
     public var changePerWeek: Weight? {
+        slope(values: 4, days: 10).map { Weight(grams: Int(($0.gramsPerDay * 7).rounded())) }
+    }
+
+    /// The line through the last four weeks, and how sure it is.
+    func slope(values: Int, days: Int) -> (gramsPerDay: Double, error: Double)? {
         let recent = entries.filter { $0.daysAgo < Self.window }
-        guard let first = recent.first, let last = recent.last, recent.count >= 4,
-            first.daysAgo - last.daysAgo >= 10
+        guard let first = recent.first, let last = recent.last, recent.count >= values,
+            first.daysAgo - last.daysAgo >= days
         else { return nil }
         let count = Double(recent.count)
         let days = recent.map { -Double($0.daysAgo) }
@@ -61,7 +75,12 @@ public struct BodyWeightTrend: Equatable, Sendable {
         let mean = grams.reduce(0, +) / count
         let shared = zip(days, grams).reduce(0) { $0 + ($1.0 - meanDay) * ($1.1 - mean) }
         let spread = days.reduce(0) { $0 + ($1 - meanDay) * ($1 - meanDay) }
-        return Weight(grams: Int((shared / spread * 7).rounded()))
+        let slope = shared / spread
+        let misses = zip(days, grams).reduce(0) { sum, point in
+            let miss = point.1 - mean - slope * (point.0 - meanDay)
+            return sum + miss * miss
+        }
+        return (slope, (misses / max(1, count - 2) / spread).squareRoot())
     }
 
     public func verdict(for phase: Phase) -> Verdict {

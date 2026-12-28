@@ -21,7 +21,12 @@ public struct TrainingSetup: Equatable, Sendable {
     /// The latest finished workouts from the plan, newest first. Enough for one round.
     public var recentWorkouts: [Workout] = []
 
+    /// Goals for the body, newest first. The first one is current as long as it has no end.
+    public var aims: [Aim] = []
+
     public init() {}
+
+    public var aim: Aim? { aims.first.flatMap { $0.endedAt == nil ? $0 : nil } }
 
     public func machines(in gymID: UUID) -> [Machine] {
         machines.filter { $0.gymID == gymID }
@@ -59,6 +64,7 @@ public struct TrainingSetup: Equatable, Sendable {
         setup.recentWorkouts = try Workout
             .filter(Column("finishedAt") != nil && Column("planDayID") != nil && Column("importID") == nil)
             .order(Column("finishedAt").desc).limit(max(1, setup.days.count)).fetchAll(db)
+        setup.aims = try Aim.order(Column("startedAt").desc).fetchAll(db)
         return setup
     }
 }

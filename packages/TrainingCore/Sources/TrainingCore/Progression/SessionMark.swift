@@ -47,4 +47,9 @@ public enum SessionResult: Equatable, Sendable {
         case .first, .held, .below: false
         }
     }
+
+    /// - Parameter countsHeld: While getting leaner, the same again is a success.
+    public func isWin(countsHeld: Bool) -> Bool {
+        isWin || countsHeld && self == .held
+    }
 }

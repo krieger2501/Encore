@@ -60,6 +60,43 @@ extension TrainingStore {
         try writer.read { db in try BodyWeight.order(Column("measuredAt").desc).fetchOne(db) }
     }
 
+    // MARK: - Goal for the body
+
+    /// Ends the current goal and starts another one. `nil` only ends it.
+    public func start(_ aim: Aim?, at date: Date = .now, calendar: Calendar = .current) throws {
+        try writer.write { db in
+            for var old in try Aim.filter(Column("endedAt") == nil).fetchAll(db) {
+                if calendar.isDate(old.startedAt, inSameDayAs: date) {
+                    // Changed their mind right away.
+                    try old.delete(db)
+                } else {
+                    old.endedAt = date
+                    try old.update(db)
+                }
+            }
+            try aim?.insert(db)
+        }
+    }
+
+    public func update(_ aim: Aim) throws {
+        guard aim.weeks > 0, aim.cardioPerWeek >= 0 else { throw TrainingStoreError.invalidRange }
+        try writer.write { db in try aim.update(db) }
+    }
+
+    public func setProtein(_ portions: Int, on date: Date = .now, calendar: Calendar = .current) throws {
+        let day = ProteinDay(day: ProteinDay.key(for: date, calendar: calendar), portions: max(0, portions))
+        try writer.write { db in try day.save(db) }
+    }
+
+    /// Portions by day, from this day on.
+    public func protein(since date: Date, calendar: Calendar = .current) throws -> [String: Int] {
+        let first = ProteinDay.key(for: date, calendar: calendar)
+        return try writer.read { db in
+            let days = try ProteinDay.filter(Column("day") >= first).fetchAll(db)
+            return Dictionary(uniqueKeysWithValues: days.map { ($0.day, $0.portions) })
+        }
+    }
+
     // MARK: - Waist
 
     public func save(_ entry: Waist) throws {

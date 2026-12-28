@@ -459,3 +459,60 @@ struct InTheGymTests {
         #expect(next(20, 20, .right).load == .kilograms(25))
     }
 }
+
+struct AimTests {
+    private func trend(perWeek change: Double, days: Int = 28, noise: Double = 0.3) -> BodyWeightTrend {
+        BodyWeightTrend((0..<days).map { daysAgo in
+            .init(daysAgo: daysAgo, weight: .kilograms(80 - change * Double(daysAgo) / 7 + (daysAgo.isMultiple(of: 2) ? noise : -noise)))
+        })
+    }
+
+    @Test func estimatesEnergyFromTheScale() throws {
+        let estimate = try #require(EnergyEstimate(trend(perWeek: -0.4)))
+        #expect(abs(estimate.middle + 440) <= 50)
+        #expect(estimate.range.contains(-440) && estimate.range.upperBound < 0)
+        // A nervous scale makes the range wider.
+        let nervous = try #require(EnergyEstimate(trend(perWeek: -0.4, noise: 1.2)))
+        #expect(nervous.range.count > estimate.range.count)
+        #expect(EnergyEstimate(trend(perWeek: -0.4, days: 14)) == nil)
+        #expect(EnergyEstimate.range(for: .leaner, at: .kilograms(80)) == -900 ... -200)
+    }
+
+    @Test(arguments: [(50.0, 3), (75, 4), (81, 4), (95, 5), (140, 6)]) func portionsFollowTheWeight(kilograms: Double, portions: Int) {
+        #expect(Protein.portions(for: .kilograms(kilograms)) == portions)
+    }
+
+    private func suggestion(
+        _ phase: Phase, _ days: Int, _ verdict: BodyWeightTrend.Verdict, held: Int = 9, cardio: Int? = 2, planned: [Muscle: Double] = [:]
+    ) -> AimSuggestion? {
+        AimAdvisor.suggestion(for: phase, days: days, verdict: verdict, held: held, exercises: 10, cardio: cardio, planned: planned)
+    }
+
+    @Test func suggestsOneThingAtATime() {
+        #expect(suggestion(.leaner, 7, .tooLow) == nil)
+        // Too fast comes before everything else.
+        #expect(suggestion(.leaner, 30, .tooLow, held: 2) == .slower(cardio: nil))
+        #expect(suggestion(.leaner, 30, .tooLow, cardio: 3) == .slower(cardio: 2))
+        #expect(suggestion(.leaner, 30, .onTrack, held: 5) == .protectStrength)
+        #expect(suggestion(.leaner, 30, .tooHigh) == .moreCardio(3))
+        #expect(suggestion(.leaner, 30, .tooHigh, cardio: 4) == nil)
+        #expect(suggestion(.leaner, 30, .tooHigh, cardio: nil) == nil)
+        #expect(suggestion(.leaner, 30, .onTrack) == nil)
+        #expect(suggestion(.hold, 30, .tooLow) == nil)
+        #expect(suggestion(.build, 30, .tooLow) == .eatMore)
+        #expect(suggestion(.build, 30, .onTrack, planned: [.chest: 9, .biceps: 4, .quads: 6]) == .oneMoreSet(.biceps))
+        #expect(suggestion(.build, 30, .onTrack, planned: [.chest: 9]) == nil)
+    }
+
+    @Test func holdingCountsWhileGettingLeaner() {
+        #expect(SessionResult.held.isWin(countsHeld: true) && !SessionResult.held.isWin(countsHeld: false))
+        #expect(!SessionResult.below.isWin(countsHeld: true))
+    }
+
+    @Test func comparesStrengthWithTheStart() {
+        #expect(ExerciseTrend.isHeld(index: [1, 1.1, 1.0], daysAgo: [60, 40, 3], since: 50) == true)
+        #expect(ExerciseTrend.isHeld(index: [1, 1.1, 1.0], daysAgo: [60, 52, 3], since: 50) == false)
+        #expect(ExerciseTrend.isHeld(index: [1, 1.1], daysAgo: [30, 3], since: 50) == true)
+        #expect(ExerciseTrend.isHeld(index: [1], daysAgo: [3], since: 50) == nil)
+    }
+}
