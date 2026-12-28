@@ -23,7 +23,7 @@ struct SetView: View {
 
     var body: some View {
         WatchScreen {
-            Text(next.name).watchText(.headline).lineLimit(1).minimumScaleFactor(0.7)
+            Text(next.name).watchText(.headline).lineLimit(1).minimumScaleFactor(0.7).fixedSize(horizontal: false, vertical: true)
             if !next.detail.isEmpty { Text(next.detail).watchText(.body).foregroundStyle(Palette.steel).lineLimit(1) }
             HStack(spacing: WatchMetrics.gap) {
                 card(.load, next.loads[index].label, unit: "kg", $load, upTo: next.loads.count - 1)
