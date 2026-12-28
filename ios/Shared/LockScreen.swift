@@ -9,7 +9,7 @@ enum LockScreen {
         case endRest
     }
 
-    static var perform: ((Action) async -> Void)?
+    static var perform: (@MainActor (Action) async -> Void)?
 }
 
 struct FinishSetIntent: LiveActivityIntent {
@@ -28,7 +28,7 @@ struct FinishSetIntent: LiveActivityIntent {
         (number, load, reps) = (set.number, set.load, set.reps)
     }
 
-    func perform() async throws -> some IntentResult {
+    @MainActor func perform() async throws -> some IntentResult {
         if let id = UUID(uuidString: slotID) {
             await LockScreen.perform?(.finishSet(slotID: id, number: number, load: load, reps: reps))
         }
@@ -40,7 +40,7 @@ struct ExtendRestIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Rest longer"
     static let isDiscoverable = false
 
-    func perform() async throws -> some IntentResult {
+    @MainActor func perform() async throws -> some IntentResult {
         await LockScreen.perform?(.extendRest)
         return .result()
     }
@@ -50,7 +50,7 @@ struct EndRestIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "End rest"
     static let isDiscoverable = false
 
-    func perform() async throws -> some IntentResult {
+    @MainActor func perform() async throws -> some IntentResult {
         await LockScreen.perform?(.endRest)
         return .result()
     }
