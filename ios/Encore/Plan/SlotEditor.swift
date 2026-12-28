@@ -70,7 +70,7 @@ struct SlotEditor: View {
                 ExercisePicker(title: "Swap exercise", replacing: slot.exercise) { slot.exerciseID = $0.id }
             }
         }
-        .presentationDetents([.fraction(0.7), .large])
+        .presentationDetents([.fraction(0.85), .large])
         .presentationBackground(Palette.ground)
     }
 
