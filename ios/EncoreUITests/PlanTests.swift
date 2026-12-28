@@ -48,8 +48,9 @@ final class PlanTests: EncoreTestCase {
         app.swipeUp()
         let gap = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Übung für'")).firstMatch
         tap(gap, on: "141-gap")
-        tap(app.buttons.matching(startsWith("Cable")).firstMatch, on: "142-exercises")
-        tap("Limbs B", on: "143-which-training")
+        tap(app.buttons.matching(startsWith("Kickbacks")).firstMatch, on: "142-exercises")
+        tap(app.sheets.buttons["Limbs B"].exists ? app.sheets.buttons["Limbs B"] : app.buttons["Limbs B"].firstMatch, on: "143-which-training")
+        XCTAssert(app.staticTexts["9 Übungen"].waitForExistence(timeout: 5) || app.buttons["Limbs B, 9 Übungen"].exists)
     }
 
     func testTimeOff() {
