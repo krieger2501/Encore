@@ -49,7 +49,8 @@ private struct WorkoutBanner: View {
 
     var body: some View {
         let rest = context.runningRest
-        VStack(alignment: .leading, spacing: 12) {
+        // iOS cuts everything above 160 points, and a long name needs two lines.
+        VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .center) {
                 NameAndDetail(name: context.state.name, detail: rest == nil ? context.state.detail : context.state.restDetail)
                 Spacer(minLength: 12)
@@ -58,7 +59,8 @@ private struct WorkoutBanner: View {
             if let rest { TimeBar(time: rest) }
             Actions(context: context)
         }
-        .padding(16)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
         .foregroundStyle(Palette.card)
     }
 }
@@ -99,7 +101,7 @@ private struct Actions: View {
             .font(.headline.weight(.heavy))
             .lineLimit(1)
             .minimumScaleFactor(0.7)
-            .frame(maxWidth: .infinity, minHeight: 48)
+            .frame(maxWidth: .infinity, minHeight: 44)
             .background(isMain ? Palette.pin : Palette.raised, in: .rect(cornerRadius: 16))
             .foregroundStyle(isMain ? Palette.ink : Palette.card)
     }

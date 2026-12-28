@@ -90,6 +90,9 @@ final class TrainingTests: EncoreTestCase {
         app.activate()
         XCTAssert(app.buttons["set-1"].waitForExistence(timeout: 10))
         capture("103-back-in-app")
+        // The rest was ended out there, so the next set can start at once.
+        tap(app.buttons.matching(startsWith("2 bis 3")).firstMatch)
+        XCTAssert(app.buttons["Satz 2 fertig"].waitForExistence(timeout: 5))
     }
 
     /// The first tap may only wake the screen. A second one on the same button never counts twice.
