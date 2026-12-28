@@ -55,7 +55,8 @@ Encore is registered in the edge repository with index 5. `prod/compose.yaml` re
    rm ci-encore ci-encore.pub
    ```
 
-5. **First deployment:** see below. If it stops at pulling the image, the token of the server for ghcr.io does not see the new
+5. **First deployment:** see below. If the address has no certificate after a few minutes, look into the log of the edge:
+   `docker logs edge-caddy 2>&1 | grep encore`. If it stops at pulling the image, the token of the server for ghcr.io does not see the new
    package `encore-server`. Make the package public, or give the token access, and run it again.
 6. **App:** add `CREW_SERVER = encore.krieger2501.de` to `ios/Local.xcconfig`.
 
@@ -66,16 +67,26 @@ version. The database does not go back, so a migration must always leave the ver
 
 ## A new major version of Postgres
 
-Every major version keeps its data in a folder of its own and starts empty. So change the version in `prod/compose.yaml`,
-`compose.yaml` and `.github/workflows/server.yml` together, and move the data by hand. Make a dump right before the deployment:
+A new major version refuses to start as long as the data of the old one is in the volume. The deployment then goes back by itself.
+Change the version in `prod/compose.yaml`, `compose.yaml` and `.github/workflows/server.yml` together, and move the data by hand:
 
 ```sh
 cd /opt/encore
 sudo -u deploy docker compose stop server
 sudo -u deploy docker compose exec -T postgres pg_dump -U postgres -Fc encore | sudo tee /root/encore.dump >/dev/null
+sudo ls -l /root/encore.dump                 # must not be empty
+sudo -u deploy docker compose down -v        # deletes the old database
 ```
 
-Then deploy and replace the empty database as described below, with `/root/encore.dump`.
+Then deploy, and put the dump back as described below, with `/root/encore.dump`.
+
+## Start over with an empty database
+
+Deletes all crews of everybody. Afterwards, deploy again.
+
+```sh
+cd /opt/encore && sudo -u deploy docker compose down -v
+```
 
 ## Restore a backup
 
