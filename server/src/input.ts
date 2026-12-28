@@ -35,7 +35,16 @@ export const changedMe = z.strictObject({ name: name(20), shares });
 
 /** Counts and sums. There is no field for a single set, on purpose. */
 export const progress = z.strictObject({
-  weeks: z.array(z.strictObject({ monday, plates: z.int().min(0).max(12), days: z.int().min(0).max(127) })).max(3),
+  weeks: z
+    .array(
+      z.strictObject({
+        monday,
+        plates: z.int().min(0).max(12),
+        days: z.int().min(0).max(127),
+        away: z.boolean().default(false),
+      }),
+    )
+    .max(3),
   months: z.array(z.strictObject({ first, kilograms: z.int().min(0).max(5_000_000) })).max(3),
 });
 

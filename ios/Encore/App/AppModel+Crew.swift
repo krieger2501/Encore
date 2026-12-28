@@ -19,7 +19,9 @@ extension AppModel {
                 if (0..<7).contains(day) { days.insert(.day(day)) }
             }
             let plates = CrewScore.plates(wins: logs.map { wins(in: $0, withFirstTimes: true) }, planned: plannedPerWeek)
-            return CrewProgress.Week(starting: start, plates: plates, days: days)
+            // Only that there is a break, not why or until when.
+            let isAway = offset == 0 && timeOff != nil
+            return CrewProgress.Week(starting: start, plates: plates, days: days, isAway: isAway)
         }
         let months = [0, -1].compactMap { offset -> CrewProgress.Month? in
             guard let start = calendar.date(byAdding: .month, value: offset, to: calendar.firstOfMonth(of: .now)),
@@ -40,13 +42,17 @@ extension AppModel {
     /// How far each kind of plate is.
     func medalValues() -> [Medal.Kind: Int] {
         let sets = read { try $0.loggedSets() } ?? []
-        let weeks = Set(sets.map { set in
-            let start = Calendar.current.dateInterval(of: .weekOfYear, for: set.date)?.start ?? set.date
+        func week(of date: Date) -> Int {
+            let start = Calendar.current.dateInterval(of: .weekOfYear, for: date)?.start ?? date
             return Int((start.timeIntervalSinceReferenceDate / (7 * 86_400)).rounded())
-        })
+        }
+        let weeks = Set(sets.map { week(of: $0.date) })
+        let paused = setup.timeOffs.reduce(into: Set<Int>()) { paused, timeOff in
+            paused.formUnion(week(of: timeOff.startedAt)...week(of: max(timeOff.startedAt, min(timeOff.end ?? .now, .now))))
+        }
         let kilograms = sets.reduce(0) { $0 + moved($1.exerciseID, $1.load, $1.reps) }
         var values: [Medal.Kind: Int] = [
-            .workouts: Set(sets.map(\.workoutID)).count, .weeksInARow: Medals.longestStreak(weeks: weeks),
+            .workouts: Set(sets.map(\.workoutID)).count, .weeksInARow: Medals.longestStreak(weeks: weeks, paused: paused),
             .tonnes: Int(kilograms / 1000),
         ]
         for kind in Medal.Kind.allCases where !kind.exerciseIDs.isEmpty {
@@ -71,12 +77,13 @@ extension AppModel {
 
     /// Makes a shared gym one's own. Later changes on either side stay there.
     func adopt(_ shared: SharedGym) -> Bool {
-        let gym = Gym(name: shared.name, equipment: shared.equipment)
+        // Somebody has looked at it already.
+        let gym = Gym(name: shared.name, equipment: shared.equipment, checkedAt: .now)
         // A newer version of the app may know exercises that this one does not.
         let machines = shared.machines.filter { ExerciseCatalog.definition(id: $0.exerciseID) != nil }.map {
             Machine(
                 gymID: gym.id, exerciseID: $0.exerciseID, name: $0.name, lightest: $0.lightest, heaviest: $0.heaviest, step: $0.step,
-                addOn: $0.addOn)
+                addOn: $0.addOn, checkedAt: .now)
         }
         return save { try $0.setUp(plan: nil, gym: gym, machines: machines) }
     }

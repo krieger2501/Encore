@@ -20,8 +20,8 @@ extension Calendar {
 }
 
 extension CrewProgress.Week {
-    public init(starting monday: Date, plates: Int, days: TrainingDays) {
-        self.init(monday: Calendar.crew.crewDay(monday), plates: plates, days: days)
+    public init(starting monday: Date, plates: Int, days: TrainingDays, isAway: Bool = false) {
+        self.init(monday: Calendar.crew.crewDay(monday), plates: plates, days: days, isAway: isAway)
     }
 }
 

@@ -10,6 +10,7 @@ struct TodayView: View {
     @State private var isShowingSettings = false
     @State private var newMachine: NewMachine?
     @State private var shortened: TrainingSetup.Day?
+    @State private var isChoosingDay = false
 
     var body: some View {
         ScrollView {
@@ -24,18 +25,22 @@ struct TodayView: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel(Text("Settings"))
                 }
-                if let day = model.currentDay, model.isDoneForToday {
-                    DoneToday(next: day)
-                    if model.showsCardio { CardioCard(isBrowsing: false) }
+                if let timeOff = model.timeOff, model.setup.activeWorkout == nil {
+                    TimeOffToday(timeOff: timeOff)
+                } else if model.isDoneForToday {
+                    DoneToday()
+                    if model.showsCardio { CardioCard() }
                     if model.showsProtein { ProteinCard() }
                 } else if let day = model.currentDay {
                     header(for: day)
-                    RhythmBar()
+                    Button { isChoosingDay = true } label: { DayStrip(days: model.strip()) }
+                        .buttonStyle(.plain)
+                        .disabled(model.setup.activeWorkout != nil)
                     if !day.day.isRest, !day.slots.isEmpty { slotCard(for: day) }
-                    if day.day.isRest, isToday, model.showsProtein { ProteinCard() }
-                    if model.showsCardio { CardioCard(isBrowsing: model.isBrowsing, isRestDay: day.day.isRest) }
-                    if !day.day.isRest, isToday, model.showsProtein { ProteinCard() }
-                    if day.day.isRest, isToday, model.showsBody { WeightCard() }
+                    if day.day.isRest, model.showsProtein { ProteinCard() }
+                    if model.showsCardio { CardioCard(isRestDay: day.day.isRest) }
+                    if !day.day.isRest, model.showsProtein { ProteinCard() }
+                    if day.day.isRest, model.showsBody { WeightCard() }
                 } else if model.isLoaded {
                     ContentUnavailableView(
                         "No plan yet", systemImage: "calendar",
@@ -50,34 +55,40 @@ struct TodayView: View {
         .fullScreenCover(item: $shortened) { day in
             if let gym = model.currentGym { ShortWorkoutSheet(day: day, gym: gym) }
         }
+        .fullScreenCover(isPresented: $isChoosingDay) { DayChoiceSheet() }
         .fullScreenCover(isPresented: $isAddingGym) { SetupGuide(mode: .newGym) }
         .sheet(isPresented: $isManagingGyms) { GymsView() }
         .sheet(isPresented: $isShowingSettings) { SettingsView() }
         .sheet(item: $newMachine) { MachineEditor(gym: $0.gym, exercise: $0.exercise) }
     }
 
-    /// Another day of the plan says nothing about today.
-    private var isToday: Bool { !model.isBrowsing }
-
     private func header(for day: TrainingSetup.Day) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(day.day.displayName)
-                .textStyle(.display)
-                .lineLimit(2)
-                .minimumScaleFactor(0.5)
-                .accessibilityAddTraits(.isHeader)
-            HStack {
-                Group {
-                    if let date = model.doneDays[day.id] {
-                        Text(Calendar.current.isDateInToday(date) ? "Done today" : "Done on \(date.shortDay)")
-                    } else if day.day.isRest {
-                        Text("Your muscles grow today.")
-                    } else {
-                        Text("\(day.slots.count) exercises, \(minutes(for: day)) min")
+        VStack(alignment: .leading, spacing: 4) {
+            Text(caption).textStyle(.headline)
+            Button { isChoosingDay = true } label: {
+                HStack(spacing: 12) {
+                    Text(day.day.isRest ? localized("Rest") : day.day.displayName)
+                        .textStyle(.display)
+                        .multilineTextAlignment(.leading)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.5)
+                    if model.setup.activeWorkout == nil {
+                        Image(systemName: "chevron.down")
+                            .textStyle(.headline)
+                            .frame(width: 32, height: 32)
+                            .background(Palette.card, in: .circle)
+                            .accessibilityHidden(true)
                     }
                 }
-                .textStyle(.body)
-                .foregroundStyle(Palette.quiet)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .disabled(model.setup.activeWorkout != nil)
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityHint(Text("Choose another day"))
+            .accessibilityIdentifier("day")
+            HStack {
+                Text(detail(of: day)).textStyle(.body).foregroundStyle(Palette.quiet)
                 Spacer(minLength: 0)
                 if !day.slots.isEmpty, model.currentGym != nil, model.setup.activeWorkout == nil {
                     Button("Less time?") { shortened = day }
@@ -88,6 +99,25 @@ struct TodayView: View {
                 }
             }
         }
+        .foregroundStyle(Palette.ink)
+    }
+
+    /// "Tuesday, up today", or what was up instead.
+    private var caption: String {
+        if model.choice != nil, let due = model.dueTrainingDay, due.id != model.currentDay?.id {
+            return localized("Instead of \(due.day.displayName)")
+        }
+        let weekday = Date.now.formatted(.dateTime.weekday(.wide).locale(AppLanguage.current.locale))
+        return localized("\(weekday), up today")
+    }
+
+    private func detail(of day: TrainingSetup.Day) -> String {
+        if day.day.isRest {
+            guard let missed = model.missedDays.first else { return localized("Your muscles grow today.") }
+            return localized("\(missed.day.displayName) is still open this week.")
+        }
+        if model.isLightStart { return localized("An easy start, one set each") }
+        return localized("\(day.slots.count) exercises, \(minutes(for: day)) min")
     }
 
     private func minutes(for day: TrainingSetup.Day) -> Int {
@@ -115,16 +145,18 @@ struct TodayView: View {
         Group {
             if model.setup.activeWorkout != nil {
                 Button("Continue workout") { model.isTraining = true }.buttonStyle(.primary)
+            } else if model.timeOff != nil {
+                Button("I am back", action: model.endTimeOff).buttonStyle(.primary)
             } else if let gym = model.currentGym {
                 if model.isDoneForToday {
-                    if let day = model.nextTrainingDay {
-                        Button("Train again today") { model.pickedDayID = day.id }.buttonStyle(.outlined)
-                    }
+                    Button("Train again today") { isChoosingDay = true }.buttonStyle(.outlined)
                 } else if let day = model.currentDay, !day.slots.isEmpty {
                     Button("Start workout") {
                         model.start(day, in: gym)
                     }
                     .buttonStyle(.primary)
+                } else if model.currentDay?.day.isRest == true, model.dueTrainingDay != nil || !model.missedDays.isEmpty {
+                    Button("Train anyway") { isChoosingDay = true }.buttonStyle(.outlined)
                 }
             } else {
                 Button("Set up your gym") { isAddingGym = true }.buttonStyle(.primary)
@@ -205,41 +237,6 @@ private struct GymChip: View {
     }
 }
 
-/// The days of the plan as a row of plates. Tapping one shows that day.
-struct RhythmBar: View {
-    @Environment(AppModel.self) private var model
-    /// Off when no day is on screen.
-    var showsCurrent = true
-
-    var body: some View {
-        let done = model.doneDays
-        HStack(alignment: .top, spacing: 4) {
-            ForEach(model.setup.days) { day in
-                let isCurrent = showsCurrent && day.id == model.currentDay?.id
-                let isDone = done[day.id] != nil
-                Button {
-                    model.pickedDayID = day.id
-                } label: {
-                    VStack(spacing: 6) {
-                        RhythmPlate(isCurrent: isCurrent, isRest: day.day.isRest, progress: isDone ? .done : .open)
-                        Text(day.day.isRest ? localized("Rest") : day.day.name)
-                            .textStyle(.caption)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                            .foregroundStyle(isCurrent ? Palette.ink : Palette.quiet)
-                    }
-                    .frame(maxWidth: .infinity, minHeight: Metrics.Height.touch, alignment: .top)
-                    .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text(day.day.displayName))
-                .accessibilityValue(isDone ? Text("Done") : Text(verbatim: ""))
-                .accessibilityAddTraits(isCurrent ? .isSelected : [])
-            }
-        }
-    }
-}
-
 private struct SlotRow: View {
     @Environment(AppModel.self) private var model
     let slot: PlanSlot
@@ -256,7 +253,7 @@ private struct SlotRow: View {
             ExerciseFigure(exerciseID: slot.exerciseID).frame(width: 60, height: 52)
             TwoLineLabel(title: Text(slot.name), detail: Text(isStalled ? localized("On a plateau, tap for ideas") : detail(next)))
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Text(next.map { slot.exercise?.label(for: $0.load) ?? $0.load.formatted } ?? slot.target)
+            Text(next.map { slot.exercise?.label(for: $0.load) ?? $0.load.formatted } ?? target)
                 .textStyle(.number)
                 .fixedSize()
         }
@@ -290,17 +287,19 @@ private struct SlotRow: View {
         gym != nil && slot.exercise?.needsMachine == true && machine == nil
     }
 
+    private var target: String { targetLabel(sets: model.setsToday(of: slot), minReps: slot.minReps, maxReps: slot.maxReps) }
+
     /// Only with a history. A guess would look like a recommendation.
     private var nextSession: SessionPlanner.Session? {
         guard let gym, let exercise = slot.exercise, !needsMachine else { return nil }
         let session = model.nextSession(
-            of: exercise, on: machine, in: gym, sets: slot.sets, reps: slot.minReps...slot.maxReps)
+            of: exercise, on: machine, in: gym, sets: model.setsToday(of: slot), reps: slot.minReps...slot.maxReps)
         return session.reason == .firstTime ? nil : session
     }
 
     private func detail(_ next: SessionPlanner.Session?) -> String {
         if needsMachine { return localized("No machine here yet") }
-        if let next { return "\(slot.target), \(next.reason.explanation.lowercasedFirst)" }
+        if let next { return "\(target), \(next.reason.explanation.lowercasedFirst)" }
         guard let exercise = slot.exercise else { return "" }
         guard let machine else { return exercise.equipment.name }
         let ownName = machine.name == slot.name ? exercise.equipment.name : machine.name

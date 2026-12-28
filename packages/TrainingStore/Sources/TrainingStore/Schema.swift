@@ -186,6 +186,28 @@ enum Schema {
             }
         }
 
+        migrator.registerMigration("12-days-time-off-checks") { db in
+            try db.alter(table: "workout") { table in
+                table.add(column: "keepsDue", .boolean).notNull().defaults(to: false)
+            }
+            try db.alter(table: "planDay") { table in
+                table.add(column: "weekdays", .integer).notNull().defaults(to: 0)
+            }
+            try db.create(table: "timeOff") { table in
+                table.primaryKey("id", .blob)
+                table.column("startedAt", .datetime).notNull()
+                table.column("until", .datetime)
+                table.column("endedAt", .datetime)
+            }
+            for table in ["machine", "gym"] {
+                try db.alter(table: table) { table in
+                    table.add(column: "checkedAt", .datetime)
+                }
+                // Whoever has it already knows it.
+                try db.execute(literal: "UPDATE \(sql: table) SET checkedAt = createdAt")
+            }
+        }
+
         return migrator
     }
 }

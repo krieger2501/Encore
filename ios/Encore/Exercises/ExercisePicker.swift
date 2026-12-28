@@ -8,6 +8,8 @@ struct ExercisePicker: View {
     var replacing: ExerciseDefinition?
     /// Where to start without an exercise to replace.
     var near: BodyRegion?
+    /// Exercises for this muscle come first.
+    var training: Muscle?
     /// Only offers exercises that need a machine.
     var onlyMachines = false
     let onPick: (ExerciseDefinition) -> Void
@@ -18,15 +20,16 @@ struct ExercisePicker: View {
     @State private var region: BodyRegion
 
     init(
-        title: LocalizedStringKey, replacing: ExerciseDefinition? = nil, near: BodyRegion? = nil, onlyMachines: Bool = false,
-        onPick: @escaping (ExerciseDefinition) -> Void
+        title: LocalizedStringKey, replacing: ExerciseDefinition? = nil, near: BodyRegion? = nil, training: Muscle? = nil,
+        onlyMachines: Bool = false, onPick: @escaping (ExerciseDefinition) -> Void
     ) {
         self.title = title
         self.replacing = replacing
         self.near = near
+        self.training = training
         self.onlyMachines = onlyMachines
         self.onPick = onPick
-        _region = State(initialValue: replacing?.region ?? near ?? .chest)
+        _region = State(initialValue: replacing?.region ?? near ?? training?.region ?? .chest)
     }
 
     var body: some View {
@@ -74,12 +77,23 @@ struct ExercisePicker: View {
             return found.filter { $0.region == replacing.region } + found.filter { $0.region != replacing.region }
         }
         let here = offered.filter { $0.region == region }
-        guard let replacing, replacing.region == region else { return byName(here) }
+        guard let replacing, replacing.region == region else {
+            guard let training else { return byName(here) }
+            return byName(here.filter { $0.direct.contains(training) }) + byName(here.filter { !$0.direct.contains(training) })
+        }
         let close = ExerciseCatalog.alternatives(to: replacing).filter { $0.region == region }
         return close + byName(here.filter { $0.id != replacing.id && !close.contains($0) })
     }
 
     private func byName(_ exercises: [ExerciseDefinition]) -> [ExerciseDefinition] {
         exercises.sorted { $0.localizedName.localizedStandardCompare($1.localizedName) == .orderedAscending }
+    }
+}
+
+extension Muscle {
+    /// Where most exercises for it are.
+    fileprivate var region: BodyRegion? {
+        let regions = Dictionary(grouping: ExerciseCatalog.all.filter { $0.direct.contains(self) }, by: \.region)
+        return regions.max { $0.value.count < $1.value.count }?.key
     }
 }

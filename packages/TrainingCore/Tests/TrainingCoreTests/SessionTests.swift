@@ -66,39 +66,95 @@ struct SessionResultTests {
 }
 
 struct RhythmTests {
+    /// Torso A, Limbs A, rest, Torso B, Limbs B, rest.
     private let twoOnOneOff = [false, false, true, false, false, true]
 
+    private func rhythm(_ trained: (day: Int, daysAgo: Int, keepsDue: Bool)...) -> Rhythm {
+        Rhythm(isRest: twoOnOneOff, trained: trained.map { .init(day: $0.day, daysAgo: $0.daysAgo, keepsDue: $0.keepsDue) })
+    }
+
     @Test func startsWithTheFirstTrainingDay() {
-        #expect(Rhythm.nextDay(isRest: twoOnOneOff, lastTrained: nil, daysSince: 0) == 0)
-        #expect(Rhythm.nextDay(isRest: [true, false], lastTrained: nil, daysSince: 0) == 1)
-        #expect(Rhythm.nextDay(isRest: [], lastTrained: nil, daysSince: 0) == nil)
+        #expect(rhythm().today == 0)
+        #expect(Rhythm(isRest: [true, false], trained: []).today == 1)
+        #expect(Rhythm(isRest: [], trained: []).today == nil)
+        #expect(Rhythm(isRest: [true, true], trained: [.init(day: 0, daysAgo: 30)]).today != nil)
+        #expect(Rhythm(isRest: [true, true], trained: []).due == nil)
     }
 
     @Test func waitsForTheNextTrainingDay() {
-        #expect(Rhythm.nextDay(isRest: twoOnOneOff, lastTrained: 0, daysSince: 0) == 1)
-        #expect(Rhythm.nextDay(isRest: twoOnOneOff, lastTrained: 0, daysSince: 9) == 1)
+        #expect(rhythm((0, 0, false)).today == 1)
+        #expect(rhythm((0, 9, false)).today == 1)
     }
 
     @Test func restTakesOneDay() {
-        #expect(Rhythm.nextDay(isRest: twoOnOneOff, lastTrained: 1, daysSince: 0) == 2)
-        #expect(Rhythm.nextDay(isRest: twoOnOneOff, lastTrained: 1, daysSince: 1) == 2)
-        #expect(Rhythm.nextDay(isRest: twoOnOneOff, lastTrained: 1, daysSince: 2) == 3)
-        #expect(Rhythm.nextDay(isRest: twoOnOneOff, lastTrained: 4, daysSince: 5) == 0)
+        #expect(rhythm((1, 0, false)).today == 2)
+        #expect(rhythm((1, 1, false)).today == 2)
+        #expect(rhythm((1, 1, false)).due == 3)
+        #expect(rhythm((1, 2, false)).today == 3)
+        #expect(rhythm((4, 5, false)).today == 0)
     }
 
-    @Test(arguments: [
-        (1, [0], [0]), (3, [1, 0], [0, 1]), (4, [3, 1, 0, 4, 3], [0, 1, 3]),
-        // Day 1 was skipped, and the round before does not count.
-        (3, [0, 4, 3, 1], [0]),
-        // A new round, and the first day of all.
-        (0, [4, 3, 1, 0], []), (0, [], []),
-    ] as [(Int, [Int], Set<Int>)])
-    func knowsWhatIsDoneInThisRound(next: Int, trained: [Int], done: Set<Int>) {
-        #expect(Rhythm.doneDays(next: next, trained: trained) == done)
+    @Test func theNextDaysFollowTheRhythm() {
+        // Limbs A was yesterday, so today is rest.
+        #expect(rhythm((1, 1, false)).coming(5, hasTrained: false) == [3, 4, 5, 0, 1])
+        // Torso B is up today, or done already.
+        #expect(rhythm((1, 2, false)).coming(5, hasTrained: false) == [4, 5, 0, 1, 2])
+        #expect(rhythm((1, 2, false), (3, 0, false)).coming(5, hasTrained: true) == [4, 5, 0, 1, 2])
+        #expect(rhythm().coming(3, hasTrained: false) == [1, 2, 3])
     }
 
-    @Test func survivesAPlanOfRestDays() {
-        #expect(Rhythm.nextDay(isRest: [true, true], lastTrained: 0, daysSince: 30) != nil)
+    @Test func aSwappedDayComesAfterwards() {
+        // Torso B was up, but it became Limbs B.
+        let swapped = rhythm((1, 3, false), (4, 0, true))
+        #expect(swapped.due == 3)
+        // Limbs B does not come a second time, so the rest follows after Torso B.
+        #expect(swapped.coming(6, hasTrained: true) == [3, 5, 0, 1, 2, 3])
+    }
+
+    @Test func aSkippedDayIsGone() {
+        #expect(rhythm((1, 3, false), (4, 0, false)).coming(4, hasTrained: true) == [5, 0, 1, 2])
+    }
+
+    @Test func anExtraDayChangesNothing() {
+        // Limbs A once more although Torso B was up.
+        #expect(rhythm((0, 4, false), (1, 3, false), (1, 0, true)).coming(4, hasTrained: true) == [3, 4, 5, 0])
+    }
+
+    @Test func swappingWorksAcrossTheEndOfTheRound() {
+        // A new round starts with Torso A, but Limbs A came first.
+        let swapped = rhythm((4, 2, false), (1, 0, true))
+        #expect(swapped.coming(4, hasTrained: true) == [0, 2, 3, 4])
+        // Both were done ahead.
+        #expect(rhythm((0, 5, false), (3, 1, true), (4, 0, true)).coming(4, hasTrained: true) == [1, 2, 5, 0])
+    }
+}
+
+struct WeekPlanTests {
+    /// Monday, Tuesday, Thursday, Friday.
+    private let days = [0, 1, nil, 2, 3, nil, nil]
+
+    @Test func knowsWhatIsUp() {
+        #expect(WeekPlan(days: days, today: 0, trained: []).due == 0)
+        #expect(WeekPlan(days: days, today: 2, trained: [(0, 0), (1, 1)]).due == nil)
+        #expect(WeekPlan(days: days, today: 0, trained: [(0, 0)]).due == nil)
+    }
+
+    @Test func aMissedDayStaysOpenUntilItIsCaughtUp() {
+        #expect(WeekPlan(days: days, today: 2, trained: [(0, 0)]).missed == [1])
+        #expect(WeekPlan(days: days, today: 2, trained: [(0, 0), (2, 1)]).status == [.done, .done, .free, .open, .open, .free, .free])
+        #expect(WeekPlan(days: days, today: 2, trained: [], excused: [0, 1]).missed.isEmpty)
+    }
+
+    @Test func aDayDoneEarlyIsFree() {
+        #expect(WeekPlan(days: days, today: 3, trained: [(0, 0), (1, 1), (2, 2)]).due == nil)
+        // The same day twice a week counts once per weekday.
+        #expect(WeekPlan(days: [0, nil, 0, nil, nil, nil, nil], today: 2, trained: [(0, 0)]).due == 0)
+    }
+
+    @Test(arguments: 0...9) func spreadsWorkoutsOverTheWeek(count: Int) {
+        let spread = WeekPlan.spread(count)
+        #expect(spread.count == min(7, count))
+        #expect(Set(spread).count == spread.count && spread.allSatisfy((0..<7).contains))
     }
 }
 
@@ -133,6 +189,24 @@ struct GymPresetTests {
 }
 
 struct MuscleVolumeTests {
+    @Test func findsTheGapsOfAPlan() {
+        var planned = Dictionary(uniqueKeysWithValues: Muscle.allCases.map { ($0, 6.0) })
+        #expect(WeekBalance.gaps(planned: planned) == ([], []))
+        planned[.calves] = nil
+        planned[.abs] = 2
+        planned[.lowerBack] = 0
+        #expect(WeekBalance.gaps(planned: planned) == ([.calves], [.abs]))
+        #expect(WeekBalance.work(planned: planned)[.lowerBack] == .open)
+    }
+
+    @Test func theFirstPlanLeavesNothingOut() {
+        let template = PlanTemplate.torsoLimbs
+        let sets = MuscleVolume.sets(
+            template.days.flatMap(\.slots).compactMap { slot in ExerciseCatalog.definition(id: slot.exerciseID).map { ($0, slot.sets) } })
+        let gaps = WeekBalance.gaps(planned: sets.mapValues { $0 * 7 / Double(template.days.count) })
+        #expect(gaps.missing.isEmpty)
+    }
+
     @Test func helpersCountHalf() throws {
         let press = try #require(ExerciseCatalog.definition(id: "chest-press-machine"))
         let fly = try #require(ExerciseCatalog.definition(id: "pec-deck"))
@@ -341,6 +415,8 @@ struct MedalTests {
     @Test func countsWeeksWithoutAGap() {
         #expect(Medals.longestStreak(weeks: [7, 3, 4, 5, 5, 8]) == 3)
         #expect(Medals.longestStreak(weeks: []) == 0)
+        #expect(Medals.longestStreak(weeks: [1, 2, 5, 6], paused: [3, 4]) == 4)
+        #expect(Medals.longestStreak(weeks: [1, 2, 5, 6], paused: [3]) == 2)
     }
 
     @Test func comparesWithHeavyThings() {

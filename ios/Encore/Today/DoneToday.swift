@@ -4,9 +4,6 @@ import TrainingStore
 /// The Today tab after the workout: what was achieved, and what comes next.
 struct DoneToday: View {
     @Environment(AppModel.self) private var model
-    /// The day that is up next in the rhythm, rest days included.
-    let next: TrainingSetup.Day
-
     @State private var log: WorkoutLog?
     @State private var cardioMinutes = 0
 
@@ -23,9 +20,9 @@ struct DoneToday: View {
                         .foregroundStyle(Palette.quiet)
                 }
             }
-            RhythmBar(showsCurrent: false)
+            DayStrip(days: model.strip())
             if let log { result(log) }
-            upNext
+            if let next = model.tomorrow { upNext(next) }
         }
         .task(id: model.revision) {
             let today = Calendar.current.startOfDay(for: .now)
@@ -58,7 +55,7 @@ struct DoneToday: View {
         }
     }
 
-    private var upNext: some View {
+    private func upNext(_ next: TrainingSetup.Day) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {

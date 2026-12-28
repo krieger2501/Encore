@@ -187,6 +187,50 @@ struct WorkoutTests {
         #expect(try store.setup().gyms.isEmpty)
     }
 
+    @Test func rememberWhetherTheDueDayStillComes() throws {
+        try store.startWorkout(on: store.setup().days[1].day, in: gym, keepsDue: true)
+        try store.logSet(set(40, 10), in: #require(store.setup().activeWorkout?.exercises.first?.slot))
+        try store.finish(#require(store.setup().activeWorkout).workout)
+        #expect(try store.setup().recentWorkouts.map(\.keepsDue) == [true])
+    }
+
+    @Test func aWeekdayBelongsToOneTrainingDay() throws {
+        func weekdays() throws -> [[Int]] {
+            try store.setup().days.map { day in (0..<7).filter(day.day.isOn) }
+        }
+        try store.useFixedDays(true)
+        #expect(try weekdays() == [[0], [1], [], [3], [4], []])
+        #expect(try store.setup().hasFixedDays)
+        let first = try store.setup().days[0].day
+        try store.assign(first, to: 3)
+        #expect(try weekdays() == [[0, 3], [1], [], [], [4], []])
+        try store.assign(nil, to: 0)
+        #expect(try store.setup().day(on: 3)?.id == first.id)
+        #expect(try store.setup().day(on: 0) == nil)
+        try store.useFixedDays(false)
+        #expect(try store.setup().hasFixedDays == false)
+    }
+
+    @Test func timeOffEndsByItselfOrByHand() throws {
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        func day(_ days: Double) -> Date { start.addingTimeInterval(days * 86_400) }
+        try store.start(TimeOff(startedAt: start, until: day(14)))
+        let planned = try #require(store.setup().timeOffs.first)
+        #expect(planned.contains(day(3)) && !planned.contains(day(14)))
+        #expect(planned.days(from: day(-20), to: day(5)) == 5)
+        #expect(planned.days(from: day(10), to: day(30)) == 4)
+
+        try store.start(nil, at: day(5))
+        #expect(try store.setup().timeOffs.first?.days(from: start, to: day(30)) == 5)
+        // It is over, so coming back again changes nothing.
+        try store.start(nil, at: day(8))
+        #expect(try store.setup().timeOffs.first?.end == day(5))
+        // Nobody knows until when, and it was only a tap by accident.
+        try store.start(TimeOff(startedAt: day(20)), at: day(20))
+        try store.start(nil, at: day(20).addingTimeInterval(60))
+        #expect(try store.setup().timeOffs.count == 1)
+    }
+
     /// Someone who installed the first version must keep the gym and get the usual equipment.
     @Test func updatesADatabaseOfTheFirstVersion() throws {
         let queue = try DatabaseQueue()
@@ -195,9 +239,12 @@ struct WorkoutTests {
             try db.execute(
                 sql: "INSERT INTO gym (id, name, createdAt) VALUES (?, 'Old gym', ?)", arguments: [UUID(), Date.now])
         }
+        try Schema.migrator.migrate(queue, upTo: "11-aims-protein")
         try Schema.migrator.migrate(queue)
         let gyms = try queue.read { db in try TrainingSetup.fetch(db).gyms }
         #expect(gyms.map(\.name) == ["Old gym"])
         #expect(gyms.first?.equipment == GymEquipment())
+        // It is in use, so nobody asks whether it is right.
+        #expect(gyms.first?.checkedAt == gyms.first?.createdAt)
     }
 }

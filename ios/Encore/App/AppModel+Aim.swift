@@ -26,13 +26,14 @@ extension AppModel {
     /// Without a goal, training goes on as if holding was the plan.
     var phase: Phase { aim?.phase ?? .hold }
 
-    /// Full weeks and the running one.
-    func week(of aim: Aim) -> Int { Self.days(since: aim.startedAt) / 7 + 1 }
+    /// Full weeks and the running one. Time off does not count.
+    func week(of aim: Aim) -> Int { max(0, Self.days(since: aim.startedAt) - daysOff(from: aim.startedAt)) / 7 + 1 }
 
     var isReviewDue: Bool { aim.map { week(of: $0) > $0.weeks } ?? false }
 
     func reviewDate(of aim: Aim) -> Date {
-        Calendar.current.date(byAdding: .day, value: 7 * aim.weeks, to: aim.startedAt) ?? aim.startedAt
+        let daysOff = daysOff(from: aim.startedAt, to: timeOff?.end ?? .now)
+        return Calendar.current.date(byAdding: .day, value: 7 * aim.weeks + daysOff, to: aim.startedAt) ?? aim.startedAt
     }
 
     /// Whether the same again counted as a win on this day.
@@ -105,7 +106,7 @@ extension AppModel {
 
     /// Looks at the whole history, so screens ask for it only when something changed.
     func refreshSuggestion() {
-        guard let aim, showsSuggestions else { return suggestion = nil }
+        guard let aim, showsSuggestions, timeOff == nil else { return suggestion = nil }
         let strength = strengthHeld()
         let found = AimAdvisor.suggestion(
             for: aim.phase, days: Self.days(since: aim.startedAt), verdict: verdict(weightTrend, for: aim),

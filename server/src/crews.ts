@@ -166,6 +166,7 @@ export async function changeMe(sql: Database, person: string, crew: string, wish
       where id = ${me.id}`;
     if (!shares.plates) await tx`update week set plates = null where member_id = ${me.id}`;
     if (!shares.days) await tx`update week set days = null where member_id = ${me.id}`;
+    if (!shares.plates && !shares.days) await tx`update week set away = false where member_id = ${me.id}`;
     if (!shares.weight) await tx`delete from month where member_id = ${me.id}`;
     if (!shares.medals) await tx`delete from event where member_id = ${me.id} and kind in ('medal', 'goal')`;
   });
@@ -176,11 +177,11 @@ export async function saveProgress(sql: Database, person: string, wish: z.infer<
   await sql.begin(async (tx) => {
     for (const week of wish.weeks) {
       await tx`
-        insert into week (member_id, monday, plates, days)
+        insert into week (member_id, monday, plates, days, away)
         select id, ${week.monday}, case when shares_plates then ${week.plates}::smallint end,
-          case when shares_days then ${week.days}::smallint end
+          case when shares_days then ${week.days}::smallint end, ${week.away} and (shares_plates or shares_days)
         from member where person_id = ${person}
-        on conflict (member_id, monday) do update set plates = excluded.plates, days = excluded.days`;
+        on conflict (member_id, monday) do update set plates = excluded.plates, days = excluded.days, away = excluded.away`;
     }
     for (const month of wish.months) {
       await tx`
@@ -301,6 +302,7 @@ export async function snapshot(sql: Database, person: string, monday: string, fi
           plates: at(member.id, false)?.plates ?? null,
           platesLastWeek: at(member.id, true)?.plates ?? null,
           days: at(member.id, false)?.days ?? null,
+          away: at(member.id, false)?.away ?? false,
           // Only you can see what you share.
           shares:
             member.id === crew.me

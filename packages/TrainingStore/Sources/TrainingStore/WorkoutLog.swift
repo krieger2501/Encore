@@ -73,10 +73,11 @@ extension TrainingStore {
     /// - Parameters:
     ///   - sets: Sets per plan slot for today only. Slots that are not listed are left out.
     ///   - pairs: Slots done in turns with the next chosen one, for today only. `nil` keeps the pairs of the plan.
+    ///   - keepsDue: Whether the day that was up still comes after this one.
     @discardableResult
     public func startWorkout(
         on day: PlanDay, in gym: Gym, sets: [PlanSlot.ID: Int]? = nil, pairs: Set<PlanSlot.ID>? = nil,
-        at date: Date = .now
+        keepsDue: Bool = false, at date: Date = .now
     ) throws -> Workout {
         try writer.write { db in
             guard try Workout.filter(Column("finishedAt") == nil).isEmpty(db) else {
@@ -97,7 +98,8 @@ extension TrainingStore {
                 }
             }
             guard !slots.isEmpty else { throw TrainingStoreError.nothingToTrain }
-            let workout = Workout(id: UUID(), gymID: gym.id, planDayID: day.id, name: day.name, startedAt: date, finishedAt: nil)
+            let workout = Workout(
+                id: UUID(), gymID: gym.id, planDayID: day.id, name: day.name, startedAt: date, finishedAt: nil, keepsDue: keepsDue)
             try workout.insert(db)
             for (position, slot) in slots.enumerated() {
                 try WorkoutSlot(

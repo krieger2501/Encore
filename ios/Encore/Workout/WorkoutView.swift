@@ -20,7 +20,7 @@ struct WorkoutView: View {
                 CardioView(context: summary.name) { dismiss() }
             } else if let summary {
                 SummaryView(
-                    summary: summary, goals: reachedGoals, upNext: model.currentDay,
+                    summary: summary, goals: reachedGoals, upNext: model.tomorrow,
                     planDayID: planDayID, onCardio: model.showsCardio ? { isLoggingCardio = true } : nil, onClose: { dismiss() })
                     .preferredColorScheme(.light)
             } else if !model.showsSuggestions, let log = model.setup.activeWorkout, let exercise = current(in: log),
@@ -40,7 +40,8 @@ struct WorkoutView: View {
                     topBar(log, exercise)
                     SetView(
                         exercise: exercise, partners: log.group(of: exercise.id).filter { $0.id != exercise.id },
-                        gym: gym, next: log.nextOpen(after: exercise.id), rest: model.rest(in: log), onFinish: { finish(log) }
+                        gym: gym, next: log.nextOpen(after: exercise.id), rest: model.rest(in: log), onSwap: { swapped = exercise },
+                        onFinish: { finish(log) }
                     )
                     .id("\(exercise.id) \(exercise.slot.exerciseID) \(exercise.slot.machineID?.uuidString ?? "")")
                 }
@@ -118,7 +119,7 @@ struct WorkoutView: View {
         }
         let gym = model.gym(of: log)
         guard model.save({ reachedGoals = try $0.finish(log.workout) }) else { return }
-        model.pickedDayID = nil
+        model.dayChoice = nil
         planDayID = log.workout.planDayID
         if log.lastSet != nil { model.finished(log.workout) }
         let change = model.phase.countsHeldAsWin ? model.aim.flatMap { model.result(of: $0).weightChange } : nil

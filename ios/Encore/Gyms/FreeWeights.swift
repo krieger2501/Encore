@@ -175,6 +175,7 @@ struct FreeWeightsEditor: View {
             .background(Palette.ground)
             .safeAreaInset(edge: .bottom) {
                 Button("Save") {
+                    gym.checkedAt = .now
                     if model.save({ try $0.save(gym) }) { dismiss() }
                 }
                 .buttonStyle(.primary)

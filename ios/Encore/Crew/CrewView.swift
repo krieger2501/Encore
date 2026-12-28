@@ -205,7 +205,8 @@ private struct CrewPage: View {
             let active = crew.members.count { $0.days?.isEmpty == false }
             return active == 0 ? "Nobody has trained this week yet" : "\(active) of \(crew.members.count) were active this week"
         }
-        let ranking = crew.ranking()
+        let ranking = crew.ranking().filter { !$0.isAway }
+        guard ranking.count > 1 else { return "The week is wide open" }
         let (first, second) = (ranking[0].plates ?? 0, ranking[1].plates ?? 0)
         if first == 0 { return "The week is wide open" }
         if first == second { return "Neck and neck at the top" }

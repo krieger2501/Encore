@@ -8,6 +8,11 @@ public struct TrainingSetup: Equatable, Sendable {
         public var day: PlanDay
         public var slots: [PlanSlot]
         public var id: UUID { day.id }
+
+        public init(day: PlanDay, slots: [PlanSlot]) {
+            self.day = day
+            self.slots = slots
+        }
     }
 
     /// Visible gyms, oldest first.
@@ -18,15 +23,24 @@ public struct TrainingSetup: Equatable, Sendable {
     /// The workout that was started and not finished yet.
     public var activeWorkout: WorkoutLog?
     public var lastWorkout: Workout?
-    /// The latest finished workouts from the plan, newest first. Enough for one round.
+    /// The latest finished workouts from the plan, newest first. Enough for two rounds.
     public var recentWorkouts: [Workout] = []
 
     /// Goals for the body, newest first. The first one is current as long as it has no end.
     public var aims: [Aim] = []
 
+    /// Newest first.
+    public var timeOffs: [TimeOff] = []
+
     public init() {}
 
     public var aim: Aim? { aims.first.flatMap { $0.endedAt == nil ? $0 : nil } }
+
+    /// Whether every training day has its weekday. Otherwise the days follow each other.
+    public var hasFixedDays: Bool { days.contains { $0.day.weekdays != 0 } }
+
+    /// - Parameter weekday: 0 is Monday.
+    public func day(on weekday: Int) -> Day? { days.first { $0.day.isOn(weekday: weekday) } }
 
     public func machines(in gymID: UUID) -> [Machine] {
         machines.filter { $0.gymID == gymID }
@@ -63,7 +77,8 @@ public struct TrainingSetup: Equatable, Sendable {
             .order(Column("finishedAt").desc).fetchOne(db)
         setup.recentWorkouts = try Workout
             .filter(Column("finishedAt") != nil && Column("planDayID") != nil && Column("importID") == nil)
-            .order(Column("finishedAt").desc).limit(max(1, setup.days.count)).fetchAll(db)
+            .order(Column("finishedAt").desc).limit(max(14, 2 * setup.days.count)).fetchAll(db)
+        setup.timeOffs = try TimeOff.order(Column("startedAt").desc).fetchAll(db)
         setup.aims = try Aim.order(Column("startedAt").desc).fetchAll(db)
         return setup
     }

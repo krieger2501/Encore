@@ -69,6 +69,7 @@ public actor CrewInMemory: CrewService {
             else { continue }
             // The made-up crews keep their numbers until there is something real.
             if shares.plates, week.plates > 0 { list[index].members[me].plates = week.plates }
+            if shares.plates || shares.days { list[index].members[me].away = week.away }
             if shares.days, !week.days.isEmpty { list[index].members[me].days = week.days }
         }
     }

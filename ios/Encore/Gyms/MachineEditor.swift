@@ -134,6 +134,7 @@ struct MachineEditor: View {
         edited.name = machine.name.trimmingCharacters(in: .whitespacesAndNewlines)
         edited.setup = machine.setup.trimmingCharacters(in: .whitespacesAndNewlines)
         edited.addOn = hasAddOn ? addOn : nil
+        edited.checkedAt = .now
         return edited
     }
 
@@ -164,6 +165,7 @@ struct MachineEditor: View {
             for var other in others {
                 (other.lightest, other.heaviest) = (changed.lightest, changed.heaviest)
                 (other.step, other.addOn, other.name) = (changed.step, changed.addOn, changed.name)
+                other.checkedAt = changed.checkedAt
                 try store.save(other)
             }
         }

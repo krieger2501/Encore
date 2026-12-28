@@ -12,6 +12,12 @@ public enum WeekBalance {
     /// Sets for a muscle that is not in the plan.
     static let enoughWithoutPlan = 6.0
 
+    /// About four sets a week are the least that reliably builds muscle. Less than one is an accident.
+    static let enoughInPlan = 4.0
+    static let littleInPlan = 1.0
+    /// Muscles that hardly anybody trains on their own. They work along in the large exercises.
+    static let helpers: Set<Muscle> = [.lowerBack, .abductors, .frontDelts]
+
     static let upper: Set<Muscle> = [.chest, .frontDelts, .sideDelts, .rearDelts, .lats, .upperBack, .biceps, .triceps]
     static let lower: Set<Muscle> = [.quads, .hamstrings, .glutes, .calves]
 
@@ -24,6 +30,21 @@ public enum WeekBalance {
             let goal = planned[muscle].map { $0 * enoughShare } ?? enoughWithoutPlan
             return (muscle, sets <= 0 ? .open : sets >= goal ? .enough : .started)
         })
+    }
+
+    /// What a plan does for each muscle in a week.
+    public static func work(planned: [Muscle: Double]) -> [Muscle: MuscleWork] {
+        Dictionary(uniqueKeysWithValues: Muscle.allCases.map { muscle in
+            let sets = planned[muscle] ?? 0
+            return (muscle, sets < littleInPlan ? .open : sets < enoughInPlan ? .started : .enough)
+        })
+    }
+
+    /// Muscles that a plan leaves out, and those that get little from it.
+    public static func gaps(planned: [Muscle: Double]) -> (missing: [Muscle], little: [Muscle]) {
+        let work = work(planned: planned)
+        let own = Muscle.allCases.filter { !helpers.contains($0) }
+        return (own.filter { work[$0] == .open }, own.filter { work[$0] == .started })
     }
 
     public enum Verdict: Equatable, Sendable {

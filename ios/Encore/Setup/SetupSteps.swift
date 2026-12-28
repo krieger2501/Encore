@@ -128,7 +128,7 @@ struct GymStep: View {
 
     var body: some View {
         StepHeader(title: "Where do you train?")
-        GymRoom(isLarge: draft.presetID == GymPreset.large.id)
+        GymRoom(isLarge: draft.presetID == GymPreset.large.id).frame(height: 132).frame(maxWidth: .infinity)
         VStack(spacing: 8) {
             ForEach(GymPreset.all) { preset in
                 let isLarge = preset.id == GymPreset.large.id
@@ -221,94 +221,24 @@ struct MachinesStep: View {
     }
 }
 
-struct ReadyStep: View {
-    let draft: SetupDraft
-    let onImport: (() -> Void)?
+/// Something that can also wait.
+struct SetupLink: View {
+    let title: LocalizedStringKey
+    let detail: LocalizedStringKey
+    let action: () -> Void
 
     var body: some View {
-        StepHeader(title: "Ready when you are")
-        gymCard
-        if case .template(let template) = draft.plan { rhythm(of: template) }
-        if let onImport { importCard(onImport) }
-    }
-
-    private func importCard(_ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 12) {
-                TwoLineLabel(
-                    title: Text("Tracked somewhere else before?"),
-                    detail: Text("Bring your history along, then the weights fit right away."))
+                TwoLineLabel(title: Text(title), detail: Text(detail)).multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").textStyle(.caption).foregroundStyle(Palette.darkSteel)
             }
-            .multilineTextAlignment(.leading)
-            .padding(16)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .frame(minHeight: Metrics.Height.row)
             .card()
         }
         .buttonStyle(.plain)
-    }
-
-    private var gymCard: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack {
-                Text(draft.trimmedGymName).textStyle(.number).lineLimit(1)
-                Spacer(minLength: 8)
-                StackMark(isOnDark: true).frame(width: Metrics.Height.touch, height: Metrics.Height.touch)
-            }
-            HStack(spacing: 8) {
-                ForEach(figures, id: \.self) { ExerciseFigure(exerciseID: $0, isOnDark: true) }
-            }
-            HStack(alignment: .top, spacing: 12) {
-                number("\(draft.stationIDs.count)", "Machines")
-                number(
-                    "\(draft.equipment.lightestDumbbell.number)–\(draft.equipment.heaviestDumbbell.number)",
-                    "Dumbbells, kg")
-                number("\(draft.equipment.plates.count)", "Plates")
-            }
-        }
-        .padding(16)
-        .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.card))
-        .foregroundStyle(Palette.card)
-    }
-
-    private var figures: [String] {
-        let known = ["lat-pulldown", "leg-press", "pec-deck", "cable-tower", "chest-press", "cable-row"]
-        let chosen = known.filter(draft.stationIDs.contains).prefix(3)
-        let ids = chosen.compactMap { id in Station.all.first { $0.id == id }?.exerciseIDs.first }
-        return ids.isEmpty ? ["dumbbell-bench-press", "barbell-squat", "hammer-curl"] : ids
-    }
-
-    private func number(_ value: String, _ title: LocalizedStringKey) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(value).textStyle(.numberMedium).lineLimit(1).minimumScaleFactor(0.6)
-            Text(title).textStyle(.caption).foregroundStyle(Palette.steel)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
-    }
-
-    private func rhythm(of template: PlanTemplate) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(localized(String.LocalizationValue(template.name))).textStyle(.section)
-            HStack(alignment: .top, spacing: 4) {
-                ForEach(template.days.indices, id: \.self) { index in
-                    let day = template.days[index]
-                    VStack(spacing: 6) {
-                        RhythmPlate(isCurrent: index == 0, isRest: day.slots.isEmpty)
-                        Text(
-                            index == 0
-                                ? localized("Today")
-                                : day.slots.isEmpty
-                                    ? localized("Rest") : localized(String.LocalizationValue(day.name)))
-                            .textStyle(.caption)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                            .foregroundStyle(index == 0 ? Palette.ink : Palette.quiet)
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-            }
-        }
-        .accessibilityElement(children: .combine)
     }
 }

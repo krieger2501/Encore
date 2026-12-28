@@ -46,6 +46,7 @@ struct PlanDayView: View {
                 Button("Add exercise", systemImage: "plus") { isAddingExercise = true }
                     .textStyle(.headline)
             }
+            Section("In your week") { PlanBalance(dayID: dayID) }
         }
         .groundedList()
         .navigationTitle(day?.day.name ?? "")

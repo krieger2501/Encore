@@ -12,6 +12,7 @@ struct SetView: View {
     let next: WorkoutLog.Exercise?
     /// The rest after the last set of the workout, unless the user ended it.
     let rest: ClosedRange<Date>?
+    let onSwap: () -> Void
     let onFinish: () -> Void
 
     /// Load without the add-on weight.
@@ -44,6 +45,12 @@ struct SetView: View {
                 } else {
                     let loading = Loading(exercise: definition, machine: machine, equipment: gym.equipment)
                     if let openSession, let machine { claimCard(openSession, definition, machine) }
+                    if asksForCheck(definition) {
+                        EquipmentCheck(exercise: definition, machine: machine, gym: gym, onMissing: onSwap) {
+                            plan = nil
+                            prepare(definition)
+                        }
+                    }
                     if let stages = warmUp(loading) {
                         StageCards(
                             warmUps: stages.map { "\($0.load.number) × \($0.reps)" }, work: currentLoad.formatted,
@@ -465,6 +472,12 @@ struct SetView: View {
     private var asksFirstEffort: Bool {
         plan?.reason == .firstTime && exercise.sets.count == 1 && !exercise.isDone && firstEffort == nil
             && exercise.sets[0].load != .zero
+    }
+
+    /// Before the first set. Whoever has a history here knows the weights.
+    private func asksForCheck(_ definition: ExerciseDefinition) -> Bool {
+        exercise.sets.isEmpty && openSession == nil && plan?.reason == .firstTime
+            && EquipmentCheck.isNeeded(for: definition, on: machine, in: gym)
     }
 
     private var explanation: String {

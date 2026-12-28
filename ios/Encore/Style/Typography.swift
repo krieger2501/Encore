@@ -18,6 +18,8 @@ enum TextStyle {
     case body
     /// Second line and hints. Nothing is smaller.
     case caption
+    /// Days in a narrow row. The strong one is today.
+    case day, dayStrong
     /// The number on a plate.
     case plate
     /// Weights, repetitions, times. Always narrow.
@@ -37,6 +39,8 @@ enum TextStyle {
         case .training: (22, 850, 100, .title3)
         case .body: (16, 500, 100, .body)
         case .caption: (14, 500, 100, .subheadline)
+        case .day: (14, 500, 84, .subheadline)
+        case .dayStrong: (14, 850, 84, .subheadline)
         case .plate: (20, 850, 78, .title3)
         case .number: (24, 850, 78, .title2)
         case .numberMedium: (32, 850, 78, .title)

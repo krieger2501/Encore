@@ -106,6 +106,48 @@ public final class TrainingStore: Sendable {
         _ = try writer.write { db in try day.delete(db) }
     }
 
+    /// Gives a weekday to a training day, or frees it.
+    /// - Parameter weekday: 0 is Monday.
+    public func assign(_ day: PlanDay?, to weekday: Int) throws {
+        try writer.write { db in
+            for var other in try PlanDay.fetchAll(db) where other.isOn(weekday: weekday) != (other.id == day?.id) {
+                other.weekdays ^= 1 << weekday
+                try other.update(db)
+            }
+        }
+    }
+
+    /// Switches between days that follow each other and days with a weekday.
+    public func useFixedDays(_ isOn: Bool) throws {
+        try writer.write { db in
+            let days = try PlanDay.order(Column("position")).fetchAll(db)
+            let spread = WeekPlan.spread(days.count { !$0.isRest })
+            var weekdays = spread.makeIterator()
+            for var day in days {
+                day.weekdays = isOn && !day.isRest ? weekdays.next().map { 1 << $0 } ?? 0 : 0
+                try day.update(db)
+            }
+        }
+    }
+
+    // MARK: - Time off
+
+    /// Starts a time off, or ends the current one.
+    public func start(_ timeOff: TimeOff?, at date: Date = .now, calendar: Calendar = .current) throws {
+        try writer.write { db in
+            for var old in try TimeOff.filter(Column("endedAt") == nil).fetchAll(db) where old.contains(date) {
+                if calendar.isDate(old.startedAt, inSameDayAs: date) {
+                    // Changed their mind right away.
+                    try old.delete(db)
+                } else {
+                    old.endedAt = date
+                    try old.update(db)
+                }
+            }
+            try timeOff?.insert(db)
+        }
+    }
+
     /// Adds an exercise at the end of its day.
     public func add(_ slot: PlanSlot) throws {
         try writer.write { db in

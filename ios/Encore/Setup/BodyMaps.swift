@@ -37,12 +37,16 @@ struct BodyMaps: View {
             var name = day.name
             for suffix in [" A", " B", " C"] where name.hasSuffix(suffix) { name.removeLast(2) }
             guard !maps.contains(where: { $0.name == name }) else { continue }
-            maps.append(Map(name: name, parts: parts(of: day.exerciseIDs)))
+            maps.append(Map(name: name, parts: BodyPart.parts(of: day.exerciseIDs)))
         }
         return Array(maps.prefix(4))
     }
+}
 
-    private func parts(of exerciseIDs: [String]) -> Set<BodyPart> {
+nonisolated enum BodyPart {
+    case torso, arms, legs
+
+    static func parts(of exerciseIDs: [String]) -> Set<BodyPart> {
         Set(exerciseIDs.compactMap { ExerciseCatalog.definition(id: $0)?.region }.map { region in
             switch region {
             case .chest, .back, .shoulders, .core: BodyPart.torso
@@ -51,10 +55,6 @@ struct BodyMaps: View {
             }
         })
     }
-}
-
-nonisolated enum BodyPart {
-    case torso, arms, legs
 }
 
 struct BodyMap: View {

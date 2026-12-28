@@ -192,6 +192,22 @@ test("what is no longer shared is gone, also from the past", async () => {
   assert.equal((await sql`select count(*)::int from month`)[0]!.count, 0);
 });
 
+test("a break is only known where plates or days are", async () => {
+  const [alex, sam] = [await Person.create(), await Person.create()];
+  const gym = await alex.start("Gym");
+  const other = await sam.start("Other");
+  await alex.join(other.code.text, "Al", { plates: false, weight: true, medals: true, days: false });
+  await alex.call("PUT", "/v1/progress", { weeks: [{ monday: week, plates: 0, days: 0, away: true }], months: [] });
+  const away = async () =>
+    (await alex.crews()).map((crew: any) => crew.members.find((m: any) => m.id === crew.me).away);
+  assert.deepEqual(await away(), [true, false]);
+  await alex.call("PUT", `/v1/crews/${gym.id}/me`, {
+    name: "Alex",
+    shares: { plates: false, weight: false, medals: false, days: false },
+  });
+  assert.deepEqual(await away(), [false, false]);
+});
+
 test("strangers learn nothing about a crew", async () => {
   const [alex, stranger] = [await Person.create(), await Person.create()];
   const crew = await alex.start();

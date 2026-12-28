@@ -95,7 +95,7 @@ struct ExerciseList: View {
                 dismiss()
             } label: {
                 HStack(spacing: 12) {
-                    RhythmPlate(isCurrent: exercise.id == currentID, isRest: !exercise.isDone).frame(width: 34)
+                    plate(of: exercise).frame(width: 34)
                     TwoLineLabel(title: Text(exercise.slot.name), detail: Text(detail(of: exercise)))
                         .multilineTextAlignment(.leading)
                     Spacer(minLength: 0)
@@ -117,6 +117,12 @@ struct ExerciseList: View {
             }
         }
         .buttonStyle(.plain)
+    }
+
+    private func plate(of exercise: WorkoutLog.Exercise) -> some View {
+        RoundedRectangle(cornerRadius: Metrics.Radius.plate)
+            .fill(exercise.id == currentID ? Palette.pin : exercise.isDone ? Palette.ink : Palette.steel)
+            .frame(height: 14)
     }
 
     private func detail(of exercise: WorkoutLog.Exercise) -> String {

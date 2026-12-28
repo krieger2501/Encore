@@ -20,8 +20,14 @@ final class AppModel {
     var currentGymID: UUID? {
         didSet { UserDefaults.standard.set(currentGymID?.uuidString, forKey: Keys.gym) }
     }
-    /// A day picked by hand. Without one, the rhythm decides.
-    var pickedDayID: UUID?
+    /// Today's training as picked by hand. Without it the plan decides, see `choice`.
+    var dayChoice: DayChoice? {
+        didSet { UserDefaults.standard.set(dayChoice.flatMap { try? JSONEncoder().encode($0) }, forKey: Keys.dayChoice) }
+    }
+    /// Weekdays before this one were not missed, because nobody had planned them yet.
+    var fixedDaysSince: Date? {
+        didSet { UserDefaults.standard.set(fixedDaysSince, forKey: Keys.fixedDays) }
+    }
     var language: AppLanguage {
         didSet {
             AppLanguage.current = language
@@ -147,6 +153,8 @@ final class AppModel {
         static let muscles = "showsMuscles"
         static let waist = "showsWaist"
         static let crew = "showsCrew"
+        static let dayChoice = "dayChoice"
+        static let fixedDays = "fixedDaysSince"
         static let light = "lightSlotIDs"
         static let stalls = "snoozedStalls"
         static let health = "usesHealth"
@@ -184,6 +192,10 @@ final class AppModel {
             try? JSONDecoder().decode(RunningCardio.self, from: $0)
         }
         lightSlotIDs = Set((UserDefaults.standard.stringArray(forKey: Keys.light) ?? []).compactMap(UUID.init))
+        dayChoice = UserDefaults.standard.data(forKey: Keys.dayChoice).flatMap {
+            try? JSONDecoder().decode(DayChoice.self, from: $0)
+        }
+        fixedDaysSince = UserDefaults.standard.object(forKey: Keys.fixedDays) as? Date
         showsCrew = UserDefaults.standard.object(forKey: Keys.crew) as? Bool ?? true
         AppLanguage.current = language
         crew.ownNumbers = { [unowned self] in crewNumbers() }
@@ -196,54 +208,6 @@ final class AppModel {
 
     var currentGym: Gym? {
         setup.gyms.first { $0.id == currentGymID } ?? setup.gyms.first
-    }
-
-    var currentDay: TrainingSetup.Day? {
-        setup.days.first { $0.id == pickedDayID } ?? nextDayIndex.map { setup.days[$0] }
-    }
-
-    /// Whether the screen shows another day than the one that is up next.
-    var isBrowsing: Bool {
-        pickedDayID != nil && currentDay?.id != nextDayIndex.map { setup.days[$0].id }
-    }
-
-    /// Today's workout is done and the user has not picked another day.
-    var isDoneForToday: Bool {
-        !isBrowsing && pickedDayID == nil && setup.activeWorkout == nil
-            && setup.recentWorkouts.first.map { Self.days(since: $0.startedAt) == 0 } == true
-    }
-
-    private var nextDayIndex: Int? {
-        let last = setup.lastWorkout
-        return Rhythm.nextDay(
-            isRest: setup.days.map(\.day.isRest),
-            lastTrained: setup.days.firstIndex { $0.id == last?.planDayID },
-            daysSince: last.map { Self.days(since: $0.startedAt) } ?? 0)
-    }
-
-    /// When the days of the current round were trained.
-    var doneDays: [UUID: Date] {
-        guard let next = nextDayIndex else { return [:] }
-        let recent = setup.recentWorkouts.compactMap { workout in
-            setup.days.firstIndex { $0.id == workout.planDayID }.map { (index: $0, date: workout.startedAt) }
-        }
-        let done = Rhythm.doneDays(next: next, trained: recent.map(\.index))
-        return Dictionary(
-            recent.filter { done.contains($0.index) }.map { (setup.days[$0.index].id, $0.date) }, uniquingKeysWith: { newest, _ in newest })
-    }
-
-    /// The next day of the rhythm with exercises, today included.
-    var nextTrainingDay: TrainingSetup.Day? {
-        guard let current = currentDay, let index = setup.days.firstIndex(where: { $0.id == current.id }) else { return nil }
-        return (setup.days[index...] + setup.days[..<index]).first { !$0.slots.isEmpty }
-    }
-
-    /// Whether the rhythm has a rest day tomorrow.
-    var isTomorrowRest: Bool {
-        guard let current = currentDay, let index = setup.days.firstIndex(where: { $0.id == current.id }) else { return true }
-        let hasTrainedToday = setup.lastWorkout.map { Self.days(since: $0.startedAt) == 0 } ?? false
-        // After today's workout the current day already is the next one.
-        return setup.days[hasTrainedToday ? index : (index + 1) % setup.days.count].day.isRest
     }
 
     func observe() async {
@@ -331,8 +295,9 @@ final class AppModel {
     @discardableResult
     func start(_ day: TrainingSetup.Day, in gym: Gym, only slots: [PlanSlot]? = nil, pairs: Set<PlanSlot.ID>? = nil) -> Bool {
         let slots = slots ?? day.slots
-        let sets = Dictionary(uniqueKeysWithValues: slots.map { ($0.id, lightSlotIDs.contains($0.id) ? 1 : $0.sets) })
-        guard save({ try $0.startWorkout(on: day.day, in: gym, sets: sets, pairs: pairs) }) else { return false }
+        let sets = Dictionary(uniqueKeysWithValues: slots.map { ($0.id, setsToday(of: $0)) })
+        let keepsDue = !setup.hasFixedDays && choice?.dayID == day.id && choice?.keepsDue == true
+        guard save({ try $0.startWorkout(on: day.day, in: gym, sets: sets, pairs: pairs, keepsDue: keepsDue) }) else { return false }
         lightSlotIDs.subtract(slots.map(\.id))
         (focusID, draft, restChange, firstEfforts, warmedUp) = (nil, nil, nil, [:], [])
         learnPlace(of: gym)
@@ -405,8 +370,9 @@ final class AppModel {
         return (results.count(where: \.self), results.count)
     }
 
-    /// Training days that fit into seven days of the rhythm.
+    /// Training days that fit into seven days of the plan.
     var plannedPerWeek: Int {
+        if setup.hasFixedDays { return max(1, (0..<7).count { setup.day(on: $0) != nil }) }
         guard !setup.days.isEmpty else { return 1 }
         return max(1, setup.days.count { !$0.day.isRest } * 7 / setup.days.count)
     }
@@ -414,8 +380,9 @@ final class AppModel {
     /// Sets per muscle in seven days of the plan.
     var plannedVolumePerWeek: [Muscle: Double] {
         guard !setup.days.isEmpty else { return [:] }
-        let planned = setup.days.flatMap(\.slots).compactMap { slot in slot.exercise.map { ($0, slot.sets) } }
-        return MuscleVolume.sets(planned).mapValues { $0 * 7 / Double(setup.days.count) }
+        let days = setup.hasFixedDays ? (0..<7).compactMap(setup.day(on:)) : setup.days
+        let planned = days.flatMap(\.slots).compactMap { slot in slot.exercise.map { ($0, slot.sets) } }
+        return MuscleVolume.sets(planned).mapValues { setup.hasFixedDays ? $0 : $0 * 7 / Double(setup.days.count) }
     }
 
     /// Kilograms moved with one set, body weight included where it counts.

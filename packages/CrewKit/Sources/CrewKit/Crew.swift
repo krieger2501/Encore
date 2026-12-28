@@ -12,13 +12,18 @@ public struct Crew: Codable, Hashable, Identifiable, Sendable {
         public var platesLastWeek: Int?
         /// The days with training in this week.
         public var days: TrainingDays?
+        /// On a break this week. An older server does not know it.
+        public var away: Bool?
         /// Only known for yourself.
         public var shares: CrewShares?
 
+        public var isAway: Bool { away == true }
+
         public init(
             id: UUID = UUID(), name: String, isOwner: Bool = false, plates: Int? = nil, platesLastWeek: Int? = nil,
-            days: TrainingDays? = nil, shares: CrewShares? = nil
+            days: TrainingDays? = nil, away: Bool? = nil, shares: CrewShares? = nil
         ) {
+            self.away = away
             self.id = id
             self.name = name
             self.isOwner = isOwner
@@ -113,9 +118,12 @@ public struct Crew: Codable, Hashable, Identifiable, Sendable {
 
     public var myself: Member? { members.first { $0.id == me } }
 
-    /// The most plates first. People with the same number stay in the order they joined.
+    /// The most plates first, and whoever is on a break last. People with the same number stay in the order they joined.
     public func ranking(lastWeek: Bool = false) -> [Member] {
-        func plates(_ member: Member) -> Int { (lastWeek ? member.platesLastWeek : member.plates) ?? 0 }
+        func plates(_ member: Member) -> Int {
+            if lastWeek { return member.platesLastWeek ?? 0 }
+            return member.isAway ? -1 : member.plates ?? 0
+        }
         return members.enumerated()
             .sorted { (-plates($0.element), $0.offset) < (-plates($1.element), $1.offset) }
             .map(\.element)
@@ -179,8 +187,11 @@ public struct CrewProgress: Codable, Hashable, Sendable {
         public var monday: String
         public var plates: Int
         public var days: TrainingDays
+        /// Left out when it is not true, so an older server understands the rest.
+        public var away: Bool?
 
-        public init(monday: String, plates: Int, days: TrainingDays) {
+        public init(monday: String, plates: Int, days: TrainingDays, isAway: Bool = false) {
+            away = isAway ? true : nil
             self.monday = monday
             self.plates = plates
             self.days = days

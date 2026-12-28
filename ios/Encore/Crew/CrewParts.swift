@@ -35,12 +35,17 @@ struct CrewColumns: View {
     private func columns(_ members: [Crew.Member], width: CGFloat?) -> some View {
         HStack(alignment: .bottom, spacing: 12) {
             ForEach(members) { member in
+                let isAway = !isLastWeek && member.isAway
                 let plates = min(CrewScore.plates, (isLastWeek ? member.platesLastWeek : member.plates) ?? 0)
                 VStack(spacing: 8) {
                     VStack(spacing: 4) {
-                        Text(plates, format: .number).textStyle(numberStyle)
+                        if isAway {
+                            Text("Time off").textStyle(.caption).foregroundStyle(Palette.quiet).lineLimit(1).minimumScaleFactor(0.7)
+                        } else {
+                            Text(plates, format: .number).textStyle(numberStyle)
+                        }
                         VStack(spacing: 4) {
-                            ForEach(0..<plates, id: \.self) { _ in plate(color(member)) }
+                            ForEach(0..<plates, id: \.self) { _ in plate(isAway ? Palette.steel : color(member)) }
                             // Keeps the names on one line.
                             if plates == 0 { RoundedRectangle(cornerRadius: Metrics.Radius.plate).fill(.clear).frame(height: 1) }
                         }
@@ -86,7 +91,9 @@ struct CrewDays: View {
                     Avatar(name: member.name, isMe: member.id == crew.me)
                     Text(member.id == crew.me ? localized("You") : member.name).textStyle(.headline).lineLimit(1).padding(.leading, 6)
                     Spacer(minLength: 4)
-                    if let days = member.days {
+                    if member.isAway, member.days?.isEmpty != false {
+                        Text("Time off").textStyle(.caption).foregroundStyle(Palette.quiet)
+                    } else if let days = member.days {
                         ForEach(0..<7, id: \.self) { day in
                             RoundedRectangle(cornerRadius: Metrics.Radius.plate)
                                 .fill(days.contains(day: day) ? Palette.ink : Palette.card)

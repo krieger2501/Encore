@@ -5,8 +5,6 @@ import TrainingStore
 /// The way into cardio on the Today tab, with a suggestion for the next session.
 struct CardioCard: View {
     @Environment(AppModel.self) private var model
-    /// Another day of the plan is on screen, so what was done today does not belong here.
-    let isBrowsing: Bool
     var isRestDay = false
     @State private var last: CardioEntry?
     @State private var isLogging = false
@@ -36,11 +34,11 @@ struct CardioCard: View {
     }
 
     private var planned: CardioPlan? {
-        isBrowsing ? nil : model.cardioPlan.flatMap { $0.isToday ? $0 : nil }
+        model.cardioPlan.flatMap { $0.isToday ? $0 : nil }
     }
 
     private var isDoneToday: Bool {
-        !isBrowsing && last.map { Calendar.current.isDateInToday($0.endedAt) } == true
+        last.map { Calendar.current.isDateInToday($0.endedAt) } == true
     }
 
     private var title: Text {
@@ -50,7 +48,7 @@ struct CardioCard: View {
 
     /// Sessions that are missing this week for the goal. Only on a rest day, the others are full enough.
     private var openForGoal: Int {
-        guard isRestDay, !isBrowsing, !isDoneToday, model.runningCardio == nil, let aim = model.aim else { return 0 }
+        guard isRestDay, !isDoneToday, model.runningCardio == nil, let aim = model.aim else { return 0 }
         return max(0, aim.cardioPerWeek - model.cardioThisWeek)
     }
 
@@ -105,7 +103,7 @@ struct CardioIdea: View {
     }
 
     private var detail: Text {
-        model.isTomorrowRest ? Text("Tomorrow is a rest day, that fits.") : Text("After the workout or whenever it suits you.")
+        model.tomorrow?.day.isRest != false ? Text("Tomorrow is a rest day, that fits.") : Text("After the workout or whenever it suits you.")
     }
 }
 

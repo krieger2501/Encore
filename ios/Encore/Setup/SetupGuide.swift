@@ -2,7 +2,8 @@ import SwiftUI
 import TrainingCore
 import TrainingStore
 
-/// Leads through plan, gym and equipment before the first workout. Nothing is saved until the end.
+/// Goal, plan and gym, then training starts. Weights and machines can wait until somebody stands in front of them.
+/// Nothing is saved until the end.
 struct SetupGuide: View {
     enum Mode {
         case firstLaunch
@@ -13,7 +14,9 @@ struct SetupGuide: View {
     }
 
     private enum Step {
-        case welcome, aim, plan, gym, weights, machines, ready
+        case welcome, aim, plan, gym
+        /// Only for those who want to have a look right away.
+        case weights, machines
     }
 
     @Environment(AppModel.self) private var model
@@ -21,17 +24,19 @@ struct SetupGuide: View {
     let mode: Mode
 
     @State private var stepIndex = 0
+    /// A look at the equipment on the side of the way.
+    @State private var detail: Step?
     @State private var draft = SetupDraft()
 
     private var steps: [Step] {
         switch mode {
-        case .firstLaunch: [.welcome, .aim, .plan, .gym, .weights, .machines, .ready]
-        case .again: [.plan, .gym, .weights, .machines, .ready]
-        case .newGym: [.gym, .weights, .machines]
+        case .firstLaunch: [.welcome, .aim, .plan, .gym]
+        case .again: [.plan, .gym]
+        case .newGym: [.gym]
         }
     }
 
-    private var step: Step { steps[stepIndex] }
+    private var step: Step { detail ?? steps[stepIndex] }
     private var isLast: Bool { stepIndex == steps.count - 1 }
 
     var body: some View {
@@ -46,18 +51,18 @@ struct SetupGuide: View {
                         case .welcome: EmptyView()
                         case .aim: AimStep(phase: $draft.phase)
                         case .plan: PlanStep(draft: $draft, canKeepPlan: !model.setup.days.isEmpty, savedDays: savedDays)
-                        case .gym: GymStep(draft: $draft)
+                        case .gym:
+                            GymStep(draft: $draft)
+                            sideways
                         case .weights: WeightsStep(draft: $draft)
                         case .machines: MachinesStep(draft: $draft, plannedExercises: plannedExercises)
-                        case .ready: ReadyStep(
-                                draft: draft, onImport: mode == .firstLaunch ? { finish(importing: true) } : nil)
                         }
                     }
                     .foregroundStyle(Palette.ink)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(Metrics.screenMargin)
                 }
-                .id(stepIndex)
+                .id(step)
                 .scrollDismissesKeyboard(.interactively)
             }
             Button(action: next) { Text(buttonTitle) }
@@ -72,10 +77,23 @@ struct SetupGuide: View {
         .onAppear(perform: prepare)
     }
 
+    /// What does not have to happen now.
+    private var sideways: some View {
+        VStack(spacing: 8) {
+            SetupLink(title: "Look at machines and weights", detail: "Or while training, when you stand in front of them") {
+                detail = .weights
+            }
+            if mode == .firstLaunch {
+                SetupLink(title: "Tracked somewhere else before?", detail: "Bring your history along") { finish(importing: true) }
+                    .disabled(!canContinue)
+            }
+        }
+    }
+
     private var topBar: some View {
         HStack(spacing: 8) {
-            if stepIndex > 0 {
-                Button { stepIndex -= 1 } label: {
+            if stepIndex > 0 || detail != nil {
+                Button(action: back) {
                     Image(systemName: "chevron.left").textStyle(.section).frame(
                         width: Metrics.Height.touch, height: Metrics.Height.touch)
                 }
@@ -83,7 +101,14 @@ struct SetupGuide: View {
             } else if mode != .firstLaunch {
                 Button("Cancel") { dismiss() }.textStyle(.headline).frame(minHeight: Metrics.Height.touch)
             }
-            StepBar(count: steps.count, current: stepIndex)
+            if detail != nil {
+                Text(draft.trimmedGymName).textStyle(.headline).lineLimit(1)
+                Spacer(minLength: 0)
+            } else if steps.count > 1 {
+                StepBar(count: steps.count, current: stepIndex)
+            } else {
+                Spacer(minLength: 0)
+            }
         }
         .foregroundStyle(Palette.ink)
         .frame(minHeight: Metrics.Height.touch)
@@ -93,9 +118,14 @@ struct SetupGuide: View {
     private var buttonTitle: LocalizedStringKey {
         switch step {
         case .welcome: "Let's go"
-        case .ready: "To the first workout"
-        case .machines where mode == .newGym: "Save gym"
-        case .aim, .plan, .gym, .weights, .machines: "Continue"
+        case .gym:
+            switch mode {
+            case .firstLaunch: "To the first workout"
+            case .again: "Done"
+            case .newGym: "Save gym"
+            }
+        case .machines: "Done"
+        case .aim, .plan, .weights: "Continue"
         }
     }
 
@@ -122,11 +152,26 @@ struct SetupGuide: View {
     }
 
     private func next() {
-        if isLast { finish(importing: false) } else { stepIndex += 1 }
+        switch detail {
+        case .weights:
+            draft.hasSeenWeights = true
+            detail = .machines
+        case .some: detail = nil
+        case nil: if isLast { finish(importing: false) } else { stepIndex += 1 }
+        }
+    }
+
+    private func back() {
+        switch detail {
+        case .machines: detail = .weights
+        case .some: detail = nil
+        case nil: stepIndex -= 1
+        }
     }
 
     private func finish(importing: Bool) {
-        let gym = Gym(name: draft.trimmedGymName, equipment: draft.equipment)
+        let gym = Gym(
+            name: draft.trimmedGymName, equipment: draft.equipment, checkedAt: draft.hasSeenWeights ? .now : nil)
         let needsFirstDay = draft.plan == .own
         let isSaved = model.save { store in
             try store.setUp(plan: draft.localizedTemplate, gym: gym, machines: draft.machines(in: gym))
@@ -135,7 +180,7 @@ struct SetupGuide: View {
         guard isSaved else { return }
         if let phase = draft.phase { model.startAim(phase) }
         model.currentGymID = gym.id
-        model.pickedDayID = nil
+        model.dayChoice = nil
         model.isImporting = importing
         dismiss()
     }
@@ -156,6 +201,8 @@ struct SetupDraft {
     private(set) var presetID = GymPreset.large.id
     var equipment = GymPreset.large.equipment
     var stationIDs = GymPreset.large.stationIDs
+    /// Otherwise the app asks at the first dumbbell or bar.
+    var hasSeenWeights = false
 
     var trimmedGymName: String {
         gymName.trimmingCharacters(in: .whitespacesAndNewlines)

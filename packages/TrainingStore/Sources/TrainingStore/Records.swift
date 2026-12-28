@@ -10,8 +10,13 @@ public struct Gym: Codable, Hashable, Identifiable, Sendable {
     public var equipment: GymEquipment
     public var createdAt: Date
     public var archivedAt: Date?
+    /// When somebody said that the free weights are right. Until then they are a guess.
+    public var checkedAt: Date?
 
-    public init(id: UUID = UUID(), name: String, equipment: GymEquipment = .init(), createdAt: Date = .now) {
+    public init(
+        id: UUID = UUID(), name: String, equipment: GymEquipment = .init(), createdAt: Date = .now, checkedAt: Date? = nil
+    ) {
+        self.checkedAt = checkedAt
         self.id = id
         self.name = name
         self.equipment = equipment
@@ -35,12 +40,15 @@ public struct Machine: Codable, Hashable, Identifiable, Sendable {
     public var setup: String
     public var createdAt: Date
     public var archivedAt: Date?
+    /// When somebody said that the weights are right. Until then they are a guess.
+    public var checkedAt: Date?
 
     public init(
         id: UUID = UUID(), gymID: UUID, exerciseID: String, name: String,
         lightest: Weight, heaviest: Weight, step: Weight, addOn: Weight? = nil,
-        setup: String = "", createdAt: Date = .now
+        setup: String = "", createdAt: Date = .now, checkedAt: Date? = nil
     ) {
+        self.checkedAt = checkedAt
         self.id = id
         self.gymID = gymID
         self.exerciseID = exerciseID
@@ -70,6 +78,11 @@ public struct PlanDay: Codable, Hashable, Identifiable, Sendable {
     public var position: Int
     public var name: String
     public var isRest: Bool
+    /// One bit per weekday, Monday is 1. Zero as long as the days simply follow each other.
+    public var weekdays = 0
+
+    /// - Parameter weekday: 0 is Monday.
+    public func isOn(weekday: Int) -> Bool { weekdays & (1 << weekday) != 0 }
 
     public init(id: UUID = UUID(), position: Int = 0, name: String, isRest: Bool = false) {
         self.id = id
@@ -120,6 +133,8 @@ public struct Workout: Codable, Hashable, Identifiable, Sendable {
     public var finishedAt: Date?
     /// Set for workouts from another app. All of one import share it, so it can be undone.
     public var importID: UUID?
+    /// It was done instead of the day that was up, and that day still comes.
+    public var keepsDue = false
 }
 
 /// One exercise of a workout.
@@ -254,6 +269,36 @@ public struct Aim: Codable, Hashable, Identifiable, Sendable {
 
 extension Phase: @retroactive DatabaseValueConvertible {}
 extension Aim: FetchableRecord, PersistableRecord {}
+
+/// A stretch of time without training on purpose. Goals, duels and streaks wait for it.
+public struct TimeOff: Codable, Hashable, Identifiable, Sendable {
+    public var id: UUID
+    public var startedAt: Date
+    /// The first day back, if it is known.
+    public var until: Date?
+    /// Set if somebody came back by hand.
+    public var endedAt: Date?
+
+    public init(id: UUID = UUID(), startedAt: Date = .now, until: Date? = nil) {
+        self.id = id
+        self.startedAt = startedAt
+        self.until = until
+    }
+
+    /// When it was or will be over. `nil` as long as nobody knows.
+    public var end: Date? { [until, endedAt].compactMap(\.self).min() }
+
+    public func contains(_ date: Date) -> Bool { startedAt <= date && date < end ?? .distantFuture }
+
+    /// Calendar days in a stretch of time, for example since a goal was set.
+    public func days(from start: Date, to end: Date, calendar: Calendar = .current) -> Int {
+        let first = calendar.startOfDay(for: max(start, startedAt))
+        let last = calendar.startOfDay(for: min(end, self.end ?? .distantFuture))
+        return max(0, calendar.dateComponents([.day], from: first, to: last).day ?? 0)
+    }
+}
+
+extension TimeOff: FetchableRecord, PersistableRecord {}
 
 /// Portions of protein on one day.
 public struct ProteinDay: Codable, Hashable, Sendable {
