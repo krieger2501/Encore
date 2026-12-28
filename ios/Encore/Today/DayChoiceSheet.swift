@@ -70,7 +70,7 @@ struct DayChoiceSheet: View {
             HStack(spacing: 12) {
                 BodyMap(parts: BodyPart.parts(of: day.slots.map(\.exerciseID)))
                     .aspectRatio(80 / 134, contentMode: .fit)
-                    .frame(height: 56)
+                    .frame(height: Metrics.Height.stepper)
                 TwoLineLabel(title: Text(day.day.displayName), detail: Text(detail(of: day)))
                 Spacer(minLength: 0)
                 if let tag = tag(of: day) {
