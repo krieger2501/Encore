@@ -597,3 +597,19 @@ struct AimTests {
         #expect(ExerciseTrend.isHeld(index: [1], daysAgo: [3], since: 50) == nil)
     }
 }
+
+struct PulseZoneTests {
+    /// The highest pulse at 30 is 187.
+    @Test func followsTheAge() {
+        #expect(PulseZone(pulse: 110, age: 30) == .easy)
+        #expect(PulseZone(pulse: 132, age: 30) == .moderate)
+        #expect(PulseZone(pulse: 160, age: 30) == .hard)
+        #expect(PulseZone(pulse: 132, age: 60) == .hard)
+    }
+
+    @Test func theZonesShareTheScale() {
+        #expect(PulseZone.position(pulse: 60, age: 30) == 0)
+        #expect(PulseZone.position(pulse: 200, age: 30) == 1)
+        #expect((0.3...0.7).contains(PulseZone.position(pulse: 132, age: 30)))
+    }
+}

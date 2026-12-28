@@ -19,6 +19,13 @@ struct RestChange: Codable, Equatable {
     var isOver = false
 }
 
+/// A workout that was just finished and not looked at yet.
+struct FinishedWorkout {
+    let summary: WorkoutSummary
+    let goals: [Goal]
+    let planDayID: UUID?
+}
+
 /// The set that comes next in the running workout.
 struct NextSet {
     let exercise: WorkoutLog.Exercise
@@ -85,6 +92,47 @@ extension AppModel {
         return true
     }
 
+    /// From the Lock Screen or the Watch. A second tap on the same button must not count twice.
+    func finishSet(_ number: Int, _ record: SetRecord, in slotID: WorkoutSlot.ID) {
+        guard let exercise = setup.activeWorkout?.exercises.first(where: { $0.id == slotID }), exercise.sets.count == number - 1 else {
+            return
+        }
+        logSet(record, in: exercise.slot)
+    }
+
+    /// Ends the workout and keeps the summary until somebody has seen it.
+    func finish(_ log: WorkoutLog) {
+        func machine(of exercise: WorkoutLog.Exercise) -> Machine? {
+            setup.machines.first { $0.id == exercise.sets.first?.machineID }
+        }
+        // Read before saving: afterwards today is part of the history.
+        var before: [WorkoutLog.Exercise.ID: SessionMark] = [:]
+        for exercise in log.exercises {
+            guard let id = exercise.sets.first?.exerciseID else { continue }
+            before[exercise.id] = history(of: id, on: machine(of: exercise)).first.flatMap { SessionMark($0.sets) }
+        }
+        let gym = gym(of: log)
+        var goals: [Goal] = []
+        guard save({ goals = try $0.finish(log.workout) }) else { return }
+        dayChoice = nil
+        if log.lastSet != nil { finished(log.workout) }
+        let change = phase.countsHeldAsWin ? aim.flatMap { result(of: $0).weightChange } : nil
+        let lighterBy = change.flatMap { $0.grams <= -500 ? Weight(grams: -$0.grams) : nil }
+        let summary = WorkoutSummary(
+            log: log, minutes: max(1, Int(Date.now.timeIntervalSince(log.workout.startedAt) / 60)),
+            bodyWeight: bodyWeight, history: before, countsHeld: phase.countsHeldAsWin, lighterBy: lighterBy
+        ) { exercise in
+            guard let gym, let definition = exercise.slot.exercise else { return nil }
+            return nextSession(
+                of: definition, on: machine(of: exercise), in: gym, sets: exercise.slot.sets,
+                reps: exercise.slot.minReps...exercise.slot.maxReps)
+        }
+        guard !summary.isEmpty else { return }
+        finishedWorkout = FinishedWorkout(summary: summary, goals: goals, planDayID: log.workout.planDayID)
+        // Finished on the Watch: the summary waits on the iPhone.
+        isTraining = true
+    }
+
     func machine(of exercise: WorkoutLog.Exercise) -> Machine? {
         setup.machines.first { $0.id == exercise.slot.machineID }
     }
@@ -137,7 +185,7 @@ extension AppModel {
         return next.reason == .heavier && Effort.isLargeStep(from: load, to: next.load, baseLoad: base)
     }
 
-    // MARK: - Lock Screen
+    // MARK: - Lock Screen and Watch
 
     /// Several changes in a row become one update.
     func refreshLockScreen() {
@@ -146,6 +194,7 @@ extension AppModel {
         lockScreenTask = Task {
             guard (try? await Task.sleep(for: .milliseconds(150))) != nil else { return }
             await updateLockScreen()
+            watch?.show(watchState)
         }
     }
 
@@ -159,10 +208,7 @@ extension AppModel {
         trace.notice("Button pressed: \(action.name, privacy: .public)")
         switch action {
         case .finishSet(let slotID, let number, let grams, let reps):
-            // A second tap on the same button must not count twice.
-            if let exercise = setup.activeWorkout?.exercises.first(where: { $0.id == slotID }), exercise.sets.count == number - 1 {
-                logSet(SetRecord(load: Weight(grams: grams), reps: reps), in: exercise.slot)
-            }
+            finishSet(number, SetRecord(load: Weight(grams: grams), reps: reps), in: slotID)
         case .extendRest: extendRest()
         case .endRest: endRest()
         }

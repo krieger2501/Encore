@@ -1,0 +1,40 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSHealthShareUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encore zeigt deinen Puls beim Training, und dein Alter sagt, wie anstrengend es ist."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encore shows your pulse during training, and your age tells how hard it is."
+          }
+        }
+      }
+    },
+    "NSHealthUpdateUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encore misst deinen Puls als Training. Dein iPhone sichert es in Apple Health."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encore measures your pulse as a workout. Your iPhone saves it in Apple Health."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

@@ -7,27 +7,24 @@ struct WorkoutView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
 
-    @State private var summary: WorkoutSummary?
-    @State private var reachedGoals: [Goal] = []
-    @State private var planDayID: UUID?
     @State private var isLoggingCardio = false
     @State private var isShowingList = false
     @State private var swapped: WorkoutLog.Exercise?
 
     var body: some View {
         Group {
-            if let summary, isLoggingCardio {
-                CardioView(context: summary.name) { dismiss() }
-            } else if let summary {
+            if let finished = model.finishedWorkout, isLoggingCardio {
+                CardioView(context: finished.summary.name, onClose: { dismiss() })
+            } else if let finished = model.finishedWorkout {
                 SummaryView(
-                    summary: summary, goals: reachedGoals, upNext: model.tomorrow,
-                    planDayID: planDayID, onCardio: model.showsCardio ? { isLoggingCardio = true } : nil, onClose: { dismiss() })
+                    summary: finished.summary, goals: finished.goals, upNext: model.tomorrow,
+                    planDayID: finished.planDayID, onCardio: model.showsCardio ? { isLoggingCardio = true } : nil, onClose: { dismiss() })
                     .preferredColorScheme(.light)
             } else if !model.showsSuggestions, let log = model.setup.activeWorkout, let exercise = current(in: log),
                 let gym = model.gym(of: log) {
                 LogbookView(
                     log: log, current: exercise, gym: gym, onSwap: { swapped = exercise }, onList: { isShowingList = true },
-                    onLeave: { dismiss() }, onFinish: { finish(log) }
+                    onLeave: { dismiss() }, onFinish: { model.finish(log) }
                 )
                 .preferredColorScheme(.light)
                 .onAppear { model.focusID = exercise.id }
@@ -41,7 +38,7 @@ struct WorkoutView: View {
                     SetView(
                         exercise: exercise, partners: log.group(of: exercise.id).filter { $0.id != exercise.id },
                         gym: gym, next: log.nextOpen(after: exercise.id), rest: model.rest(in: log), onSwap: { swapped = exercise },
-                        onFinish: { finish(log) }
+                        onFinish: { model.finish(log) }
                     )
                     .id("\(exercise.id) \(exercise.slot.exerciseID) \(exercise.slot.machineID?.uuidString ?? "")")
                 }
@@ -59,7 +56,10 @@ struct WorkoutView: View {
             }
         }
         .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
-        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+        .onDisappear {
+            UIApplication.shared.isIdleTimerDisabled = false
+            model.finishedWorkout = nil
+        }
     }
 
     private func topBar(_ log: WorkoutLog, _ exercise: WorkoutLog.Exercise) -> some View {
@@ -89,7 +89,7 @@ struct WorkoutView: View {
             if $0.id != exercise.id { model.endRest() }
             model.focusID = $0.id
         } onFinish: {
-            finish(log)
+            model.finish(log)
         }
         .preferredColorScheme(.light)
     }
@@ -104,35 +104,5 @@ struct WorkoutView: View {
             let index = exercises.firstIndex(where: { $0.id == old.id }), index + 1 < exercises.count
         else { return }
         model.focusID = exercises[index + 1].id
-    }
-
-    private func finish(_ log: WorkoutLog) {
-        let machines = model.setup.machines
-        func machine(of exercise: WorkoutLog.Exercise) -> Machine? {
-            machines.first { $0.id == exercise.sets.first?.machineID }
-        }
-        // Read before saving: afterwards today is part of the history.
-        var before: [WorkoutLog.Exercise.ID: SessionMark] = [:]
-        for exercise in log.exercises {
-            guard let id = exercise.sets.first?.exerciseID else { continue }
-            before[exercise.id] = model.history(of: id, on: machine(of: exercise)).first.flatMap { SessionMark($0.sets) }
-        }
-        let gym = model.gym(of: log)
-        guard model.save({ reachedGoals = try $0.finish(log.workout) }) else { return }
-        model.dayChoice = nil
-        planDayID = log.workout.planDayID
-        if log.lastSet != nil { model.finished(log.workout) }
-        let change = model.phase.countsHeldAsWin ? model.aim.flatMap { model.result(of: $0).weightChange } : nil
-        let lighterBy = change.flatMap { $0.grams <= -500 ? Weight(grams: -$0.grams) : nil }
-        let summary = WorkoutSummary(
-            log: log, minutes: max(1, Int(Date.now.timeIntervalSince(log.workout.startedAt) / 60)),
-            bodyWeight: model.bodyWeight, history: before, countsHeld: model.phase.countsHeldAsWin, lighterBy: lighterBy
-        ) { exercise in
-            guard let gym, let definition = exercise.slot.exercise else { return nil }
-            return model.nextSession(
-                of: definition, on: machine(of: exercise), in: gym, sets: exercise.slot.sets,
-                reps: exercise.slot.minReps...exercise.slot.maxReps)
-        }
-        if summary.isEmpty { dismiss() } else { self.summary = summary }
     }
 }

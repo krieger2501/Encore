@@ -13,16 +13,24 @@ final class AppModel {
     /// Set when saving failed. The root view shows it.
     var failure: String?
     var isTraining = false
+    /// Waits here until its summary was closed.
+    var finishedWorkout: FinishedWorkout?
     /// Opens the import from anywhere, for example at the end of the setup guide.
     var isImporting = false
 
     /// Where the user trains right now.
     var currentGymID: UUID? {
-        didSet { UserDefaults.standard.set(currentGymID?.uuidString, forKey: Keys.gym) }
+        didSet {
+            UserDefaults.standard.set(currentGymID?.uuidString, forKey: Keys.gym)
+            refreshLockScreen()
+        }
     }
     /// Today's training as picked by hand. Without it the plan decides, see `choice`.
     var dayChoice: DayChoice? {
-        didSet { UserDefaults.standard.set(dayChoice.flatMap { try? JSONEncoder().encode($0) }, forKey: Keys.dayChoice) }
+        didSet {
+            UserDefaults.standard.set(dayChoice.flatMap { try? JSONEncoder().encode($0) }, forKey: Keys.dayChoice)
+            refreshLockScreen()
+        }
     }
     /// Weekdays before this one were not missed, because nobody had planned them yet.
     var fixedDaysSince: Date? {
@@ -105,7 +113,10 @@ final class AppModel {
         didSet { UserDefaults.standard.set(cardioPlan.flatMap { try? JSONEncoder().encode($0) }, forKey: Keys.cardioPlan) }
     }
     var runningCardio: RunningCardio? {
-        didSet { UserDefaults.standard.set(runningCardio.flatMap { try? JSONEncoder().encode($0) }, forKey: Keys.runningCardio) }
+        didSet {
+            UserDefaults.standard.set(runningCardio.flatMap { try? JSONEncoder().encode($0) }, forKey: Keys.runningCardio)
+            refreshLockScreen()
+        }
     }
     /// Plan slots that get only one set in the next workout.
     var lightSlotIDs: Set<UUID> {
@@ -135,6 +146,7 @@ final class AppModel {
     /// The latest value from the scale, or an average person.
     private(set) var bodyWeight = SessionPlanner.assumedBodyWeight
 
+    @ObservationIgnored var watch: WatchBridge?
     let crew = CrewModel(connection: .forApp())
 
     @ObservationIgnored private let store: TrainingStore
@@ -200,6 +212,7 @@ final class AppModel {
         AppLanguage.current = language
         crew.ownNumbers = { [unowned self] in crewNumbers() }
         LockScreen.perform = { [weak self] in await self?.perform($0) }
+        watch = WatchBridge { [unowned self] in await perform($0) }
     }
 
     var needsSetup: Bool {
@@ -302,6 +315,7 @@ final class AppModel {
         (focusID, draft, restChange, firstEfforts, warmedUp) = (nil, nil, nil, [:], [])
         learnPlace(of: gym)
         isTraining = true
+        watch?.openOnWatch(isCardio: false)
         return true
     }
 

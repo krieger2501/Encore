@@ -13,7 +13,7 @@ on:
         description: UI tests to run
         type: choice
         default: all
-        options: [all, SetupTests, TrainingTests, HistoryTests, GoalTests, PlanTests, CrewTests, SystemTests]
+        options: [all, SetupTests, TrainingTests, HistoryTests, GoalTests, PlanTests, CrewTests, SystemTests, Watch]
 
 permissions:
   contents: read
@@ -32,6 +32,7 @@ jobs:
     timeout-minutes: 15
     outputs:
       tests: ${{ steps.plan.outputs.tests }}
+      watch: ${{ steps.plan.outputs.watch }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -46,7 +47,9 @@ jobs:
             schedule) [ -n "$(git log --since='25 hours ago' --format=%h -- ios packages)" ] && tests=$all || tests='[]' ;;
             *) tests='[]' ;;
           esac
-          echo "tests=$tests" | tee -a "$GITHUB_OUTPUT"
+          watch=false
+          case "$tests" in *Watch*) tests='[]'; watch=true ;; *SetupTests*SystemTests*) watch=true ;; esac
+          printf 'tests=%s\nwatch=%s\n' "$tests" "$watch" | tee -a "$GITHUB_OUTPUT"
         env:
           CHOICE: ${{ inputs.tests }}
       # The same generation of Xcode as on the developer's Mac. Newer compilers check more.
@@ -69,12 +72,12 @@ jobs:
             COMPILATION_CACHE_ENABLE_CACHING=YES COMPILATION_CACHE_CAS_PATH="${COMPILATION_CACHE/#\~/$HOME}" \
             COMPILER_INDEX_STORE_ENABLE=NO -quiet
       - name: Pack the app and its tests
-        if: steps.plan.outputs.tests != '[]'
+        if: steps.plan.outputs.tests != '[]' || steps.plan.outputs.watch == 'true'
         run: |
           cd "$RUNNER_TEMP/build/Build/Products"
           tar -czf "$RUNNER_TEMP/products.tgz" *.xctestrun */Encore.app */EncoreUITests-Runner.app
       - uses: actions/upload-artifact@v7
-        if: steps.plan.outputs.tests != '[]'
+        if: steps.plan.outputs.tests != '[]' || steps.plan.outputs.watch == 'true'
         with:
           name: products
           path: ${{ runner.temp }}/products.tgz
@@ -133,5 +136,26 @@ jobs:
         if: always()
         with:
           name: screens-${{ matrix.tests }}
+          path: ${{ runner.temp }}/screens
+          retention-days: 7
+
+  # The Watch app has no UI tests. This looks at every screen, then lets it train together with the app on an iPhone.
+  watch:
+    needs: build
+    if: needs.build.outputs.watch == 'true'
+    name: Watch
+    runs-on: xcode-27
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: products
+          path: ${{ runner.temp }}
+      - run: scripts/try_watch.sh "$RUNNER_TEMP/products.tgz" "$RUNNER_TEMP/screens"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screens-Watch
           path: ${{ runner.temp }}/screens
           retention-days: 7

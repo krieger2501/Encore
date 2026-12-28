@@ -6,7 +6,9 @@ import re
 import sys
 from pathlib import Path
 
-APP = Path(__file__).resolve().parent.parent / "ios" / "Encore"
+IOS = Path(__file__).resolve().parent.parent / "ios"
+APP = IOS / "Encore"
+WATCH = IOS / "EncoreWatch"
 SPACING = {0, 2, 4, 6, 8, 12, 16, 20, 24}
 
 # Only files in Style/ may define looks. Everything else uses them.
@@ -25,23 +27,24 @@ SPACES = re.compile(r"(?:spacing:\s*|\.padding\((?:[^()]*,\s*)?)(\d+)\b")
 
 
 def code_problems():
-    for file in sorted(APP.rglob("*.swift")):
-        if "Style" in file.relative_to(APP).parts:
+    for file in sorted([*APP.rglob("*.swift"), *WATCH.rglob("*.swift")]):
+        if "Style" in file.relative_to(IOS).parts:
             continue
         for number, line in enumerate(file.read_text().splitlines(), 1):
             if line.strip().startswith("//"):
                 continue
-            place = f"{file.relative_to(APP)}:{number}"
+            place = f"{file.relative_to(IOS)}:{number}"
             for pattern, advice in FORBIDDEN.items():
                 if re.search(pattern, line):
                     yield f"{place}: {advice}\n    {line.strip()}"
             for value in SPACES.findall(line):
-                if int(value) not in SPACING:
+                # The Watch scales its few spaces with the case, see WatchMetrics.
+                if WATCH not in file.parents and int(value) not in SPACING:
                     yield f"{place}: {value} is not a spacing step {sorted(SPACING)}"
 
 
 def text_problems():
-    for file in sorted(APP.rglob("*.xcstrings")):
+    for file in sorted([*APP.rglob("*.xcstrings"), *WATCH.rglob("*.xcstrings")]):
         for key, entry in json.loads(file.read_text())["strings"].items():
             localizations = entry.get("localizations", {})
             if "de" not in localizations:
@@ -51,7 +54,7 @@ def text_problems():
 
 
 def figure_problems():
-    catalog = (APP.parent.parent / "packages/TrainingCore/Sources/TrainingCore/Catalog/ExerciseCatalog.swift").read_text()
+    catalog = (IOS.parent / "packages/TrainingCore/Sources/TrainingCore/Catalog/ExerciseCatalog.swift").read_text()
     exercises = set(re.findall(r'id: "([^"]+)"', catalog))
     figures = json.loads((APP / "Resources" / "Figures.json").read_text())
     for exercise in sorted(exercises ^ figures.keys()):

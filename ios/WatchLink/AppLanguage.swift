@@ -1,7 +1,7 @@
 import Foundation
 
 /// The language of the app. It can differ from the language of the iPhone and changes without a restart.
-enum AppLanguage: String, CaseIterable, Identifiable {
+enum AppLanguage: String, CaseIterable, Codable, Identifiable {
     case german = "de"
     case english = "en"
 

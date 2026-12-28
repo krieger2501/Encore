@@ -49,6 +49,10 @@ struct CardioView: View {
         }
         .trainingScreen()
         .onAppear(perform: prepare)
+        .onChange(of: model.runningCardio == nil) { _, isOver in
+            // Finished on the Watch. Here nothing is left to say.
+            if isOver, step == .running { onClose() }
+        }
     }
 
     private func prepare() {

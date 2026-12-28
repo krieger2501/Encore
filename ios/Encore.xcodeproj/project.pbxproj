@@ -11,6 +11,8 @@
 		E0C0E0000000000000000003 /* TrainingStore in Frameworks */ = {isa = PBXBuildFile; productRef = E0C0E0000000000000000004 /* TrainingStore */; };
 		E0C0E0000000000000000030 /* CrewKit in Frameworks */ = {isa = PBXBuildFile; productRef = E0C0E0000000000000000031 /* CrewKit */; };
 		E0C0E0000000000000000029 /* EncoreWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E0C0E0000000000000000022 /* EncoreWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		E0C0E0000000000000000040 /* TrainingCore in Frameworks */ = {isa = PBXBuildFile; productRef = E0C0E0000000000000000041 /* TrainingCore */; };
+		E0C0E0000000000000000042 /* EncoreWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = E0C0E0000000000000000043 /* EncoreWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -28,6 +30,13 @@
 			remoteGlobalIDString = E0C0E0000000000000000021;
 			remoteInfo = EncoreWidgets;
 		};
+		E0C0E0000000000000000044 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E0C0E0000000000000000006 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E0C0E000000000000000004A;
+			remoteInfo = EncoreWatch;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -42,6 +51,17 @@
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E0C0E0000000000000000045 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				E0C0E0000000000000000042 /* EncoreWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
@@ -49,6 +69,7 @@
 		E0C0E0000000000000000009 /* EncoreUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = EncoreUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		E0C0E0000000000000000022 /* EncoreWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = EncoreWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		E0C0E000000000000000002F /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
+		E0C0E0000000000000000043 /* EncoreWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = EncoreWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -70,6 +91,21 @@
 		E0C0E0000000000000000024 /* Shared */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = Shared;
+			sourceTree = "<group>";
+		};
+		E0C0E0000000000000000046 /* EncoreWatch */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = EncoreWatch;
+			sourceTree = "<group>";
+		};
+		E0C0E0000000000000000047 /* SharedStyle */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = SharedStyle;
+			sourceTree = "<group>";
+		};
+		E0C0E0000000000000000048 /* WatchLink */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = WatchLink;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -99,6 +135,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E0C0E0000000000000000049 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E0C0E0000000000000000040 /* TrainingCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -107,7 +151,10 @@
 			children = (
 				E0C0E000000000000000000A /* Encore */,
 				E0C0E0000000000000000023 /* EncoreWidgets */,
+				E0C0E0000000000000000046 /* EncoreWatch */,
 				E0C0E0000000000000000024 /* Shared */,
+				E0C0E0000000000000000047 /* SharedStyle */,
+				E0C0E0000000000000000048 /* WatchLink */,
 				E0C0E000000000000000000B /* EncoreUITests */,
 				E0C0E000000000000000002F /* Config.xcconfig */,
 				E0C0E000000000000000000F /* Products */,
@@ -120,6 +167,7 @@
 				E0C0E0000000000000000008 /* Encore.app */,
 				E0C0E0000000000000000009 /* EncoreUITests.xctest */,
 				E0C0E0000000000000000022 /* EncoreWidgets.appex */,
+				E0C0E0000000000000000043 /* EncoreWatch.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -135,15 +183,19 @@
 				E0C0E000000000000000000C /* Frameworks */,
 				E0C0E0000000000000000012 /* Resources */,
 				E0C0E0000000000000000028 /* Embed Foundation Extensions */,
+				E0C0E0000000000000000045 /* Embed Watch Content */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				E0C0E000000000000000002A /* PBXTargetDependency */,
+				E0C0E000000000000000004D /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				E0C0E000000000000000000A /* Encore */,
 				E0C0E0000000000000000024 /* Shared */,
+				E0C0E0000000000000000047 /* SharedStyle */,
+				E0C0E0000000000000000048 /* WatchLink */,
 			);
 			name = Encore;
 			packageProductDependencies = (
@@ -193,6 +245,7 @@
 			fileSystemSynchronizedGroups = (
 				E0C0E0000000000000000023 /* EncoreWidgets */,
 				E0C0E0000000000000000024 /* Shared */,
+				E0C0E0000000000000000047 /* SharedStyle */,
 			);
 			name = EncoreWidgets;
 			packageProductDependencies = (
@@ -200,6 +253,31 @@
 			productName = EncoreWidgets;
 			productReference = E0C0E0000000000000000022;
 			productType = "com.apple.product-type.app-extension";
+		};
+		E0C0E000000000000000004A /* EncoreWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E0C0E000000000000000004E;
+			buildPhases = (
+				E0C0E000000000000000004B /* Sources */,
+				E0C0E0000000000000000049 /* Frameworks */,
+				E0C0E000000000000000004C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				E0C0E0000000000000000046 /* EncoreWatch */,
+				E0C0E0000000000000000047 /* SharedStyle */,
+				E0C0E0000000000000000048 /* WatchLink */,
+			);
+			name = EncoreWatch;
+			packageProductDependencies = (
+				E0C0E0000000000000000041 /* TrainingCore */,
+			);
+			productName = EncoreWatch;
+			productReference = E0C0E0000000000000000043;
+			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
 
@@ -238,6 +316,7 @@
 			targets = (
 				E0C0E0000000000000000007 /* Encore */,
 				E0C0E0000000000000000021 /* EncoreWidgets */,
+				E0C0E000000000000000004A /* EncoreWatch */,
 				E0C0E0000000000000000014 /* EncoreUITests */,
 			);
 		};
@@ -259,6 +338,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		E0C0E0000000000000000027 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E0C0E000000000000000004C /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -289,6 +375,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E0C0E000000000000000004B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -301,6 +394,11 @@
 			isa = PBXTargetDependency;
 			target = E0C0E0000000000000000021 /* EncoreWidgets */;
 			targetProxy = E0C0E000000000000000002B /* PBXContainerItemProxy */;
+		};
+		E0C0E000000000000000004D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E0C0E000000000000000004A /* EncoreWatch */;
+			targetProxy = E0C0E0000000000000000044 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -462,6 +560,54 @@
 			};
 			name = Release;
 		};
+		E0C0E000000000000000004F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "$(ENCORE_ENTITLEMENTS)";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "EncoreWatch-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Encore;
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Encore shows your pulse during training, and your age tells how hard it is.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Encore measures your pulse as a workout. Your iPhone saves it in Apple Health.";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = "$(BUNDLE_ID)";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_ID).watchkitapp";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 27.0;
+			};
+			name = Debug;
+		};
+		E0C0E0000000000000000050 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "$(ENCORE_ENTITLEMENTS)";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "EncoreWatch-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Encore;
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Encore shows your pulse during training, and your age tells how hard it is.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Encore measures your pulse as a workout. Your iPhone saves it in Apple Health.";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = "$(BUNDLE_ID)";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_ID).watchkitapp";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 27.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -501,6 +647,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		E0C0E000000000000000004E = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E0C0E000000000000000004F /* Debug */,
+				E0C0E0000000000000000050 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -530,6 +685,10 @@
 		E0C0E0000000000000000031 /* CrewKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = CrewKit;
+		};
+		E0C0E0000000000000000041 /* TrainingCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TrainingCore;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

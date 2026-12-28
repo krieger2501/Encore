@@ -89,4 +89,4 @@ The [concept](docs/concept.md) explains what Encore wants to be, the [design gui
 All rights reserved. You are welcome to read the code, but there is no permission to copy, change or distribute it.
 
 The typeface Archivo belongs to the Archivo Project Authors and comes under the
-[SIL Open Font License](ios/Encore/Resources/Archivo-OFL.txt).
+[SIL Open Font License](ios/WatchLink/Archivo-OFL.txt).

@@ -57,6 +57,19 @@ extension AppModel {
             kind: kind, clock: CardioClock(load: load, startedAt: Date.now.timeIntervalSinceReferenceDate))
         runningCardio = running
         CardioAlarm.schedule(running)
+        watch?.openOnWatch(isCardio: true)
+    }
+
+    /// Finished on the Watch, where there is only one question left.
+    func saveCardio(_ running: RunningCardio, endedAt: Date, feeling: CardioFeeling) {
+        let time = endedAt.timeIntervalSinceReferenceDate
+        let load = running.clock.load
+        let entry = CardioEntry(
+            id: UUID(), kind: running.kind, load: load, feeling: feeling,
+            minutes: max(1, Int((running.clock.elapsed(at: time) / 60).rounded())), endedAt: endedAt)
+        guard save({ try $0.save(entry) }) else { return }
+        stopCardio()
+        saved(entry)
     }
 
     /// Pauses, resumes or skips. The sounds move along.
