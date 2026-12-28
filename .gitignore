@@ -14,4 +14,6 @@ exports/
 ios/Local.xcconfig
 
 node_modules/
-server/.env
+.env
+infra/prod/env/*.env
+dist/

@@ -20,7 +20,15 @@ export class Refusal extends Error {
   }
 }
 
-type Member = { id: string; crew_id: string; is_owner: boolean; shares_plates: boolean; shares_days: boolean; shares_weight: boolean; shares_medals: boolean };
+type Member = {
+  id: string;
+  crew_id: string;
+  is_owner: boolean;
+  shares_plates: boolean;
+  shares_days: boolean;
+  shares_weight: boolean;
+  shares_medals: boolean;
+};
 
 /** The membership of a person. Whoever is not in the crew learns nothing, not even that it exists. */
 async function membership(sql: Database, person: string, crew: string): Promise<Member> {
@@ -85,7 +93,9 @@ export async function joinCrew(sql: Database, person: string, code: string, name
     const [known] = await tx`select id from member where crew_id = ${crew.id} and person_id = ${person}`;
     if (known) return crew.id;
     await checkRoomForCrew(tx as unknown as Database, person);
-    const [{ count }] = (await tx`select count(*)::int from member where crew_id = ${crew.id}`) as unknown as [{ count: number }];
+    const [{ count }] = (await tx`select count(*)::int from member where crew_id = ${crew.id}`) as unknown as [
+      { count: number },
+    ];
     if (count >= mostMembers) throw new Refusal(409, "crewFull");
     await addMember(tx as unknown as Database, crew.id, person, name, shares, false);
     return crew.id;
@@ -97,7 +107,14 @@ async function checkRoomForCrew(sql: Database, person: string) {
   if (row!.count >= mostCrews) throw new Refusal(409, "tooManyCrews");
 }
 
-async function addMember(sql: Database, crew: string, person: string, name: string, shares: input.Shares, isOwner: boolean) {
+async function addMember(
+  sql: Database,
+  crew: string,
+  person: string,
+  name: string,
+  shares: input.Shares,
+  isOwner: boolean,
+) {
   const [member] = await sql`
     insert into member (crew_id, person_id, name, is_owner, shares_plates, shares_weight, shares_medals, shares_days)
     values (${crew}, ${person}, ${name}, ${isOwner}, ${shares.plates}, ${shares.weight}, ${shares.medals}, ${shares.days})
@@ -193,7 +210,13 @@ export async function setCheer(sql: Database, person: string, crew: string, even
 
 // Gyms
 
-export async function shareGym(sql: Database, person: string, crew: string, gym: string, wish: z.infer<typeof input.sharedGym>) {
+export async function shareGym(
+  sql: Database,
+  person: string,
+  crew: string,
+  gym: string,
+  wish: z.infer<typeof input.sharedGym>,
+) {
   await sql.begin(async (tx) => {
     const me = await membership(tx as unknown as Database, person, crew);
     const [known] = await tx`select member_id from gym where crew_id = ${crew} and id = ${gym}`;
@@ -281,7 +304,12 @@ export async function snapshot(sql: Database, person: string, monday: string, fi
           // Only you can see what you share.
           shares:
             member.id === crew.me
-              ? { plates: member.shares_plates, weight: member.shares_weight, medals: member.shares_medals, days: member.shares_days }
+              ? {
+                  plates: member.shares_plates,
+                  weight: member.shares_weight,
+                  medals: member.shares_medals,
+                  days: member.shares_days,
+                }
               : null,
         })),
       kilograms: moved(crew.id, false),

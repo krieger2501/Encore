@@ -1,48 +1,36 @@
 # Crew server
 
-Stores what a crew shares, see [docs/crew.md](../docs/crew.md). Node runs the TypeScript files directly, there is no build step.
-
-## Run it
-
-Needs Docker, and a reverse proxy with HTTPS in front of it.
-
-```sh
-cp .env.example .env    # set a password
-docker compose up -d --build
-curl http://localhost:3000/health
-```
-
-Tables are created and updated at the start. The only thing worth a backup is the database:
-`docker compose exec database pg_dump -U encore encore`.
-
-Behind Caddy, two lines are enough:
-
-```
-crew.example.org {
-	reverse_proxy localhost:3000
-}
-```
-
-To let the app use it, add this line to `ios/Local.xcconfig`. Without it, the app hides everything about crews.
-
-```
-CREW_SERVER = crew.example.org
-```
+Stores what a crew shares, see [docs/crew.md](../docs/crew.md). TypeScript on Node with Hono and Postgres.
+How it gets online is in [infra](../infra/README.md).
 
 ## Work on it
 
-Needs Node 26 and any Postgres. The tests delete everything in the database they get.
+Needs Node 26, pnpm 12 and Docker for the database.
 
 ```sh
-pnpm install
-createdb encore_test
-pnpm test
-pnpm check
+docker compose -f infra/compose.yaml up -d postgres    # in the main folder
+cd server && pnpm install
+DATABASE_URL=postgres://postgres:local@localhost/postgres pnpm dev
 ```
+
+Node runs the sources directly while you work, without a build. For the simulator, add `CREW_SERVER = localhost:3000` to
+`ios/Local.xcconfig`.
+
+| Command | What it does |
+| --- | --- |
+| `pnpm check` | Format, lint and types |
+| `pnpm fix` | Corrects format and simple findings |
+| `pnpm test` | Tests against `TEST_DATABASE_URL`. **They delete everything in that database** |
+| `pnpm build` | Bundles and minifies the server and its packages into `dist`, with tsdown |
+
+The image only contains Node, `dist` and `migrations`, no packages and no sources. Source maps are included, so errors in the log
+still name the original line.
 
 | File | Content |
 | --- | --- |
 | `src/app.ts` | Addresses, accounts, limits, errors |
 | `src/input.ts` | What the server accepts. There is no field for a single set, on purpose |
 | `src/crews.ts` | All rules and queries |
+| `src/config.ts` | Settings, checked at the start |
+| `src/migrate.ts`, `src/healthcheck.ts` | Small programs of their own, for the deployment and for Docker |
 | `migrations/` | Tables. A released file never changes, a new one gets the next number |

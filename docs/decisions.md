@@ -9,6 +9,9 @@
 - **History belongs to a machine, not to an exercise.** 40 kg on two machines are not the same. Free weights are a machine without a gym.
 - **Everything works offline.** The server only knows the crew, never sets, body data or locations.
 - **Simple server.** TypeScript, Postgres and Docker Compose are enough for a few friends.
+- **The server is bundled.** tsdown puts it and its packages into a few minified files, so the image has nothing to install and nothing unused in it. Source maps keep errors readable. While developing, Node runs the TypeScript files directly.
+- **The server lives behind the shared edge.** One Caddy serves all projects of the machine, Encore follows its contract and opens no port. A forwarded address only counts if it comes from the edge.
+- **Deployments are rehearsed in CI.** `infra/test.sh` runs the real scripts, including a broken version, a backup and a restore. Going online stays one click by hand.
 - **The app calculates, the server adds up.** Plates and tonnes leave the iPhone as finished sums, so sets never have to. Whoever cheats only cheats friends.
 - **No accounts to manage.** A random token in the iCloud keychain is the account. It appears with the first crew and is deleted with the last one.
 - **Without `CREW_SERVER` there is no crew in the app.** Everybody can build Encore without running a server.
