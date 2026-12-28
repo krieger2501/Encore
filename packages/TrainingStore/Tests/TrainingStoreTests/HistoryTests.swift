@@ -334,3 +334,14 @@ struct PairTests {
         #expect(log.turn(after: log.exercises[0].id, extraSets: 1)?.exercise.slot.exerciseID == "cable-lateral-raise")
     }
 }
+
+struct IntervalStoreTests {
+    @Test func keepsTheIntervals() throws {
+        let store = try TrainingStore.inMemory()
+        let load = CardioLoad(minutes: 0, speed: 9500, intervals: .long)
+        try store.save(CardioEntry(kind: .treadmill, load: load, feeling: .moderate, minutes: 20))
+        let entry = try #require(try store.lastCardio())
+        #expect(entry.load == load && entry.minutes == 20)
+        #expect(entry.distance == load.distance(after: 1200))
+    }
+}

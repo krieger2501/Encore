@@ -15,9 +15,14 @@ struct CardioCard: View {
             HStack(spacing: 12) {
                 Image(systemName: "figure.run").textStyle(.section).foregroundStyle(Palette.workText)
                     .frame(width: Metrics.iconWidth)
-                TwoLineLabel(title: Text("Cardio"), detail: detail)
+                TwoLineLabel(title: title, detail: detail)
                 Spacer(minLength: 0)
-                Image(systemName: "plus").textStyle(.headline)
+                if let planned {
+                    Text(verbatim: "\(planned.load.minutes) min").textStyle(.number).foregroundStyle(Palette.workText).fixedSize()
+                } else {
+                    Image(systemName: model.runningCardio != nil ? "timer" : isDoneToday ? "checkmark" : "chevron.right")
+                        .textStyle(.headline)
+                }
             }
             .foregroundStyle(Palette.ink)
             .padding(.horizontal, 16)
@@ -29,11 +34,26 @@ struct CardioCard: View {
         .fullScreenCover(isPresented: $isLogging) { CardioView { isLogging = false } }
     }
 
+    private var planned: CardioPlan? {
+        isBrowsing ? nil : model.cardioPlan.flatMap { $0.isToday ? $0 : nil }
+    }
+
+    private var isDoneToday: Bool {
+        !isBrowsing && last.map { Calendar.current.isDateInToday($0.endedAt) } == true
+    }
+
+    private var title: Text {
+        guard let planned else { return Text("Cardio") }
+        return Text(planned.load.intervals == nil ? planned.kind.name : localized("\(planned.kind.name), intervals"))
+    }
+
     private var detail: Text {
-        if !isBrowsing, let note = model.cardioNote, note.isToday { return Text("Noted for today: \(note.minutes) min") }
+        if model.runningCardio != nil { return Text("Running, tap to get back") }
+        if let planned { return Text("Today: \(planned.load.summary)") }
         guard let last else { return Text("After the workout or on a rest day") }
-        if !isBrowsing, Calendar.current.isDateInToday(last.endedAt) { return Text("Done today: \(last.load.summary)") }
-        return Text("\(last.kind.name), \(CardioAdvisor.next(after: last.load, feeling: last.feeling).summary)")
+        if isDoneToday { return Text("Done today: \(last.load.summary)") }
+        let (kind, load) = model.nextCardio()
+        return Text("\(kind.name), \(load.summary)")
     }
 }
 
@@ -73,7 +93,7 @@ struct CardioWeek: View {
     }
 
     private func detail(of entry: CardioEntry) -> String {
-        let summary = "\(entry.endedAt.shortDay), \(entry.load.summary)"
+        let summary = "\(entry.endedAt.shortDay), \(entry.load.summary)" + (entry.intervals == nil ? "" : ", \(entry.minutes) min")
         return entry.pulse.map { "\(summary), " + localized("pulse \($0)") } ?? summary
     }
 }
@@ -88,10 +108,15 @@ struct CardioIdea: View {
         if missing > 0 {
             VStack(alignment: .leading, spacing: 12) {
                 TwoLineLabel(title: title, detail: detail)
-                if model.cardioNote == nil {
+                if model.cardioPlan == nil {
                     Button("Note for tomorrow") {
                         let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: .now) ?? .now
-                        withAnimation(.snappy) { model.cardioNote = CardioNote(minutes: minutes, day: tomorrow) }
+                        withAnimation(.snappy) { 
+                            var (kind, load) = model.nextCardio()
+                            load.intervals = nil
+                            load.setMinutes(minutes)
+                            model.cardioPlan = CardioPlan(kind: kind, load: load, day: tomorrow)
+                        }
                     }
                     .buttonStyle(.primary)
                 }
@@ -106,7 +131,7 @@ struct CardioIdea: View {
     private var minutes: Int { min(45, max(10, (missing + 4) / 5 * 5)) }
 
     private var title: Text {
-        if let note = model.cardioNote, !note.isToday { return Text("Noted: \(note.minutes) minutes tomorrow") }
+        if let plan = model.cardioPlan, !plan.isToday { return Text("Noted: \(plan.load.minutes) minutes tomorrow") }
         return missing <= 45
             ? Text("\(minutes) minutes of brisk walking complete your week")
             : Text("\(minutes) minutes of brisk walking are a good next step")

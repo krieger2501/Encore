@@ -159,6 +159,48 @@ struct CardioAdvisorTests {
     }
 }
 
+struct IntervalTests {
+    private let load = CardioLoad(minutes: 0, speed: 9500, intervals: .long)
+
+    @Test func addsUp() {
+        #expect(load.minutes == 35)
+        #expect(load.phases.map(\.kind) == [.warmUp, .fast, .easy, .fast, .easy, .fast, .easy, .fast, .coolDown])
+        #expect(load.phases.reduce(0) { $0 + $1.seconds } == 35 * 60)
+        // 16 minutes at 9.5 km/h and 19 at 5.5.
+        #expect(abs((load.distance() ?? 0) - 4275) < 10)
+        #expect(load.distance(after: 300) == 458)
+        #expect(CardioLoad(minutes: 20).distance() == nil)
+    }
+
+    @Test func adviceKeepsTheShape() {
+        #expect(CardioAdvisor.next(after: load, feeling: .easy).speed == 9700)
+        #expect(CardioAdvisor.next(after: load, feeling: .easy).intervals == .long)
+        let bike = CardioLoad(minutes: 0, intervals: .short)
+        #expect(CardioAdvisor.next(after: bike, feeling: .easy).intervals?.rounds == 9)
+        #expect(CardioAdvisor.next(after: bike, feeling: .hard).intervals?.rounds == 7)
+    }
+
+    @Test func clockKnowsThePhase() {
+        var clock = CardioClock(load: load, startedAt: 1000)
+        #expect(clock.position(at: 1000) == .init(index: 0, left: 300))
+        #expect(clock.position(at: 1000 + 300 + 60) == .init(index: 1, left: 180))
+        #expect(clock.changes(at: 1000).count == 9)
+        #expect(clock.changes(at: 1000).first?.seconds == 300 && clock.changes(at: 1000).last?.seconds == 2100)
+
+        clock.pause(at: 1100)
+        #expect(clock.elapsed(at: 5000) == 100)
+        clock.resume(at: 5000)
+        #expect(clock.elapsed(at: 5010) == 110)
+        clock.skipPhase(at: 5010)
+        #expect(clock.position(at: 5010) == .init(index: 1, left: 240))
+        #expect(clock.finishedRounds(at: 5010 + 239) == 0)
+        #expect(clock.finishedRounds(at: 5010 + 240) == 1)
+        #expect(!clock.isOver(at: 5010) && clock.isOver(at: 9999))
+        #expect(clock.position(at: 9999) == .init(index: 8, left: 0))
+        #expect(clock.finishedRounds(at: 9999) == 4)
+    }
+}
+
 struct BodyWeightTrendTests {
     private func trend(perWeek change: Double, days: Int = 28) -> BodyWeightTrend {
         BodyWeightTrend((0..<days).map { daysAgo in

@@ -162,20 +162,29 @@ public struct CardioEntry: Codable, Hashable, Identifiable, Sendable {
     public var endedAt: Date
     /// Average beats per minute, if Apple Health knows it.
     public var pulse: Int?
+    /// `nil` for a steady session.
+    public var intervals: Intervals?
 
+    /// - Parameter minutes: Only if it was over earlier or later than planned.
     public init(
-        id: UUID = UUID(), kind: CardioKind, load: CardioLoad, feeling: CardioFeeling, endedAt: Date = .now
+        id: UUID = UUID(), kind: CardioKind, load: CardioLoad, feeling: CardioFeeling, minutes: Int? = nil,
+        endedAt: Date = .now
     ) {
         self.id = id
         self.kind = kind
-        self.minutes = load.minutes
+        self.minutes = minutes ?? load.minutes
         self.speed = load.speed
         self.incline = load.incline
+        self.intervals = load.intervals
         self.feeling = feeling
         self.endedAt = endedAt
     }
 
-    public var load: CardioLoad { CardioLoad(minutes: minutes, speed: speed, incline: incline) }
+    /// Meters, if the speed is known.
+    public var distance: Int? { load.distance(after: minutes * 60) }
+
+    /// What was planned. With intervals it can be longer than what was done.
+    public var load: CardioLoad { CardioLoad(minutes: minutes, speed: speed, incline: incline, intervals: intervals) }
 }
 
 /// Where a gym is. Only used on the iPhone to pick the right gym.

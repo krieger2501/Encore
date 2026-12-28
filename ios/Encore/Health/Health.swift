@@ -101,6 +101,14 @@ enum Health {
         return Int(sum / 7)
     }
 
+    static func latestPulse(since date: Date) async -> Int? {
+        let query = HKSampleQueryDescriptor(
+            predicates: [.quantitySample(type: pulse, predicate: HKQuery.predicateForSamples(withStart: date, end: nil))],
+            sortDescriptors: [SortDescriptor(\.startDate, order: .reverse)], limit: 1)
+        let newest = try? await query.result(for: store).first
+        return newest.map { Int($0.quantity.doubleValue(for: perMinute).rounded()) }
+    }
+
     static func averagePulse(during entry: CardioEntry) async -> Int? {
         let start = entry.endedAt.addingTimeInterval(TimeInterval(-60 * entry.minutes))
         let result = await statistics(of: pulse, from: start, to: entry.endedAt, .discreteAverage)

@@ -24,6 +24,8 @@ enum TextStyle {
     case number, numberMedium, numberTitle, numberLarge
     /// The load of the current set. `numberHeroSmall` is for loads with a decimal or a sign.
     case numberHeroSmall, numberHero
+    /// The clock during cardio, readable while running.
+    case clock
 
     fileprivate var spec: (size: CGFloat, weight: CGFloat, width: CGFloat, relativeTo: Font.TextStyle) {
         switch self {
@@ -42,6 +44,7 @@ enum TextStyle {
         case .numberLarge: (56, 850, 78, .largeTitle)
         case .numberHeroSmall: (76, 850, 78, .largeTitle)
         case .numberHero: (104, 850, 78, .largeTitle)
+        case .clock: (136, 850, 78, .largeTitle)
         }
     }
 }
