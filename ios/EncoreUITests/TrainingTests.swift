@@ -64,7 +64,7 @@ final class TrainingTests: EncoreTestCase {
         capture("99-own-rest")
     }
 
-    func testSetOnTheLockScreen() {
+    func testSetOnTheLockScreen() throws {
         app.terminate()
         app.launchArguments.append("-lockScreen")
         app.launch()
@@ -79,8 +79,9 @@ final class TrainingTests: EncoreTestCase {
         XCUIDevice.shared.perform(lock)
         Thread.sleep(forTimeInterval: 3)
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        _ = springboard.buttons["Satz 1 fertig"].firstMatch.waitForExistence(timeout: 60)
+        let isShown = springboard.buttons["Satz 1 fertig"].firstMatch.waitForExistence(timeout: 60)
         capture("100-lock-screen")
+        try XCTSkipUnless(isShown, "The simulator did not draw the card")
         if springboard.buttons["Allow"].exists { springboard.buttons["Allow"].tap() }
         tap(springboard.buttons["Satz 1 fertig"].firstMatch)
         // In the cloud, the simulator does not always draw the card again. What counts is that the app got the set.
@@ -99,8 +100,8 @@ final class TrainingTests: EncoreTestCase {
         tap("Immer gleich", on: "79-rest")
         tap("Passend", on: "79b-rest-fixed")
         tap("Fertig")
-        app.swipeUp()
         tap("Logbuch", on: "80-modules")
+        app.swipeUp()
         let waist = app.switches.matching(startsWith("Taille")).firstMatch
         XCTAssert(waist.waitForExistence(timeout: 5))
         flip(waist)

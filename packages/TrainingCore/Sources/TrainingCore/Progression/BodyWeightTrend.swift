@@ -50,6 +50,11 @@ public struct BodyWeightTrend: Equatable, Sendable {
         self.entries = entries.sorted { $0.daysAgo > $1.daysAgo }
     }
 
+    /// Only what happened since then. A new goal must not be judged by the weeks before it.
+    public func since(daysAgo: Int) -> BodyWeightTrend {
+        BodyWeightTrend(entries.filter { $0.daysAgo <= daysAgo })
+    }
+
     /// Average of the seven days that end on this day.
     public func average(daysAgo: Int = 0) -> Weight? {
         let week = entries.filter { $0.daysAgo >= daysAgo && $0.daysAgo < daysAgo + 7 }

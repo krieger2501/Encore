@@ -33,12 +33,16 @@ final class GoalTests: EncoreTestCase {
         tap(app.buttons["Torso A"])
         tap("Training starten")
         tap("Bin schon warm")
-        for _ in 0..<2 { app.buttons["Leichter"].tap() }
+        // The same as last time.
+        app.buttons["Leichter"].tap()
+        for _ in 0..<5 { app.buttons["Eine Wiederholung mehr"].tap() }
         tap("Satz 1 fertig")
         tap("Satz 2 starten")
+        for _ in 0..<4 { app.buttons["Eine Wiederholung mehr"].tap() }
         tap("Satz 2 fertig")
         tap(app.buttons["exercise-list"])
         tap("Training beenden")
+        XCTAssert(app.staticTexts["Ein Sieg, leichter bei gleicher Kraft"].waitForExistence(timeout: 5))
         tap("Fertig", on: "117-summary")
     }
 

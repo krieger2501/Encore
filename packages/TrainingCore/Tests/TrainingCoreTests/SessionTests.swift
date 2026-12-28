@@ -504,6 +504,11 @@ struct AimTests {
         #expect(suggestion(.build, 30, .onTrack, planned: [.chest: 9]) == nil)
     }
 
+    @Test func aNewGoalStartsWithoutTheOldTrend() {
+        #expect(trend(perWeek: -0.4).verdict(for: .hold) == .tooLow)
+        #expect(trend(perWeek: -0.4).since(daysAgo: 5).verdict(for: .hold) == .tooEarly)
+    }
+
     @Test func holdingCountsWhileGettingLeaner() {
         #expect(SessionResult.held.isWin(countsHeld: true) && !SessionResult.held.isWin(countsHeld: false))
         #expect(!SessionResult.below.isWin(countsHeld: true))

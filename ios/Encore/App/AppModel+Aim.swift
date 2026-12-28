@@ -54,6 +54,11 @@ extension AppModel {
         BodyWeightTrend((read { try $0.bodyWeights() } ?? []).map { .init(daysAgo: Self.days(since: $0.measuredAt), weight: $0.weight) })
     }
 
+    /// How the weight fits the goal, judged only by the time since it started.
+    func verdict(_ trend: BodyWeightTrend, for aim: Aim) -> BodyWeightTrend.Verdict {
+        trend.since(daysAgo: Self.days(since: aim.startedAt)).verdict(for: aim.phase)
+    }
+
     func result(of aim: Aim) -> AimResult {
         let start = Self.days(since: aim.startedAt)
         let trend = weightTrend
@@ -103,7 +108,7 @@ extension AppModel {
         guard let aim, showsSuggestions else { return suggestion = nil }
         let strength = strengthHeld()
         let found = AimAdvisor.suggestion(
-            for: aim.phase, days: Self.days(since: aim.startedAt), verdict: weightTrend.verdict(for: aim.phase),
+            for: aim.phase, days: Self.days(since: aim.startedAt), verdict: verdict(weightTrend, for: aim),
             held: strength.held, exercises: strength.total, cardio: showsCardio ? aim.cardioPerWeek : nil, planned: plannedVolumePerWeek)
         let until = found.flatMap { UserDefaults.standard.dictionary(forKey: Self.snoozeKey)?[$0.id] as? Date }
         suggestion = until.map { $0 > .now } == true ? nil : found

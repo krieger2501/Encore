@@ -5787,12 +5787,12 @@
       },
       "extractionState": "manual"
     },
-    "Leaner, hold or build, with your average weight": {
+    "Leaner, hold or build": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Leaner, halten oder aufbauen, mit deinem Schnitt"
+            "value": "Leaner, halten oder aufbauen"
           }
         }
       },

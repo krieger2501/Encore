@@ -1,5 +1,6 @@
 import SwiftUI
 import TrainingCore
+import TrainingStore
 
 extension Int {
     /// "2,150"
@@ -22,7 +23,7 @@ struct EnergyPage: View {
                         title: headline(estimate),
                         text: "Per day, estimated from your weight of the last four weeks. Without writing down any food.")
                     chart(estimate)
-                    if let aim = model.aim { verdict(aim.phase) }
+                    if let aim = model.aim { verdict(aim) }
                 } else {
                     StepHeader(
                         title: "Not enough values yet",
@@ -92,8 +93,8 @@ struct EnergyPage: View {
         value == 0 ? "0" : (value < 0 ? "−" : "+") + abs(value).grouped
     }
 
-    private func verdict(_ phase: Phase) -> some View {
-        let texts: (LocalizedStringKey, LocalizedStringKey) = switch (trend.verdict(for: phase), phase) {
+    private func verdict(_ aim: Aim) -> some View {
+        let texts: (LocalizedStringKey, LocalizedStringKey) = switch (model.verdict(trend, for: aim), aim.phase) {
         case (.onTrack, .leaner): ("That fits", "At this pace you keep most of your strength. If it is too slow for you, add cardio before you eat less.")
         case (.onTrack, _), (.tooEarly, _): ("That fits", "You can go on just like this.")
         case (.tooLow, .leaner): ("A bit fast", "Eat a little more. Slower costs less strength and is easier to keep up.")

@@ -46,7 +46,7 @@ struct SettingsView: View {
                             Divider()
                             module("Sets per muscle", "How much each muscle got this week", $model.showsMuscles)
                             Divider()
-                            module("Goal and weight", "Leaner, hold or build, with your average weight", $model.showsBody)
+                            module("Goal and weight", "Leaner, hold or build", $model.showsBody)
                             Divider()
                             module("Protein", "One tap per portion on the Today tab", $model.showsProtein)
                             Divider()

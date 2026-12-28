@@ -24,6 +24,7 @@ struct AimStep: View {
                     Text(effect).textStyle(.headline)
                     Spacer(minLength: 0)
                 }
+                .padding(.vertical, 8)
                 .frame(minHeight: Metrics.Height.touch)
             }
         }

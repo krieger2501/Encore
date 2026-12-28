@@ -83,7 +83,7 @@ struct AimSection: View {
                 Spacer(minLength: 0)
                 Button { isChoosing = true } label: { Text("Change").chip() }.buttonStyle(.plain)
             }
-            Text(headline(aim.phase, trend)).textStyle(.title).accessibilityAddTraits(.isHeader)
+            Text(headline(aim, trend)).textStyle(.title).accessibilityAddTraits(.isHeader)
             HStack(spacing: 4) {
                 ForEach(1...aim.weeks, id: \.self) { index in
                     RoundedRectangle(cornerRadius: Metrics.Radius.plate)
@@ -102,9 +102,9 @@ struct AimSection: View {
         }
     }
 
-    private func headline(_ phase: Phase, _ trend: BodyWeightTrend) -> LocalizedStringKey {
+    private func headline(_ aim: Aim, _ trend: BodyWeightTrend) -> LocalizedStringKey {
         let isStrong = strength.total == 0 || Double(strength.held) >= 0.7 * Double(strength.total)
-        return switch (trend.verdict(for: phase), phase) {
+        return switch (model.verdict(trend, for: aim), aim.phase) {
         case (.tooEarly, _): "Too early for a trend"
         case (.onTrack, .leaner): isStrong ? "Lighter, and the strength stays" : "Lighter, but a bit weaker"
         case (.onTrack, .hold): isStrong ? "Everything stays where it is" : "Your weight holds, your strength less"
@@ -121,8 +121,8 @@ struct AimSection: View {
             row("Strength", "Held or better", strength.total > 0 ? localized("\(strength.held) of \(strength.total)") : "–")
             Divider()
             row(
-                "Weight", pace(aim.phase, trend),
-                trend.changePerWeek.map { ($0 > .zero ? "+" : "") + $0.oneDecimal + " kg" } ?? "–")
+                "Weight", pace(aim, trend),
+                trend.since(daysAgo: AppModel.days(since: aim.startedAt)).changePerWeek.map { ($0 > .zero ? "+" : "") + $0.oneDecimal + " kg" } ?? "–")
             if model.showsEnergy {
                 Divider()
                 NavigationLink(value: EnergyPage.Link()) { energyRow(trend) }.buttonStyle(.plain)
@@ -167,8 +167,9 @@ struct AimSection: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func pace(_ phase: Phase, _ trend: BodyWeightTrend) -> LocalizedStringKey {
-        switch trend.verdict(for: phase) {
+    private func pace(_ aim: Aim, _ trend: BodyWeightTrend) -> LocalizedStringKey {
+        let phase = aim.phase
+        return switch model.verdict(trend, for: aim) {
         case .tooEarly: "After about ten days with a few values"
         case .onTrack: "Per week, right in range"
         case .tooLow: phase == .leaner ? "Per week, faster than planned" : "Per week, below the range"
@@ -221,11 +222,13 @@ struct AimSection: View {
                 Toggle(isOn: $model.showsProtein) {
                     TwoLineLabel(title: Text("Protein"), detail: Text("One tap per portion on the Today tab"))
                 }
+                .padding(.vertical, 8)
                 .frame(minHeight: Metrics.Height.row)
                 Divider()
                 Toggle(isOn: $model.showsEnergy) {
                     TwoLineLabel(title: Text("Energy"), detail: Text("Estimated from your weight, without writing down food"))
                 }
+                .padding(.vertical, 8)
                 .frame(minHeight: Metrics.Height.row)
             }
             .padding(.horizontal, 16)
@@ -371,11 +374,20 @@ private struct WeightChart: View {
                     .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
             }
         }
-        .chartYScale(domain: .automatic(includesZero: false))
+        .chartYScale(domain: domain(of: points))
         .chartXScale(range: .plotDimension(padding: 8))
+        .chartPlotStyle { $0.clipped() }
         .weightAxes()
         .frame(height: Metrics.chartHeight)
         .accessibilityHidden(true)
+    }
+
+    /// Close around the values. Round numbers would leave most of the space empty.
+    private func domain(of points: [Point]) -> ClosedRange<Double> {
+        let values = points.flatMap { [$0.weight, $0.average] }
+        guard let low = values.min(), let high = values.max() else { return 0...1 }
+        let room = max(0.5, (high - low) * 0.2)
+        return (low - room)...(high + room)
     }
 
     /// Where the average should run, starting four weeks ago.
