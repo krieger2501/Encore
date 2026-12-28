@@ -86,13 +86,16 @@ final class TrainingTests: EncoreTestCase {
         Thread.sleep(forTimeInterval: 3)
         capture("101b-lock-screen-longer")
         press("Pause beenden", until: "Satz 2 fertig", in: springboard, "102-lock-screen-second")
+        press("Satz 2 fertig", until: "Pause beenden", in: springboard, "102b-lock-screen-next-exercise")
+        press("Pause beenden", until: "Satz 1 fertig", in: springboard, "102c-lock-screen-next-set")
         XCUIDevice.shared.press(.home)
         app.activate()
         XCTAssert(app.buttons["set-1"].waitForExistence(timeout: 10))
         capture("103-back-in-app")
-        // The rest was ended out there, so the next set can start at once.
-        tap(app.buttons.matching(startsWith("2 bis 3")).firstMatch)
-        XCTAssert(app.buttons["Satz 2 fertig"].waitForExistence(timeout: 5))
+        // The rest was ended out there, so nothing but the next exercise is left to choose.
+        XCTAssert(app.buttons["set-2"].exists)
+        XCTAssert(app.buttons.matching(startsWith("Weiter: Dips")).firstMatch.exists)
+        XCTAssertFalse(app.buttons["30 Sekunden länger ruhen"].exists)
     }
 
     /// The first tap may only wake the screen. A second one on the same button never counts twice.
