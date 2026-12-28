@@ -66,6 +66,8 @@ struct PlateColumns: View {
     var body: some View {
         let most = max(1, columns.map { $0.plates + $0.cardio }.max() ?? 1)
         let plate = min(12, (height - CGFloat(most - 1) * 2) / CGFloat(most))
+        // A week with little in it does not need all the room.
+        let height = min(height, max(56, CGFloat(most) * 14))
         HStack(alignment: .bottom, spacing: 6) {
             ForEach(columns) { column in
                 Button { onPick(column.id) } label: {
@@ -89,7 +91,8 @@ struct PlateColumns: View {
                     .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
-                .disabled(column.plates + column.cardio == 0)
+                // Not `disabled`, that would fade the label.
+                .allowsHitTesting(column.plates + column.cardio > 0)
                 .accessibilityLabel(Text(column.accessibilityText))
             }
         }
