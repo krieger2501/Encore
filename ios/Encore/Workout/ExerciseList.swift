@@ -101,6 +101,7 @@ struct ExerciseList: View {
                     Spacer(minLength: 0)
                     if exercise.isDone { Image(systemName: "checkmark").textStyle(.headline) }
                 }
+                .padding(.vertical, 8)
                 .frame(minHeight: Metrics.Height.row)
                 .contentShape(.rect)
             }

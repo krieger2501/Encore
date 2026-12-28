@@ -3788,6 +3788,17 @@
       },
       "extractionState": "manual"
     },
+    "Encore done": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zugabe fertig"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Encore knows this place now.": {
       "localizations": {
         "de": {
@@ -7864,6 +7875,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Crew gründen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Start the encore": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zugabe starten"
           }
         }
       },

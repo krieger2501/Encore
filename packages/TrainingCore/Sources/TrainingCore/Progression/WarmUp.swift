@@ -8,9 +8,12 @@ public enum WarmUp {
     /// Share of the working load and the repetitions with it.
     static let shares = [(0.55, 8), (0.75, 4)]
 
+    /// Below this, the first set is a warm-up by itself.
+    static let lightest = Weight.kilograms(15)
+
     /// - Returns: One or two stages, or none if the load is light already.
     public static func stages(for load: Weight, on ladder: LoadLadder) -> [Stage] {
-        guard load > .zero else { return [] }
+        guard load >= lightest else { return [] }
         var stages: [Stage] = []
         for (share, reps) in shares {
             let wanted = Weight(grams: Int(Double(load.grams) * share))

@@ -279,7 +279,7 @@ struct SetView: View {
     }
 
     private func setRows(_ definition: ExerciseDefinition) -> some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 0) {
             if let lastSession {
                 row(Text("Last time"), summary(of: lastSession.sets, definition), isDone: false)
             }
@@ -312,7 +312,7 @@ struct SetView: View {
             row(title, setLabel(record, of: definition), isDone: true)
             if !isEdited { Image(systemName: "pencil").textStyle(.caption).accessibilityHidden(true) }
         }
-        .padding(isEdited ? 8 : 0)
+        .padding(.horizontal, isEdited ? 8 : 0)
         .background {
             if isEdited {
                 RoundedRectangle(cornerRadius: Metrics.Radius.control)
@@ -332,6 +332,8 @@ struct SetView: View {
         }
         // Without this, a crowded screen shrinks the numbers instead of leaving out a picture.
         .fixedSize(horizontal: false, vertical: true)
+        // Rows of finished sets are buttons.
+        .padding(.vertical, 6)
         .foregroundStyle(isDone ? Palette.card : Palette.steel)
         .accessibilityElement(children: .combine)
     }
@@ -382,7 +384,7 @@ struct SetView: View {
                     } else {
                         RestClock(seconds: left, onMore: model.extendRest)
                     }
-                    Button("Start set \(exercise.sets.count + 1)") {
+                    Button(isEncore ? "Start the encore" : "Start set \(exercise.sets.count + 1)") {
                         if asksFirstEffort { answer(.right, loading) }
                         model.endRest()
                     }
@@ -390,7 +392,7 @@ struct SetView: View {
                 } else if isWarmingUp(loading) {
                     Button("Warmed up, go on") { warmUpStage += 1 }.buttonStyle(.training)
                 } else {
-                    Button("Set \(exercise.sets.count + 1) done", action: log).buttonStyle(.training)
+                    Button(isEncore ? "Encore done" : "Set \(exercise.sets.count + 1) done", action: log).buttonStyle(.training)
                 }
             }
             .sensoryFeedback(.warning, trigger: left == 0) { _, isOver in isOver && rest != nil }

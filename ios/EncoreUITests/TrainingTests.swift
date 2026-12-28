@@ -11,7 +11,7 @@ final class TrainingTests: EncoreTestCase {
         tap("30", on: "61-short-45")
         tap("So trainieren", on: "62-short-30")
         XCTAssert(app.buttons["Satz 1 fertig"].waitForExistence(timeout: 5))
-        XCTAssert(app.buttons["exercise-list"].label.contains("von 3"))
+        XCTAssert(app.buttons["exercise-list"].label.contains("von 4"))
     }
 
     func testBarbellGoesFromWarmUpToWork() {
@@ -41,12 +41,12 @@ final class TrainingTests: EncoreTestCase {
         app.buttons["Eine Wiederholung mehr"].tap()
         tap("Satz 1 sichern", on: "93-change-set")
         tap("Zugabe")
-        tap("Satz 3 starten")
-        tap("Satz 3 fertig", on: "94-encore")
+        tap("Zugabe starten")
+        tap("Zugabe fertig", on: "94-encore")
 
         tap(app.buttons["exercise-list"], on: "95-after-encore")
         tap("Übung hinzufügen", on: "96-list")
-        tap("Arme und Kabel")
+        tap("Arme und Kabelzug")
         tap(app.buttons.matching(startsWith("Hammer Curls")).firstMatch)
         tap(app.buttons["today-hammer-curl"], on: "97-added")
         tap("Satz 1 fertig")
@@ -82,7 +82,10 @@ final class TrainingTests: EncoreTestCase {
         tap(springboard.buttons["Satz 1 fertig"].firstMatch)
         XCTAssert(springboard.buttons["Pause beenden"].firstMatch.waitForExistence(timeout: 10))
         capture("101-lock-screen-rest")
+        if springboard.buttons["Allow"].exists { springboard.buttons["Allow"].tap() }
         springboard.buttons["+30 s"].firstMatch.tap()
+        Thread.sleep(forTimeInterval: 3)
+        capture("101b-lock-screen-longer")
         springboard.buttons["Pause beenden"].firstMatch.tap()
         XCTAssert(springboard.buttons["Satz 2 fertig"].firstMatch.waitForExistence(timeout: 10))
         capture("102-lock-screen-second")

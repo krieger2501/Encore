@@ -415,8 +415,9 @@ struct InTheGymTests {
     @Test func warmsUpInTwoSteps() {
         #expect(WarmUp.stages(for: .kilograms(45), on: stack) == [.init(load: .kilograms(20), reps: 8), .init(load: .kilograms(30), reps: 4)])
         // Both shares end at the same plate.
-        #expect(WarmUp.stages(for: .kilograms(10), on: stack).map(\.load) == [.kilograms(5)])
-        #expect(WarmUp.stages(for: .kilograms(5), on: stack).isEmpty)
+        let coarse = LoadLadder(from: .kilograms(10), through: .kilograms(100), step: .kilograms(10))
+        #expect(WarmUp.stages(for: .kilograms(20), on: coarse).map(\.load) == [.kilograms(10)])
+        #expect(WarmUp.stages(for: .kilograms(10), on: stack).isEmpty)
         #expect(WarmUp.stages(for: .zero, on: stack).isEmpty)
     }
 

@@ -52,7 +52,6 @@ final class SetupTests: EncoreTestCase {
         XCTAssert(app.staticTexts["Für heute geschafft"].waitForExistence(timeout: 5))
         tap(app.buttons["Torso A"], on: "16-next-day")
         tap("Training starten", on: "17-suggestions")
-        tap("Bin schon warm", on: "17b-warm-up")
         app.buttons["Eine Wiederholung mehr"].tap()
         app.buttons["Eine Wiederholung mehr"].tap()
         tap("Satz 1 fertig", on: "18-second-time")

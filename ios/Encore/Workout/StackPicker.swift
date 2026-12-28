@@ -6,6 +6,8 @@ struct StackPicker: View {
     let loads: [Weight]
     @Binding var selection: Weight
     let last: Weight?
+    /// A tapped plate is visible already, so the stack stays where it is.
+    @State private var tapped: Weight?
 
     var body: some View {
         ScrollViewReader { reader in
@@ -18,12 +20,11 @@ struct StackPicker: View {
             }
             .scrollIndicators(.hidden)
             .onAppear { reader.scrollTo(selection, anchor: .center) }
-            .onChange(of: selection) { old, new in
-                // Only follow jumps, like a new suggestion. A tapped plate is already visible.
-                if abs((loads.firstIndex(of: old) ?? 0) - (loads.firstIndex(of: new) ?? 0)) > 8 {
-                    withAnimation { reader.scrollTo(new, anchor: .center) }
-                }
+            .onChange(of: selection) { _, new in
+                if new != tapped { withAnimation { reader.scrollTo(new, anchor: .center) } }
             }
+            // The question after a first set takes room, and the pin must not disappear with it.
+            .onGeometryChange(for: CGFloat.self, of: \.size.height) { _ in reader.scrollTo(selection, anchor: .center) }
         }
         .frame(width: Metrics.Stack.width)
         .accessibilityRepresentation {
@@ -41,6 +42,7 @@ struct StackPicker: View {
 
     private func plate(_ load: Weight) -> some View {
         Button {
+            tapped = load
             withAnimation(.snappy(duration: 0.2)) { selection = load }
         } label: {
             HStack(spacing: 0) {

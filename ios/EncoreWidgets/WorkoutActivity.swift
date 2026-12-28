@@ -71,7 +71,8 @@ private struct BigValue: View {
 
     var body: some View {
         if let rest {
-            Countdown(time: rest, isOver: false, size: size)
+            // The clock takes all the room it gets.
+            Countdown(time: rest, isOver: false, size: size).frame(maxWidth: size * 2.2)
         } else {
             Text(value).font(.system(size: size, weight: .heavy).width(.condensed)).lineLimit(1).minimumScaleFactor(0.6)
         }

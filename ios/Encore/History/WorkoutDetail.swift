@@ -81,6 +81,7 @@ struct WorkoutDetail: View {
                 }
                 Button("Delete workout", role: .destructive) { isConfirmingRemoval = true }
                     .textStyle(.headline)
+                    .foregroundStyle(Palette.danger)
                     .frame(maxWidth: .infinity, minHeight: Metrics.Height.touch)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -107,8 +108,12 @@ struct WorkoutDetail: View {
         }
     }
 
+    @ViewBuilder
     private func row(_ item: Item) -> some View {
-        HStack(spacing: 12) {
+        // Many or long numbers need a line of their own.
+        let layout = item.sets.count > 2 || item.sets.contains { $0.text.count > 2 }
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 12))
+        layout {
             NavigationLink(value: ExercisePage(exerciseID: item.exerciseID)) {
                 HStack(spacing: 12) {
                     ExerciseFigure(exerciseID: item.exerciseID).frame(width: 52, height: 45)
@@ -126,7 +131,8 @@ struct WorkoutDetail: View {
                             .textStyle(.plate)
                             .padding(.horizontal, 8)
                             .frame(minWidth: 36, minHeight: 32)
-                            .background(set.isBetter ? Palette.ink : Palette.ground, in: .rect(cornerRadius: Metrics.Radius.plate * 2))
+                            .background(
+                                set.isBetter ? Palette.ink : Palette.ground, in: .rect(cornerRadius: Metrics.Radius.plate * 2))
                             .foregroundStyle(set.isBetter ? Palette.card : Palette.ink)
                     }
                 }
