@@ -1,0 +1,29 @@
+/// Light sets before the first real one. They are never saved and never count.
+public enum WarmUp {
+    public struct Stage: Equatable, Sendable {
+        public var load: Weight
+        public var reps: Int
+    }
+
+    /// Share of the working load and the repetitions with it.
+    static let shares = [(0.55, 8), (0.75, 4)]
+
+    /// - Returns: One or two stages, or none if the load is light already.
+    public static func stages(for load: Weight, on ladder: LoadLadder) -> [Stage] {
+        guard load > .zero else { return [] }
+        var stages: [Stage] = []
+        for (share, reps) in shares {
+            let wanted = Weight(grams: Int(Double(load.grams) * share))
+            guard let warm = ladder.closest(notAbove: wanted), warm <= wanted, warm > stages.last?.load ?? .zero else { continue }
+            stages.append(Stage(load: warm, reps: reps))
+        }
+        return stages
+    }
+
+    /// The first exercise for its muscles needs one. Muscles that helped before are warm.
+    public static func isUseful(for exercise: ExerciseDefinition, after done: [ExerciseDefinition]) -> Bool {
+        guard exercise.region != .core, !exercise.isAssisted else { return false }
+        let warm = done.reduce(into: Set<Muscle>()) { $0.formUnion($1.direct.union($1.indirect)) }
+        return warm.isDisjoint(with: exercise.direct)
+    }
+}

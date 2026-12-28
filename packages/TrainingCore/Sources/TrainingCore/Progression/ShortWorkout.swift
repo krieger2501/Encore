@@ -5,8 +5,11 @@ public enum ShortWorkout {
         public var sets: Int
         /// The plan already does it in turns with the one behind it.
         public var pairsWithNext: Bool
+        /// Rest after a set, in seconds.
+        public var rest: Int
 
-        public init(definition: ExerciseDefinition, sets: Int, pairsWithNext: Bool = false) {
+        public init(definition: ExerciseDefinition, sets: Int, pairsWithNext: Bool = false, rest: Int = Rest.medium) {
+            self.rest = rest
             self.definition = definition
             self.sets = sets
             self.pairsWithNext = pairsWithNext
@@ -32,8 +35,8 @@ public enum ShortWorkout {
     }
 
     /// The whole day as planned.
-    public static func blocks(of exercises: [Exercise], restSeconds: Int) -> [Block] {
-        blocks(of: Array(exercises.indices), links: plannedLinks(exercises.indices.map { $0 }, exercises), exercises, restSeconds)
+    public static func blocks(of exercises: [Exercise], restInTurns: Int = Rest.inTurns) -> [Block] {
+        blocks(of: Array(exercises.indices), links: plannedLinks(exercises.indices.map { $0 }, exercises), exercises, restInTurns)
     }
 
     /// What fits into the time, in training order.
@@ -41,7 +44,7 @@ public enum ShortWorkout {
     /// First come exercises for muscles that nothing chosen has trained yet, exercises for many muscles before
     /// those for few. What still fits after that is filled up in the same order. If one does not fit, small exercises
     /// for different muscles are done in turns, as long as that makes room for it.
-    public static func selection(from exercises: [Exercise], minutes: Int, restSeconds: Int) -> [Block] {
+    public static func selection(from exercises: [Exercise], minutes: Int, restInTurns: Int = Rest.inTurns) -> [Block] {
         func muscles(_ index: Int) -> Int {
             exercises[index].definition.direct.count + exercises[index].definition.indirect.count
         }
@@ -52,7 +55,7 @@ public enum ShortWorkout {
         func take(_ index: Int) {
             let chosen = (best.flatMap(\.indices) + [index]).sorted()
             var links = plannedLinks(chosen, exercises)
-            var blocks = Self.blocks(of: chosen, links: links, exercises, restSeconds)
+            var blocks = Self.blocks(of: chosen, links: links, exercises, restInTurns)
             for position in chosen.indices.dropLast().reversed() where total(blocks) > minutes {
                 let (first, second) = (chosen[position], chosen[position + 1])
                 let isFree = !links.contains(first) && !links.contains(second)
@@ -61,7 +64,7 @@ public enum ShortWorkout {
                     exercises[first].definition.direct.isDisjoint(with: exercises[second].definition.direct)
                 else { continue }
                 links.insert(first)
-                blocks = Self.blocks(of: chosen, links: links, exercises, restSeconds)
+                blocks = Self.blocks(of: chosen, links: links, exercises, restInTurns)
             }
             guard total(blocks) <= minutes else { return }
             best = blocks
@@ -84,7 +87,7 @@ public enum ShortWorkout {
 
     /// - Parameter links: Exercises that are done in turns with the next chosen one.
     private static func blocks(
-        of chosen: [Int], links: Set<Int>, _ exercises: [Exercise], _ restSeconds: Int
+        of chosen: [Int], links: Set<Int>, _ exercises: [Exercise], _ restInTurns: Int
     ) -> [Block] {
         var groups: [[Int]] = []
         for index in chosen {
@@ -95,7 +98,8 @@ public enum ShortWorkout {
             }
         }
         return groups.map { group in
-            Block(indices: group, minutes: minutes(sets: group.map { exercises[$0].sets }, restSeconds: restSeconds))
+            let rest = group.count > 1 ? restInTurns : exercises[group[0]].rest
+            return Block(indices: group, minutes: minutes(sets: group.map { exercises[$0].sets }, restSeconds: rest))
         }
     }
 }

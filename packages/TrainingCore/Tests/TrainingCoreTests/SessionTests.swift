@@ -244,7 +244,7 @@ struct ShortWorkoutTests {
     }
 
     private func chosen(_ day: [ShortWorkout.Exercise], _ minutes: Int) -> [[Int]] {
-        ShortWorkout.selection(from: day, minutes: minutes, restSeconds: 150).map(\.indices)
+        ShortWorkout.selection(from: day, minutes: minutes, restInTurns: 150).map(\.indices)
     }
 
     @Test func coversDifferentMusclesFirst() throws {
@@ -272,8 +272,8 @@ struct ShortWorkoutTests {
     @Test func keepsThePairsOfThePlan() throws {
         var day = try ["pec-deck", "cable-lateral-raise", "chest-press-machine"].map { try exercise($0) }
         day[0].pairsWithNext = true
-        #expect(ShortWorkout.blocks(of: day, restSeconds: 150).map(\.indices) == [[0, 1], [2]])
-        #expect(ShortWorkout.total(ShortWorkout.blocks(of: day, restSeconds: 150)) == 19)
+        #expect(ShortWorkout.blocks(of: day, restInTurns: 150).map(\.indices) == [[0, 1], [2]])
+        #expect(ShortWorkout.total(ShortWorkout.blocks(of: day, restInTurns: 150)) == 19)
         // Its partner is left out.
         #expect(chosen(day, 8) == [[2]])
     }
@@ -397,5 +397,63 @@ struct CrewScoreTests {
         }
         let goal = CrewScore.goal(kilogramsLastMonth: 286_000, members: 4)
         #expect(goal.yardstick == .jumbo && goal.count == 1)
+    }
+}
+
+struct InTheGymTests {
+    private let stack = LoadLadder(from: .kilograms(5), through: .kilograms(100), step: .kilograms(5))
+
+    private func exercise(_ id: String) throws -> ExerciseDefinition { try #require(ExerciseCatalog.definition(id: id)) }
+
+    @Test(arguments: [
+        ("barbell-squat", Rest.large), ("leg-press", Rest.large), ("chest-press-machine", Rest.medium), ("pull-up-wide", Rest.medium),
+        ("pec-deck", Rest.small), ("cable-lateral-raise", Rest.small), ("leg-extension", Rest.small),
+    ]) func restFitsTheExercise(id: String, seconds: Int) throws {
+        #expect(Rest.seconds(for: try exercise(id)) == seconds)
+    }
+
+    @Test func warmsUpInTwoSteps() {
+        #expect(WarmUp.stages(for: .kilograms(45), on: stack) == [.init(load: .kilograms(20), reps: 8), .init(load: .kilograms(30), reps: 4)])
+        // Both shares end at the same plate.
+        #expect(WarmUp.stages(for: .kilograms(10), on: stack).map(\.load) == [.kilograms(5)])
+        #expect(WarmUp.stages(for: .kilograms(5), on: stack).isEmpty)
+        #expect(WarmUp.stages(for: .zero, on: stack).isEmpty)
+    }
+
+    @Test func warmsUpOncePerMuscle() throws {
+        let (press, row, curl, fly) = (
+            try exercise("chest-press-machine"), try exercise("chest-supported-row-wide"), try exercise("hammer-curl"), try exercise("pec-deck"))
+        #expect(WarmUp.isUseful(for: press, after: []))
+        #expect(!WarmUp.isUseful(for: fly, after: [press]))
+        #expect(WarmUp.isUseful(for: row, after: [press]))
+        #expect(!WarmUp.isUseful(for: curl, after: [press, row]))
+        #expect(!WarmUp.isUseful(for: try exercise("ab-crunch-machine"), after: []))
+    }
+
+    @Test func findsTheFirstLoad() {
+        #expect(Effort.easy.nextLoad(after: .kilograms(30), on: stack) == .kilograms(40))
+        #expect(Effort.easy.nextLoad(after: .kilograms(5), on: stack) == .kilograms(10))
+        #expect(Effort.right.nextLoad(after: .kilograms(30), on: stack) == .kilograms(30))
+        #expect(Effort.hard.nextLoad(after: .kilograms(30), on: stack) == .kilograms(20))
+        #expect(Effort.easy.nextLoad(after: .kilograms(100), on: stack) == .kilograms(100))
+        // Less help is harder.
+        let help = LoadLadder(from: .kilograms(5), through: .kilograms(80), step: .kilograms(5)).asAssistance
+        #expect(Effort.easy.nextLoad(after: .kilograms(-40), on: help) == .kilograms(-30))
+        #expect(Effort.hard.nextLoad(after: .kilograms(-40), on: help) == .kilograms(-50))
+    }
+
+    @Test func effortChangesTheNextStep() {
+        let planner = SessionPlanner(advisor: ProgressionAdvisor(range: 8...12, plannedSets: 2, ladder: stack))
+        func next(_ load: Double, _ reps: Int, _ effort: Effort?) -> SessionPlanner.Session {
+            let set = SetRecord(load: .kilograms(load), reps: reps)
+            return planner.session(after: [.init(daysAgo: 3, sets: [set, set], effort: effort)], firstLoad: .kilograms(20))
+        }
+        // 20 to 25 kg is a quarter more.
+        #expect(next(20, 20, nil).load == .kilograms(25))
+        #expect(next(20, 20, .hard) == .init(load: .kilograms(20), reps: [20, 20], reason: .onceMore))
+        // 80 to 85 kg is not worth waiting.
+        #expect(next(80, 15, .hard).load == .kilograms(85))
+        #expect(next(20, 9, .right).reason == .moreReps)
+        #expect(next(20, 9, .easy) == .init(load: .kilograms(25), reps: [8, 8], reason: .heavier))
     }
 }

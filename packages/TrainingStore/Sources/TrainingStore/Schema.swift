@@ -160,6 +160,17 @@ enum Schema {
             }
         }
 
+        migrator.registerMigration("10-rest-effort-extras") { db in
+            try db.alter(table: "planSlot") { table in
+                table.add(column: "restSeconds", .integer)
+            }
+            try db.alter(table: "workoutSlot") { table in
+                table.add(column: "restSeconds", .integer)
+                table.add(column: "effort", .text)
+                table.add(column: "isExtra", .boolean).notNull().defaults(to: false)
+            }
+        }
+
         return migrator
     }
 }

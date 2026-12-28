@@ -40,6 +40,57 @@ struct WorkoutTests {
         #expect(try store.setup().activeWorkout?.exercises.count == 8)
     }
 
+    @Test func anExtraExerciseStaysOutOfThePlan() throws {
+        let log = try start()
+        let first = log.exercises[0].slot
+        let added = try store.add("hammer-curl", machineID: nil, to: log.workout, after: first)
+        var ids = try #require(store.setup().activeWorkout).exercises.map(\.slot.exerciseID)
+        #expect(ids.count == 9 && ids[1] == "hammer-curl" && added.isExtra)
+        #expect(try store.setup().days[0].slots.count == 8)
+        try store.remove(added)
+        ids = try #require(store.setup().activeWorkout).exercises.map(\.slot.exerciseID)
+        #expect(ids.count == 8)
+        // With a set it stays.
+        try store.logSet(set(10, 8), in: first)
+        try store.remove(first)
+        #expect(try store.setup().activeWorkout?.exercises.count == 8)
+    }
+
+    @Test func anExtraExerciseNeverSplitsAPair() throws {
+        var slot = try store.setup().days[0].slots[0]
+        slot.pairsWithNext = true
+        slot.restSeconds = 60
+        try store.update(slot)
+        let log = try start()
+        #expect(log.exercises[0].slot.restSeconds == 60)
+        try store.add("hammer-curl", machineID: nil, to: log.workout, after: log.exercises[0].slot)
+        #expect(try store.setup().activeWorkout?.exercises[2].slot.exerciseID == "hammer-curl")
+    }
+
+    @Test func correctionsReachHistoryAndGoals() throws {
+        let day = Date.now.addingTimeInterval(-86_400)
+        try store.save(Goal(exerciseID: "pec-deck", machineID: machine.id, load: .kilograms(50), reps: 5, startStrength: 0, createdAt: day))
+        let log = try start(at: day)
+        try store.logSet(set(45, 8), in: slot("pec-deck"), at: day)
+        try store.setEffort(.hard, of: slot("pec-deck"))
+        #expect(try store.finish(log.workout).isEmpty)
+
+        func exercise() throws -> WorkoutLog.Exercise {
+            try #require(store.log(of: log.workout).exercises.first { $0.slot.exerciseID == "pec-deck" })
+        }
+        try store.add(set(50, 6), to: exercise())
+        #expect(try store.history(of: "pec-deck", machineID: machine.id).first?.sets == [set(45, 8), set(50, 6)])
+        #expect(try store.history(of: "pec-deck", machineID: machine.id).first?.effort == .hard)
+        #expect(try store.goals().first?.reachedAt != nil)
+
+        var entry = try #require(exercise().sets.last)
+        entry.reps = 4
+        try store.update(entry)
+        #expect(try store.goals().first?.reachedAt == nil)
+        try store.delete(entry)
+        #expect(try exercise().sets.count == 1)
+    }
+
     @Test func onlyOneWorkoutAtATime() throws {
         _ = try start()
         #expect(throws: TrainingStoreError.workoutIsRunning) { _ = try start() }

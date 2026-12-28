@@ -3,10 +3,13 @@ public struct SessionPlanner: Sendable {
     public struct PastSession: Sendable {
         public var daysAgo: Int
         public var sets: [SetRecord]
+        /// How it felt at the end, if somebody was asked.
+        public var effort: Effort?
 
-        public init(daysAgo: Int, sets: [SetRecord]) {
+        public init(daysAgo: Int, sets: [SetRecord], effort: Effort? = nil) {
             self.daysAgo = daysAgo
             self.sets = sets
+            self.effort = effort
         }
     }
 
@@ -17,6 +20,8 @@ public struct SessionPlanner: Sendable {
         case moreReps
         /// The load was not used for every set yet.
         case allSets
+        /// The next step is large and the last session was hard, so the same once more.
+        case onceMore
         /// Two weak sessions in a row.
         case lighter
         case afterBreak
@@ -59,8 +64,16 @@ public struct SessionPlanner: Sendable {
         switch advisor.suggestion(for: history.map(\.sets)) {
         case .calibrate:
             return Session(load: available(firstLoad), reps: targets([], fill: low), reason: .firstTime)
+        case .increaseLoad(let load)
+        where last.effort == .hard && Effort.isLargeStep(from: lastLoad, to: load, baseLoad: advisor.baseLoad):
+            let reps = last.sets.filter { $0.load == lastLoad }.map(\.reps)
+            return Session(load: available(lastLoad), reps: targets(reps, fill: low), reason: .onceMore)
         case .increaseLoad(let load):
             return Session(load: load, reps: targets([], fill: low), reason: .heavier)
+        case .addReps where last.effort == .easy, .completeSets where last.effort == .easy:
+            // The numbers say wait, the user says it was light.
+            let load = advisor.ladder.next(after: lastLoad) ?? lastLoad
+            return Session(load: load, reps: targets([], fill: low), reason: load > lastLoad ? .heavier : .allSets)
         case .addReps(let load, let reps, _):
             return Session(load: available(load), reps: targets(reps, fill: low), reason: .moreReps)
         case .completeSets(let load):

@@ -65,6 +65,7 @@ public struct PastSession: Equatable, Sendable {
     public var workoutID: UUID
     public var date: Date
     public var sets: [SetRecord]
+    public var effort: Effort?
 }
 
 extension TrainingStore {
@@ -102,7 +103,8 @@ extension TrainingStore {
                 try WorkoutSlot(
                     id: UUID(), workoutID: workout.id, position: position, exerciseID: slot.exerciseID,
                     machineID: setup.machines(for: slot.exerciseID, in: gym.id).first?.id,
-                    sets: slot.sets, minReps: slot.minReps, maxReps: slot.maxReps, pairsWithNext: slot.pairsWithNext
+                    sets: slot.sets, minReps: slot.minReps, maxReps: slot.maxReps, pairsWithNext: slot.pairsWithNext,
+                    restSeconds: slot.restSeconds
                 ).insert(db)
             }
             return workout
@@ -119,7 +121,89 @@ extension TrainingStore {
     }
 
     public func delete(_ entry: SetEntry) throws {
-        _ = try writer.write { db in try entry.delete(db) }
+        try writer.write { db in
+            try entry.delete(db)
+            try reviewGoals(db)
+        }
+    }
+
+    /// Corrects a set, also long after the workout.
+    public func update(_ entry: SetEntry) throws {
+        try writer.write { db in
+            try entry.update(db)
+            try reviewGoals(db)
+        }
+    }
+
+    /// Adds a forgotten set to an exercise of a finished workout.
+    public func add(_ record: SetRecord, to exercise: WorkoutLog.Exercise) throws {
+        guard let last = exercise.sets.last else { return }
+        var entry = last
+        entry.id = UUID()
+        (entry.load, entry.reps) = (record.load, record.reps)
+        entry.completedAt = last.completedAt.addingTimeInterval(1)
+        try writer.write { db in
+            try entry.insert(db)
+            try reviewGoals(db)
+        }
+    }
+
+    /// Goals follow corrections in both directions.
+    private func reviewGoals(_ db: Database) throws {
+        for var goal in try Goal.fetchAll(db) {
+            let reachedAt = try Date.fetchOne(
+                db,
+                sql: """
+                    SELECT MIN(workout.finishedAt) FROM setEntry
+                    JOIN workoutSlot ON workoutSlot.id = setEntry.workoutSlotID
+                    JOIN workout ON workout.id = workoutSlot.workoutID
+                    WHERE setEntry.exerciseID = ? AND setEntry.machineID IS ? AND setEntry.load >= ? AND setEntry.reps >= ?
+                    AND workout.finishedAt >= ?
+                    """,
+                arguments: [goal.exerciseID, goal.machineID, goal.load, goal.reps, goal.createdAt])
+            guard (reachedAt == nil) != (goal.reachedAt == nil) else { continue }
+            goal.reachedAt = reachedAt
+            try goal.update(db)
+        }
+    }
+
+    public func setEffort(_ effort: Effort?, of slot: WorkoutSlot) throws {
+        try writer.write { db in
+            var slot = slot
+            slot.effort = effort
+            try slot.update(db, columns: ["effort"])
+        }
+    }
+
+    /// Adds an exercise behind the given one, only for this workout.
+    @discardableResult
+    public func add(
+        _ exerciseID: String, machineID: UUID?, sets: Int = 2, reps: ClosedRange<Int> = 8...12, to workout: Workout,
+        after slot: WorkoutSlot
+    ) throws -> WorkoutSlot {
+        try writer.write { db in
+            // Never between two exercises that are done in turns.
+            let slots = try WorkoutSlot.filter(Column("workoutID") == workout.id).order(Column("position")).fetchAll(db)
+            var index = slots.firstIndex { $0.id == slot.id } ?? slots.count - 1
+            while slots.indices.contains(index), slots[index].pairsWithNext, index + 1 < slots.count { index += 1 }
+            let position = slots.isEmpty ? 0 : slots[index].position + 1
+            try db.execute(
+                sql: "UPDATE workoutSlot SET position = position + 1 WHERE workoutID = ? AND position >= ?",
+                arguments: [workout.id, position])
+            let new = WorkoutSlot(
+                id: UUID(), workoutID: workout.id, position: position, exerciseID: exerciseID, machineID: machineID, sets: sets,
+                minReps: reps.lowerBound, maxReps: reps.upperBound, isExtra: true)
+            try new.insert(db)
+            return new
+        }
+    }
+
+    /// Takes an exercise out of the running workout. Only without sets.
+    public func remove(_ slot: WorkoutSlot) throws {
+        try writer.write { db in
+            guard try SetEntry.filter(Column("workoutSlotID") == slot.id).isEmpty(db) else { return }
+            try slot.delete(db)
+        }
     }
 
     /// Changes exercise or machine for today. Finished sets stay where they were done,
@@ -192,7 +276,7 @@ extension TrainingStore {
             let rows = try Row.fetchAll(
                 db,
                 sql: """
-                    SELECT workout.id AS workoutID, workout.startedAt, setEntry.load, setEntry.reps
+                    SELECT workout.id AS workoutID, workout.startedAt, setEntry.load, setEntry.reps, workoutSlot.effort
                     FROM setEntry
                     JOIN workoutSlot ON workoutSlot.id = setEntry.workoutSlotID
                     JOIN workout ON workout.id = workoutSlot.workoutID
@@ -206,8 +290,9 @@ extension TrainingStore {
                 let record = SetRecord(load: row["load"], reps: row["reps"])
                 if sessions.last?.workoutID == workoutID {
                     sessions[sessions.count - 1].sets.append(record)
+                    sessions[sessions.count - 1].effort = row["effort"]
                 } else if sessions.count < limit {
-                    sessions.append(PastSession(workoutID: workoutID, date: row["startedAt"], sets: [record]))
+                    sessions.append(PastSession(workoutID: workoutID, date: row["startedAt"], sets: [record], effort: row["effort"]))
                 } else {
                     break
                 }
