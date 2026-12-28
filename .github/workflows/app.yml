@@ -153,6 +153,7 @@ jobs:
           name: products
           path: ${{ runner.temp }}
       - run: scripts/try_watch.sh "$RUNNER_TEMP/products.tgz" "$RUNNER_TEMP/screens"
+        timeout-minutes: 20
       - uses: actions/upload-artifact@v7
         if: always()
         with:
