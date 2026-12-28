@@ -1,45 +1,80 @@
 name: App
 
-# macOS runs take a while, so this only runs when the app changes.
+# Every push only compiles the app and its UI tests, which takes about two minutes. The UI tests need a simulator that
+# is slow to start, so they run at night if something changed, or on demand: Actions > App > Run workflow.
 on:
-  workflow_dispatch:
   push:
-    paths: ["ios/**", ".github/workflows/app.yml"]
+    paths: ["ios/**", "packages/**", ".github/workflows/app.yml"]
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+    inputs:
+      tests:
+        description: UI tests to run
+        type: choice
+        default: all
+        options: [all, SetupTests, TrainingTests, HistoryTests, SystemTests]
 
 permissions:
   contents: read
 
 concurrency:
-  group: app-${{ github.ref }}
+  group: app-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
+env:
+  # Compiler results by content. Unlike build products they still fit after a fresh checkout.
+  COMPILATION_CACHE: ~/Library/Developer/Xcode/DerivedData/CompilationCache.noindex
+
 jobs:
-  # Compiling is slow, so it happens once. Every test machine gets the finished app.
   build:
     runs-on: xcode-27
     timeout-minutes: 15
+    outputs:
+      tests: ${{ steps.plan.outputs.tests }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 50
+      # A new class of UI tests needs a line here and in the options above.
+      - name: Decide which UI tests run
+        id: plan
+        run: |
+          all='["SetupTests","TrainingTests","HistoryTests","SystemTests"]'
+          case "${{ github.event_name }}" in
+            workflow_dispatch) [ "$CHOICE" = all ] && tests=$all || tests="[\"$CHOICE\"]" ;;
+            schedule) [ -n "$(git log --since='25 hours ago' --format=%h -- ios packages)" ] && tests=$all || tests='[]' ;;
+            *) tests='[]' ;;
+          esac
+          echo "tests=$tests" | tee -a "$GITHUB_OUTPUT"
+        env:
+          CHOICE: ${{ inputs.tests }}
       # The same generation of Xcode as on the developer's Mac. Newer compilers check more.
       - name: Choose the newest Xcode
+        id: xcode
         run: |
           sudo xcode-select -s "$(ls -d /Applications/Xcode_27*.app | grep -vi beta | sort -V | tail -1)"
-          xcodebuild -version | tee xcode-version.txt
-      # Keeps the compiled database library. The app itself is always built again.
+          echo "version=$(xcodebuild -version | tr '\n' ' ' | tr -d ' ')" | tee -a "$GITHUB_OUTPUT"
       - uses: actions/cache@v6
         with:
-          path: ${{ runner.temp }}/build
-          key: build-${{ hashFiles('xcode-version.txt', 'ios/Encore.xcodeproj/project.pbxproj', '**/Package.resolved', 'packages/*/Package.swift') }}
+          path: ${{ env.COMPILATION_CACHE }}
+          key: compiled-${{ steps.xcode.outputs.version }}-${{ hashFiles('ios/**/*.swift', 'ios/**/project.pbxproj', 'packages/**/*.swift') }}
+          restore-keys: compiled-${{ steps.xcode.outputs.version }}-
+      # No simulator runs meanwhile. One that just started would keep the machine busy for minutes.
       - name: Build
         working-directory: ios
         run: |
-          rm -rf "$RUNNER_TEMP/build/Build/Products"/*.xctestrun
           xcodebuild build-for-testing -project Encore.xcodeproj -scheme Encore -derivedDataPath "$RUNNER_TEMP/build" \
-            -destination 'platform=iOS Simulator,name=iPhone 17' \
-            CODE_SIGN_IDENTITY=- COMPILER_INDEX_STORE_ENABLE=NO -quiet
-          tar -C "$RUNNER_TEMP/build/Build/Products" -czf "$RUNNER_TEMP/products.tgz" $(cd "$RUNNER_TEMP/build/Build/Products" && ls -d *.xctestrun */Encore.app */EncoreUITests-Runner.app)
-          ls -lh "$RUNNER_TEMP/products.tgz"
+            -destination 'generic/platform=iOS Simulator' ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGN_IDENTITY=- \
+            COMPILATION_CACHE_ENABLE_CACHING=YES COMPILATION_CACHE_CAS_PATH="${COMPILATION_CACHE/#\~/$HOME}" \
+            COMPILER_INDEX_STORE_ENABLE=NO -quiet
+      - name: Pack the app and its tests
+        if: steps.plan.outputs.tests != '[]'
+        run: |
+          cd "$RUNNER_TEMP/build/Build/Products"
+          tar -czf "$RUNNER_TEMP/products.tgz" *.xctestrun */Encore.app */EncoreUITests-Runner.app
       - uses: actions/upload-artifact@v7
+        if: steps.plan.outputs.tests != '[]'
         with:
           name: products
           path: ${{ runner.temp }}/products.tgz
@@ -48,30 +83,33 @@ jobs:
 
   test:
     needs: build
+    if: needs.build.outputs.tests != '[]'
     name: ${{ matrix.tests }}
     runs-on: xcode-27
-    timeout-minutes: 15
-    # One machine per class of UI tests. A new class needs a line here.
+    timeout-minutes: 20
+    # One machine per class. Every one of them has to start a simulator, so more machines would not be faster.
     strategy:
       fail-fast: false
       matrix:
-        tests: [SetupTests, TrainingTests, HistoryTests, SystemTests]
+        tests: ${{ fromJSON(needs.build.outputs.tests) }}
     steps:
-      - name: Choose the newest Xcode and start the simulator
-        run: |
-          sudo xcode-select -s "$(ls -d /Applications/Xcode_27*.app | grep -vi beta | sort -V | tail -1)"
-          xcrun simctl boot "iPhone 17"
       - uses: actions/download-artifact@v8
         with:
           name: products
           path: ${{ runner.temp }}
+      - name: Start the simulator
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_27*.app | grep -vi beta | sort -V | tail -1)"
+          xcrun simctl boot "iPhone 17"
+          xcrun simctl bootstatus "iPhone 17" -b > /dev/null
       - name: Test
         run: |
           cd "$RUNNER_TEMP" && mkdir products && tar -C products -xzf products.tgz
+          # Without the last option xcodebuild collects simulator logs for up to ten minutes when it is done.
           xcodebuild test-without-building -xctestrun products/*.xctestrun \
             -destination 'platform=iOS Simulator,name=iPhone 17' \
             -only-testing:EncoreUITests/${{ matrix.tests }} \
-            -resultBundlePath "$RUNNER_TEMP/Encore.xcresult" > test.log 2>&1 || failed=1
+            -resultBundlePath "$RUNNER_TEMP/Encore.xcresult" -collect-test-diagnostics never > test.log 2>&1 || failed=1
           grep -E "^Test [Cc]ase .*(passed|failed)|error:" test.log || tail -40 test.log
           exit ${failed:-0}
       - name: Collect screenshots

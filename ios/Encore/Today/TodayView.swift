@@ -203,7 +203,7 @@ private struct SlotRow: View {
         HStack(spacing: 12) {
             ExerciseFigure(exerciseID: slot.exerciseID).frame(width: 60, height: 52)
             TwoLineLabel(title: Text(slot.name), detail: Text(isStalled ? localized("On a plateau, tap for ideas") : detail(next)))
-            Spacer(minLength: 0)
+                .frame(maxWidth: .infinity, alignment: .leading)
             Text(next.map { slot.exercise?.label(for: $0.load) ?? $0.load.formatted } ?? slot.target)
                 .textStyle(.number)
                 .fixedSize()

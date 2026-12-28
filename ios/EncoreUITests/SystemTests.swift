@@ -5,16 +5,22 @@ import XCTest
 final class SystemTests: EncoreTestCase {
     /// Taps through the sheet of iOS, so this also notices if the app may not use Apple Health at all.
     func testAppleHealthConnects() {
-        tap("Einstellungen")
-        app.swipeUp()
         let connect = app.switches.matching(startsWith("Verbinden")).firstMatch
-        XCTAssert(connect.waitForExistence(timeout: 5))
-        capture("70-health-off")
-        flip(connect)
-        // On a fresh simulator Apple Health needs a while. The sheet runs in a process that tests cannot look into:
-        // wait until it covers the switch, then tap where the buttons are.
-        let isCovered = expectation(for: NSPredicate(format: "isHittable == false"), evaluatedWith: connect)
-        wait(for: [isCovered], timeout: 150)
+        // The sheet runs in a process that tests cannot look into: wait until it covers the switch, then tap where the
+        // buttons are. Right after the simulator started, Apple Health sometimes never answers, so try again.
+        for attempt in 1...3 {
+            tap("Einstellungen")
+            app.swipeUp()
+            XCTAssert(connect.waitForExistence(timeout: 5))
+            if attempt == 1 { capture("70-health-off") }
+            flip(connect)
+            let isCovered = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isHittable == false"), object: connect)
+            if XCTWaiter().wait(for: [isCovered], timeout: 45) == .completed { break }
+            capture("71-no-sheet-\(attempt)")
+            XCTAssert(attempt < 3, "Apple Health does not answer")
+            app.terminate()
+            app.launch()
+        }
         Thread.sleep(forTimeInterval: 2)
         capture("71-health-sheet")
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).tap()
