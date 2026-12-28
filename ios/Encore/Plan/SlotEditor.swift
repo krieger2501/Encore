@@ -21,6 +21,24 @@ struct SlotEditor: View {
                 } footer: {
                     Hint(text: Text("Reach the upper number in every set, and more weight is next."))
                 }
+                Section {
+                    Toggle(isOn: hasOwnRest) {
+                        TwoLineLabel(title: Text("Own rest"), detail: Text("Otherwise \(clockLabel(usualRest))"))
+                    }
+                    if let rest = slot.restSeconds {
+                        Stepper {
+                            HStack {
+                                Text("Rest").textStyle(.body)
+                                Spacer()
+                                Text(clockLabel(rest)).textStyle(.number).monospacedDigit()
+                            }
+                        } onIncrement: {
+                            slot.restSeconds = min(600, rest + 15)
+                        } onDecrement: {
+                            slot.restSeconds = max(15, rest - 15)
+                        }
+                    }
+                }
                 if let next {
                     Section {
                         Toggle(isOn: $slot.pairsWithNext) {
@@ -54,6 +72,14 @@ struct SlotEditor: View {
         }
         .presentationDetents([.fraction(0.7), .large])
         .presentationBackground(Palette.ground)
+    }
+
+    private var usualRest: Int {
+        model.rest(of: slot.exerciseID, own: nil, isInTurns: slot.pairsWithNext)
+    }
+
+    private var hasOwnRest: Binding<Bool> {
+        Binding { slot.restSeconds != nil } set: { slot.restSeconds = $0 ? usualRest : nil }
     }
 
     private func value(_ title: LocalizedStringKey, _ number: Int) -> some View {

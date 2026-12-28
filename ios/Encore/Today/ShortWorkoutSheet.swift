@@ -68,7 +68,7 @@ struct ShortWorkoutSheet: View {
     private var known: [PlanSlot] { day.slots.filter { $0.exercise != nil } }
 
     private var blocks: [ShortWorkout.Block] {
-        ShortWorkout.selection(from: known.exercises, minutes: minutes, restSeconds: model.restSeconds)
+        ShortWorkout.selection(from: model.exercises(in: known), minutes: minutes, restInTurns: model.restInTurns)
     }
 
     private var leftOut: String {
@@ -84,11 +84,15 @@ struct ShortWorkoutSheet: View {
     }
 }
 
-extension [PlanSlot] {
+extension AppModel {
     /// For estimating the time. Exercises that Encore does not know are left out.
-    var exercises: [ShortWorkout.Exercise] {
-        compactMap { slot in
-            slot.exercise.map { .init(definition: $0, sets: slot.sets, pairsWithNext: slot.pairsWithNext) }
+    func exercises(in slots: [PlanSlot]) -> [ShortWorkout.Exercise] {
+        slots.compactMap { slot in
+            slot.exercise.map {
+                .init(
+                    definition: $0, sets: slot.sets, pairsWithNext: slot.pairsWithNext,
+                    rest: rest(of: slot.exerciseID, own: slot.restSeconds))
+            }
         }
     }
 }

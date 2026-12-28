@@ -8,14 +8,10 @@ struct SetView: View {
     let exercise: WorkoutLog.Exercise
     /// Exercises done in turns with this one.
     let partners: [WorkoutLog.Exercise]
-    /// Whose turn it is after the set that is being done now.
-    let turn: WorkoutLog.Turn?
     let gym: Gym
     let next: WorkoutLog.Exercise?
-    /// When the last set of the workout ended, unless the rest was skipped.
-    let restStart: Date?
-    let onSkipRest: () -> Void
-    let onNext: (WorkoutLog.Exercise?) -> Void
+    /// The rest after the last set of the workout, unless the user ended it.
+    let rest: ClosedRange<Date>?
     let onFinish: () -> Void
 
     /// Load without the add-on weight.
@@ -25,6 +21,12 @@ struct SetView: View {
     @State private var plan: SessionPlanner.Session?
     @State private var lastSession: PastSession?
     @State private var warmUpStage = 0
+    /// A saved set that is being corrected, and what was picked before.
+    @State private var edited: SetEntry?
+    @State private var beforeEdit = SetRecord(load: .zero, reps: 8)
+    /// One more set than planned.
+    @State private var isEncore = false
+    @State private var asksEffort = false
     @State private var newMachine: NewMachine?
     @State private var isShowingInfo = false
     /// Imported sets of this exercise that nobody assigned to a machine yet.
@@ -42,11 +44,22 @@ struct SetView: View {
                 } else {
                     let loading = Loading(exercise: definition, machine: machine, equipment: gym.equipment)
                     if let openSession, let machine { claimCard(openSession, definition, machine) }
+                    if let stages = warmUp(loading) {
+                        StageCards(
+                            warmUps: stages.map { "\($0.load.number) × \($0.reps)" }, work: currentLoad.formatted,
+                            selection: Binding { warmUpStage } set: { setWarmUp($0, of: stages.count) })
+                    }
                     picker(definition, loading)
                     bottom(definition, loading)
                 }
             }
             .onAppear { prepare(definition) }
+            .onChange(of: exercise.sets.count) { old, new in
+                // The set may also come from the Lock Screen.
+                if new > old { nextSet() }
+                asksEffort = model.isLargeStepAhead(after: exercise, in: gym)
+            }
+            .onChange(of: draft) { model.draft = draft }
             .sheet(isPresented: $isShowingInfo) { ExerciseInfo(exercise: definition).preferredColorScheme(.light) }
             .sensoryFeedback(.selection, trigger: plate)
             .sensoryFeedback(.impact(weight: .light), trigger: exercise.sets.count)
@@ -61,10 +74,7 @@ struct SetView: View {
                     .lineLimit(2)
                     .minimumScaleFactor(0.55)
                     .accessibilityAddTraits(.isHeader)
-                let place = [machine?.name, machine?.setup].compactMap(\.self).filter {
-                    !$0.isEmpty && $0 != definition.localizedName
-                }
-                Text(place.isEmpty ? definition.equipment.name : place.joined(separator: ", "))
+                Text(place(definition))
                     .textStyle(.body)
                     .foregroundStyle(Palette.steel)
                     .lineLimit(1)
@@ -80,6 +90,13 @@ struct SetView: View {
                 figure(definition).frame(width: 108)
             }
         }
+    }
+
+    private func place(_ definition: ExerciseDefinition) -> String {
+        if let edited { return localized("Change set \(number(of: edited))") }
+        let name = plan?.reason == .firstTime && definition.needsMachine ? localized("First time here") : machine?.name
+        let place = [name, machine?.setup].compactMap(\.self).filter { !$0.isEmpty && $0 != definition.localizedName }
+        return place.isEmpty ? definition.equipment.name : place.joined(separator: ", ")
     }
 
     private func figure(_ definition: ExerciseDefinition) -> some View {
@@ -118,14 +135,19 @@ struct SetView: View {
 
     @ViewBuilder
     private func picker(_ definition: ExerciseDefinition, _ loading: Loading) -> some View {
+        let stage = warmUp(loading).map { $0[warmUpStage] }
+        // While warming up, the pin shows the light set. The real one is not touched.
+        let plate = stage.map { stage in Binding { stage.load } set: { _ in } } ?? $plate
+        let working = stage == nil ? nil : loading.plates.closest(notAbove: self.plate)
         switch loading.kind {
         case .stack(let addOn):
             HStack(alignment: .top, spacing: 20) {
-                StackPicker(loads: loading.plates.loads, selection: $plate, last: lastLoad(in: loading))
+                StackPicker(loads: loading.plates.loads, selection: plate, last: working ?? lastLoad(in: loading))
+                    .allowsHitTesting(stage == nil)
                 fitted { isCompact in
-                    loadLabel(definition, addOn: addOn)
-                    repsPicker
-                    if let addOn {
+                    loadLabel(definition, stage?.load ?? currentLoad)
+                    if let stage { warmUpReps(stage) } else { repsPicker }
+                    if let addOn, stage == nil {
                         Button { hasAddOn.toggle() } label: {
                             Text("Extra \(addOn.formatted)").frame(maxWidth: .infinity).darkChip(isOn: hasAddOn)
                         }
@@ -140,21 +162,31 @@ struct SetView: View {
         case .dumbbells:
             fitted { isCompact in
                 DumbbellPicker(
-                    loads: loading.plates.loads, selection: $plate, last: lastLoad(in: loading), isCompact: isCompact)
+                    loads: loading.plates.loads, selection: plate, last: working ?? lastLoad(in: loading), isCompact: isCompact)
+                    .allowsHitTesting(stage == nil)
                 Text(explanation).textStyle(.body).foregroundStyle(Palette.steel).frame(maxWidth: .infinity)
-                LoadStepper(
-                    label: plate.number, unit: "kg",
-                    onLess: { plate = loading.ladder.previous(before: plate) ?? plate },
-                    onMore: { plate = loading.ladder.next(after: plate) ?? plate },
-                    lessLabel: Text("Lighter"), moreLabel: Text("Heavier"))
-                repsRow
+                if let stage {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(stage.load.number).textStyle(.numberLarge)
+                        Text(verbatim: "kg").textStyle(.number).foregroundStyle(Palette.steel)
+                    }
+                    .frame(maxWidth: .infinity)
+                    warmUpReps(stage)
+                } else {
+                    LoadStepper(
+                        label: self.plate.number, unit: "kg",
+                        onLess: { self.plate = loading.ladder.previous(before: self.plate) ?? self.plate },
+                        onMore: { self.plate = loading.ladder.next(after: self.plate) ?? self.plate },
+                        lessLabel: Text("Lighter"), moreLabel: Text("Heavier"))
+                    repsRow
+                }
             } rows: {
                 setRows(definition)
             }
         case .barbell(let bar, let plates):
             fitted { isCompact in
                 BarbellPicker(
-                    bar: bar, plates: plates, ladder: loading.ladder, load: $plate, stage: $warmUpStage,
+                    bar: bar, plates: plates, ladder: loading.ladder, load: plate, stage: $warmUpStage,
                     showsWarmUp: exercise.sets.isEmpty, isCompact: isCompact)
                 repsRow
             } rows: {
@@ -163,7 +195,7 @@ struct SetView: View {
         case .bodyWeight:
             fitted { isCompact in
                 BodyWeightPicker(
-                    exerciseID: definition.id, ladder: loading.ladder, explanation: explanation, load: $plate,
+                    exerciseID: definition.id, ladder: loading.ladder, explanation: explanation, load: plate,
                     isCompact: isCompact)
                 repsRow
             } rows: {
@@ -199,18 +231,28 @@ struct SetView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
-    private func loadLabel(_ definition: ExerciseDefinition, addOn: Weight?) -> some View {
+    /// No buttons here, a warm-up does not need to be exact.
+    private func warmUpReps(_ stage: WarmUp.Stage) -> some View {
+        VStack(spacing: 4) {
+            Text(stage.reps, format: .number).textStyle(.numberLarge).contentTransition(.numericText())
+            Text("Reps").textStyle(.caption).foregroundStyle(Palette.steel)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func loadLabel(_ definition: ExerciseDefinition, _ load: Weight) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            let isLong = currentLoad.number.count > 3
+            let isLong = load.number.count > 3
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(currentLoad.number)
+                Text(load.number)
                     .textStyle(isLong ? .numberHeroSmall : .numberHero)
                     .contentTransition(.numericText())
                 Text(verbatim: "kg").textStyle(.number).foregroundStyle(Palette.steel)
             }
             .lineLimit(1)
             .minimumScaleFactor(0.5)
-            Text(definition.isAssisted ? localized("Help, less is stronger") : explanation)
+            Text(definition.isAssisted && edited == nil && firstEffort == nil ? localized("Help, less is stronger") : explanation)
                 .textStyle(.body)
                 .foregroundStyle(Palette.steel)
         }
@@ -241,20 +283,45 @@ struct SetView: View {
             if let lastSession {
                 row(Text("Last time"), summary(of: lastSession.sets, definition), isDone: false)
             }
-            ForEach(0..<max(exercise.slot.sets, exercise.sets.count), id: \.self) { index in
-                let set = exercise.sets.indices.contains(index) ? exercise.sets[index] : nil
-                row(
-                    Text("Set \(index + 1)"),
-                    set.map { "\($0.load.number) × \($0.reps)" } ?? localized("open"), isDone: set != nil)
+            ForEach(0..<max(exercise.slot.sets, exercise.sets.count + (isEncore ? 1 : 0)), id: \.self) { index in
+                let title = index < exercise.slot.sets ? Text("Set \(index + 1)") : Text("Encore")
+                if exercise.sets.indices.contains(index) {
+                    let set = exercise.sets[index]
+                    Button { edit(set) } label: { doneRow(title, set, definition) }
+                        .buttonStyle(.plain)
+                        .accessibilityHint(Text("Change set \(index + 1)"))
+                        .accessibilityIdentifier("set-\(index + 1)")
+                } else {
+                    row(title, localized("open"), isDone: false)
+                }
             }
-            if let last = exercise.sets.last {
-                Button("Undo last set") { undo(last) }
+            if let edited {
+                Button("Delete set") { delete(edited) }
                     .textStyle(.headline)
                     .underline()
                     .buttonStyle(.plain)
                     .frame(maxWidth: .infinity, minHeight: Metrics.Height.touch, alignment: .trailing)
             }
         }
+    }
+
+    private func doneRow(_ title: Text, _ set: SetEntry, _ definition: ExerciseDefinition) -> some View {
+        let isEdited = edited?.id == set.id
+        let record = isEdited ? SetRecord(load: currentLoad, reps: reps) : set.record
+        return HStack(spacing: 8) {
+            row(title, setLabel(record, of: definition), isDone: true)
+            if !isEdited { Image(systemName: "pencil").textStyle(.caption).accessibilityHidden(true) }
+        }
+        .padding(isEdited ? 8 : 0)
+        .background {
+            if isEdited {
+                RoundedRectangle(cornerRadius: Metrics.Radius.control)
+                    .fill(Palette.raised)
+                    .strokeBorder(Palette.card, lineWidth: Metrics.selectionLine)
+            }
+        }
+        .padding(.horizontal, isEdited ? -8 : 0)
+        .contentShape(.rect)
     }
 
     private func row(_ title: Text, _ value: String, isDone: Bool) -> some View {
@@ -276,32 +343,79 @@ struct SetView: View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             let left = secondsLeft(at: context.date)
             VStack(spacing: 12) {
-                if left > 0 { RestClock(seconds: left) }
-                if exercise.isDone {
-                    if let next {
-                        Button("Next: \(next.slot.name)") { onNext(next) }.buttonStyle(.training)
-                    } else {
-                        Button("Finish workout", action: onFinish).buttonStyle(.training)
+                if let edited {
+                    HStack(spacing: 8) {
+                        Button("Cancel", action: stopEditing).buttonStyle(.outlinedOnDark).frame(width: Metrics.menuWidth)
+                        Button("Save set \(number(of: edited))") { save(edited) }.buttonStyle(.training)
                     }
-                } else if left > 0 {
+                } else if let stages = warmUp(loading) {
+                    Button("I am warm already") { setWarmUp(stages.count, of: stages.count) }
+                        .textStyle(.headline)
+                        .underline()
+                        .buttonStyle(.plain)
+                        .frame(minHeight: Metrics.Height.touch)
+                    Button("Warmed up, go on") { setWarmUp(warmUpStage + 1, of: stages.count) }.buttonStyle(.training)
+                } else if exercise.isDone, !isEncore {
+                    if asksEffort {
+                        EffortCard { effort in
+                            if model.save({ try $0.setEffort(effort, of: exercise.slot) }) { asksEffort = false }
+                        }
+                    } else if left > 0 {
+                        RestClock(seconds: left, onMore: model.extendRest)
+                    }
+                    HStack(spacing: 8) {
+                        Button("Encore") {
+                            isEncore = true
+                            nextSet()
+                        }
+                        .buttonStyle(.outlinedOnDark)
+                        .frame(width: Metrics.menuWidth)
+                        if let next {
+                            Button("Next: \(next.slot.name)") { model.focusID = next.id }.buttonStyle(.training)
+                        } else {
+                            Button("Finish workout", action: onFinish).buttonStyle(.training)
+                        }
+                    }
+                } else if left > 0 || asksFirstEffort {
+                    if asksFirstEffort {
+                        EffortCard { answer($0, loading) }
+                    } else {
+                        RestClock(seconds: left, onMore: model.extendRest)
+                    }
                     Button("Start set \(exercise.sets.count + 1)") {
-                        RestAlarm.cancel()
-                        onSkipRest()
+                        if asksFirstEffort { answer(.right, loading) }
+                        model.endRest()
                     }
                     .buttonStyle(.training)
                 } else if isWarmingUp(loading) {
                     Button("Warmed up, go on") { warmUpStage += 1 }.buttonStyle(.training)
                 } else {
-                    Button("Set \(exercise.sets.count + 1) done") { log(definition) }.buttonStyle(.training)
+                    Button("Set \(exercise.sets.count + 1) done", action: log).buttonStyle(.training)
                 }
             }
-            .sensoryFeedback(.warning, trigger: left == 0) { _, isOver in isOver && restStart != nil }
+            .sensoryFeedback(.warning, trigger: left == 0) { _, isOver in isOver && rest != nil }
         }
     }
 
     private func secondsLeft(at date: Date) -> Int {
-        guard let restStart else { return 0 }
-        return max(0, Int((Double(model.restSeconds) - date.timeIntervalSince(restStart)).rounded(.up)))
+        rest.map { max(0, Int($0.upperBound.timeIntervalSince(date).rounded(.up))) } ?? 0
+    }
+
+    /// Light sets on machines and with dumbbells. A bar has its own way there, with the plates to put on.
+    private func warmUp(_ loading: Loading) -> [WarmUp.Stage]? {
+        switch loading.kind {
+        case .barbell, .bodyWeight: return nil
+        case .stack, .dumbbells: break
+        }
+        // The first weight on a new machine is a light one anyway.
+        guard let plan, plan.reason != .firstTime, model.needsWarmUp(exercise) else { return nil }
+        let stages = WarmUp.stages(for: currentLoad, on: loading.plates)
+        return stages.indices.contains(warmUpStage) ? stages : nil
+    }
+
+    private func setWarmUp(_ stage: Int, of count: Int) {
+        warmUpStage = stage
+        if stage >= count { model.warmedUp.insert(exercise.id) }
     }
 
     private func isWarmingUp(_ loading: Loading) -> Bool {
@@ -317,7 +431,7 @@ struct SetView: View {
                 .foregroundStyle(Palette.steel)
             Spacer()
             if let next {
-                Button { onNext(next) } label: {
+                Button { model.focusID = next.id } label: {
                     Text("Skip for now").frame(maxWidth: .infinity).darkChip()
                 }
                 .buttonStyle(.plain)
@@ -337,8 +451,34 @@ struct SetView: View {
         return plate + addOn
     }
 
+    private var draft: SetDraft? {
+        // Not while a saved set is on the screen.
+        guard plan != nil, edited == nil, !exercise.isDone || isEncore else { return nil }
+        return SetDraft(slotID: exercise.id, record: SetRecord(load: currentLoad, reps: reps))
+    }
+
+    private var firstEffort: Effort? { model.firstEfforts[exercise.id] }
+
+    /// Nobody knows a new machine. After the first set one question finds the right weight.
+    private var asksFirstEffort: Bool {
+        plan?.reason == .firstTime && exercise.sets.count == 1 && !exercise.isDone && firstEffort == nil
+            && exercise.sets[0].load != .zero
+    }
+
     private var explanation: String {
-        guard let plan else { return "" }
+        guard let plan, let definition else { return "" }
+        if let edited { return localized("Saved: \(setLabel(edited.record, of: definition))") }
+        let loading = Loading(exercise: definition, machine: machine, equipment: gym.equipment)
+        if warmUp(loading) != nil { return localized("Easy, no rest after it") }
+        if isEncore { return localized("One more on top") }
+        if exercise.isDone { return localized("\(exercise.sets.count) sets done") }
+        if let firstEffort, exercise.sets.count == 1, currentLoad == firstEffort.nextLoad(after: exercise.sets[0].load, on: loading.ladder) {
+            switch firstEffort {
+            case .easy: return localized("Set 2, a bit heavier")
+            case .right: return localized("Set 2, the same again")
+            case .hard: return localized("Set 2, a bit lighter")
+            }
+        }
         // Without a history there is no suggestion to compare with.
         if plan.reason == .firstTime || currentLoad == plan.load { return plan.reason.explanation }
         return currentLoad > plan.load ? localized("Heavier than suggested") : localized("Lighter than suggested")
@@ -363,8 +503,11 @@ struct SetView: View {
         plan = session
         lastSession = model.history(of: definition.id, on: machine).first
         // Coming back to a started exercise continues with the load that was used.
-        use(exercise.sets.last?.load ?? session.load)
-        reps = target(for: exercise.sets.count)
+        let loading = Loading(exercise: definition, machine: machine, equipment: gym.equipment)
+        let afterFirst = exercise.sets.count == 1 ? firstEffort?.nextLoad(after: exercise.sets[0].load, on: loading.ladder) : nil
+        use(afterFirst ?? exercise.sets.last?.load ?? session.load)
+        nextSet()
+        asksEffort = model.isLargeStepAhead(after: exercise, in: gym)
         if session.reason == .firstTime, definition.needsMachine, exercise.sets.isEmpty {
             openSession = model.history(of: definition.id, on: nil).first
         }
@@ -388,28 +531,51 @@ struct SetView: View {
         return targets[min(index, targets.count - 1)]
     }
 
-    private func log(_ definition: ExerciseDefinition) {
-        let done = exercise.sets.count + 1
-        guard model.save({ try $0.logSet(SetRecord(load: currentLoad, reps: reps), in: exercise.slot) }) else { return }
-        reps = target(for: done)
-        if let turn {
-            RestAlarm.scheduleTurn(turn, in: model.restSeconds)
-        } else if done < exercise.slot.sets {
-            RestAlarm.schedule(
-                in: model.restSeconds, next: definition.localizedName,
-                detail: "\(localized("Set \(done + 1)")), \(definition.label(for: currentLoad))")
-        } else if let next {
-            RestAlarm.schedule(
-                in: model.restSeconds, next: next.slot.name,
-                detail: targetLabel(sets: next.slot.sets, minReps: next.slot.minReps, maxReps: next.slot.maxReps))
+    private func number(of set: SetEntry) -> Int {
+        (exercise.sets.firstIndex { $0.id == set.id } ?? 0) + 1
+    }
+
+    private func nextSet() {
+        reps = target(for: exercise.sets.count)
+    }
+
+    private func log() {
+        withAnimation(.snappy) {
+            if model.logSet(SetRecord(load: currentLoad, reps: reps), in: exercise.slot) { isEncore = false }
         }
     }
 
-    private func undo(_ entry: SetEntry) {
-        guard model.save({ try $0.delete(entry) }) else { return }
-        RestAlarm.cancel()
-        use(entry.load)
-        reps = entry.reps
+    private func answer(_ effort: Effort, _ loading: Loading) {
+        guard let last = exercise.sets.last else { return }
+        model.firstEfforts[exercise.id] = effort
+        withAnimation(.snappy) { use(effort.nextLoad(after: last.load, on: loading.ladder)) }
+    }
+
+    // MARK: - Correcting a set
+
+    private func edit(_ set: SetEntry) {
+        if edited == nil { beforeEdit = SetRecord(load: currentLoad, reps: reps) }
+        edited = set
+        use(set.load)
+        reps = set.reps
+    }
+
+    private func stopEditing() {
+        edited = nil
+        use(beforeEdit.load)
+        reps = beforeEdit.reps
+    }
+
+    private func save(_ set: SetEntry) {
+        var set = set
+        (set.load, set.reps) = (currentLoad, reps)
+        if model.save({ try $0.update(set) }) { stopEditing() }
+    }
+
+    /// The deleted set is next, with what it had.
+    private func delete(_ set: SetEntry) {
+        guard model.save({ try $0.delete(set) }) else { return }
+        edited = nil
     }
 
     private func useNewMachine() {
@@ -428,17 +594,27 @@ extension ExerciseDefinition {
 /// Time left until the next set.
 private struct RestClock: View {
     let seconds: Int
+    let onMore: () -> Void
 
     var body: some View {
         HStack {
             Text("Rest").textStyle(.headline).foregroundStyle(Palette.steel)
             Spacer()
             Text(clockLabel(seconds)).textStyle(.numberLarge).monospacedDigit()
+            Button(action: onMore) {
+                Text("+30 s")
+                    .textStyle(.headline)
+                    .padding(.horizontal, 12)
+                    .frame(minHeight: Metrics.Height.stepper)
+                    .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.group))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Rest 30 seconds longer"))
         }
-        .padding(.horizontal, 16)
+        .padding(.leading, 16)
+        .padding(.trailing, 8)
         .padding(.vertical, 8)
         .background(Palette.raised, in: .rect(cornerRadius: Metrics.Radius.card))
-        .accessibilityElement(children: .combine)
     }
 }
 

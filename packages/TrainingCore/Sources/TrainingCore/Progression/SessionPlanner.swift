@@ -70,10 +70,6 @@ public struct SessionPlanner: Sendable {
             return Session(load: available(lastLoad), reps: targets(reps, fill: low), reason: .onceMore)
         case .increaseLoad(let load):
             return Session(load: load, reps: targets([], fill: low), reason: .heavier)
-        case .addReps where last.effort == .easy, .completeSets where last.effort == .easy:
-            // The numbers say wait, the user says it was light.
-            let load = advisor.ladder.next(after: lastLoad) ?? lastLoad
-            return Session(load: load, reps: targets([], fill: low), reason: load > lastLoad ? .heavier : .allSets)
         case .addReps(let load, let reps, _):
             return Session(load: available(load), reps: targets(reps, fill: low), reason: .moreReps)
         case .completeSets(let load):

@@ -22,6 +22,8 @@ struct WorkoutSummary {
     let moved: Weight
     /// Wins first, otherwise in training order.
     let items: [Item]
+    /// Exercises that are not part of the plan.
+    let extras: [WorkoutSlot]
 
     var isEmpty: Bool { items.isEmpty }
     var wins: [Item] { items.filter(\.result.isWin) }
@@ -48,6 +50,7 @@ struct WorkoutSummary {
                 id: exercise.id, name: exerciseName(exercise.sets[0].exerciseID), mark: mark,
                 performance: Self.performance(of: exercise.sets, mark), result: SessionResult(today: mark, before: history[exercise.id]), next: next(exercise))
         }
+        extras = done.map(\.slot).filter(\.isExtra)
         self.items = items.filter(\.result.isWin) + items.filter { !$0.result.isWin }
     }
 
@@ -67,9 +70,15 @@ struct SummaryView: View {
     var goals: [Goal] = []
     /// What the rhythm brings after this workout.
     let upNext: TrainingSetup.Day?
+    /// The day of the plan that was trained.
+    var planDayID: UUID?
     /// Offers cardio right after lifting.
     let onCardio: (() -> Void)?
     let onClose: () -> Void
+
+    @Environment(AppModel.self) private var model
+    /// Extra exercises the user has decided about.
+    @State private var answered: Set<WorkoutSlot.ID> = []
 
     var body: some View {
         ScrollView {
@@ -107,6 +116,7 @@ struct SummaryView: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 4)
                 .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.card))
+                ForEach(planDayID == nil ? [] : summary.extras.filter { !answered.contains($0.id) }) { extra($0) }
                 if let upNext { nextDay(upNext) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -127,6 +137,31 @@ struct SummaryView: View {
         }
         .background(Palette.pin)
         .sensoryFeedback(.success, trigger: summary.wins.count, condition: { _, new in new > 0 })
+    }
+
+    private func extra(_ slot: WorkoutSlot) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("\(slot.name) was new today. Every time from now on?").textStyle(.headline)
+            HStack(spacing: 8) {
+                Button { answered.insert(slot.id) } label: {
+                    Text("Only today").frame(maxWidth: .infinity).darkChip()
+                }
+                Button { keep(slot) } label: {
+                    Text("Into the plan").frame(maxWidth: .infinity).darkChip(isOn: true)
+                }
+            }
+            .buttonStyle(.plain)
+        }
+        .foregroundStyle(Palette.card)
+        .padding(16)
+        .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.card))
+    }
+
+    private func keep(_ slot: WorkoutSlot) {
+        guard let planDayID else { return }
+        let planned = PlanSlot(
+            planDayID: planDayID, exerciseID: slot.exerciseID, sets: slot.sets, minReps: slot.minReps, maxReps: slot.maxReps)
+        if model.save({ try $0.add(planned) }) { answered.insert(slot.id) }
     }
 
     private func nextDay(_ day: TrainingSetup.Day) -> some View {
@@ -193,6 +228,7 @@ private struct ResultRow: View {
         case .heavier: localized("Next time \(item.next?.load.formatted ?? "")")
         case .moreReps: localized("Next time one more rep")
         case .allSets: localized("Next time with every set")
+        case .onceMore: localized("Next time the same once more")
         case .lighter: localized("Next time one step lighter")
         case .afterBreak, .firstTime, .lastTime, nil: item.result == .held ? localized("Held") : localized("Saved")
         }

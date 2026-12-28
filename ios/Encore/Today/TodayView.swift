@@ -82,7 +82,7 @@ struct TodayView: View {
     }
 
     private func minutes(for day: TrainingSetup.Day) -> Int {
-        ShortWorkout.total(ShortWorkout.blocks(of: day.slots.exercises, restSeconds: model.restSeconds))
+        ShortWorkout.total(ShortWorkout.blocks(of: model.exercises(in: day.slots), restInTurns: model.restInTurns))
     }
 
     private func slotCard(for day: TrainingSetup.Day) -> some View {

@@ -8,14 +8,10 @@ struct LogbookView: View {
     let log: WorkoutLog
     let current: WorkoutLog.Exercise
     let gym: Gym
-    let restStart: Date?
-    let onPick: (WorkoutLog.Exercise) -> Void
     let onSwap: () -> Void
-    let onSkipRest: () -> Void
+    let onList: () -> Void
     let onLeave: () -> Void
     let onFinish: () -> Void
-
-    @State private var isConfirmingDiscard = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -29,8 +25,7 @@ struct LogbookView: View {
                         .accessibilityAddTraits(.isHeader)
                     LogbookCard(
                         exercise: current, partners: log.group(of: current.id).filter { $0.id != current.id },
-                        turn: log.turn(after: current.id, extraSets: 1), gym: gym, next: nextOpen,
-                        onDone: { nextOpen.map(onPick) })
+                        gym: gym, day: log.workout.startedAt)
                         .id("\(current.id) \(current.slot.exerciseID) \(current.slot.machineID?.uuidString ?? "")")
                     others
                 }
@@ -42,14 +37,6 @@ struct LogbookView: View {
         }
         .foregroundStyle(Palette.ink)
         .background(Palette.ground)
-        .confirmationDialog("Discard this workout?", isPresented: $isConfirmingDiscard, titleVisibility: .visible) {
-            Button("Discard workout", role: .destructive) {
-                RestAlarm.cancel()
-                model.save { try $0.discard(log.workout) }
-            }
-        } message: {
-            Text("All sets of today are deleted.")
-        }
     }
 
     private var topBar: some View {
@@ -61,19 +48,11 @@ struct LogbookView: View {
             .accessibilityLabel(Text("Back to Today"))
             Spacer(minLength: 0)
             Button(action: onSwap) { Text("Taken?").chip() }
-            Menu {
-                Button("Discard workout", systemImage: "trash", role: .destructive) { isConfirmingDiscard = true }
-            } label: {
-                Image(systemName: "ellipsis").chip()
-            }
-            .accessibilityLabel(Text("More"))
+            Button(action: onList) { Image(systemName: "list.bullet").chip() }
+                .accessibilityLabel(Text("All exercises"))
+                .accessibilityIdentifier("exercise-list")
         }
         .buttonStyle(.plain)
-    }
-
-    private var nextOpen: WorkoutLog.Exercise? {
-        guard let index = log.exercises.firstIndex(where: { $0.id == current.id }) else { return nil }
-        return (log.exercises[(index + 1)...] + log.exercises[..<index]).first { !$0.isDone }
     }
 
     private var others: some View {
@@ -81,7 +60,7 @@ struct LogbookView: View {
             let rest = log.exercises.filter { $0.id != current.id }
             ForEach(rest) { exercise in
                 if exercise.id != rest.first?.id { Palette.steel.frame(height: 1) }
-                Button { onPick(exercise) } label: {
+                Button { model.focusID = exercise.id } label: {
                     HStack(spacing: 12) {
                         if exercise.isDone { Image(systemName: "checkmark").textStyle(.headline) }
                         Text(exercise.slot.name).textStyle(.headline).multilineTextAlignment(.leading)
@@ -107,22 +86,28 @@ struct LogbookView: View {
     @ViewBuilder
     private var bottom: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
-            let left = restStart.map { max(0, model.restSeconds - Int(context.date.timeIntervalSince($0))) } ?? 0
+            let left = model.rest(in: log).map { max(0, Int($0.upperBound.timeIntervalSince(context.date).rounded(.up))) } ?? 0
             if left > 0 {
-                Button(action: onSkipRest) {
-                    HStack {
-                        Text("Rest").textStyle(.headline)
-                        Spacer()
-                        Text(clockLabel(left)).textStyle(.numberLarge).monospacedDigit()
+                HStack(spacing: 8) {
+                    Button(action: model.endRest) {
+                        HStack {
+                            Text("Rest").textStyle(.headline)
+                            Spacer()
+                            Text(clockLabel(left)).textStyle(.numberLarge).monospacedDigit()
+                        }
+                        .padding(.horizontal, 20)
+                        .frame(minHeight: Metrics.Height.training)
+                        .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.card))
+                        .foregroundStyle(Palette.card)
                     }
-                    .padding(.horizontal, 20)
-                    .frame(minHeight: Metrics.Height.training)
-                    .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.card))
-                    .foregroundStyle(Palette.card)
+                    .buttonStyle(.plain)
+                    .accessibilityHint(Text("Ends the rest"))
+                    Button("+30 s", action: model.extendRest)
+                        .buttonStyle(.outlined)
+                        .frame(width: 96)
+                        .accessibilityLabel(Text("Rest 30 seconds longer"))
                 }
-                .buttonStyle(.plain)
-                .accessibilityHint(Text("Ends the rest"))
-            } else if nextOpen == nil, current.isDone {
+            } else if log.nextOpen(after: current.id) == nil, current.isDone {
                 Button("Finish workout", action: onFinish).buttonStyle(.primary)
             } else {
                 Button("Finish workout", action: onFinish).buttonStyle(.outlined)
@@ -132,7 +117,7 @@ struct LogbookView: View {
 }
 
 /// "40 × 10, 9", or every set on its own if the loads differ
-private func setList(_ sets: [SetRecord]) -> String {
+func setList(_ sets: [SetRecord]) -> String {
     guard let first = sets.first else { return "" }
     if sets.allSatisfy({ $0.load == first.load }) {
         return "\(first.load.number) × " + sets.map { "\($0.reps)" }.joined(separator: ", ")
@@ -149,16 +134,17 @@ private struct LogbookCard: View {
     @Environment(AppModel.self) private var model
     let exercise: WorkoutLog.Exercise
     let partners: [WorkoutLog.Exercise]
-    let turn: WorkoutLog.Turn?
     let gym: Gym
-    let next: WorkoutLog.Exercise?
-    let onDone: () -> Void
+    let day: Date
 
     @State private var load = Weight.zero
     @State private var reps = 8
     @State private var edited = Value.load
     @State private var lastTime = ""
     @State private var newMachine: NewMachine?
+    @State private var edited: SetEntry?
+    /// One more set than planned.
+    @State private var isEncore = false
 
     private var machine: Machine? { model.setup.machines.first { $0.id == exercise.slot.machineID } }
 
@@ -179,24 +165,16 @@ private struct LogbookCard: View {
                 if definition.needsMachine, machine == nil {
                     Button("Add machine") { newMachine = NewMachine(gym: gym, exercise: definition) }.buttonStyle(.quiet)
                 } else {
-                    ForEach(0..<max(exercise.slot.sets, exercise.sets.count), id: \.self) { index in
+                    ForEach(0..<max(exercise.slot.sets, exercise.sets.count + (isEncore ? 1 : 0)), id: \.self) { index in
                         row(index, definition)
                     }
-                    if !exercise.isDone { stepper(definition) }
+                    if !exercise.isDone || isEncore {
+                        stepper(definition)
+                    } else {
+                        Button("Encore") { isEncore = true }.buttonStyle(.outlined)
+                    }
                     if !lastTime.isEmpty {
                         Text("Last time here: \(lastTime)").textStyle(.body).foregroundStyle(Palette.quiet)
-                    }
-                    if let last = exercise.sets.last {
-                        Button("Undo last set") {
-                            if model.save({ try $0.delete(last) }) {
-                                RestAlarm.cancel()
-                                (load, reps) = (last.load, last.reps)
-                            }
-                        }
-                        .textStyle(.headline)
-                        .underline()
-                        .buttonStyle(.plain)
-                        .frame(minHeight: Metrics.Height.touch)
                     }
                 }
             }
@@ -206,6 +184,9 @@ private struct LogbookCard: View {
             .onAppear { prepare(definition) }
             .sensoryFeedback(.impact(weight: .light), trigger: exercise.sets.count)
             .sheet(item: $newMachine) { MachineEditor(gym: $0.gym, exercise: $0.exercise) }
+            .sheet(item: $edited) { SetEditor(exercise: exercise, gym: gym, day: day, selected: $0.id) }
+            .onChange(of: draft) { model.draft = draft }
+            .onChange(of: exercise.sets.count) { old, new in if new > old { prepare(definition) } }
             .onChange(of: model.setup.machines.count) { useNewMachine() }
         }
     }
@@ -213,13 +194,25 @@ private struct LogbookCard: View {
     @ViewBuilder
     private func row(_ index: Int, _ definition: ExerciseDefinition) -> some View {
         let isDone = index < exercise.sets.count
-        let isCurrent = index == exercise.sets.count
+        let isCurrent = index == exercise.sets.count && (!exercise.isDone || isEncore)
         HStack(spacing: 8) {
-            Text("Set \(index + 1)").textStyle(.body).foregroundStyle(Palette.quiet)
+            Group { if index < exercise.slot.sets { Text("Set \(index + 1)") } else { Text("Encore") } }
+                .textStyle(.body)
+                .foregroundStyle(Palette.quiet)
             Spacer(minLength: 0)
             if isDone {
-                Text(definition.label(for: exercise.sets[index].load)).textStyle(.numberMedium)
-                Text("× \(exercise.sets[index].reps)").textStyle(.numberMedium)
+                Button { edited = exercise.sets[index] } label: {
+                    HStack(spacing: 8) {
+                        Text(definition.label(for: exercise.sets[index].load))
+                        Text("× \(exercise.sets[index].reps)")
+                    }
+                    .textStyle(.numberMedium)
+                    .frame(minHeight: Metrics.Height.touch)
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(Text("Change set \(index + 1)"))
+                .accessibilityIdentifier("set-\(index + 1)")
                 Image(systemName: "checkmark").textStyle(.section)
                     .frame(width: Metrics.Height.stepper, height: Metrics.Height.touch)
             } else if isCurrent {
@@ -275,6 +268,11 @@ private struct LogbookCard: View {
         load = (step > 0 ? ladder.next(after: load) : ladder.previous(before: load)) ?? load
     }
 
+    private var draft: SetDraft? {
+        guard !exercise.isDone || isEncore else { return nil }
+        return SetDraft(slotID: exercise.id, record: SetRecord(load: load, reps: reps))
+    }
+
     private func prepare(_ definition: ExerciseDefinition) {
         let session = model.nextSession(
             of: definition, on: machine, in: gym, sets: exercise.slot.sets,
@@ -285,22 +283,14 @@ private struct LogbookCard: View {
     }
 
     private func log(_ definition: ExerciseDefinition) {
-        let done = exercise.sets.count + 1
-        guard model.save({ try $0.logSet(SetRecord(load: load, reps: reps), in: exercise.slot) }) else { return }
-        if let turn {
-            // The screen moves on by itself.
-            RestAlarm.scheduleTurn(turn, in: model.restSeconds)
-        } else if done < exercise.slot.sets {
-            RestAlarm.schedule(
-                in: model.restSeconds, next: definition.localizedName,
-                detail: "\(localized("Set \(done + 1)")), \(definition.label(for: load))")
-        } else {
-            if let next {
-                RestAlarm.schedule(
-                    in: model.restSeconds, next: next.slot.name,
-                    detail: targetLabel(sets: next.slot.sets, minReps: next.slot.minReps, maxReps: next.slot.maxReps))
-            }
-            withAnimation(.snappy) { onDone() }
+        withAnimation(.snappy) {
+            guard model.logSet(SetRecord(load: load, reps: reps), in: exercise.slot) else { return }
+            isEncore = false
+            // The partner of an exercise in turns is on the screen already.
+            guard model.focusID == exercise.id, let log = model.setup.activeWorkout,
+                log.exercises.first(where: { $0.id == exercise.id })?.isDone == true, let next = log.nextOpen(after: exercise.id)
+            else { return }
+            model.focusID = next.id
         }
     }
 

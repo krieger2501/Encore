@@ -34,6 +34,12 @@ extension ExerciseDefinition {
     }
 }
 
+/// "45 × 8", "+15 × 6", or "× 8" with the body alone
+func setLabel(_ set: SetRecord, of exercise: ExerciseDefinition?) -> String {
+    guard exercise?.movesBodyWeight == true else { return "\(set.load.number) × \(set.reps)" }
+    return set.load == .zero ? "× \(set.reps)" : "\(set.load > .zero ? "+" : "")\(set.load.number) × \(set.reps)"
+}
+
 /// The name of an exercise from the catalog, or the old one for imported exercises.
 func exerciseName(_ id: String) -> String {
     ExerciseCatalog.definition(id: id)?.localizedName ?? ImportedExerciseID.name(of: id) ?? id
@@ -114,6 +120,7 @@ extension SessionPlanner.Reason {
         case .heavier: localized("New step")
         case .moreReps: localized("One more rep")
         case .allSets: localized("Now with every set")
+        case .onceMore: localized("Once more, then the next step")
         case .lighter: localized("One step back")
         case .afterBreak: localized("Lighter after the break")
         case .lastTime: localized("Like last time")

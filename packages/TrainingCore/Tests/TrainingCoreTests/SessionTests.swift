@@ -453,7 +453,6 @@ struct InTheGymTests {
         #expect(next(20, 20, .hard) == .init(load: .kilograms(20), reps: [20, 20], reason: .onceMore))
         // 80 to 85 kg is not worth waiting.
         #expect(next(80, 15, .hard).load == .kilograms(85))
-        #expect(next(20, 9, .right).reason == .moreReps)
-        #expect(next(20, 9, .easy) == .init(load: .kilograms(25), reps: [8, 8], reason: .heavier))
+        #expect(next(20, 20, .right).load == .kilograms(25))
     }
 }

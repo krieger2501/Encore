@@ -16,17 +16,25 @@ struct WorkoutDetail: View {
         let load: String
         let sets: [(text: String, isBetter: Bool)]
         let result: SessionResult
+        let exercise: WorkoutLog.Exercise
     }
 
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
-    let log: WorkoutLog
+    @State private var log: WorkoutLog
     /// Cardio on the same day.
-    var cardio: [CardioEntry] = []
-    var onCardio: ((CardioEntry) -> Void)?
+    let cardio: [CardioEntry]
+    let onCardio: ((CardioEntry) -> Void)?
 
     @State private var items: [Item] = []
+    @State private var edited: WorkoutLog.Exercise?
     @State private var isConfirmingRemoval = false
+
+    init(log: WorkoutLog, cardio: [CardioEntry] = [], onCardio: ((CardioEntry) -> Void)? = nil) {
+        _log = State(initialValue: log)
+        self.cardio = cardio
+        self.onCardio = onCardio
+    }
 
     var body: some View {
         ScrollView {
@@ -45,12 +53,13 @@ struct WorkoutDetail: View {
                 VStack(spacing: 0) {
                     ForEach(items) { item in
                         if item.id != items.first?.id { Divider() }
-                        NavigationLink(value: ExercisePage(exerciseID: item.exerciseID)) { row(item) }.buttonStyle(.plain)
+                        row(item)
                     }
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 4)
                 .card()
+                Hint(text: Text("Tap the numbers to correct a set."))
                 if items.contains(where: { $0.sets.contains(where: \.isBetter) }) {
                     HStack(spacing: 8) {
                         RoundedRectangle(cornerRadius: Metrics.Radius.plate).fill(Palette.ink).frame(width: 16, height: 16)
@@ -82,6 +91,10 @@ struct WorkoutDetail: View {
         .navigationTitle(log.workout.startedAt.longDay)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: load)
+        .sheet(item: $edited, onDismiss: reload) { exercise in
+            SetEditor(
+                exercise: exercise, gym: model.setup.gyms.first { $0.id == log.workout.gymID }, day: log.workout.startedAt)
+        }
         .confirmationDialog("Delete this workout?", isPresented: $isConfirmingRemoval, titleVisibility: .visible) {
             Button("Delete workout", role: .destructive) {
                 if model.save({ try $0.discard(log.workout) }) {
@@ -96,27 +109,38 @@ struct WorkoutDetail: View {
 
     private func row(_ item: Item) -> some View {
         HStack(spacing: 12) {
-            ExerciseFigure(exerciseID: item.exerciseID).frame(width: 52, height: 45)
-            TwoLineLabel(title: Text(exerciseName(item.exerciseID)), detail: Text(item.load))
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            HStack(spacing: 4) {
-                ForEach(item.sets.indices, id: \.self) { index in
-                    let set = item.sets[index]
-                    Text(set.text)
-                        .textStyle(.plate)
-                        .padding(.horizontal, 8)
-                        .frame(minWidth: 36, minHeight: 32)
-                        .background(set.isBetter ? Palette.ink : Palette.ground, in: .rect(cornerRadius: Metrics.Radius.plate * 2))
-                        .foregroundStyle(set.isBetter ? Palette.card : Palette.ink)
+            NavigationLink(value: ExercisePage(exerciseID: item.exerciseID)) {
+                HStack(spacing: 12) {
+                    ExerciseFigure(exerciseID: item.exerciseID).frame(width: 52, height: 45)
+                    TwoLineLabel(title: Text(exerciseName(item.exerciseID)), detail: Text(item.load))
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                .contentShape(.rect)
             }
+            Button { edited = item.exercise } label: {
+                HStack(spacing: 4) {
+                    ForEach(item.sets.indices, id: \.self) { index in
+                        let set = item.sets[index]
+                        Text(set.text)
+                            .textStyle(.plate)
+                            .padding(.horizontal, 8)
+                            .frame(minWidth: 36, minHeight: 32)
+                            .background(set.isBetter ? Palette.ink : Palette.ground, in: .rect(cornerRadius: Metrics.Radius.plate * 2))
+                            .foregroundStyle(set.isBetter ? Palette.card : Palette.ink)
+                    }
+                }
+                .frame(minHeight: Metrics.Height.touch)
+                .contentShape(.rect)
+                .accessibilityElement(children: .combine)
+            }
+            .accessibilityHint(Text("Change sets"))
+            .accessibilityIdentifier("sets-\(item.exerciseID)")
             .fixedSize()
         }
+        .buttonStyle(.plain)
         .padding(.vertical, 8)
         .frame(minHeight: Metrics.Height.row)
-        .contentShape(.rect)
-        .accessibilityElement(children: .combine)
     }
 
     private func number(_ value: String, _ title: LocalizedStringKey) -> some View {
@@ -142,8 +166,13 @@ struct WorkoutDetail: View {
                         && (set.load, set.reps) > (before[index].load, before[index].reps)
                     return (isSameLoad ? "\(set.reps)" : "\(set.load.number) × \(set.reps)", isBetter)
                 },
-                result: SessionResult(today: mark, before: SessionMark(before)))
+                result: SessionResult(today: mark, before: SessionMark(before)), exercise: exercise)
         }
+    }
+
+    private func reload() {
+        if let new = model.read({ try $0.log(of: log.workout) }) { log = new }
+        load()
     }
 }
 

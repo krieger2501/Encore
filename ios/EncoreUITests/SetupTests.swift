@@ -28,7 +28,7 @@ final class SetupTests: EncoreTestCase {
 
         // A machine with a stack.
         tap(app.buttons["exercise-list"])
-        tap(app.cells.buttons.matching(startsWith("Butterfly,")).firstMatch, on: "11-list")
+        tap(app.buttons["today-pec-deck"], on: "11-list")
         app.steppers["stack"].coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.8)).tap()
         tap("Satz 1 fertig", on: "12-stack")
         tap("Satz zurücknehmen")

@@ -38,7 +38,7 @@ final class HistoryTests: EncoreTestCase {
         tap("Abbrechen", on: "38b-plateau")
         tap("Training starten")
         tap(app.buttons["exercise-list"], on: "39-set-after-import")
-        tap(app.cells.buttons.matching(startsWith("Butterfly,")).firstMatch)
+        tap(app.buttons["today-pec-deck"])
         XCTAssert(app.staticTexts["Letztes Mal"].waitForExistence(timeout: 5))
         capture("40-machine-after-import")
 
@@ -67,7 +67,7 @@ final class HistoryTests: EncoreTestCase {
         app.tabBars.buttons["Heute"].tap()
         tap("Training starten")
         tap(app.buttons["exercise-list"])
-        tap(app.cells.buttons.matching(startsWith("Butterfly,")).firstMatch)
+        tap(app.buttons["today-pec-deck"])
         tap("Ja", on: "41-was-it-this-machine")
         XCTAssert(app.staticTexts["Letztes Mal"].waitForExistence(timeout: 5))
         capture("42-machine-took-over")

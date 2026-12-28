@@ -17,7 +17,9 @@ struct BarbellPicker: View {
         VStack(alignment: .leading, spacing: isCompact ? 12 : 16) {
             drawing(stages, upTo: shown).scaleEffect(y: isCompact ? 0.8 : 1).frame(height: isCompact ? 122 : 152)
             instruction(stages, shown)
-            if showsWarmUp, stages.count > 1 { stageCards(stages, shown) }
+            if showsWarmUp, stages.count > 1 {
+                StageCards(warmUps: stages.dropLast().map(\.total.formatted), work: load.formatted, selection: $stage)
+            }
             LoadStepper(
                 label: load.number, unit: "kg",
                 onLess: { change(to: ladder.previous(before: load)) },
@@ -77,25 +79,5 @@ struct BarbellPicker: View {
 
     private func list(_ plates: [Weight]) -> String {
         plates.map(\.number).joined(separator: " + ") + " kg"
-    }
-
-    private func stageCards(_ stages: [PlatePlanner.Stage], _ shown: Int) -> some View {
-        HStack(spacing: 8) {
-            ForEach(stages.indices, id: \.self) { index in
-                Button { stage = index } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(index == stages.count - 1 ? "Work" : "Warm-up").textStyle(.caption)
-                        Text(stages[index].total.formatted).textStyle(.number).lineLimit(1).minimumScaleFactor(0.6)
-                    }
-                    .padding(12)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(
-                        index == shown ? Palette.card : Palette.raised, in: .rect(cornerRadius: Metrics.Radius.group))
-                    .foregroundStyle(index == shown ? Palette.ink : Palette.card)
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(index == shown ? .isSelected : [])
-            }
-        }
     }
 }

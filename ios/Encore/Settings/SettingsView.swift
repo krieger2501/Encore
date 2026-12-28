@@ -7,10 +7,9 @@ struct SettingsView: View {
     @State private var isManagingGyms = false
     @State private var isSettingUp = false
     @State private var isImporting = false
+    @State private var isSettingRest = false
     @State private var latestImport: ImportSummary?
     @State private var isConfirmingUndo = false
-
-    private static let restOptions = [60, 90, 120, 150, 180, 240]
 
     var body: some View {
         @Bindable var model = model
@@ -21,20 +20,9 @@ struct SettingsView: View {
                     group("Language") {
                         SegmentBar(options: AppLanguage.allCases.map { ($0, $0.name) }, selection: $model.language)
                     }
-                    group("Rest between sets") {
-                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
-                            ForEach(Self.restOptions, id: \.self) { seconds in
-                                Button { model.restSeconds = seconds } label: {
-                                    Text(clockLabel(seconds))
-                                        .frame(maxWidth: .infinity)
-                                        .chip(isOn: model.restSeconds == seconds)
-                                }
-                                .buttonStyle(.plain)
-                                .accessibilityAddTraits(model.restSeconds == seconds ? .isSelected : [])
-                            }
-                        }
-                    }
                     VStack(spacing: 0) {
+                        SettingsRow(title: "Rest between sets", icon: "timer") { isSettingRest = true }
+                        Divider()
                         SettingsRow(title: "Gyms and machines", icon: "dumbbell") { isManagingGyms = true }
                         Divider()
                         SettingsRow(title: "Open the setup guide", icon: "wand.and.sparkles") { isSettingUp = true }
@@ -93,6 +81,7 @@ struct SettingsView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } }
             }
+            .sheet(isPresented: $isSettingRest) { RestSettings() }
             .sheet(isPresented: $isManagingGyms) { GymsView() }
             .fullScreenCover(isPresented: $isSettingUp) { SetupGuide(mode: .again) }
             .fullScreenCover(isPresented: $isImporting) { ImportGuide() }

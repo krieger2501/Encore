@@ -18,7 +18,7 @@ final class TrainingTests: EncoreTestCase {
         tap(app.buttons["Limbs A"])
         tap("Training starten")
         tap(app.buttons["exercise-list"])
-        tap(app.cells.buttons.matching(startsWith("Rumänisches")).firstMatch)
+        tap(app.buttons["today-barbell-romanian-deadlift"])
         let heavier = app.buttons["Schwerer"]
         XCTAssert(heavier.waitForExistence(timeout: 5))
         for _ in 0..<32 { heavier.tap() }

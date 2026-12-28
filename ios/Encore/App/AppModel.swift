@@ -30,6 +30,10 @@ final class AppModel {
             UserDefaults.standard.set([language.rawValue], forKey: "AppleLanguages")
         }
     }
+    /// Whether large exercises rest longer than small ones. Otherwise `restSeconds` counts for all.
+    var restFitsExercise: Bool {
+        didSet { UserDefaults.standard.set(restFitsExercise, forKey: Keys.restFits) }
+    }
     var restSeconds: Int {
         didSet { UserDefaults.standard.set(restSeconds, forKey: Keys.rest) }
     }
@@ -78,6 +82,27 @@ final class AppModel {
     var lightSlotIDs: Set<UUID> {
         didSet { UserDefaults.standard.set(lightSlotIDs.map(\.uuidString), forKey: Keys.light) }
     }
+    /// The exercise on the screen of the running workout.
+    var focusID: WorkoutSlot.ID? {
+        didSet { if focusID != oldValue { refreshLockScreen() } }
+    }
+    /// Load and repetitions that are picked for the set being done now.
+    var draft: SetDraft? {
+        didSet { if draft != oldValue { refreshLockScreen() } }
+    }
+    /// What the user changed about the running rest.
+    var restChange: RestChange? {
+        didSet {
+            UserDefaults.standard.set(restChange.flatMap { try? JSONEncoder().encode($0) }, forKey: Keys.restChange)
+            refreshLockScreen()
+        }
+    }
+    /// How the first set on a new machine felt.
+    var firstEfforts: [WorkoutSlot.ID: Effort] = [:]
+    /// Exercises of this workout that need no warm-up any more.
+    var warmedUp: Set<WorkoutSlot.ID> = []
+    @ObservationIgnored var lockScreenTask: Task<Void, Never>?
+
     /// The latest value from the scale, or an average person.
     private(set) var bodyWeight = SessionPlanner.assumedBodyWeight
 
@@ -88,6 +113,8 @@ final class AppModel {
     private enum Keys {
         static let gym = "currentGymID"
         static let rest = "restSeconds"
+        static let restFits = "restFitsExercise"
+        static let restChange = "restChange"
         static let phase = "phase"
         static let cardio = "showsCardio"
         static let body = "showsBody"
@@ -110,6 +137,10 @@ final class AppModel {
         currentGymID = UserDefaults.standard.string(forKey: Keys.gym).flatMap(UUID.init)
         language = .initial
         restSeconds = UserDefaults.standard.object(forKey: Keys.rest) as? Int ?? 150
+        restFitsExercise = UserDefaults.standard.object(forKey: Keys.restFits) as? Bool ?? true
+        restChange = UserDefaults.standard.data(forKey: Keys.restChange).flatMap {
+            try? JSONDecoder().decode(RestChange.self, from: $0)
+        }
         phase = UserDefaults.standard.string(forKey: Keys.phase).flatMap(Phase.init) ?? .hold
         showsCardio = UserDefaults.standard.object(forKey: Keys.cardio) as? Bool ?? true
         showsBody = UserDefaults.standard.object(forKey: Keys.body) as? Bool ?? true
@@ -129,6 +160,7 @@ final class AppModel {
         showsCrew = UserDefaults.standard.object(forKey: Keys.crew) as? Bool ?? true
         AppLanguage.current = language
         crew.ownNumbers = { [unowned self] in crewNumbers() }
+        LockScreen.perform = { [weak self] in await self?.perform($0) }
     }
 
     var needsSetup: Bool {
@@ -191,11 +223,18 @@ final class AppModel {
         do {
             for try await setup in store.setupUpdates() {
                 self.setup = setup
+                guard !isLoaded else { continue }
                 isLoaded = true
+                refreshLockScreen()
             }
         } catch {
             failure = error.localizedDescription
         }
+    }
+
+    /// A button on the Lock Screen can start the app without any screen.
+    func loadIfNeeded() {
+        if !isLoaded { isLoaded = save { _ in } }
     }
 
     /// Runs a change and reports whether it was saved.
@@ -207,6 +246,7 @@ final class AppModel {
             setup = try store.setup()
             bodyWeight = try store.latestBodyWeight()?.weight ?? SessionPlanner.assumedBodyWeight
             revision += 1
+            refreshLockScreen()
             return true
         } catch {
             failure = error.localizedDescription
@@ -238,16 +278,24 @@ final class AppModel {
         of exercise: ExerciseDefinition, on machine: Machine?, in gym: Gym, sets: Int, reps: ClosedRange<Int>
     ) -> SessionPlanner.Session {
         let loading = Loading(exercise: exercise, machine: machine, equipment: gym.equipment)
-        let advisor = ProgressionAdvisor(
-            range: reps, plannedSets: sets, ladder: loading.ladder,
-            baseLoad: exercise.movesBodyWeight ? bodyWeight : .zero)
-        let past = history(of: exercise.id, on: machine).map {
-            SessionPlanner.PastSession(daysAgo: Self.days(since: $0.date), sets: $0.sets)
-        }
-        let planner = SessionPlanner(advisor: advisor)
+        let past = pastSessions(of: exercise, on: machine)
+        let planner = planner(for: exercise, loading, sets: sets, reps: reps)
         return showsSuggestions
             ? planner.session(after: past, firstLoad: loading.firstLoad)
             : planner.repetition(of: past, firstLoad: loading.firstLoad)
+    }
+
+    func pastSessions(of exercise: ExerciseDefinition, on machine: Machine?) -> [SessionPlanner.PastSession] {
+        history(of: exercise.id, on: machine).map {
+            SessionPlanner.PastSession(daysAgo: Self.days(since: $0.date), sets: $0.sets, effort: $0.effort)
+        }
+    }
+
+    func planner(for exercise: ExerciseDefinition, _ loading: Loading, sets: Int, reps: ClosedRange<Int>) -> SessionPlanner {
+        SessionPlanner(
+            advisor: ProgressionAdvisor(
+                range: reps, plannedSets: sets, ladder: loading.ladder,
+                baseLoad: exercise.movesBodyWeight ? bodyWeight : .zero))
     }
 
     /// - Parameters:
@@ -259,6 +307,7 @@ final class AppModel {
         let sets = Dictionary(uniqueKeysWithValues: slots.map { ($0.id, lightSlotIDs.contains($0.id) ? 1 : $0.sets) })
         guard save({ try $0.startWorkout(on: day.day, in: gym, sets: sets, pairs: pairs) }) else { return false }
         lightSlotIDs.subtract(slots.map(\.id))
+        (focusID, draft, restChange, firstEfforts, warmedUp) = (nil, nil, nil, [:], [])
         learnPlace(of: gym)
         isTraining = true
         return true

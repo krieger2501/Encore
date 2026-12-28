@@ -53,20 +53,20 @@ enum CardioAlarm {
     private static func show(_ running: RunningCardio, left: Double) async {
         let total = Double(running.clock.totalSeconds)
         let end = Date.now.addingTimeInterval(left)
-        let state = RestAttributes.ContentState(
-            start: end.addingTimeInterval(-total), end: end, next: running.kind.name, detail: running.clock.load.summary)
+        let state = CardioAttributes.ContentState(
+            start: end.addingTimeInterval(-total), end: end, name: running.kind.name, detail: running.clock.load.summary)
         let content = ActivityContent(state: state, staleDate: end)
-        if let shown = Activity<RestAttributes>.activities.first {
+        if let shown = Activity<CardioAttributes>.activities.first {
             await shown.update(content)
         } else if ActivityAuthorizationInfo().areActivitiesEnabled {
-            let attributes = RestAttributes(
-                title: localized("Cardio"), overTitle: localized("Cardio done"), symbol: "figure.run")
+            let attributes = CardioAttributes(
+                title: localized("Cardio"), overTitle: localized("Cardio done"))
             _ = try? Activity.request(attributes: attributes, content: content)
         }
     }
 
     private static func endActivities() async {
-        for activity in Activity<RestAttributes>.activities {
+        for activity in Activity<CardioAttributes>.activities {
             await activity.end(nil, dismissalPolicy: .immediate)
         }
     }

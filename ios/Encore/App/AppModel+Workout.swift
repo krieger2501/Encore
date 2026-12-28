@@ -1,0 +1,190 @@
+import Foundation
+import TrainingCore
+import TrainingStore
+
+/// What the user has picked for a set that is not saved yet.
+struct SetDraft: Equatable {
+    var slotID: WorkoutSlot.ID
+    var record: SetRecord
+}
+
+/// Changes to the rest after one set. Saved, because a button on the Lock Screen may start the app again.
+struct RestChange: Codable, Equatable {
+    var setID: SetEntry.ID
+    var extra = 0
+    var isOver = false
+}
+
+/// The set that comes next in the running workout.
+struct NextSet {
+    let exercise: WorkoutLog.Exercise
+    let machine: Machine?
+    /// Counted from 1.
+    let number: Int
+    /// `nil` while the machine is missing.
+    let record: SetRecord?
+}
+
+extension WorkoutLog {
+    func nextOpen(after id: Exercise.ID) -> Exercise? {
+        guard let index = exercises.firstIndex(where: { $0.id == id }) else { return nil }
+        return (exercises[(index + 1)...] + exercises[..<index]).first { !$0.isDone }
+    }
+}
+
+extension AppModel {
+    // MARK: - Rest
+
+    var restInTurns: Int { restFitsExercise ? Rest.inTurns : restSeconds }
+
+    /// - Parameter own: The time that was set for this exercise in the plan.
+    func rest(of exerciseID: String, own: Int?, isInTurns: Bool = false) -> Int {
+        if let own { return own }
+        if isInTurns { return restInTurns }
+        guard restFitsExercise else { return restSeconds }
+        return ExerciseCatalog.definition(id: exerciseID).map(Rest.seconds) ?? Rest.medium
+    }
+
+    /// The rest after the last set, also if it is over already. `nil` if there is none or the user ended it.
+    func rest(in log: WorkoutLog) -> ClosedRange<Date>? {
+        guard let last = log.lastSet, let slot = log.exercises.first(where: { $0.id == last.workoutSlotID })?.slot,
+            log.turn(after: slot.id)?.isAfterRest != false
+        else { return nil }
+        let change = restChange?.setID == last.id ? restChange : nil
+        guard change?.isOver != true else { return nil }
+        let seconds = rest(of: slot.exerciseID, own: slot.restSeconds, isInTurns: log.group(of: slot.id).count > 1)
+        return last.completedAt...last.completedAt.addingTimeInterval(TimeInterval(seconds + (change?.extra ?? 0)))
+    }
+
+    func extendRest() {
+        changeRest { $0.extra += Rest.extra }
+    }
+
+    func endRest() {
+        changeRest { $0.isOver = true }
+    }
+
+    private func changeRest(_ change: (inout RestChange) -> Void) {
+        guard let last = setup.activeWorkout?.lastSet else { return }
+        var new = restChange.flatMap { $0.setID == last.id ? $0 : nil } ?? RestChange(setID: last.id)
+        change(&new)
+        restChange = new
+    }
+
+    // MARK: - Sets
+
+    /// Saves a set and moves on to the partner if the exercises are done in turns.
+    @discardableResult
+    func logSet(_ record: SetRecord, in slot: WorkoutSlot) -> Bool {
+        guard save({ try $0.logSet(record, in: slot) }) else { return false }
+        focusID = setup.activeWorkout?.turn(after: slot.id)?.exercise.id ?? slot.id
+        return true
+    }
+
+    func machine(of exercise: WorkoutLog.Exercise) -> Machine? {
+        setup.machines.first { $0.id == exercise.slot.machineID }
+    }
+
+    func gym(of log: WorkoutLog) -> Gym? {
+        setup.gyms.first { $0.id == log.workout.gymID }
+    }
+
+    /// The exercise on the screen, or the one after it if that is done.
+    func nextSet(in log: WorkoutLog) -> NextSet? {
+        let focus = log.exercises.first { $0.id == focusID } ?? log.exercises.first { !$0.isDone }
+        guard let focus, let exercise = focus.isDone ? log.nextOpen(after: focus.id) : focus,
+            let definition = exercise.slot.exercise, let gym = gym(of: log)
+        else { return nil }
+        let machine = machine(of: exercise)
+        let done = exercise.sets.count
+        var record: SetRecord?
+        if let draft, draft.slotID == exercise.id {
+            record = draft.record
+        } else if !definition.needsMachine || machine != nil {
+            let session = nextSession(
+                of: definition, on: machine, in: gym, sets: exercise.slot.sets, reps: exercise.slot.minReps...exercise.slot.maxReps)
+            let reps = session.reps.indices.contains(done) ? session.reps[done] : session.reps.last
+            record = SetRecord(load: exercise.sets.last?.load ?? session.load, reps: reps ?? exercise.slot.minReps)
+        }
+        return NextSet(exercise: exercise, machine: machine, number: done + 1, record: record)
+    }
+
+    /// The first exercise for its muscles needs lighter sets before.
+    func needsWarmUp(_ exercise: WorkoutLog.Exercise) -> Bool {
+        guard exercise.sets.isEmpty, !warmedUp.contains(exercise.id), let definition = exercise.slot.exercise else { return false }
+        let done = setup.activeWorkout?.exercises.compactMap(\.sets.first).compactMap {
+            ExerciseCatalog.definition(id: $0.exerciseID)
+        }
+        return WarmUp.isUseful(for: definition, after: done ?? [])
+    }
+
+    /// Whether the next workout would bring such a large step that it is worth asking how this one felt.
+    func isLargeStepAhead(after exercise: WorkoutLog.Exercise, in gym: Gym) -> Bool {
+        guard exercise.isDone, exercise.slot.effort == nil, let definition = exercise.slot.exercise,
+            let load = exercise.sets.map(\.load).max()
+        else { return false }
+        let machine = machine(of: exercise)
+        let loading = Loading(exercise: definition, machine: machine, equipment: gym.equipment)
+        let reps = exercise.slot.minReps...exercise.slot.maxReps
+        let today = SessionPlanner.PastSession(daysAgo: 0, sets: exercise.sets.map(\.record))
+        let next = planner(for: definition, loading, sets: exercise.slot.sets, reps: reps)
+            .session(after: [today] + pastSessions(of: definition, on: machine), firstLoad: loading.firstLoad)
+        let base = definition.movesBodyWeight ? bodyWeight : .zero
+        return next.reason == .heavier && Effort.isLargeStep(from: load, to: next.load, baseLoad: base)
+    }
+
+    // MARK: - Lock Screen
+
+    /// Several changes in a row become one update.
+    func refreshLockScreen() {
+        guard isLoaded else { return }
+        lockScreenTask?.cancel()
+        lockScreenTask = Task {
+            guard (try? await Task.sleep(for: .milliseconds(150))) != nil else { return }
+            await updateLockScreen()
+        }
+    }
+
+    private func updateLockScreen() async {
+        guard let log = setup.activeWorkout else { return await WorkoutAlarm.end() }
+        await WorkoutAlarm.show(WorkoutAttributes.ContentState(log, next: nextSet(in: log), rest: rest(in: log)))
+    }
+
+    func perform(_ action: LockScreen.Action) async {
+        loadIfNeeded()
+        switch action {
+        case .finishSet(let slotID, let number, let grams, let reps):
+            // A second tap on the same button must not count twice.
+            if let exercise = setup.activeWorkout?.exercises.first(where: { $0.id == slotID }), exercise.sets.count == number - 1 {
+                logSet(SetRecord(load: Weight(grams: grams), reps: reps), in: exercise.slot)
+            }
+        case .extendRest: extendRest()
+        case .endRest: endRest()
+        }
+        lockScreenTask?.cancel()
+        await updateLockScreen()
+    }
+}
+
+extension WorkoutAttributes.ContentState {
+    fileprivate init(_ log: WorkoutLog, next: NextSet?, rest: ClosedRange<Date>?) {
+        guard let next else {
+            self.init(name: log.workout.name, detail: localized("All sets done"), value: "", set: nil, rest: nil, restDetail: "")
+            return
+        }
+        let definition = next.exercise.slot.exercise
+        let count = max(next.exercise.slot.sets, next.number)
+        let detail = [localized("Set \(next.number) of \(count)"), next.machine?.setup ?? ""].filter { !$0.isEmpty }
+        let isRunning = rest.map { $0.upperBound > .now } ?? false
+        self.init(
+            name: next.exercise.slot.name, detail: detail.joined(separator: ", "),
+            value: next.record.map { setLabel($0, of: definition) } ?? "",
+            set: next.record.map {
+                .init(
+                    slotID: next.exercise.id, number: next.number, load: $0.load.grams, reps: $0.reps,
+                    button: localized("Set \(next.number) done"))
+            },
+            rest: isRunning ? rest : nil,
+            restDetail: [localized("Up next"), next.record.map { setLabel($0, of: definition) }].compactMap(\.self).joined(separator: ", "))
+    }
+}

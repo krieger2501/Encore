@@ -56,23 +56,26 @@ struct QuietButtonStyle: ButtonStyle {
 
 /// A second choice next to the main action.
 struct OutlinedButtonStyle: ButtonStyle {
+    var isOnDark = false
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .textStyle(.action)
             .padding(.horizontal, 12)
-            .frame(maxWidth: .infinity, minHeight: Metrics.Height.primary)
+            .frame(maxWidth: .infinity, minHeight: isOnDark ? Metrics.Height.training : Metrics.Height.primary)
             .overlay {
                 RoundedRectangle(cornerRadius: Metrics.Radius.card)
-                    .strokeBorder(Palette.ink, lineWidth: Metrics.selectionLine)
+                    .strokeBorder(isOnDark ? Palette.card : Palette.ink, lineWidth: Metrics.selectionLine)
             }
             .contentShape(.rect)
-            .foregroundStyle(Palette.ink)
+            .foregroundStyle(isOnDark ? Palette.card : Palette.ink)
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
 
 extension ButtonStyle where Self == OutlinedButtonStyle {
     static var outlined: OutlinedButtonStyle { .init() }
+    static var outlinedOnDark: OutlinedButtonStyle { .init(isOnDark: true) }
 }
 
 extension ButtonStyle where Self == PrimaryButtonStyle {
