@@ -51,7 +51,8 @@ cd packages/TrainingStore && swift test
 ```
 
 The app has UI tests in German. In Xcode, press Command-U, or run a single class: `SetupTests`, `TrainingTests`, `HistoryTests`
-or `SystemTests`. On GitHub each class runs on its own machine, and the screenshots are attached to the run.
+or `SystemTests`. GitHub runs them every night if something changed, and on demand: Actions, App, Run
+workflow. A push only compiles the app and runs the fast tests of the packages. Screenshots are attached to each run.
 
 ## Check an export
 
