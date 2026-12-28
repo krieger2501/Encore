@@ -9,22 +9,29 @@ in German. When a screen changes on purpose, change its mockup first, then the a
 | --- | --- |
 | [setup-1-welcome](setup-1-welcome.png), [2](setup-2-plan.png), [3](setup-3-gym.png), [4](setup-4-weights.png), [5](setup-5-machines.png), [6](setup-6-ready.png) | Built |
 | [today](today.png) | Partly: cardio is a card of its own, no profile yet |
+| [today-done](today-done.png) | Built |
 | [today-logbook](today-logbook.png) | Built, opens when "next weight" is switched off |
 | [less-time](less-time.png) | Built |
 | [plateau](plateau.png) | Built |
 | [set-stack](set-stack.png), [set-barbell](set-barbell.png), [set-dumbbells](set-dumbbells.png), [set-body-weight](set-body-weight.png) | Built |
 | [swap](swap.png) | Built |
-| [cardio](cardio.png) | Built |
-| [summary](summary.png), [summary-first-time](summary-first-time.png) | Built, sharing with the crew follows with the crew |
+| [cardio](cardio.png), [running](cardio-running.png), [done](cardio-done.png) | Built. Sounds and the Lock Screen need a real iPhone to judge |
+| [cardio-intervals](cardio-intervals.png), [running](cardio-intervals-running.png) | Built |
+| [summary](summary.png), [summary-first-time](summary-first-time.png) | Built. Goals and plates reach the crew by themselves, if shared |
 | [plan](plan.png) | Built |
 | [find-exercise](find-exercise.png) | Built |
 | [machine](machine.png) | Built. The number follows with the collection of the crew |
 | [choose-gym](choose-gym.png) | Built |
-| [modules](modules.png) | Partly: crew and protein follow |
+| [modules](modules.png) | Partly: protein follows. Crew only appears with a server |
 | [history-week](history-week.png) | Built. Steps and pulse need Apple Health |
-| [history-exercises](history-exercises.png) | Built |
+| [history-exercises](history-exercises.png), [one exercise](history-exercise.png), [one workout](history-workout.png) | Built |
+| [history-year](history-year.png) | Built |
+| [goal](goal.png) | Built |
 | [history-body](history-body.png) | Built |
 | [waist](waist.png) | Built, switched off at first |
 | [import-1-source](import-1-source.png), [2](import-2-selection.png), [3](import-3-gyms.png), [4](import-4-exercises.png), [5](import-5-done.png) | Built. Several files can be chosen at once, because the source exports one per kind |
-| [crew](crew.png) | Open, stage 2 |
+| [crew-empty](crew-empty.png), [new](crew-new.png), [invite](crew-invite.png) | Built |
+| [crew-code](crew-code.png), [join](crew-join.png) | Built |
+| [crew](crew.png), [without a contest](crew-presence.png), [result of the week](crew-week.png) | Built. No notifications yet, see [crew](../crew.md) |
+| [crew-settings](crew-settings.png), [shared gym](crew-gym.png) | Built. One's own gym is shared in the gym itself |
 | [watch-set](watch-set.png), [watch-rest](watch-rest.png), [watch-cardio](watch-cardio.png) | Open, stage 2 |

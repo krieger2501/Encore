@@ -102,7 +102,14 @@ struct ExercisesSection: View {
 
     private func tile(_ item: Item) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            ExerciseFigure(exerciseID: item.id).frame(height: 92).frame(maxWidth: .infinity)
+            ZStack {
+                if ExerciseCatalog.definition(id: item.id) == nil {
+                    Image(systemName: "dumbbell").textStyle(.numberTitle).foregroundStyle(Palette.steel).accessibilityHidden(true)
+                }
+                ExerciseFigure(exerciseID: item.id)
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: 92)
             Text(exerciseName(item.id))
                 .textStyle(.headline)
                 .lineLimit(2, reservesSpace: true)

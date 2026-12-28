@@ -28,6 +28,9 @@ struct GymView: View {
                 Button("Add machine", systemImage: "plus") { isPicking = true }
             }
             .textStyle(.headline)
+            if model.showsCrew, !model.crew.crews.isEmpty, let gym {
+                Section("Crews that can use this gym") { SharingRows(gym: gym) }
+            }
             ForEach(BodyRegion.allCases, id: \.self) { region in
                 let machines = machines(for: region)
                 if !machines.isEmpty {

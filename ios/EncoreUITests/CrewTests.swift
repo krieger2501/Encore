@@ -1,0 +1,80 @@
+import XCTest
+
+/// Everything about crews, with a server that only exists in memory.
+final class CrewTests: EncoreTestCase {
+    override var crews: String? { name.contains("Joined") ? "examples" : "empty" }
+
+    func testFirstCrew() {
+        app.tabBars.buttons["Crew"].tap()
+        tap("Crew gründen", on: "80-crew-welcome")
+        fill("Name der Crew", "Kellerkinder")
+        fill("So heißt du hier", "Alex")
+        tap("Crew gründen", on: "81-new-crew")
+        XCTAssert(app.staticTexts["HANTEL 482719"].waitForExistence(timeout: 10))
+        XCTAssert(app.buttons["Einladung schicken"].exists)
+        tap("Code austauschen", on: "82-invite")
+        XCTAssert(app.staticTexts["SCHEIBE 730164"].waitForExistence(timeout: 5))
+        tap("Fertig")
+        XCTAssert(app.staticTexts["Noch bist du allein hier"].waitForExistence(timeout: 5))
+        capture("83-crew-alone")
+
+        // A second one, by code. The name is known by now.
+        tap("Neue Crew")
+        tap("Ich habe einen Code")
+        app.textFields["Code"].firstMatch.typeText("nix-111111")
+        tap("Weiter")
+        XCTAssert(app.staticTexts["Diesen Code gibt es nicht, oder er ist zu alt."].waitForExistence(timeout: 5))
+        capture("84-wrong-code")
+        app.textFields["Code"].firstMatch.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 10) + "hantel-482719")
+        tap("Weiter")
+        XCTAssert(app.staticTexts["Das sieht nie jemand"].waitForExistence(timeout: 5))
+        tap("Beitreten", on: "85-join")
+        XCTAssert(app.staticTexts["Neuigkeiten"].waitForExistence(timeout: 10))
+        capture("86-joined")
+    }
+
+    func testJoinedCrews() {
+        app.tabBars.buttons["Crew"].tap()
+        XCTAssert(app.staticTexts["Lea holt die Woche"].waitForExistence(timeout: 10))
+        tap("Neue Woche", on: "87-week-result")
+        XCTAssert(app.staticTexts["Jonas liegt eine Scheibe vorn"].waitForExistence(timeout: 5))
+        tap("Anfeuern", on: "88-crew")
+        tap("Ansehen")
+        tap("Gym übernehmen", on: "89-shared-gym")
+        tap("Crew einstellen")
+        XCTAssert(app.staticTexts["Das teile ich hier"].waitForExistence(timeout: 5))
+        capture("90-crew-settings")
+        flip(app.switches.matching(startsWith("Wochenduell")).firstMatch)
+        app.swipeUp()
+        capture("91-crew-settings-end")
+        app.navigationBars.buttons.firstMatch.tap()
+
+        tap("Familie")
+        XCTAssert(app.staticTexts["2 von 3 waren diese Woche aktiv"].waitForExistence(timeout: 5))
+        tap("Crew einstellen", on: "92-family")
+        XCTAssert(app.staticTexts["Das machen wir zusammen"].waitForExistence(timeout: 5))
+        app.swipeUp()
+        tap("Crew verlassen", on: "93-family-settings")
+        tap(app.buttons.matching(identifier: "Crew verlassen").allElementsBoundByIndex.last ?? app.buttons["Crew verlassen"])
+        XCTAssert(app.buttons["Familie"].waitForNonExistence(timeout: 5))
+
+        // The new gym is there, and one's own can be shared.
+        app.tabBars.buttons["Heute"].tap()
+        tap("Einstellungen")
+        tap("Gyms und Geräte")
+        XCTAssert(app.buttons.matching(startsWith("Uni-Gym")).firstMatch.waitForExistence(timeout: 5))
+        tap(app.buttons.matching(startsWith("Mein Gym")).firstMatch, on: "94-gyms")
+        let sharing = app.switches["Kellerkinder"].firstMatch
+        XCTAssert(sharing.waitForExistence(timeout: 5))
+        flip(sharing)
+        capture("95-share-gym")
+        XCTAssertEqual(sharing.value as? String, "1")
+    }
+
+    private func fill(_ field: String, _ text: String) {
+        let element = app.textFields[field].firstMatch
+        XCTAssert(element.waitForExistence(timeout: 5))
+        element.tap()
+        element.typeText(text)
+    }
+}

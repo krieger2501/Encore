@@ -18,7 +18,7 @@ final class HistoryTests: EncoreTestCase {
         capture("36b-week-before")
         tap("Übungen")
         tap(app.buttons.matching(startsWith("Dein größter Sprung")).firstMatch, on: "37-exercises")
-        tap(app.buttons.matching(startsWith("Ziel setzen")).firstMatch, on: "37b-exercise")
+        tap(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Ziel setzen'")).firstMatch, on: "37b-exercise")
         app.buttons["Schwerer"].firstMatch.tap()
         tap("Ziel setzen", on: "37c-goal")
         XCTAssert(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Dein Ziel'")).firstMatch.waitForExistence(timeout: 5))

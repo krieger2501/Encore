@@ -208,11 +208,11 @@ struct WeekSection: View {
 
     private var headline: LocalizedStringKey {
         guard model.showsMuscles else {
-            return logs.isEmpty ? "Nothing yet this week" : "\(logs.count) of \(model.plannedPerWeek) workouts"
+            return logs.isEmpty ? "Ready when you are" : "\(logs.count) of \(model.plannedPerWeek) workouts"
         }
         if offset < 0 { return logs.isEmpty ? "A quiet week" : "\(logs.count) workouts, \(setCount) sets" }
         return switch WeekBalance.verdict(work) {
-        case .nothing: "Nothing yet this week"
+        case .nothing: "Ready when you are"
         case .started: "Off to a good start"
         case .upperDone: "Upper body done, legs are open"
         case .lowerDone: "Legs done, upper body is open"

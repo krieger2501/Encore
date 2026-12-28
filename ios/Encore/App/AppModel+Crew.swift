@@ -1,0 +1,83 @@
+import CrewKit
+import Foundation
+import TrainingCore
+import TrainingStore
+
+extension AppModel {
+    /// This and the last week, this and the last month, and everything reached so far. Only sums, see `docs/crew.md`.
+    func crewNumbers() -> (progress: CrewProgress, news: [CrewNews]) {
+        let calendar = Calendar.crew
+        let weeks = [0, -7].compactMap { offset -> CrewProgress.Week? in
+            guard let start = calendar.date(byAdding: .day, value: offset, to: calendar.monday(of: .now)),
+                let end = calendar.date(byAdding: .day, value: 7, to: start)
+            else { return nil }
+            let logs = read { try $0.finishedWorkouts(since: start, until: end) } ?? []
+            let cardio = (read { try $0.cardio(since: start) } ?? []).filter { $0.endedAt < end }
+            var days = TrainingDays()
+            for date in logs.map(\.workout.startedAt) + cardio.map(\.endedAt) {
+                let day = calendar.dateComponents([.day], from: start, to: calendar.startOfDay(for: date)).day ?? 0
+                if (0..<7).contains(day) { days.insert(.day(day)) }
+            }
+            let plates = CrewScore.plates(wins: logs.map { wins(in: $0, withFirstTimes: true) }, planned: plannedPerWeek)
+            return CrewProgress.Week(starting: start, plates: plates, days: days)
+        }
+        let months = [0, -1].compactMap { offset -> CrewProgress.Month? in
+            guard let start = calendar.date(byAdding: .month, value: offset, to: calendar.firstOfMonth(of: .now)),
+                let end = calendar.date(byAdding: .month, value: 1, to: start)
+            else { return nil }
+            let sets = read { try $0.loggedSets(since: start, until: end) } ?? []
+            let kilograms = sets.reduce(0) { $0 + moved($1.exerciseID, $1.load, $1.reps) }
+            return CrewProgress.Month(starting: start, kilograms: Int(kilograms))
+        }
+        let medals = Medals.earned(medalValues()).compactMap(CrewNews.medal)
+        // Imported exercises can have any name, so they stay here.
+        let goals = (read { try $0.goals() } ?? [])
+            .filter { $0.reachedAt != nil && ExerciseCatalog.definition(id: $0.exerciseID) != nil }
+            .map { CrewNews.goal(id: $0.id, exerciseID: $0.exerciseID) }
+        return (CrewProgress(weeks: weeks, months: months), medals + goals)
+    }
+
+    /// How far each kind of plate is.
+    func medalValues() -> [Medal.Kind: Int] {
+        let sets = read { try $0.loggedSets() } ?? []
+        let weeks = Set(sets.map { set in
+            let start = Calendar.current.dateInterval(of: .weekOfYear, for: set.date)?.start ?? set.date
+            return Int((start.timeIntervalSinceReferenceDate / (7 * 86_400)).rounded())
+        })
+        let kilograms = sets.reduce(0) { $0 + moved($1.exerciseID, $1.load, $1.reps) }
+        var values: [Medal.Kind: Int] = [
+            .workouts: Set(sets.map(\.workoutID)).count, .weeksInARow: Medals.longestStreak(weeks: weeks),
+            .tonnes: Int(kilograms / 1000),
+        ]
+        for kind in Medal.Kind.allCases where !kind.exerciseIDs.isEmpty {
+            let own = sets.filter { kind.exerciseIDs.contains($0.exerciseID) }
+            values[kind] = kind == .pullUps
+                ? own.filter { $0.load >= .zero }.map(\.reps).max() : own.map { Int($0.load.kilograms) }.max()
+        }
+        return values
+    }
+
+    /// A gym as the crew gets it: machines and weights, without photos, seat positions and notes.
+    func shared(_ gym: Gym) -> SharedGym {
+        let machines = setup.machines(in: gym.id).filter { ExerciseCatalog.definition(id: $0.exerciseID) != nil }
+        return SharedGym(
+            name: String(gym.name.prefix(40)), equipment: gym.equipment,
+            machines: machines.prefix(200).map {
+                .init(
+                    exerciseID: $0.exerciseID, name: String($0.name.prefix(60)), lightest: $0.lightest, heaviest: $0.heaviest,
+                    step: $0.step, addOn: $0.addOn)
+            })
+    }
+
+    /// Makes a shared gym one's own. Later changes on either side stay there.
+    func adopt(_ shared: SharedGym) -> Bool {
+        let gym = Gym(name: shared.name, equipment: shared.equipment)
+        // A newer version of the app may know exercises that this one does not.
+        let machines = shared.machines.filter { ExerciseCatalog.definition(id: $0.exerciseID) != nil }.map {
+            Machine(
+                gymID: gym.id, exerciseID: $0.exerciseID, name: $0.name, lightest: $0.lightest, heaviest: $0.heaviest, step: $0.step,
+                addOn: $0.addOn)
+        }
+        return save { try $0.setUp(plan: nil, gym: gym, machines: machines) }
+    }
+}
