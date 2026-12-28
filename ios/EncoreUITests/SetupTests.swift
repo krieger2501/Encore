@@ -8,10 +8,11 @@ final class SetupTests: EncoreTestCase {
         tap("Los geht's", on: "01-welcome")
         tap("Weiter", on: "01b-goal")
         tap("Weiter", on: "02-plan")
-        tap("Weiter", on: "03-gym")
+        // Weights and machines can wait, but a look is possible.
+        tap(app.buttons.matching(startsWith("Geräte und Gewichte ansehen")).firstMatch, on: "03-gym")
         tap("Weiter", on: "04-weights")
-        tap("Weiter", on: "05-machines")
-        tap("Zum ersten Training", on: "06-ready")
+        tap("Fertig", on: "05-machines")
+        tap("Zum ersten Training")
     }
 
     func testSetupWorkoutAndSummary() {
@@ -30,6 +31,8 @@ final class SetupTests: EncoreTestCase {
         // A machine with a stack.
         tap(app.buttons["exercise-list"])
         tap(app.buttons["today-pec-deck"], on: "11-list")
+        // Nobody has looked at this machine yet.
+        tap("Stimmt", on: "11b-check")
         app.steppers["stack"].coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.8)).tap()
         tap("Satz 1 fertig", on: "12-stack")
         tap(app.buttons["set-1"], on: "12b-first-weight")
@@ -51,7 +54,9 @@ final class SetupTests: EncoreTestCase {
 
         // The rhythm moves on. The second workout compares itself with the first.
         XCTAssert(app.staticTexts["Für heute geschafft"].waitForExistence(timeout: 5))
-        tap(app.buttons["Torso A"], on: "16-next-day")
+        tap("Trotzdem heute trainieren", on: "16-done-today")
+        tap(app.buttons["choose-Torso A"])
+        tap("Heute Torso A", on: "16b-choice")
         tap("Training starten", on: "17-suggestions")
         app.buttons["Eine Wiederholung mehr"].tap()
         app.buttons["Eine Wiederholung mehr"].tap()
@@ -78,7 +83,7 @@ final class SetupTests: EncoreTestCase {
     func testLanguageChangesWithoutRestart() {
         tap(app.buttons["English"])
         tap("Let's go", on: "23-welcome-english")
-        for _ in 0..<5 { tap("Continue") }
+        for _ in 0..<2 { tap("Continue") }
         tap("To the first workout")
         tap("Settings")
         tap(app.buttons["Deutsch"], on: "24-settings")

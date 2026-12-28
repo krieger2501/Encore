@@ -30,7 +30,7 @@ final class GoalTests: EncoreTestCase {
         tap("Abbrechen", on: "116-choose-goal")
 
         app.tabBars.buttons["Heute"].tap()
-        tap(app.buttons["Torso A"])
+        train("Torso A")
         tap("Training starten")
         tap("Bin schon warm")
         // The same as last time.

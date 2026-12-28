@@ -15,7 +15,7 @@ final class TrainingTests: EncoreTestCase {
     }
 
     func testBarbellGoesFromWarmUpToWork() {
-        tap(app.buttons["Limbs A"])
+        train("Limbs A")
         tap("Training starten")
         tap(app.buttons["exercise-list"])
         tap(app.buttons["today-barbell-romanian-deadlift"])

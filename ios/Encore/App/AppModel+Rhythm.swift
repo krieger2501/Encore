@@ -225,7 +225,7 @@ extension AppModel {
     }
 
     func endTimeOff() {
-        save { try $0.start(nil) }
+        save { try $0.endTimeOff() }
         crewChanged()
     }
 

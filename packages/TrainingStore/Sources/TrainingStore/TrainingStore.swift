@@ -132,8 +132,12 @@ public final class TrainingStore: Sendable {
 
     // MARK: - Time off
 
-    /// Starts a time off, or ends the current one.
-    public func start(_ timeOff: TimeOff?, at date: Date = .now, calendar: Calendar = .current) throws {
+    public func start(_ timeOff: TimeOff) throws {
+        try writer.write { db in try timeOff.insert(db) }
+    }
+
+    /// Ends the time off that is running. Without one nothing happens.
+    public func endTimeOff(at date: Date = .now, calendar: Calendar = .current) throws {
         try writer.write { db in
             for var old in try TimeOff.filter(Column("endedAt") == nil).fetchAll(db) where old.contains(date) {
                 if calendar.isDate(old.startedAt, inSameDayAs: date) {
@@ -144,7 +148,6 @@ public final class TrainingStore: Sendable {
                     try old.update(db)
                 }
             }
-            try timeOff?.insert(db)
         }
     }
 

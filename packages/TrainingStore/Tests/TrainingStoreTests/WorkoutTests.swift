@@ -220,14 +220,14 @@ struct WorkoutTests {
         #expect(planned.days(from: day(-20), to: day(5)) == 5)
         #expect(planned.days(from: day(10), to: day(30)) == 4)
 
-        try store.start(nil, at: day(5))
+        try store.endTimeOff(at: day(5))
         #expect(try store.setup().timeOffs.first?.days(from: start, to: day(30)) == 5)
         // It is over, so coming back again changes nothing.
-        try store.start(nil, at: day(8))
+        try store.endTimeOff(at: day(8))
         #expect(try store.setup().timeOffs.first?.end == day(5))
         // Nobody knows until when, and it was only a tap by accident.
-        try store.start(TimeOff(startedAt: day(20)), at: day(20))
-        try store.start(nil, at: day(20).addingTimeInterval(60))
+        try store.start(TimeOff(startedAt: day(20)))
+        try store.endTimeOff(at: day(20).addingTimeInterval(60))
         #expect(try store.setup().timeOffs.count == 1)
     }
 

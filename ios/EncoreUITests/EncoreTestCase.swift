@@ -48,6 +48,13 @@ class EncoreTestCase: XCTestCase {
         element.tap()
     }
 
+    /// Picks another training day for today.
+    func train(_ day: String, on screen: String? = nil) {
+        tap(app.buttons["day"])
+        tap(app.buttons["choose-\(day)"])
+        tap("Heute \(day)", on: screen)
+    }
+
     func capture(_ name: String) {
         // Sheets need a moment to settle.
         Thread.sleep(forTimeInterval: 0.4)
