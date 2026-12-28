@@ -53,13 +53,14 @@ if [ "\$1 \${2:-}" = "compose pull" ]; then exit 0; fi
 exec $(command -v docker) "\$@"
 SHIM
 chmod +x /opt/edge/bin/edge /opt/shim/docker
-docker run -d --name edge-caddy --network proxy-encore --ip 10.203.5.2 -p 443:443 \
+docker run -d --name edge-caddy --network proxy-encore --ip 10.203.5.2 \
   -v /opt/edge/Caddyfile:/etc/caddy/Caddyfile:ro -v /opt/edge/sites:/etc/caddy/sites:ro caddy:2
 root=/data/caddy/pki/authorities/local/root.crt
 timeout 30 bash -c "until docker exec edge-caddy test -s $root; do sleep 1; done"
 docker exec edge-caddy cat $root | sudo tee /usr/local/share/ca-certificates/edge.crt >/dev/null
 sudo update-ca-certificates >/dev/null
-echo "127.0.0.1 $host" | sudo tee -a /etc/hosts >/dev/null
+# Straight to the container: on some runners something else already has port 443.
+echo "10.203.5.2 $host" | sudo tee -a /etc/hosts >/dev/null
 
 step "First deployment"
 password="$(openssl rand -hex 24)"
