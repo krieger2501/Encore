@@ -10,7 +10,8 @@ One more. An iPhone training tracker with machine-specific history across severa
 | `packages/TrainingStore` | Database: gyms, machines, plan, workouts, import, backup | In progress |
 | `packages/CrewKit` | Client for the crew server | Works |
 | `ios` | iPhone app, later Watch app and Lock Screen widget | Usable for training, see the [state per screen](docs/mockups/README.md) |
-| `server` | Crew API, TypeScript and Postgres | Works, needs a place to run: [how](server/README.md) |
+| `server` | Crew API, TypeScript and Postgres | Works |
+| `infra` | Running the server: containers, deployment, backup | Rehearsed in CI, not online yet. [What to set up](infra/README.md) |
 | `docs` | [Concept](docs/concept.md), [mockups](docs/mockups/README.md), [design guide](docs/design.md), [crew](docs/crew.md), [decisions](docs/decisions.md), [import](docs/import.md) | |
 
 ## Run the app

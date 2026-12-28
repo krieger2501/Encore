@@ -1,0 +1,30 @@
+# The crew server on your own Mac, for the simulator. The real one is in prod/.
+#
+#   docker compose -f infra/compose.yaml up --build
+#
+# With `CREW_SERVER = localhost:3000` in ios/Local.xcconfig the app uses it.
+name: encore-local
+
+services:
+  server:
+    build: ../server
+    environment:
+      DATABASE_URL: postgres://postgres:local@postgres/postgres
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  # For `pnpm dev` and the tests, start only this: docker compose -f infra/compose.yaml up postgres
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_PASSWORD: local
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: [data:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      retries: 20
+
+volumes:
+  data: {}

@@ -1,0 +1,70 @@
+# The crew server behind a shared Caddy, called the edge. Installed as /opt/encore/compose.yaml by bin/deploy.sh.
+# No port is open here: the edge reaches the server over the network proxy-encore.
+name: encore
+
+services:
+  server:
+    image: ghcr.io/krieger2501/encore-server:${IMAGE_TAG:?set by deploy.sh}
+    restart: unless-stopped
+    env_file: [./env/server.env]
+    environment:
+      # The address of the edge in proxy-encore. Only this one may say where a call comes from.
+      TRUSTED_PROXY: 10.203.5.2
+    networks:
+      proxy:
+        aliases: [encore-server]
+      internal: {}
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "dist/healthcheck.mjs"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      start_interval: 1s
+    deploy:
+      resources:
+        limits: { memory: 256m }
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    read_only: true
+
+  postgres:
+    image: postgres:18
+    restart: unless-stopped
+    env_file: [./env/postgres.env]
+    configs:
+      - source: roles
+        target: /docker-entrypoint-initdb.d/roles.sql
+    volumes: [pg_data:/var/lib/postgresql]
+    networks: [internal]
+    healthcheck:
+      # Over TCP, because during the very first start Postgres only listens on its socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d encore"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+      start_interval: 1s
+    deploy:
+      resources:
+        limits: { memory: 512m }
+    security_opt: [no-new-privileges:true]
+
+configs:
+  # Runs once, with an empty volume. The server owns its database and nothing else.
+  roles:
+    content: |
+      \getenv password ENCORE_PASSWORD
+      CREATE ROLE encore LOGIN PASSWORD :'password';
+      CREATE DATABASE encore OWNER encore;
+
+networks:
+  proxy:
+    name: proxy-encore
+    external: true
+  internal:
+    internal: true
+
+volumes:
+  pg_data: {}

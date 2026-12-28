@@ -7,7 +7,7 @@
 //
 //   ENCORE_ENTITLEMENTS =
 //
-// The crew needs a server, see server/README.md. Without this line the app hides everything about crews:
+// The crew needs a server, see infra/README.md. Without this line the app hides everything about crews:
 //
 //   CREW_SERVER = crew.example.org
 

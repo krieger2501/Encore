@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { after, before, beforeEach, test } from "node:test";
+import { callerAddress } from "../src/address.ts";
 import { createApp } from "../src/app.ts";
 import { newCode, readCode } from "../src/codes.ts";
+import { readConfig } from "../src/config.ts";
 import { tidyUp } from "../src/crews.ts";
 import { connect, type Database, migrate } from "../src/database.ts";
 import { Limit } from "../src/limits.ts";
@@ -64,7 +66,10 @@ class Person {
   }
 
   train(plates: number, days: number, kilograms: number) {
-    return this.call("PUT", "/v1/progress", { weeks: [{ monday: week, plates, days }], months: [{ first: month, kilograms }] });
+    return this.call("PUT", "/v1/progress", {
+      weeks: [{ monday: week, plates, days }],
+      months: [{ first: month, kilograms }],
+    });
   }
 }
 
@@ -80,14 +85,34 @@ test("codes can be typed in any way", () => {
 
 test("limits start again after their period", () => {
   const limit = new Limit(2, 10);
-  assert.deepEqual([limit.allows("a", 0), limit.allows("a", 1), limit.allows("a", 2), limit.allows("b", 2)], [true, true, false, true]);
+  assert.deepEqual(
+    [limit.allows("a", 0), limit.allows("a", 1), limit.allows("a", 2), limit.allows("b", 2)],
+    [true, true, false, true],
+  );
   assert.equal(limit.allows("a", 10_000), true);
+});
+
+test("only the proxy may say where a call comes from", () => {
+  assert.equal(callerAddress("::ffff:10.0.0.2", "1.1.1.1, 2.2.2.2", "10.0.0.2"), "2.2.2.2");
+  assert.equal(callerAddress("10.0.0.2", undefined, "10.0.0.2"), "10.0.0.2");
+  assert.equal(callerAddress("10.0.0.9", "2.2.2.2", "10.0.0.2"), "10.0.0.9");
+  assert.equal(callerAddress("10.0.0.9", "2.2.2.2", ""), "10.0.0.9");
+});
+
+test("wrong settings are named, but not shown", () => {
+  const secret = "not-an-address";
+  assert.throws(
+    () => readConfig({ DATABASE_URL: secret, TRUSTED_PROXY: "everybody" }),
+    (error: Error) => /DATABASE_URL, TRUSTED_PROXY/.test(error.message) && !error.message.includes(secret),
+  );
+  assert.equal(readConfig({ DATABASE_URL: "postgres://user:word@database/encore" }).PORT, 3000);
 });
 
 test("nothing works without an account", async () => {
   assert.equal((await app.request("/v1/crews")).status, 401);
   assert.equal((await new Person("x".repeat(43)).call("GET", "/v1/crews")).status, 401);
-  assert.equal((await app.request("/health")).status, 200);
+  assert.equal((await app.request("/healthz")).status, 200);
+  assert.equal((await app.request("/readyz")).status, 200);
 });
 
 test("a crew grows by its code", async () => {
@@ -105,9 +130,15 @@ test("a crew grows by its code", async () => {
   // Joining twice changes nothing.
   assert.equal((await sam.join(typed, "Sam again")).status, 201);
   const [seen] = await sam.crews();
-  assert.deepEqual(seen.members.map((member: any) => member.name), ["Alex", "Sam"]);
+  assert.deepEqual(
+    seen.members.map((member: any) => member.name),
+    ["Alex", "Sam"],
+  );
   assert.equal(seen.members.find((member: any) => member.id !== seen.me).shares, null);
-  assert.deepEqual(seen.events.map((event: any) => event.kind), ["joined"]);
+  assert.deepEqual(
+    seen.events.map((event: any) => event.kind),
+    ["joined"],
+  );
 
   await alex.call("POST", `/v1/crews/${crew.id}/code`);
   assert.equal((await (await Person.create()).join(typed, "Late")).status, 404);
@@ -122,15 +153,24 @@ test("one person can be in several crews with different names and rules", async 
   await alex.call("POST", "/v1/events", { kind: "medal", key: "workouts-100", subject: "workouts", value: 100 });
 
   const mine = await alex.crews();
-  assert.deepEqual(mine.map((crew: any) => crew.name), ["Gym", "Family"]);
+  assert.deepEqual(
+    mine.map((crew: any) => crew.name),
+    ["Gym", "Family"],
+  );
   assert.equal(mine[0].members[0].plates, 9);
   assert.equal(mine[0].kilograms, 12_000);
-  assert.deepEqual(mine[0].events.map((event: any) => event.value), [100]);
+  assert.deepEqual(
+    mine[0].events.map((event: any) => event.value),
+    [100],
+  );
 
   const [theirs] = await sam.crews();
   const al = theirs.members.find((member: any) => member.name === "Al");
   assert.deepEqual([al.plates, al.days, theirs.kilograms], [null, 0b0001001, 0]);
-  assert.deepEqual(theirs.events.map((event: any) => event.kind), ["joined"]);
+  assert.deepEqual(
+    theirs.events.map((event: any) => event.kind),
+    ["joined"],
+  );
   // The two memberships cannot be linked by anybody else.
   assert.equal(JSON.stringify(theirs).includes(mine[0].me), false);
 });
@@ -140,9 +180,15 @@ test("what is no longer shared is gone, also from the past", async () => {
   const crew = await alex.start();
   await alex.train(5, 3, 1000);
   await alex.call("POST", "/v1/events", { kind: "goal", key: "goal-1", subject: "chest-press-machine" });
-  await alex.call("PUT", `/v1/crews/${crew.id}/me`, { name: "Alex", shares: { plates: false, weight: false, medals: false, days: false } });
+  await alex.call("PUT", `/v1/crews/${crew.id}/me`, {
+    name: "Alex",
+    shares: { plates: false, weight: false, medals: false, days: false },
+  });
   const [seen] = await alex.crews();
-  assert.deepEqual([seen.members[0].plates, seen.members[0].days, seen.kilograms, seen.events.length], [null, null, 0, 0]);
+  assert.deepEqual(
+    [seen.members[0].plates, seen.members[0].days, seen.kilograms, seen.events.length],
+    [null, null, 0, 0],
+  );
   assert.equal((await sql`select count(*)::int from month`)[0]!.count, 0);
 });
 
@@ -171,14 +217,20 @@ test("only the owner changes the crew, and there always is one", async () => {
   await sam.join(crew.code.text, "Sam");
   await kim.join(crew.code.text, "Kim");
   const kimsID = (await kim.crews())[0].me;
-  assert.equal((await sam.call("PUT", `/v1/crews/${crew.id}`, { name: "Sams", hasDuel: true, hasGoal: true })).status, 403);
+  assert.equal(
+    (await sam.call("PUT", `/v1/crews/${crew.id}`, { name: "Sams", hasDuel: true, hasGoal: true })).status,
+    403,
+  );
   assert.equal((await sam.call("DELETE", `/v1/crews/${crew.id}/members/${kimsID}`)).status, 403);
   assert.equal((await alex.call("DELETE", `/v1/crews/${crew.id}/members/${kimsID}`)).status, 204);
   assert.equal((await kim.crews()).length, 0);
 
   await alex.call("DELETE", `/v1/crews/${crew.id}/members/${crew.me}`);
   const [left] = await sam.crews();
-  assert.deepEqual(left.members.map((member: any) => [member.name, member.isOwner]), [["Sam", true]]);
+  assert.deepEqual(
+    left.members.map((member: any) => [member.name, member.isOwner]),
+    [["Sam", true]],
+  );
 
   assert.equal((await sam.call("DELETE", "/v1/me")).status, 204);
   assert.equal((await sam.call("GET", "/v1/crews")).status, 401);
@@ -198,8 +250,12 @@ test("cheering counts once and not for yourself", async () => {
   assert.equal((await alex.call("PUT", path)).status, 400);
   await sam.call("PUT", path);
   await sam.call("PUT", path);
-  const find = async (person: Person) => (await person.crews())[0].events.find((event: any) => event.id === events[0].id);
-  assert.deepEqual([(await find(alex)).cheers, (await find(alex)).cheered, (await find(sam)).cheered], [1, false, true]);
+  const find = async (person: Person) =>
+    (await person.crews())[0].events.find((event: any) => event.id === events[0].id);
+  assert.deepEqual(
+    [(await find(alex)).cheers, (await find(alex)).cheered, (await find(sam)).cheered],
+    [1, false, true],
+  );
   await sam.call("DELETE", path);
   assert.equal((await find(alex)).cheers, 0);
 });
@@ -213,12 +269,22 @@ test("a gym is shared with its machines and nothing personal", async () => {
   const machine = { exerciseID: "leg-press", name: "Leg press", lightest: 20_000, heaviest: 200_000, step: 10_000 };
   const content = {
     name: "North",
-    equipment: { bar: 20_000, ezBar: 10_000, plates: [20_000], lightestDumbbell: 2000, heaviestDumbbell: 40_000, dumbbellStep: 2000 },
+    equipment: {
+      bar: 20_000,
+      ezBar: 10_000,
+      plates: [20_000],
+      lightestDumbbell: 2000,
+      heaviestDumbbell: 40_000,
+      dumbbellStep: 2000,
+    },
     machines: [machine],
   };
   assert.equal((await alex.call("PUT", path, content)).status, 204);
   assert.equal((await alex.call("PUT", path, { ...content, machines: [{ ...machine, setup: "Seat 4" }] })).status, 400);
-  assert.deepEqual((await sam.crews())[0].gyms.map((shared: any) => [shared.name, shared.machineCount]), [["North", 1]]);
+  assert.deepEqual(
+    (await sam.crews())[0].gyms.map((shared: any) => [shared.name, shared.machineCount]),
+    [["North", 1]],
+  );
   assert.deepEqual((await sam.call("GET", path)).body, content);
   assert.equal((await sam.call("PUT", path, content)).status, 403);
   assert.equal((await sam.call("DELETE", path)).status, 404);
@@ -236,9 +302,18 @@ test("odd input is refused", async () => {
     { weeks: [], months: [], sets: [{ load: 100, reps: 5 }] },
   ];
   for (const body of bad) assert.equal((await alex.call("PUT", "/v1/progress", body)).status, 400);
-  const name = await alex.call("POST", "/v1/crews", { name: " \n\u200b ", hasDuel: true, hasGoal: true, myName: "A", shares: all });
+  const name = await alex.call("POST", "/v1/crews", {
+    name: " \n\u200b ",
+    hasDuel: true,
+    hasGoal: true,
+    myName: "A",
+    shares: all,
+  });
   assert.equal(name.status, 400);
-  assert.equal((await alex.call("POST", "/v1/events", { kind: "medal", key: "x", subject: "squat", value: 200 })).status, 400);
+  assert.equal(
+    (await alex.call("POST", "/v1/events", { kind: "medal", key: "x", subject: "squat", value: 200 })).status,
+    400,
+  );
   assert.equal((await alex.call("POST", "/v1/crews", { name: "x".repeat(70_000) })).status, 413);
 });
 
@@ -251,14 +326,21 @@ test("a crew has room for twelve, a person for ten crews", async () => {
   }
   assert.equal((await (await Person.create()).join(crew.code.text, "P13")).status, 409);
   for (let count = 2; count <= 10; count++) await alex.start(`Crew ${count}`);
-  const answer = await alex.call("POST", "/v1/crews", { name: "Crew 11", hasDuel: true, hasGoal: true, myName: "Alex", shares: all });
+  const answer = await alex.call("POST", "/v1/crews", {
+    name: "Crew 11",
+    hasDuel: true,
+    hasGoal: true,
+    myName: "Alex",
+    shares: all,
+  });
   assert.equal(answer.status, 409);
 });
 
 test("guessing codes ends soon", async () => {
   const guesser = await Person.create();
   const results = [];
-  for (let count = 0; count < 21; count++) results.push((await guesser.call("GET", "/v1/invitations/HANTEL-000000")).body.reason);
+  for (let count = 0; count < 21; count++)
+    results.push((await guesser.call("GET", "/v1/invitations/HANTEL-000000")).body.reason);
   assert.equal(results[19], "noCode");
   assert.equal(results[20], "tooManyTries");
 });

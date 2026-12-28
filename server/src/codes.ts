@@ -2,8 +2,30 @@ import { createHash, randomBytes, randomInt } from "node:crypto";
 
 /** Short words that are easy to say in the gym, in any language. */
 const words = [
-  "BAR", "BENCH", "CHALK", "CURL", "DIP", "GRIP", "HANTEL", "IRON", "KABEL", "LIFT", "MATTE", "PLATE", "PRESS", "PULL",
-  "RACK", "ROPE", "SATZ", "SCHEIBE", "SET", "SQUAT", "STANGE", "STEEL", "TORSO", "TRITT",
+  "BAR",
+  "BENCH",
+  "CHALK",
+  "CURL",
+  "DIP",
+  "GRIP",
+  "HANTEL",
+  "IRON",
+  "KABEL",
+  "LIFT",
+  "MATTE",
+  "PLATE",
+  "PRESS",
+  "PULL",
+  "RACK",
+  "ROPE",
+  "SATZ",
+  "SCHEIBE",
+  "SET",
+  "SQUAT",
+  "STANGE",
+  "STEEL",
+  "TORSO",
+  "TRITT",
 ] as const;
 
 /** `HANTEL-482719`. Six digits are too many to guess with the few tries the server allows. */

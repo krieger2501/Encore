@@ -2,20 +2,22 @@ name: Server
 
 on:
   push:
-    paths: ["server/**", "packages/CrewKit/**", ".github/workflows/server.yml"]
+    paths: ["server/**", "infra/**", "packages/CrewKit/**", ".github/workflows/server.yml"]
   pull_request:
-    paths: ["server/**", "packages/CrewKit/**"]
+    paths: ["server/**", "infra/**", "packages/CrewKit/**"]
+  # Deploy runs the same checks first.
+  workflow_call:
 
 permissions:
   contents: read
 
 jobs:
-  test:
+  check:
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     services:
       postgres:
-        image: postgres:18-alpine
+        image: postgres:18
         env: { POSTGRES_USER: test, POSTGRES_DB: encore_test, POSTGRES_HOST_AUTH_METHOD: trust }
         ports: ["5432:5432"]
         options: --health-cmd "pg_isready -U test" --health-interval 2s --health-retries 20
@@ -25,17 +27,20 @@ jobs:
       TEST_DATABASE_URL: postgres://test@localhost/encore_test
     steps:
       - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with: { package_json_file: server/package.json }
       - uses: actions/setup-node@v7
-        with: { node-version: 26 }
-      - run: npx --yes pnpm@12 install --frozen-lockfile
-      - run: npx tsc
-      - run: node --test test/*.test.ts
-      # The image has to start, create its tables and get along with the client of the app.
-      - name: Try the real setup
-        run: |
-          echo "DATABASE_PASSWORD=$(openssl rand -hex 24)" > .env
-          docker compose up -d --build --wait --wait-timeout 120
-          curl --fail --silent http://localhost:3000/health
-          docker run --rm --network host -v "$GITHUB_WORKSPACE:/encore:ro" -e CREW_TEST_SERVER=http://localhost:3000 swift:6.4 \
-            bash -c "cp -r /encore/packages /tmp/packages && cd /tmp/packages/CrewKit && swift test --filter LiveServerTests"
-          docker compose down --volumes
+        with: { node-version-file: server/.nvmrc, cache: pnpm, cache-dependency-path: server/pnpm-lock.yaml }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm test
+
+  # Deploys to the runner with the real scripts, and lets the client of the app talk to it.
+  rehearsal:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: shellcheck infra/test.sh infra/prod/bin/*.sh
+      - run: docker build -t encore-server server
+      - run: infra/test.sh encore-server

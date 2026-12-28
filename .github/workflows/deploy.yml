@@ -1,0 +1,66 @@
+name: Deploy
+
+# Puts the crew server online: Actions, Deploy, Run workflow. infra/README.md says what has to be set up once.
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "Empty for the newest version. An older commit that was online before goes back to it."
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  # An older commit was checked back then.
+  check:
+    if: inputs.commit == ''
+    uses: ./.github/workflows/server.yml
+
+  deploy:
+    needs: check
+    if: github.ref == 'refs/heads/main' && !cancelled() && needs.check.result != 'failure'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    environment: { name: production, url: "https://encore.krieger2501.de/healthz" }
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/krieger2501/encore-server
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.commit || github.sha }}
+          persist-credentials: false
+      - id: version
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Build the image, unless this version has one
+        env:
+          SHA: ${{ steps.version.outputs.sha }}
+          TOKEN: ${{ github.token }}
+        run: |
+          printf '%s' "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          if docker manifest inspect "$IMAGE:$SHA" >/dev/null 2>&1; then exit 0; fi
+          docker build -t "$IMAGE:$SHA" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$SHA" server
+          docker push "$IMAGE:$SHA"
+      - name: Roll it out
+        env:
+          SHA: ${{ steps.version.outputs.sha }}
+          HOST: ${{ vars.DEPLOY_HOST }}
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          : "${HOST:?missing, see infra/README.md}" "${KEY:?missing, see infra/README.md}" "${KNOWN_HOSTS:?missing, see infra/README.md}"
+          umask 077
+          printf '%s\n' "$KEY" > "$RUNNER_TEMP/key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$RUNNER_TEMP/hosts"
+          tar -czf - -C infra/prod . | ssh -i "$RUNNER_TEMP/key" -o IdentitiesOnly=yes -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$RUNNER_TEMP/hosts" "deploy@$HOST" "$SHA"

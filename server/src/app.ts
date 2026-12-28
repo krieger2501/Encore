@@ -15,6 +15,12 @@ export type Options = {
   address: (context: Context) => string;
 };
 
+const id = (c: Context, name: string) => {
+  const value = z.uuid().safeParse(c.req.param(name));
+  if (!value.success) throw new crews.Refusal(404, "notFound");
+  return value.data.toLowerCase();
+};
+
 export function createApp(sql: Database, options: Options) {
   const app = new Hono<Env>();
   const newPeople = new Limit(10, 3600);
@@ -32,7 +38,10 @@ export function createApp(sql: Database, options: Options) {
   });
   app.notFound((c) => c.json({ reason: "notFound" }, 404));
 
-  app.get("/health", async (c) => {
+  /** Is the server up? Open to everybody, for the deployment and a monitor. */
+  app.get("/healthz", (c) => c.json({ ok: true }));
+  /** Does it also reach its database? The proxy keeps this one inside. */
+  app.get("/readyz", async (c) => {
     await sql`select 1`;
     return c.json({ ok: true });
   });
@@ -56,13 +65,9 @@ export function createApp(sql: Database, options: Options) {
     await next();
   });
 
-  const id = (c: Context, name: string) => {
-    const value = z.uuid().safeParse(c.req.param(name));
-    if (!value.success) throw new crews.Refusal(404, "notFound");
-    return value.data.toLowerCase();
-  };
   const code = (c: Context<Env>, text: string) => {
-    if (!codeTries.allows(c.var.person) || !codeTries.allows(options.address(c))) throw new crews.Refusal(403, "tooManyTries");
+    if (!codeTries.allows(c.var.person) || !codeTries.allows(options.address(c)))
+      throw new crews.Refusal(403, "tooManyTries");
     const read = readCode(text);
     if (!read) throw new crews.Refusal(404, "noCode");
     return read;
@@ -122,7 +127,9 @@ export function createApp(sql: Database, options: Options) {
     return c.body(null, 204);
   });
 
-  app.get("/v1/crews/:crew/gyms/:gym", async (c) => c.json(await crews.readGym(sql, c.var.person, id(c, "crew"), id(c, "gym"))));
+  app.get("/v1/crews/:crew/gyms/:gym", async (c) =>
+    c.json(await crews.readGym(sql, c.var.person, id(c, "crew"), id(c, "gym"))),
+  );
   app.put("/v1/crews/:crew/gyms/:gym", async (c) => {
     const gym = input.sharedGym.parse(await c.req.json());
     await crews.shareGym(sql, c.var.person, id(c, "crew"), id(c, "gym"), gym);

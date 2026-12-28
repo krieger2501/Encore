@@ -1,0 +1,13 @@
+# Installed into the edge by bin/deploy.sh. An API without pages, so a browser may load nothing at all.
+encore.krieger2501.de {
+	import edge-compress
+	import edge-headers
+
+	header {
+		Content-Security-Policy "default-src 'none'; frame-ancestors 'none'"
+	}
+
+	import edge-deny /readyz
+
+	reverse_proxy encore-server:3000
+}
