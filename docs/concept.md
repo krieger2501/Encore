@@ -55,7 +55,7 @@ Examples for 2 sets of 5 to 8:
 | 40 kg × 8, 8 | 45 kg | 40 kg until 10, 10 works | The jump is too large |
 | 40 kg × 10, 10 | 45 kg | 45 kg × 5–8 | Now the jump fits |
 | Twice below 5 | – | One step back | Too heavy right now |
-| New machine | – | No suggestion | Nothing to compare with yet |
+| New machine | – | A light start, then one question | Nothing to compare with yet |
 
 Expected repetitions come from the Epley formula: load × (1 + reps ÷ 30). The step back is a rule of our own.
 
@@ -64,6 +64,23 @@ Expected repetitions come from the Epley formula: load × (1 + reps ÷ 30). The 
 - **After a break** of ten days or more the first session starts one step lighter.
 - **Sets per muscle:** direct work counts as one set, helping muscles as half a set.
 - **Less time:** 30, 45 or 60 minutes. Exercises for several muscles and muscles without any set yet come first.
+
+## During a workout
+
+- **Rest fits the exercise:** 3:00 for large leg exercises, 2:30 for pressing and pulling, 1:30 for small ones and after a
+  round of exercises in turns. One tap adds 30 seconds. An exercise in the plan can have its own time, and the settings can
+  make it the same for all.
+- **Warm-up:** one or two light sets before the first exercise for a muscle, at about 55 and 75 % of the load, if that is
+  at least 15 kg. They are never saved and never count. One tap skips them.
+- **A new machine** starts light. After the first set Encore asks once how many more would have been possible, and the
+  second set follows: many means clearly heavier, two or three the same, none lighter.
+- **Before a large step** (more than 10 %) the same question comes after the last set. "None" repeats the load once more.
+  Otherwise nobody is asked for effort.
+- **Encore:** one more set after the planned ones, as often as wanted. It counts like every other set.
+- **Every set can be corrected**, today and long after the workout. Suggestions, records and goals follow.
+- **An extra exercise** counts for today. Afterwards Encore asks once if it should join the plan. There is no workout
+  without a plan.
+- **Lock Screen:** the next set with one button to finish it, then the rest. Changes to load or repetitions happen in the app.
 
 ## History and goals
 
@@ -88,7 +105,15 @@ Expected repetitions come from the Epley formula: load × (1 + reps ÷ 30). The 
 
 - The seven-day average is large, single days are small dots. There is no target weight and no reminder to weigh in.
 - Waist is optional and off at first. A guide leads to the same spot every time.
-- No calorie counting. Maybe later: a daily protein tick.
+- **The goal suggests, the user confirms.** If the trend does not fit, Encore proposes one change with the reason. Nothing
+  changes by itself. Losing weight too fast is mentioned first.
+- **Review** after twelve weeks: strength, weight and waist, then keep going, hold or build.
+- No food diary, no barcode scanner. Two small extras are off until somebody switches them on: a daily tick for protein, and
+  an estimate of the daily energy from the weight trend.
+- If another app writes eaten calories to Apple Health, one row shows them and names the source. It is offered once when
+  such data is found and stays invisible otherwise.
+- **Break:** holidays or illness can be switched on. Weeks towards a goal and the crew duel pause, and the first workout
+  afterwards starts lighter.
 
 ## Crew
 

@@ -25,3 +25,7 @@
 - **Entitlements can be switched off** in `Local.xcconfig`, in case a free Apple ID may not use HealthKit.
 - **A pair is a flag on the first exercise.** `pairsWithNext` survives sorting and deleting without numbers to keep in step. After a set the partner is next at once, the rest comes after the round. `WorkoutLog.turn(after:)` is the only place that knows the order.
 - **An import never adds rest days or exercises silently.** What Encore adds to or leaves out of a plan is written on the screen before the final tap.
+- **The rest is calculated, not stored.** It starts with the last set, its length follows from the exercise. Only what the user changed (`RestChange`) is kept, so a killed app and the Lock Screen always agree. `AppModel.rest(in:)` is the only place that knows.
+- **The Lock Screen card carries everything its button needs** (`WorkoutAttributes.NextSet`). The button runs inside the app, also if iOS starts the app just for it. The set number protects against a second tap.
+- **When the rest ends, iOS draws the card again by itself**, because that moment is its stale date. Then the next set shows. No push, no background task.
+- **The effort of a set is one of three answers and belongs to the exercise of a workout.** The answer for a new machine only changes the second set and is not stored.

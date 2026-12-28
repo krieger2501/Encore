@@ -172,7 +172,7 @@ A screen has to look finished. If there is room left, make its picture larger or
 ## Behavior
 
 - **While training, everything takes one tap.** Loads and repetitions are filled in. No confirmation, no keyboard.
-- Mistakes can be undone. Ask before removing something with history, not before saving.
+- Mistakes can be undone, a finished set opens with a tap. Ask before removing something with history, not before saving.
 - Saved immediately, offline included. No loading indicators for local data.
 - Suggestions explain themselves in one line and can always be ignored. The user's choice is never commented on.
 - A switched-off module leaves no trace: no empty card, no hint, no notification.
@@ -201,6 +201,7 @@ German first, English as the source language in code. Every text needs both.
 | Pause (between sets and as a day in the rhythm), Ruhetag (in the plan) | Rest, Off-Day |
 | Leaner, Halten, Aufbauen | Diät, Cut, Bulk |
 | Zusatz | Mikrogewicht |
+| Zugabe (one more set than planned) | Extrasatz, Bonussatz |
 | Sichern | Speichern, OK |
 | Übung tauschen | Alternative, ersetzen |
 
@@ -217,7 +218,8 @@ Numbers: `45 kg`, `2,5 kg`, `+15 kg` for extra weight, `45 kg × 7` for a set, `
 
 ## Lock Screen
 
-- The rest timer: `ink` background, what comes next on the left, the time on the right, a yellow bar that fills up.
+- One card for the whole workout, `ink` background. During a set: name and load, one yellow button to finish it. During the
+  rest: what comes next, the time, a yellow bar that fills up, and two quiet buttons.
 - Widgets cannot use Archivo. They use the system font, heavy, and narrow for numbers. Colors come from `Shared/Palette`.
 
 ## Apple Watch
