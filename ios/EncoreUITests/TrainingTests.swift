@@ -81,20 +81,27 @@ final class TrainingTests: EncoreTestCase {
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         _ = springboard.buttons["Satz 1 fertig"].firstMatch.waitForExistence(timeout: 60)
         capture("100-lock-screen")
-        tap(springboard.buttons["Satz 1 fertig"].firstMatch)
-        XCTAssert(springboard.buttons["Pause beenden"].firstMatch.waitForExistence(timeout: 20))
-        capture("101-lock-screen-rest")
-        if springboard.buttons["Allow"].exists { springboard.buttons["Allow"].tap() }
+        press("Satz 1 fertig", until: "Pause beenden", in: springboard, "101-lock-screen-rest")
         springboard.buttons["+30 s"].firstMatch.tap()
         Thread.sleep(forTimeInterval: 3)
         capture("101b-lock-screen-longer")
-        springboard.buttons["Pause beenden"].firstMatch.tap()
-        XCTAssert(springboard.buttons["Satz 2 fertig"].firstMatch.waitForExistence(timeout: 20))
-        capture("102-lock-screen-second")
+        press("Pause beenden", until: "Satz 2 fertig", in: springboard, "102-lock-screen-second")
         XCUIDevice.shared.press(.home)
         app.activate()
         XCTAssert(app.buttons["set-1"].waitForExistence(timeout: 10))
         capture("103-back-in-app")
+    }
+
+    /// The first tap may only wake the screen. A second one on the same button never counts twice.
+    private func press(_ button: String, until next: String, in springboard: XCUIApplication, _ screen: String) {
+        for attempt in 1...3 {
+            if springboard.buttons["Allow"].exists { springboard.buttons["Allow"].tap() }
+            if springboard.buttons[button].firstMatch.exists { springboard.buttons[button].firstMatch.tap() }
+            let isThere = springboard.buttons[next].firstMatch.waitForExistence(timeout: 20)
+            capture(isThere ? screen : "\(screen)-attempt-\(attempt)")
+            if isThere { return }
+        }
+        XCTFail("\(button) does nothing")
     }
 
     func testLogbookAndWaist() {
