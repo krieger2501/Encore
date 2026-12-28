@@ -23,7 +23,10 @@ struct TodayView: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel(Text("Settings"))
                 }
-                if let day = model.currentDay {
+                if let day = model.currentDay, model.isDoneForToday {
+                    DoneToday(next: day)
+                    if model.showsCardio { CardioCard(isBrowsing: false) }
+                } else if let day = model.currentDay {
                     header(for: day)
                     RhythmBar()
                     if !day.day.isRest, !day.slots.isEmpty { slotCard(for: day) }
@@ -104,7 +107,11 @@ struct TodayView: View {
             if model.setup.activeWorkout != nil {
                 Button("Continue workout") { model.isTraining = true }.buttonStyle(.primary)
             } else if let gym = model.currentGym {
-                if let day = model.currentDay, !day.slots.isEmpty {
+                if model.isDoneForToday {
+                    if let day = model.nextTrainingDay {
+                        Button("Train again today") { model.pickedDayID = day.id }.buttonStyle(.outlined)
+                    }
+                } else if let day = model.currentDay, !day.slots.isEmpty {
                     Button("Start workout") {
                         model.start(day, in: gym)
                     }
@@ -156,14 +163,16 @@ private struct GymChip: View {
 }
 
 /// The days of the plan as a row of plates. Tapping one shows that day.
-private struct RhythmBar: View {
+struct RhythmBar: View {
     @Environment(AppModel.self) private var model
+    /// Off when no day is on screen.
+    var showsCurrent = true
 
     var body: some View {
         let done = model.doneDays
         HStack(alignment: .top, spacing: 4) {
             ForEach(model.setup.days) { day in
-                let isCurrent = day.id == model.currentDay?.id
+                let isCurrent = showsCurrent && day.id == model.currentDay?.id
                 let isDone = done[day.id] != nil
                 Button {
                     model.pickedDayID = day.id

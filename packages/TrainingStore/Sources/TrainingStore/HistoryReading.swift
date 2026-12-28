@@ -12,10 +12,11 @@ public struct ExerciseSession: Equatable, Sendable {
 
 extension TrainingStore {
     /// Finished workouts, newest first.
-    public func finishedWorkouts(since date: Date? = nil, limit: Int = 200) throws -> [WorkoutLog] {
+    public func finishedWorkouts(since date: Date? = nil, until end: Date? = nil, limit: Int = 200) throws -> [WorkoutLog] {
         try writer.read { db in
             var request = Workout.filter(Column("finishedAt") != nil)
             if let date { request = request.filter(Column("startedAt") >= date) }
+            if let end { request = request.filter(Column("startedAt") < end) }
             return try request.order(Column("startedAt").desc).limit(limit).fetchAll(db)
                 .map { try WorkoutLog.fetch($0, db) }
         }
@@ -83,4 +84,55 @@ extension TrainingStore {
     public func everyMachine() throws -> [Machine] {
         try writer.read { db in try Machine.fetchAll(db) }
     }
+
+    /// Every set of finished workouts as one flat list, oldest first. Much faster than whole workouts.
+    public func loggedSets(since date: Date? = nil, until end: Date? = nil) throws -> [LoggedSet] {
+        try writer.read { db in
+            try LoggedSet.fetchAll(
+                db,
+                sql: """
+                    SELECT workout.id AS workoutID, workout.startedAt AS date, setEntry.exerciseID, setEntry.load, setEntry.reps
+                    FROM setEntry
+                    JOIN workoutSlot ON workoutSlot.id = setEntry.workoutSlotID
+                    JOIN workout ON workout.id = workoutSlot.workoutID
+                    WHERE workout.finishedAt IS NOT NULL AND workout.startedAt >= ? AND workout.startedAt < ?
+                    ORDER BY workout.startedAt, setEntry.completedAt
+                    """,
+                arguments: [date ?? .distantPast, end ?? .distantFuture])
+        }
+    }
+
+    // MARK: - Goals
+
+    /// One goal per exercise and machine. A new one takes the place of the old one.
+    public func save(_ goal: Goal) throws {
+        guard goal.reps > 0 else { throw TrainingStoreError.invalidRange }
+        try writer.write { db in
+            try Goal.filter(
+                Column("exerciseID") == goal.exerciseID && Column("machineID") == goal.machineID
+                    && Column("reachedAt") == nil && Column("id") != goal.id
+            ).deleteAll(db)
+            try goal.save(db)
+        }
+    }
+
+    public func delete(_ goal: Goal) throws {
+        _ = try writer.write { db in try goal.delete(db) }
+    }
+
+    /// Open goals first, then the reached ones, newest first.
+    public func goals() throws -> [Goal] {
+        try writer.read { db in
+            let all = try Goal.order(Column("createdAt").desc).fetchAll(db)
+            return all.filter { $0.reachedAt == nil } + all.filter { $0.reachedAt != nil }
+        }
+    }
+}
+
+public struct LoggedSet: Codable, Hashable, Sendable, FetchableRecord {
+    public var workoutID: UUID
+    public var date: Date
+    public var exerciseID: String
+    public var load: Weight
+    public var reps: Int
 }

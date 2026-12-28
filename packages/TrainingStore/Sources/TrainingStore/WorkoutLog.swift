@@ -3,8 +3,8 @@ import GRDB
 import TrainingCore
 
 /// A workout with everything done in it.
-public struct WorkoutLog: Equatable, Identifiable, Sendable {
-    public struct Exercise: Equatable, Identifiable, Sendable {
+public struct WorkoutLog: Hashable, Identifiable, Sendable {
+    public struct Exercise: Hashable, Identifiable, Sendable {
         public var slot: WorkoutSlot
         public var sets: [SetEntry]
         public var id: UUID { slot.id }
@@ -152,16 +152,29 @@ extension TrainingStore {
     }
 
     /// Ends the workout. One without a single set leaves no trace.
-    public func finish(_ workout: Workout, at date: Date = .now) throws {
+    /// - Returns: Goals that were reached in it.
+    @discardableResult
+    public func finish(_ workout: Workout, at date: Date = .now) throws -> [Goal] {
         try writer.write { db in
             let log = try WorkoutLog.fetch(workout, db)
             guard log.lastSet != nil else {
                 try workout.delete(db)
-                return
+                return []
             }
             var workout = workout
             workout.finishedAt = date
             try workout.update(db)
+            var reached: [Goal] = []
+            for var goal in try Goal.filter(Column("reachedAt") == nil).fetchAll(db) {
+                let sets = log.exercises.flatMap(\.sets)
+                guard sets.contains(where: {
+                    $0.exerciseID == goal.exerciseID && $0.machineID == goal.machineID && goal.isReached(by: $0.record)
+                }) else { continue }
+                goal.reachedAt = date
+                try goal.update(db)
+                reached.append(goal)
+            }
+            return reached
         }
     }
 

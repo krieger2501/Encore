@@ -9,6 +9,7 @@ struct WorkoutView: View {
 
     @State private var currentID: UUID?
     @State private var summary: WorkoutSummary?
+    @State private var reachedGoals: [Goal] = []
     @State private var isLoggingCardio = false
     @State private var isShowingList = false
     @State private var swapped: WorkoutLog.Exercise?
@@ -21,7 +22,7 @@ struct WorkoutView: View {
                 CardioView(context: summary.name) { dismiss() }
             } else if let summary {
                 SummaryView(
-                    summary: summary, upNext: model.currentDay,
+                    summary: summary, goals: reachedGoals, upNext: model.currentDay,
                     onCardio: model.showsCardio ? { isLoggingCardio = true } : nil, onClose: { dismiss() })
                     .preferredColorScheme(.light)
             } else if !model.showsSuggestions, let log = model.setup.activeWorkout, let exercise = current(in: log),
@@ -150,7 +151,7 @@ struct WorkoutView: View {
             before[exercise.id] = model.history(of: id, on: machine(of: exercise)).first.flatMap { SessionMark($0.sets) }
         }
         let gym = gym(of: log)
-        guard model.save({ try $0.finish(log.workout) }) else { return }
+        guard model.save({ reachedGoals = try $0.finish(log.workout) }) else { return }
         model.pickedDayID = nil
         if log.lastSet != nil { model.finished(log.workout) }
         let summary = WorkoutSummary(

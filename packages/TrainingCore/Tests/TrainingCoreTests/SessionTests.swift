@@ -307,3 +307,70 @@ struct PulseTrendTests {
         #expect(PulseTrend.change(in: Array(repeating: bike, count: 6)) == nil)
     }
 }
+
+struct WeekBalanceTests {
+    private let planned: [Muscle: Double] = Dictionary(uniqueKeysWithValues: Muscle.allCases.map { ($0, 6.0) })
+
+    private func work(_ muscles: Set<Muscle>, sets: Double) -> [Muscle: MuscleWork] {
+        WeekBalance.work(done: Dictionary(uniqueKeysWithValues: muscles.map { ($0, sets) }), planned: planned)
+    }
+
+    @Test func comparesWithThePlan() {
+        #expect(work([.chest], sets: 5)[.chest] == .enough)
+        #expect(work([.chest], sets: 2)[.chest] == .started)
+        #expect(work([.chest], sets: 2)[.quads] == .open)
+        #expect(WeekBalance.work(done: [.chest: 5], planned: [:])[.chest] == .started)
+    }
+
+    @Test func saysWhatIsMissing() {
+        #expect(WeekBalance.verdict(work([], sets: 0)) == .nothing)
+        #expect(WeekBalance.verdict(work(WeekBalance.upper, sets: 6)) == .upperDone)
+        #expect(WeekBalance.verdict(work(WeekBalance.lower, sets: 6)) == .lowerDone)
+        #expect(WeekBalance.verdict(work([.chest], sets: 6)) == .started)
+        #expect(WeekBalance.verdict(work(Set(Muscle.allCases), sets: 6)) == .full)
+    }
+}
+
+struct MedalTests {
+    @Test func findsTheHighestAndTheNext() {
+        let values: [Medal.Kind: Int] = [.workouts: 103, .tonnes: 240, .pullUps: 0]
+        #expect(Medals.earned(values) == [Medal(kind: .workouts, value: 100), Medal(kind: .tonnes, value: 100)])
+        #expect(Medals.next(values).map(\.medal) == [Medal(kind: .tonnes, value: 250), Medal(kind: .workouts, value: 200)])
+    }
+
+    @Test func countsWeeksWithoutAGap() {
+        #expect(Medals.longestStreak(weeks: [7, 3, 4, 5, 5, 8]) == 3)
+        #expect(Medals.longestStreak(weeks: []) == 0)
+    }
+
+    @Test func comparesWithHeavyThings() {
+        #expect(Yardstick.fitting(742)?.yardstick == .jumbo && Yardstick.fitting(742)?.count == 2)
+        #expect(Yardstick.fitting(13)?.yardstick == .elephant)
+        #expect(Yardstick.fitting(1) == nil)
+    }
+
+    @Test func buildsAStaircase() {
+        let step = Weight.kilograms(5)
+        #expect(Staircase.plates(for: [35, 40, 45].map(Weight.kilograms), step: step) == [4, 5, 6])
+        #expect(Staircase.plates(for: [20, 90].map(Weight.kilograms), step: step) == [4, 11])
+        #expect(Staircase.plates(for: [], step: step).isEmpty)
+    }
+}
+
+struct GoalForecastTests {
+    @Test func looksAheadCarefully() {
+        // One kilogram per week, so ten more take ten weeks, or fifteen at two thirds of the pace.
+        let points = (0..<8).map { GoalForecast.Point(daysAgo: (7 - $0) * 7, strength: 50 + Double($0)) }
+        #expect(GoalForecast.weeks(points: points, goal: 67) == 15)
+        #expect(GoalForecast.weeks(points: points, goal: 50) == nil)
+        #expect(GoalForecast.weeks(points: points, goal: 500) == nil)
+        #expect(GoalForecast.weeks(points: Array(points.prefix(3)), goal: 67) == nil)
+        #expect(GoalForecast.weeks(points: points.map { .init(daysAgo: $0.daysAgo, strength: 50) }, goal: 67) == nil)
+    }
+
+    @Test func measuresTheWay() {
+        #expect(GoalForecast.progress(start: 50, now: 75, goal: 100) == 0.5)
+        #expect(GoalForecast.progress(start: 50, now: 40, goal: 100) == 0)
+        #expect(GoalForecast.progress(start: 50, now: 120, goal: 100) == 1)
+    }
+}

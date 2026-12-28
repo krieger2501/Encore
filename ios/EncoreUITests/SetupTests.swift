@@ -48,7 +48,7 @@ final class SetupTests: EncoreTestCase {
         tap("Fertig")
 
         // The rhythm moves on. The second workout compares itself with the first.
-        XCTAssert(app.staticTexts["Limbs A"].waitForExistence(timeout: 5))
+        XCTAssert(app.staticTexts["Für heute geschafft"].waitForExistence(timeout: 5))
         tap(app.buttons["Torso A"], on: "16-next-day")
         tap("Training starten", on: "17-suggestions")
         app.buttons["Eine Wiederholung mehr"].tap()
@@ -60,6 +60,13 @@ final class SetupTests: EncoreTestCase {
         tap("Training beenden")
         XCTAssert(app.staticTexts["1 Sieg heute"].waitForExistence(timeout: 5))
         capture("19-win")
+        tap("Fertig")
+        app.tabBars.buttons["Verlauf"].tap()
+        // Today's column in the week opens both workouts.
+        tap(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Übungen' AND label CONTAINS ','")).firstMatch, on: "19b-week")
+        tap(app.buttons.matching(startsWith("Torso A")).firstMatch, on: "19c-day")
+        XCTAssert(app.staticTexts["besser als davor"].waitForExistence(timeout: 5))
+        capture("19d-workout")
     }
 
     func testLanguageChangesWithoutRestart() {

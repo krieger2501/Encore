@@ -30,6 +30,7 @@ enum Metrics {
     static let iconWidth: CGFloat = 28
     static let menuWidth: CGFloat = 150
     static let chartHeight: CGFloat = 190
+    static let sparkHeight: CGFloat = 44
     /// Space next to a large stack for its pin.
     static let pinRoom: CGFloat = 80
 }
