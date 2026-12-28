@@ -1,0 +1,71 @@
+# Crew
+
+Training together without comparing bodies or weights. This page says what a crew is, what it may know, and how app and
+server work together. The screens are in [mockups](mockups/README.md).
+
+## The idea
+
+- **Your people, not a network.** No search, no followers, no public profiles. Whoever has the code gets in.
+- **Several crews per person.** The gym friends want a duel, the family only wants to know that you are fine. Every crew has its own
+  rules, and in every crew you decide again what it sees and what you are called.
+- **You against yourself.** Points come from beating your own last time. Nobody has to lift what somebody else lifts.
+- **Everything still works without it.** Crew is a module that is off until you create or join one. Offline, the app shows the last state.
+
+## What a crew does
+
+| Part | How it works |
+| --- | --- |
+| **Weekly duel** | Everybody can fill twelve plates per week, see below |
+| **Shared goal** | All kilograms of a month together, compared with something heavy. The next thing is always a bit heavier than last month |
+| **Just being there** | With duel and goal off, the crew only shows on which days somebody trained |
+| **News** | Reached goals, new plates, a new gym, a new face. One tap cheers |
+| **Shared gyms** | One person sets up the machines, the others take them over. Settings and weights stay private |
+
+### Twelve plates
+
+The duel has to be fair between two and five workouts a week, and between beginners and people with years of training.
+
+- Every planned workout can bring three points: one for doing it, one for the first exercise that got better, one from three
+  better exercises on. A first time on a machine counts as better.
+- Points are divided by what your plan allows in a week and turned into twelve plates. Somebody with two planned workouts can fill
+  all twelve, just like somebody with five.
+- More workouts than planned do not add anything. A rest day never costs anything.
+- The week starts on Monday, everywhere.
+
+`CrewScore` in `TrainingCore` calculates this on the iPhone. The server only stores the result.
+
+## What the server knows
+
+| Known | Never sent |
+| --- | --- |
+| A random token per iPhone, stored as a hash | Mail address, phone number, Apple Account |
+| Your name in this crew, chosen by you | Single sets, weights, repetitions |
+| Plates per week, if shared | Body weight, waist, pulse, steps |
+| Training days of a week, if shared | Location, time of day |
+| Kilograms per month as one sum, if shared. Others only see the sum of the whole crew | Notes and personal machine settings |
+| Reached goals as the name of the exercise, plates for workouts, weeks and tonnes | How much was lifted for it |
+| Machines of a gym that you share yourself | |
+
+Switching something off deletes what was already sent. Leaving a crew deletes everything of you in it, and "Delete account" does
+that for all crews at once. The two memberships of one person have different identifiers, so crews cannot find out about each other.
+
+## Rules
+
+- At most twelve people per crew and ten crews per person.
+- A code looks like `HANTEL-482719`, works for seven days, and can be replaced at any time, which makes the old one useless.
+  The server allows few attempts per hour.
+- Whoever creates a crew looks after it: name, duel and goal, removing somebody. If that person leaves, the one who has been there
+  longest takes over. An empty crew disappears.
+- Whoever is not in a crew cannot find out that it exists.
+
+## Server
+
+`server/` is a small TypeScript service with Postgres, see its [README](../server/README.md). It answers one question with everything
+the app shows: `GET /v1/crews`. All other calls change exactly one thing. Sending the same thing twice never counts twice, so the
+app can simply send its numbers again whenever it is online.
+
+## Open
+
+- Notifications when somebody cheers need a paid Apple developer account. Until then the app looks when it is opened.
+- A new iPhone gets the token through the iCloud keychain. Without it, one has to join again.
+- Universal links for invitations need a website with a file from Apple. Until then the invitation contains the code as text.
