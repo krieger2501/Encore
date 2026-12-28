@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		E0C0E0000000000000000001 /* TrainingCore in Frameworks */ = {isa = PBXBuildFile; productRef = E0C0E0000000000000000002 /* TrainingCore */; };
 		E0C0E0000000000000000003 /* TrainingStore in Frameworks */ = {isa = PBXBuildFile; productRef = E0C0E0000000000000000004 /* TrainingStore */; };
+		E0C0E0000000000000000030 /* CrewKit in Frameworks */ = {isa = PBXBuildFile; productRef = E0C0E0000000000000000031 /* CrewKit */; };
 		E0C0E0000000000000000029 /* EncoreWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E0C0E0000000000000000022 /* EncoreWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
@@ -80,6 +81,7 @@
 			files = (
 				E0C0E0000000000000000001 /* TrainingCore in Frameworks */,
 				E0C0E0000000000000000003 /* TrainingStore in Frameworks */,
+				E0C0E0000000000000000030 /* CrewKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -147,6 +149,7 @@
 			packageProductDependencies = (
 				E0C0E0000000000000000002 /* TrainingCore */,
 				E0C0E0000000000000000004 /* TrainingStore */,
+				E0C0E0000000000000000031 /* CrewKit */,
 			);
 			productName = Encore;
 			productReference = E0C0E0000000000000000008;
@@ -226,6 +229,7 @@
 			packageReferences = (
 				E0C0E0000000000000000019 /* XCLocalSwiftPackageReference "../packages/TrainingCore" */,
 				E0C0E000000000000000001A /* XCLocalSwiftPackageReference "../packages/TrainingStore" */,
+				E0C0E0000000000000000032 /* XCLocalSwiftPackageReference "../packages/CrewKit" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = E0C0E000000000000000000F /* Products */;
@@ -362,6 +366,7 @@
 				CODE_SIGN_ENTITLEMENTS = "$(ENCORE_ENTITLEMENTS)";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Encore-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Encore;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Photos of your machines help you recognise them. They stay on your iPhone.";
@@ -388,6 +393,7 @@
 				CODE_SIGN_ENTITLEMENTS = "$(ENCORE_ENTITLEMENTS)";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Encore-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Encore;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Photos of your machines help you recognise them. They stay on your iPhone.";
@@ -506,6 +512,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ../packages/TrainingStore;
 		};
+		E0C0E0000000000000000032 /* XCLocalSwiftPackageReference "../packages/CrewKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../packages/CrewKit;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -516,6 +526,10 @@
 		E0C0E0000000000000000004 /* TrainingStore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = TrainingStore;
+		};
+		E0C0E0000000000000000031 /* CrewKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CrewKit;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

@@ -207,10 +207,8 @@ struct YearSection: View {
 
         var ids = Array(repeating: Set<UUID>(), count: 12)
         var kilograms = Array(repeating: 0.0, count: 12)
-        var total = 0.0
         for set in sets {
             let moved = model.moved(set.exerciseID, set.load, set.reps)
-            total += moved
             let date = calendar.dateComponents([.year, .month], from: set.date)
             guard date.year == year, let month = date.month else { continue }
             ids[month - 1].insert(set.workoutID)
@@ -219,27 +217,10 @@ struct YearSection: View {
         months = zip(ids, kilograms).map { ($0.count, $1) }
         tonnes = kilograms.reduce(0, +) / 1000
 
-        let values = medalValues(sets, total: total)
+        let values = model.medalValues()
         earned = Medals.earned(values)
         next = Medals.next(values)
         goals = Array((model.read { try $0.goals() } ?? []).prefix(6))
-    }
-
-    private func medalValues(_ sets: [LoggedSet], total: Double) -> [Medal.Kind: Int] {
-        let weeks = Set(sets.map { set in
-            let start = Calendar.current.dateInterval(of: .weekOfYear, for: set.date)?.start ?? set.date
-            return Int((start.timeIntervalSinceReferenceDate / (7 * 86_400)).rounded())
-        })
-        var values: [Medal.Kind: Int] = [
-            .workouts: Set(sets.map(\.workoutID)).count, .weeksInARow: Medals.longestStreak(weeks: weeks),
-            .tonnes: Int(total / 1000),
-        ]
-        for kind in Medal.Kind.allCases where !kind.exerciseIDs.isEmpty {
-            let own = sets.filter { kind.exerciseIDs.contains($0.exerciseID) }
-            values[kind] = kind == .pullUps
-                ? own.filter { $0.load >= .zero }.map(\.reps).max() : own.map { Int($0.load.kilograms) }.max()
-        }
-        return values
     }
 }
 

@@ -24,7 +24,7 @@ A mode is only a preset. Every module can be changed on its own afterwards, and 
 | Suggestion for the next weight | off | on | on |
 | Cardio | off | on | on |
 | Sets per muscle | off | off | on |
-| Crew | off | off | on |
+| Crew | own switch | own switch | own switch |
 | Body weight and goal | off | off | on |
 
 Off means off: no cards, no notifications, no health queries, no influence on suggestions.
@@ -65,10 +65,19 @@ Expected repetitions come from the Epley formula: load × (1 + reps ÷ 30). The 
 - **Sets per muscle:** direct work counts as one set, helping muscles as half a set.
 - **Less time:** 30, 45 or 60 minutes. Exercises for several muscles and muscles without any set yet come first.
 
+## History and goals
+
+- **Week:** which muscles had enough, what happened on which day, what got better.
+- **Exercises:** the staircase of an exercise, one plate per step of its machine, with the next one already drawn.
+- **Year:** everything moved, compared with something heavy, one plate per workout.
+- **Goals** are plates to earn: a load and repetitions for one exercise. The app says how far it is and, from the pace so
+  far, about when. No date to miss. Reached goals and round numbers (100 workouts, 50 tonnes) stay as plates.
+
 ## Cardio and body
 
-- Cardio follows the last set or fills a rest day: duration, speed, incline and how it felt. Easy means a small step up,
-  too hard a small step down. The goal is 150 minutes of moderate activity per week.
+- Cardio follows the last set or fills a rest day. It runs with a clock or is entered afterwards: duration, speed, incline
+  and how it felt. Easy means a small step up, too hard a small step down.
+- Intervals: warm-up, fast and easy parts in rounds, cool-down. Sounds and the Lock Screen say what comes next. The goal is 150 minutes of moderate activity per week.
 - A goal (leaner, hold, build) changes what counts as good:
 
 | Goal | Weight trend per week | Success |
@@ -83,11 +92,12 @@ Expected repetitions come from the Epley formula: load × (1 + reps ÷ 30). The 
 
 ## Crew
 
-A small group with an invitation code, not a public network.
+Small groups with an invitation code, not a public network. One person can be in several, each with its own rules and its
+own view of that person. [Crew](crew.md) has all rules and what the server knows.
 
-- **Shared gyms:** if one person sets up a machine, everyone has it. Loads and personal setups stay private.
+- **Shared gyms:** if one person sets up a machine, everyone has it. Personal setups and what somebody lifts stay private.
 - **Weekly duel:** points for beating your own last time, so beginners can win. Extra sessions give no extra points.
-- **Shared goal, own badges, cheering.** No streaks: a rest day counts as done.
+- **Shared goal, cheering.** No streaks: a rest day counts as done.
 - Body weight, goal, protein and notes never leave the iPhone.
 
 ## Apple Watch and Apple Health

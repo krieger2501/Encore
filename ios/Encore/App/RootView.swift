@@ -15,6 +15,9 @@ struct RootView: View {
                     Tab("Today", systemImage: "figure.strengthtraining.traditional") { TodayView() }
                     Tab("Plan", systemImage: "calendar") { PlanView() }
                     Tab("History", systemImage: "chart.line.uptrend.xyaxis") { HistoryView() }
+                    if model.showsCrew, model.crew.isAvailable {
+                        Tab("Crew", systemImage: "person.2") { CrewView() }
+                    }
                 }
                 .fullScreenCover(isPresented: $model.isTraining) { WorkoutView() }
                 .fullScreenCover(isPresented: $model.isImporting) { ImportGuide() }
@@ -35,6 +38,16 @@ struct RootView: View {
             guard scenePhase == .active else { return }
             await model.detectGym()
         }
+        .task(id: "\(scenePhase) \(crewState)") {
+            // Several changes in a row become one call.
+            guard scenePhase == .active, model.showsCrew, (try? await Task.sleep(for: .seconds(1))) != nil else { return }
+            await model.crew.sync()
+        }
+    }
+
+    /// Nothing a crew could see changes while a workout is open.
+    private var crewState: String {
+        model.setup.activeWorkout == nil ? "\(model.revision)" : "training"
     }
 }
 

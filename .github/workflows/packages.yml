@@ -31,6 +31,9 @@ jobs:
           swift build --build-tests -Xswiftc -warnings-as-errors
           swift test --skip-build
           swift run import-check Tests/TrainingCoreTests/Fixtures/alpha-progression.csv
+      - name: Test CrewKit
+        working-directory: packages/CrewKit
+        run: swift test
       - name: Test TrainingStore
         working-directory: packages/TrainingStore
         run: swift test

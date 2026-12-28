@@ -52,6 +52,9 @@ final class AppModel {
     var showsMuscles: Bool {
         didSet { UserDefaults.standard.set(showsMuscles, forKey: Keys.muscles) }
     }
+    var showsCrew: Bool {
+        didSet { UserDefaults.standard.set(showsCrew, forKey: Keys.crew) }
+    }
     /// Whether workouts, weight, steps and pulse are exchanged with Apple Health.
     var usesHealth: Bool {
         didSet { UserDefaults.standard.set(usesHealth, forKey: Keys.health) }
@@ -78,6 +81,8 @@ final class AppModel {
     /// The latest value from the scale, or an average person.
     private(set) var bodyWeight = SessionPlanner.assumedBodyWeight
 
+    let crew = CrewModel(connection: .forApp())
+
     @ObservationIgnored private let store: TrainingStore
 
     private enum Keys {
@@ -89,6 +94,7 @@ final class AppModel {
         static let suggestions = "showsSuggestions"
         static let muscles = "showsMuscles"
         static let waist = "showsWaist"
+        static let crew = "showsCrew"
         static let light = "lightSlotIDs"
         static let stalls = "snoozedStalls"
         static let health = "usesHealth"
@@ -120,7 +126,9 @@ final class AppModel {
             try? JSONDecoder().decode(RunningCardio.self, from: $0)
         }
         lightSlotIDs = Set((UserDefaults.standard.stringArray(forKey: Keys.light) ?? []).compactMap(UUID.init))
+        showsCrew = UserDefaults.standard.object(forKey: Keys.crew) as? Bool ?? true
         AppLanguage.current = language
+        crew.ownNumbers = { [unowned self] in crewNumbers() }
     }
 
     var needsSetup: Bool {
@@ -351,10 +359,13 @@ final class AppModel {
             .last { $0.date < date && $0.machineID == first.machineID }?.sets ?? []
     }
 
-    func wins(in log: WorkoutLog) -> Int {
+    /// Exercises that went better than the last time on the same machine.
+    /// - Parameter withFirstTimes: Whether a new machine counts too.
+    func wins(in log: WorkoutLog, withFirstTimes: Bool = false) -> Int {
         log.exercises.count { exercise in
             guard let mark = SessionMark(exercise.sets.map(\.record)) else { return false }
-            return SessionResult(today: mark, before: SessionMark(sets(before: log.workout.startedAt, like: exercise))).isWin
+            let result = SessionResult(today: mark, before: SessionMark(sets(before: log.workout.startedAt, like: exercise)))
+            return result.isWin || withFirstTimes && result == .first
         }
     }
 

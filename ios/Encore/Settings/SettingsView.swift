@@ -61,6 +61,10 @@ struct SettingsView: View {
                             module("Body weight", "Average and goal", $model.showsBody)
                             Divider()
                             module("Waist", "Every two weeks, part of the body view", $model.showsWaist)
+                            if model.crew.isAvailable {
+                                Divider()
+                                module("Crew", "Duel, goals and machines with your people", $model.showsCrew)
+                            }
                         }
                         .padding(.horizontal, 16)
                         .card()

@@ -374,3 +374,28 @@ struct GoalForecastTests {
         #expect(GoalForecast.progress(start: 50, now: 120, goal: 100) == 1)
     }
 }
+
+struct CrewScoreTests {
+    @Test func isFairForEveryPlan() {
+        #expect(CrewScore.plates(wins: [3, 4], planned: 2) == 12)
+        #expect(CrewScore.plates(wins: [3, 3, 5, 8, 3], planned: 5) == 12)
+        #expect(CrewScore.plates(wins: [0], planned: 2) == 2)
+        #expect(CrewScore.plates(wins: [1, 0], planned: 2) == 6)
+        #expect(CrewScore.plates(wins: [], planned: 3) == 0)
+    }
+
+    @Test func extraWorkoutsBringNothing() {
+        #expect(CrewScore.plates(wins: [0, 0, 0, 3, 3], planned: 2) == 12)
+        #expect(CrewScore.plates(wins: [1, 1, 1, 1], planned: 2) == 8)
+    }
+
+    @Test func theGoalIsAlwaysABitHeavier() {
+        for last in [0, 40_000, 286_000, 1_100_000] {
+            let goal = CrewScore.goal(kilogramsLastMonth: last, members: 4)
+            #expect(goal.tonnes * 1000 > last)
+            #expect(last == 0 || Double(goal.tonnes) < Double(last) / 1000 * 1.6)
+        }
+        let goal = CrewScore.goal(kilogramsLastMonth: 286_000, members: 4)
+        #expect(goal.yardstick == .jumbo && goal.count == 1)
+    }
+}

@@ -35,13 +35,15 @@ Ask these questions about every screen, in this order:
 | `Palette.work` | `#3F5BFF` | Cardio, and the muscle that works |
 | `Palette.workText` | `#2340E0` | The same meaning as text on light surfaces |
 
-Two exceptions exist: `Palette.target` (`#FFE9A3`) for the target range in the weight chart, and `Palette.heart` (`#FF5A4F`) for the heart next to a pulse.
+Four exceptions exist: `Palette.target` (`#FFE9A3`) for the target range in the weight chart, `Palette.heart` (`#FF5A4F`) for the
+heart next to a pulse, `Palette.workLight` (`#A9B6FF`) for a muscle that got some work but not enough, and `Palette.danger`
+(`#B3261E`) for the words of a button that deletes something.
 
 **Yellow means "now".** It is allowed for exactly these things:
 
 - the one primary button of a screen
 - the pin in a stack, the plate to add next, today in the rhythm, the latest point of a trend
-- the background of the summary after a workout, where the primary button turns `ink`
+- the background of the summary after a workout and of the crew's week, where the primary button turns `ink`
 
 Yellow is never text on a light surface (contrast 1.6), never a selection, a badge, a warning or decoration. A list of
 choices without a primary button, like the exercise questions in the import, has no yellow at all.
@@ -49,8 +51,8 @@ choices without a primary button, like the exercise questions in the import, has
 **Blue means cardio or a working muscle.** It is not a link color, not an accent and not "you" in a comparison.
 You are `ink`, others are `darkSteel`.
 
-There is no green for good and no red for bad. A better value is shown as a number and in words. System red only appears
-on destructive buttons that iOS colors itself.
+There is no green for good and no red for bad. A better value is shown as a number and in words. Red only appears
+on destructive buttons.
 
 ### Light and dark
 
@@ -79,6 +81,7 @@ size set on the iPhone.
 | `.numberMedium` | 32 / 850 / 78 | The result a card is about |
 | `.numberTitle` | 40 / 850 / 78 | Two or three totals next to each other |
 | `.numberLarge` | 56 / 850 / 78 | Timer, repetitions, average weight |
+| `.clock` | 136 / 850 / 78 | The clock during cardio |
 | `.numberHero`, `.numberHeroSmall` | 104 and 76 / 850 / 78 | The load of the current set, the small one if it has a decimal |
 
 - Wide is for words, narrow is for numbers. Never the other way round.
@@ -118,6 +121,11 @@ Use these before inventing something new.
 | **Loaded bar** (`BarbellPicker`, summary) | Plates in their real order and size. In the summary every exercise is a plate, wins are large and black |
 | **Figure tile** (`FigureTile`) | An exercise with its picture, two per row. For choosing exercises and machines |
 | **Weekly stack** | One stack per kind of training that fills up from below. Strength `ink`, cardio `work` |
+| **Disc** (`Disc`) | A round plate with a number: something to earn. Full when reached, a dashed outline before |
+| **Staircase** (`StairsChart`) | Loads of an exercise over time, one plate per step of the machine. The next step is dashed |
+| **Columns** (`PlateColumns`, `CrewColumns`) | Plates per day, month or person. In a crew you are `ink`, the others `darkSteel` |
+| **Muscle map** (`MuscleMap`) | Front and back of the body. `work` enough, `workLight` started, `steel` open |
+| **Avatar** (`Avatar`) | First letter of a name, 44 high. No photos of people |
 | **Step header** (`StepHeader`) | Headline and at most one sentence of a guided step |
 | **Switch** | The switch of iOS, tinted `ink` |
 | **Progress of steps** (`StepBar`) | One short bar per step at the top next to the back arrow |
@@ -144,7 +152,7 @@ Use these before inventing something new.
 
 - Tabs: **Heute, Plan, Verlauf, Crew.** A tab only exists when its feature does. Crew only when it is switched on.
 - Gyms and machines open from the gym chip on Heute, because the gym is a place you are in, not a section you visit.
-- Verlauf has three segments: Woche, Übungen, Körper. Körper only with that module.
+- Verlauf has four segments: Woche, Übungen, Jahr, Körper. Körper only with that module.
 - Settings open from the gear at the top right of Heute, later from the profile.
 - Use the navigation of iOS: `TabView`, `NavigationStack`, sheets with "Abbrechen" on the left. No custom versions.
 - Short edits are sheets, places you come back to are pushed screens. Never a sheet for the current set.

@@ -9,6 +9,10 @@
 - **History belongs to a machine, not to an exercise.** 40 kg on two machines are not the same. Free weights are a machine without a gym.
 - **Everything works offline.** The server only knows the crew, never sets, body data or locations.
 - **Simple server.** TypeScript, Postgres and Docker Compose are enough for a few friends.
+- **The app calculates, the server adds up.** Plates and tonnes leave the iPhone as finished sums, so sets never have to. Whoever cheats only cheats friends.
+- **No accounts to manage.** A random token in the iCloud keychain is the account. It appears with the first crew and is deleted with the last one.
+- **Without `CREW_SERVER` there is no crew in the app.** Everybody can build Encore without running a server.
+- **`CrewService` has two versions:** the client for the server and one in memory for UI tests. The client is also tested against the real server, see `server.yml`.
 - **No analytics.**
 - **Exercises are drawn from poses.** Joints in `Figures.json`, limbs calculated with fixed lengths. All 66 figures together are smaller than one photo, and they can move.
 - **Two languages inside the app.** Texts go through `localized(_:)` or `Text`, so the language can change without a restart.

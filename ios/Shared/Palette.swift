@@ -25,6 +25,8 @@ nonisolated enum Palette {
     static let workLight = Color(hex: 0xA9B6FF)
     /// `work` for text on light surfaces.
     static let workText = Color(hex: 0x2340E0)
+    /// Only the words of an action that deletes something.
+    static let danger = Color(hex: 0xB3261E)
     /// Only the heart next to a pulse.
     static let heart = Color(hex: 0xFF5A4F)
 }

@@ -6,8 +6,13 @@
 // If Xcode says that your team does not support HealthKit, add this line. Everything else keeps working:
 //
 //   ENCORE_ENTITLEMENTS =
+//
+// The crew needs a server, see server/README.md. Without this line the app hides everything about crews:
+//
+//   CREW_SERVER = crew.example.org
 
 BUNDLE_ID = com.krieger2501.encore
 ENCORE_ENTITLEMENTS = Encore.entitlements
+CREW_SERVER =
 
 #include? "Local.xcconfig"

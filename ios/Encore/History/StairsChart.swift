@@ -40,7 +40,7 @@ struct StairsChart: View {
                 if let first = steps.first { Text(day(first.date)) }
                 Spacer()
                 if let last = steps.last { Text(day(last.date)) }
-                Text("next").frame(width: 44, alignment: .trailing)
+                Text("next").fixedSize()
             }
             .textStyle(.caption)
             .foregroundStyle(Palette.quiet)

@@ -8,9 +8,10 @@ One more. An iPhone training tracker with machine-specific history across severa
 | --- | --- | --- |
 | `packages/TrainingCore` | Training rules, exercise catalog, import | In progress |
 | `packages/TrainingStore` | Database: gyms, machines, plan, workouts, import, backup | In progress |
+| `packages/CrewKit` | Client for the crew server | Works |
 | `ios` | iPhone app, later Watch app and Lock Screen widget | Usable for training, see the [state per screen](docs/mockups/README.md) |
-| `server` | Crew API, TypeScript and Postgres | Planned, stage 2 |
-| `docs` | [Concept](docs/concept.md), [mockups](docs/mockups/README.md), [design guide](docs/design.md), [decisions](docs/decisions.md), [import](docs/import.md) | |
+| `server` | Crew API, TypeScript and Postgres | Works, needs a place to run: [how](server/README.md) |
+| `docs` | [Concept](docs/concept.md), [mockups](docs/mockups/README.md), [design guide](docs/design.md), [crew](docs/crew.md), [decisions](docs/decisions.md), [import](docs/import.md) | |
 
 ## Run the app
 
@@ -48,9 +49,10 @@ Needs Swift 6.4 or newer (included in Xcode 27).
 ```sh
 cd packages/TrainingCore && swift test
 cd packages/TrainingStore && swift test
+cd packages/CrewKit && swift test
 ```
 
-The app has UI tests in German. In Xcode, press Command-U, or run a single class: `SetupTests`, `TrainingTests`, `HistoryTests`
+The app has UI tests in German. In Xcode, press Command-U, or run a single class: `SetupTests`, `TrainingTests`, `HistoryTests`, `CrewTests`
 or `SystemTests`. GitHub runs them every night if something changed, and on demand: Actions, App, Run
 workflow. A push only compiles the app and runs the fast tests of the packages. Screenshots are attached to each run.
 

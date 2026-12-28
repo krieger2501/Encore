@@ -9,7 +9,8 @@ server work together. The screens are in [mockups](mockups/README.md).
 - **Several crews per person.** The gym friends want a duel, the family only wants to know that you are fine. Every crew has its own
   rules, and in every crew you decide again what it sees and what you are called.
 - **You against yourself.** Points come from beating your own last time. Nobody has to lift what somebody else lifts.
-- **Everything still works without it.** Crew is a module that is off until you create or join one. Offline, the app shows the last state.
+- **Everything still works without it.** Crew is a module that can be switched off, and nothing is sent before
+  you create or join one. Offline, the app shows the last state.
 
 ## What a crew does
 
