@@ -46,6 +46,17 @@ final class GoalTests: EncoreTestCase {
         tap("Fertig", on: "117-summary")
     }
 
+    func testSuggestionNeedsAYes() {
+        app.terminate()
+        app.launchArguments.append("-aimStill")
+        app.launch()
+        tap(app.buttons["Ziel: Leaner"], on: "118-idea-on-today")
+        XCTAssert(app.staticTexts["Cardio 3 Mal pro Woche"].waitForExistence(timeout: 5))
+        tap("So machen", on: "119-suggestion")
+        XCTAssert(app.staticTexts["Cardio 3 Mal pro Woche"].waitForNonExistence(timeout: 5))
+        capture("119b-accepted")
+    }
+
     func testReviewAfterTwelveWeeks() {
         tap(app.buttons["Ziel: Leaner"], on: "120-today")
         tap("Rückblick ansehen", on: "121-weeks-are-over")

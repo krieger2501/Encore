@@ -55,17 +55,18 @@ extension AppModel {
         currentGymID = gym.id
         let arguments = ProcessInfo.processInfo.arguments
         if let index = arguments.firstIndex(of: "-aim"), index + 1 < arguments.count, let days = Int(arguments[index + 1]) {
-            setUpAimForTests(days: days, in: gym)
+            setUpAimForTests(days: days, isLosing: !arguments.contains("-aimStill"), in: gym)
         }
     }
 
-    /// A made-up person who has been getting leaner for some days.
-    private func setUpAimForTests(days: Int, in gym: Gym) {
+    /// A made-up person who has been trying to get leaner for some days.
+    private func setUpAimForTests(days: Int, isLosing: Bool, in gym: Gym) {
+        let perDay = isLosing ? 0.06 : 0
         func date(_ daysAgo: Int) -> Date { Date.now.addingTimeInterval(TimeInterval(-86_400 * daysAgo)) }
         save { store in
             for daysAgo in stride(from: days + 6, through: 0, by: -2) {
                 let noise = daysAgo.isMultiple(of: 4) ? 0.3 : -0.3
-                try store.save(BodyWeight(weight: .kilograms(81.4 + 0.06 * Double(daysAgo) + noise), measuredAt: date(daysAgo)))
+                try store.save(BodyWeight(weight: .kilograms(81.4 + perDay * Double(daysAgo) + noise), measuredAt: date(daysAgo)))
             }
             try store.save(Waist(millimeters: 890, measuredAt: date(days + 1)))
             try store.save(Waist(millimeters: 865, measuredAt: date(1)))
