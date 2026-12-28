@@ -30,7 +30,7 @@ services:
     read_only: true
 
   postgres:
-    image: postgres:18
+    image: postgres:19
     restart: unless-stopped
     env_file: [./env/postgres.env]
     configs:

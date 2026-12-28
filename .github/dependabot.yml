@@ -16,3 +16,7 @@ updates:
   - package-ecosystem: docker-compose
     directories: [/infra, /infra/prod]
     schedule: { interval: weekly }
+    # A new major version starts with an empty database. infra/README.md says how to move the data.
+    ignore:
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]

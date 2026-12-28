@@ -46,7 +46,8 @@ main() {
   docker compose run --rm -T server node dist/migrate.mjs </dev/null
   docker compose up -d --remove-orphans --wait
   "$EDGE" install-snippet "$NAME" edge.caddy
-  curl -fsS --retry 10 --retry-delay 3 --retry-all-errors -o /dev/null "$HEALTH_URL"
+  # The very first time, the edge still has to get a certificate.
+  curl -fsS --retry 24 --retry-delay 5 --retry-all-errors -o /dev/null "$HEALTH_URL"
 
   trap - ERR
   echo "deployed $NAME $sha"

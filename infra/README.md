@@ -64,6 +64,19 @@ Encore is registered in the edge repository with index 5. `prod/compose.yaml` re
 Actions, Deploy, Run workflow. It runs all checks, builds the image and rolls it out. With an older commit it goes back to that
 version. The database does not go back, so a migration must always leave the version before it working.
 
+## A new major version of Postgres
+
+Every major version keeps its data in a folder of its own and starts empty. So change the version in `prod/compose.yaml`,
+`compose.yaml` and `.github/workflows/server.yml` together, and move the data by hand. Make a dump right before the deployment:
+
+```sh
+cd /opt/encore
+sudo -u deploy docker compose stop server
+sudo -u deploy docker compose exec -T postgres pg_dump -U postgres -Fc encore | sudo tee /root/encore.dump >/dev/null
+```
+
+Then deploy and replace the empty database as described below, with `/root/encore.dump`.
+
 ## Restore a backup
 
 The dump contains everything a crew shares. Fetch it on the server:
