@@ -10,10 +10,14 @@ class EncoreTestCase: XCTestCase {
     /// "examples" starts with two made-up crews, "empty" without any. `nil` is an app without a crew server.
     var crews: String? { nil }
 
+    /// Days since a made-up person started to get leaner. `nil` is a new user.
+    var aimDays: Int? { nil }
+
     override func setUp() async throws {
         continueAfterFailure = false
         app.launchArguments = ["-inMemory", "-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "-appLanguage", "de"]
         if startsReady { app.launchArguments.append("-ready") }
+        if let aimDays { app.launchArguments += ["-aim", "\(aimDays)"] }
         if let crews { app.launchArguments += ["-crew", crews] }
         let samples = ["SampleImport", "SamplePlans", "SampleMeasurements"].compactMap {
             Bundle(for: EncoreTestCase.self).path(forResource: $0, ofType: "csv")

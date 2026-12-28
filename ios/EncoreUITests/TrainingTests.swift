@@ -119,7 +119,7 @@ final class TrainingTests: EncoreTestCase {
         tap("Fertig")
 
         app.tabBars.buttons["Verlauf"].tap()
-        tap("Körper")
+        tap("Ziel")
         tap(app.buttons.matching(startsWith("Taille")).firstMatch)
         tap("Weiter", on: "84-waist-ribs")
         tap("Weiter")

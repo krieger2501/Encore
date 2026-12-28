@@ -44,9 +44,9 @@ struct WorkoutDetail: View {
                     .lineLimit(2)
                     .minimumScaleFactor(0.5)
                     .accessibilityAddTraits(.isHeader)
-                LoadedBar(results: items.map(\.result)).padding(.horizontal, -Metrics.screenMargin)
+                LoadedBar(results: items.map(\.result), countsHeld: countsHeld).padding(.horizontal, -Metrics.screenMargin)
                 HStack(alignment: .top, spacing: 8) {
-                    number("\(items.count { $0.result.isWin })", "better than before")
+                    number("\(items.count { $0.result.isWin(countsHeld: countsHeld) })", countsHeld ? "held or better" : "better than before")
                     number(tonnesLabel(model.moved(in: log)), "moved")
                     if let minutes = log.minutes { number("\(minutes)", minutes == 1 ? "minute" : "minutes") }
                 }
@@ -157,6 +157,8 @@ struct WorkoutDetail: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
+
+    private var countsHeld: Bool { model.countsHeld(on: log.workout.startedAt) }
 
     private func load() {
         items = log.exercises.compactMap { exercise in

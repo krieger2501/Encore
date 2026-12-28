@@ -370,7 +370,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Encore;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Photos of your machines help you recognise them. They stay on your iPhone.";
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "Encore shows your steps, your pulse during cardio and your weight trend.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Encore shows your steps, your pulse during cardio, your weight trend and, if you want, the energy other apps count.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Encore saves your workouts, cardio and weight in Apple Health.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Encore picks the gym you are in. The place stays on your iPhone.";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
@@ -397,7 +397,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Encore;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Photos of your machines help you recognise them. They stay on your iPhone.";
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "Encore shows your steps, your pulse during cardio and your weight trend.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Encore shows your steps, your pulse during cardio, your weight trend and, if you want, the energy other apps count.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Encore saves your workouts, cardio and weight in Apple Health.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Encore picks the gym you are in. The place stays on your iPhone.";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;

@@ -3,22 +3,19 @@ import TrainingStore
 
 /// What was done and where it leads.
 struct HistoryView: View {
-    private enum Section: Hashable {
-        case week, exercises, year, body
-    }
-
     @Environment(AppModel.self) private var model
-    @State private var section = Section.week
     /// Lives here, because the empty state disappears as soon as the import is saved.
     @State private var isImporting = false
 
     var body: some View {
+        @Bindable var model = model
+
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    SegmentBar(options: options, selection: $section)
-                    switch section {
-                    case .body: BodySection()
+                    SegmentBar(options: options, selection: $model.historyPage)
+                    switch model.historyPage {
+                    case .aim: AimSection()
                     case .week: WeekSection { isImporting = true }
                     case .exercises: ExercisesSection { isImporting = true }
                     case .year: YearSection { isImporting = true }
@@ -31,17 +28,18 @@ struct HistoryView: View {
             .toolbarVisibility(.hidden, for: .navigationBar)
             .navigationDestination(for: WorkoutLog.self) { WorkoutDetail(log: $0) }
             .navigationDestination(for: ExercisePage.self) { ExerciseDetail(exerciseID: $0.exerciseID) }
+            .navigationDestination(for: EnergyPage.Link.self) { _ in EnergyPage() }
         }
         .fullScreenCover(isPresented: $isImporting) { ImportGuide() }
-        .onChange(of: model.showsBody) { section = .week }
+        .onChange(of: model.showsBody) { _, isOn in if !isOn { model.historyPage = .week } }
     }
 
-    private var options: [(value: Section, title: String)] {
+    private var options: [(value: AppModel.HistoryPage, title: String)] {
         var options = [
-            (value: Section.week, title: localized("Week")), (.exercises, localized("Exercises")),
+            (value: AppModel.HistoryPage.week, title: localized("Week")), (.exercises, localized("Exercises")),
             (.year, localized("Year")),
         ]
-        if model.showsBody { options.append((.body, localized("Body"))) }
+        if model.showsBody { options.append((.aim, localized("Goal"))) }
         return options
     }
 }

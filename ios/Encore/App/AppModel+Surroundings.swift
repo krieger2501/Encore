@@ -9,9 +9,10 @@ extension AppModel {
     /// Turns the connection on after iOS has asked. Says why if that is not possible.
     func connectHealth() async {
         do {
-            try await Health.requestAccess(cardio: showsCardio, bodyWeight: showsBody, waist: showsWaist)
+            try await Health.requestAccess(cardio: showsCardio, bodyWeight: showsBody, waist: showsWaist, food: showsEnergy)
             usesHealth = true
             await readWeights()
+            await readEaten()
         } catch {
             usesHealth = false
             failure = localized("Apple Health is not available for this version of the app. Everything else keeps working.")

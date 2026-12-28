@@ -24,19 +24,27 @@ struct WorkoutSummary {
     let items: [Item]
     /// Exercises that are not part of the plan.
     let extras: [WorkoutSlot]
+    /// While getting leaner, the same again counts too.
+    let countsHeld: Bool
+    /// Lighter than at the start of the goal, if that is worth a word.
+    let lighterBy: Weight?
 
     var isEmpty: Bool { items.isEmpty }
-    var wins: [Item] { items.filter(\.result.isWin) }
+    var wins: [Item] { items.filter { isWin($0) } }
     var isFirstTime: Bool { items.allSatisfy { $0.result == .first } }
+
+    func isWin(_ item: Item) -> Bool { item.result.isWin(countsHeld: countsHeld) }
 
     /// - Parameters:
     ///   - history: Sessions before this one.
     ///   - next: The suggestion that follows from this session. It has to be saved already.
     init(
         log: WorkoutLog, minutes: Int, bodyWeight: Weight, history: [WorkoutLog.Exercise.ID: SessionMark],
+        countsHeld: Bool = false, lighterBy: Weight? = nil,
         next: (WorkoutLog.Exercise) -> SessionPlanner.Session?
     ) {
         name = log.workout.name
+        (self.countsHeld, self.lighterBy) = (countsHeld, lighterBy)
         self.minutes = minutes
         let done = log.exercises.filter { !$0.sets.isEmpty }
         sets = done.reduce(0) { $0 + $1.sets.count }
@@ -51,7 +59,8 @@ struct WorkoutSummary {
                 performance: Self.performance(of: exercise.sets, mark), result: SessionResult(today: mark, before: history[exercise.id]), next: next(exercise))
         }
         extras = done.map(\.slot).filter(\.isExtra)
-        self.items = items.filter(\.result.isWin) + items.filter { !$0.result.isWin }
+        self.items = items.filter { $0.result.isWin(countsHeld: countsHeld) }
+            + items.filter { !$0.result.isWin(countsHeld: countsHeld) }
     }
 
     /// Repetitions at the heaviest load. Body weight alone needs no number.
@@ -84,14 +93,14 @@ struct SummaryView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(summary.name).textStyle(.headline)
+                    Text(caption).textStyle(.headline)
                     Text(headline)
                         .textStyle(.display)
                         .lineLimit(2)
                         .minimumScaleFactor(0.5)
                         .accessibilityAddTraits(.isHeader)
                 }
-                LoadedBar(results: summary.items.map(\.result)).padding(.horizontal, -Metrics.screenMargin)
+                LoadedBar(results: summary.items.map(\.result), countsHeld: summary.countsHeld).padding(.horizontal, -Metrics.screenMargin)
                 ForEach(goals) { goal in
                     HStack(spacing: 16) {
                         Disc(value: goal.load.number, unit: "kg", isEarned: true)
@@ -110,7 +119,7 @@ struct SummaryView: View {
                 VStack(spacing: 0) {
                     ForEach(summary.items) { item in
                         if item.id != summary.items.first?.id { Palette.raised.frame(height: 1) }
-                        ResultRow(item: item)
+                        ResultRow(item: item, isWin: summary.isWin(item), lighterBy: summary.lighterBy)
                     }
                 }
                 .padding(.horizontal, 16)
@@ -179,7 +188,15 @@ struct SummaryView: View {
         .accessibilityElement(children: .combine)
     }
 
+    private var caption: String {
+        guard let aim = model.aim else { return summary.name }
+        return localized("\(summary.name), \(aim.phase.name) week \(min(model.week(of: aim), aim.weeks))")
+    }
+
     private var headline: LocalizedStringKey {
+        if summary.lighterBy != nil, summary.wins.contains(where: { $0.result == .held }) {
+            return "\(summary.wins.count) wins, lighter at the same strength"
+        }
         if !summary.wins.isEmpty { return "\(summary.wins.count) wins today" }
         return summary.isFirstTime ? "Strong start" : "Good work"
     }
@@ -196,14 +213,16 @@ struct SummaryView: View {
 
 private struct ResultRow: View {
     let item: WorkoutSummary.Item
+    let isWin: Bool
+    let lighterBy: Weight?
 
     var body: some View {
         HStack(spacing: 12) {
             TwoLineLabelOnDark(title: Text(item.name), detail: Text(detail))
             Spacer(minLength: 0)
             Text(value)
-                .textStyle(item.result.isWin ? .numberMedium : .number)
-                .foregroundStyle(item.result.isWin ? Palette.card : Palette.steel)
+                .textStyle(isWin ? .numberMedium : .number)
+                .foregroundStyle(isWin ? Palette.card : Palette.steel)
                 .fixedSize()
         }
         .padding(.vertical, 8)
@@ -219,6 +238,7 @@ private struct ResultRow: View {
         switch item.result {
         case .heavier: localized("New step: \(item.mark.load.formatted)")
         case .moreReps: localized("More reps with \(item.mark.load.formatted)")
+        case .held where isWin: lighterBy.map { localized("Held, at \($0.oneDecimal) kg less") } ?? localized("Held")
         case .first, .held, .below: nextTime
         }
     }

@@ -1,4 +1,5 @@
 import SwiftUI
+import TrainingCore
 import TrainingStore
 
 @main
@@ -52,6 +53,36 @@ extension AppModel {
         let gym = Gym(name: localized("My gym"), equipment: draft.equipment)
         save { try $0.setUp(plan: draft.localizedTemplate, gym: gym, machines: draft.machines(in: gym)) }
         currentGymID = gym.id
+        let arguments = ProcessInfo.processInfo.arguments
+        if let index = arguments.firstIndex(of: "-aim"), index + 1 < arguments.count, let days = Int(arguments[index + 1]) {
+            setUpAimForTests(days: days, in: gym)
+        }
+    }
+
+    /// A made-up person who has been getting leaner for some days.
+    private func setUpAimForTests(days: Int, in gym: Gym) {
+        func date(_ daysAgo: Int) -> Date { Date.now.addingTimeInterval(TimeInterval(-86_400 * daysAgo)) }
+        save { store in
+            for daysAgo in stride(from: days + 6, through: 0, by: -2) {
+                let noise = daysAgo.isMultiple(of: 4) ? 0.3 : -0.3
+                try store.save(BodyWeight(weight: .kilograms(81.4 + 0.06 * Double(daysAgo) + noise), measuredAt: date(daysAgo)))
+            }
+            try store.save(Waist(millimeters: 890, measuredAt: date(days + 1)))
+            try store.save(Waist(millimeters: 865, measuredAt: date(1)))
+            let start = date(days)
+            try store.start(Aim(phase: .leaner, startedAt: start), at: start)
+            guard let day = try store.setup().days.first?.day else { return }
+            for daysAgo in [days + 3, 3] {
+                try store.startWorkout(on: day, in: gym, at: date(daysAgo))
+                guard let log = try store.setup().activeWorkout else { return }
+                for exercise in log.exercises.prefix(5) {
+                    let load: Weight = exercise.slot.exercise?.movesBodyWeight == true ? .zero : .kilograms(20)
+                    for reps in [10, 9] { try store.logSet(SetRecord(load: load, reps: reps), in: exercise.slot, at: date(daysAgo)) }
+                }
+                try store.finish(log.workout, at: date(daysAgo))
+            }
+        }
+        (showsProtein, showsEnergy) = (true, true)
     }
 }
 #endif

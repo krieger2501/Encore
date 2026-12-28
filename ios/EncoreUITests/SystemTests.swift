@@ -46,7 +46,7 @@ final class SystemTests: EncoreTestCase {
         tap("Training beenden")
         tap("Fertig", on: "73-after-health-workout")
         app.tabBars.buttons["Verlauf"].tap()
-        tap("Körper")
+        tap("Ziel")
         tap("Gewicht eintragen")
         app.textFields.firstMatch.typeText("81,4")
         tap("Sichern")

@@ -23,6 +23,17 @@
       },
       "extractionState": "manual"
     },
+    "%@ counts what you eat": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ zählt, was du isst"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "%@ has %lld workouts": {
       "localizations": {
         "de": {
@@ -128,12 +139,67 @@
       },
       "extractionState": "manual"
     },
+    "%@ kcal": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ kcal"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "%@ kept going for %lld weeks": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ ist %2$lld Wochen drangeblieben"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%@ kg lighter": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ kg leichter"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%@ kg lighter and not a bit weaker": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ kg leichter und kein Stück schwächer"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%@ kg more": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ kg mehr"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%@ kg more, and stronger": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ kg mehr, und stärker"
           }
         }
       },
@@ -260,6 +326,17 @@
       },
       "extractionState": "manual"
     },
+    "%@, %@ week %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@ Woche %3$lld"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "%@, %lld days": {
       "localizations": {
         "de": {
@@ -332,6 +409,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@, letzte Woche"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%@, week %lld of %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, Woche %2$lld von %3$lld"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%@: about %lld sets in your week. A little more helps it grow.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: etwa %2$lld Sätze in deiner Woche. Etwas mehr hilft beim Wachsen."
           }
         }
       },
@@ -1342,6 +1441,17 @@
       },
       "extractionState": "manual"
     },
+    "%lld times are open this week": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Woche noch %lld Mal"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "%lld training days": {
       "localizations": {
         "de": {
@@ -1370,6 +1480,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld Werte zum Körpergewicht sind mitgekommen."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%lld weeks are over": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Wochen sind um"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%lld weeks of %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld Wochen %2$@"
           }
         }
       },
@@ -1449,6 +1581,47 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld Siege heute"
+                }
+              }
+            }
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "%lld wins, lighter at the same strength": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "One win, lighter at the same strength"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld wins, lighter at the same strength"
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ein Sieg, leichter bei gleicher Kraft"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Siege, leichter bei gleicher Kraft"
                 }
               }
             }
@@ -1868,6 +2041,28 @@
       },
       "extractionState": "manual"
     },
+    "A bit little": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etwas wenig"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "A bit much": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etwas viel"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "A crew is your people, not a network. Only those with the code get in.": {
       "localizations": {
         "de": {
@@ -1929,6 +2124,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wochenduell gegen dich selbst"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "A weight that stays is a good weight": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Gewicht, das bleibt, ist gut"
           }
         }
       },
@@ -2276,6 +2482,17 @@
       },
       "extractionState": "manual"
     },
+    "About what you need": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etwa dein Bedarf"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Abs": {
       "localizations": {
         "de": {
@@ -2430,12 +2647,23 @@
       },
       "extractionState": "manual"
     },
-    "After about ten days with a few values you see where it goes.": {
+    "After a while of losing weight, a break does you good. Your training adapts.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nach etwa zehn Tagen mit ein paar Werten siehst du, wohin es geht."
+            "value": "Nach dem Abnehmen tut eine Pause gut. Dein Training passt sich an."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "After about ten days with a few values": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach etwa zehn Tagen mit ein paar Werten"
           }
         }
       },
@@ -2491,6 +2719,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nach dem Training oder wann es dir passt."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "After three weeks with about eight values, Encore can tell whether you eat more or less than you need.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach drei Wochen mit etwa acht Werten kann Encore sagen, ob du mehr oder weniger isst, als du brauchst."
           }
         }
       },
@@ -2628,6 +2867,17 @@
       },
       "extractionState": "manual"
     },
+    "Another %lld weeks": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch einmal %lld Wochen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Another exercise": {
       "localizations": {
         "de": {
@@ -2678,6 +2928,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dips und Klimmzüge mit Unterstützung"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "At this pace you keep most of your strength. If it is too slow for you, add cardio before you eat less.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bei diesem Tempo behältst du am meisten Kraft. Geht es dir zu langsam, mach lieber mehr Cardio, statt weniger zu essen."
           }
         }
       },
@@ -2760,17 +3021,6 @@
                 }
               }
             }
-          }
-        }
-      },
-      "extractionState": "manual"
-    },
-    "Average and goal": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schnitt und Ziel"
           }
         }
       },
@@ -2914,17 +3164,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Blau zeigt, welcher Muskel arbeitet."
-          }
-        }
-      },
-      "extractionState": "manual"
-    },
-    "Body": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Körper"
           }
         }
       },
@@ -3084,6 +3323,28 @@
       },
       "extractionState": "manual"
     },
+    "Cardio %lld times": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cardio %lld Mal"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Cardio %lld times a week": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cardio %lld Mal pro Woche"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Cardio done": {
       "localizations": {
         "de": {
@@ -3095,12 +3356,56 @@
       },
       "extractionState": "manual"
     },
+    "Cardio fits well today": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cardio passt heute gut"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Cardio for today": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Cardio für heute"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Cardio once a week for your heart": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einmal Cardio pro Woche fürs Herz"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Cardio twice a week": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zweimal Cardio pro Woche"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Change": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ändern"
           }
         }
       },
@@ -3178,6 +3483,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Brustpresse"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Choose a goal": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ziel wählen"
           }
         }
       },
@@ -3425,6 +3741,17 @@
       },
       "extractionState": "manual"
     },
+    "Days with every portion": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tage mit allen Portionen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Delete": {
       "localizations": {
         "de": {
@@ -3541,6 +3868,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Strecke"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Do that": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So machen"
           }
         }
       },
@@ -3766,6 +4104,39 @@
       },
       "extractionState": "manual"
     },
+    "Eat a little more": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iss etwas mehr"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Eat a little more. Slower costs less strength and is easier to keep up.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iss etwas mehr. Langsamer kostet weniger Kraft und lässt sich leichter durchhalten."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Eaten per day": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gegessen pro Tag"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Edit": {
       "localizations": {
         "de": {
@@ -3783,6 +4154,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zugabe"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Encore can show it here. It is only read, never changed.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encore kann es hier anzeigen. Es wird nur gelesen, nie geändert."
           }
         }
       },
@@ -3854,6 +4236,17 @@
       },
       "extractionState": "manual"
     },
+    "Encore still suggests your next weight": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encore schlägt weiter dein nächstes Gewicht vor"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "End rest": {
       "localizations": {
         "de": {
@@ -3871,6 +4264,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Beendet die Pause"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Energy": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Energie"
           }
         }
       },
@@ -3909,6 +4313,17 @@
       },
       "extractionState": "manual"
     },
+    "Estimated from your weight, without writing down food": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geschätzt aus deinem Gewicht, ohne Essen einzutragen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Even somebody who just started can win": {
       "localizations": {
         "de": {
@@ -3942,12 +4357,12 @@
       },
       "extractionState": "manual"
     },
-    "Every two weeks, part of the body view": {
+    "Every two weeks, part of the goal": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alle zwei Wochen, unter Körper"
+            "value": "Alle zwei Wochen, beim Ziel"
           }
         }
       },
@@ -3986,6 +4401,17 @@
       },
       "extractionState": "manual"
     },
+    "Everything stays where it is": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles bleibt, wo es ist"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Everything the crew knows about you is deleted. Your workouts stay on your iPhone.": {
       "localizations": {
         "de": {
@@ -4003,17 +4429,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Übungen"
-          }
-        }
-      },
-      "extractionState": "manual"
-    },
-    "Exercises of the last three weeks": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Übungen der letzten drei Wochen"
           }
         }
       },
@@ -4217,6 +4632,17 @@
       },
       "extractionState": "manual"
     },
+    "Four weeks to settle, then on": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vier Wochen festigen, dann weiter"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Free place": {
       "localizations": {
         "de": {
@@ -4239,12 +4665,34 @@
       },
       "extractionState": "manual"
     },
+    "From %@, via Apple Health": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus %@, über Apple Health"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "From the import": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Aus dem Import"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "From three weeks of weight on": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ab drei Wochen mit Gewicht"
           }
         }
       },
@@ -4371,12 +4819,67 @@
       },
       "extractionState": "manual"
     },
+    "Go on: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter: %@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Go with this": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So machen wir es"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Goal": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ziel"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Goal and weight": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ziel und Gewicht"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Goal reached": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Ziel erreicht"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Goal: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ziel: %@"
           }
         }
       },
@@ -4399,6 +4902,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gut gemacht"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Got it": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verstanden"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Growing at the right pace": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du wächst im richtigen Tempo"
           }
         }
       },
@@ -4492,6 +5017,17 @@
       },
       "extractionState": "manual"
     },
+    "Heavier, but not stronger yet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schwerer, aber noch nicht stärker"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Heaviest": {
       "localizations": {
         "de": {
@@ -4520,6 +5056,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gehalten"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Held or better": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gehalten oder besser"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Held, at %@ kg less": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gehalten, bei %@ kg weniger"
           }
         }
       },
@@ -4569,6 +5127,28 @@
       },
       "extractionState": "manual"
     },
+    "Hold for four weeks": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halte vier Wochen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Hold now": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jetzt halten"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Holding steady": {
       "localizations": {
         "de": {
@@ -4591,12 +5171,12 @@
       },
       "extractionState": "manual"
     },
-    "How is your weight going?": {
+    "How exact is this?": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wie läuft dein Gewicht?"
+            "value": "Wie genau ist das?"
           }
         }
       },
@@ -4712,6 +5292,28 @@
       },
       "extractionState": "manual"
     },
+    "If you lose weight too fast, Encore says that first.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nimmst du zu schnell ab, sagt Encore das zuerst."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "If you want more": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn du mehr willst"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Import": {
       "localizations": {
         "de": {
@@ -4751,6 +5353,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "In jedem Gym"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "In this week": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In dieser Woche"
           }
         }
       },
@@ -4921,6 +5534,17 @@
       },
       "extractionState": "manual"
     },
+    "Just train": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einfach trainieren"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Keep going, then Encore can say when": {
       "localizations": {
         "de": {
@@ -5086,6 +5710,17 @@
       },
       "extractionState": "manual"
     },
+    "Later": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Später"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Lateral raise machine": {
       "localizations": {
         "de": {
@@ -5147,6 +5782,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Leaner"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Leaner, hold or build, with your average weight": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leaner, halten oder aufbauen, mit deinem Schnitt"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Leaner, hold or build. With a goal, Encore can tell whether your weight and your strength go the right way.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leaner, halten oder aufbauen. Mit einem Ziel kann Encore sagen, ob Gewicht und Kraft in die richtige Richtung gehen."
           }
         }
       },
@@ -5295,6 +5952,17 @@
       },
       "extractionState": "manual"
     },
+    "Less than you need": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weniger als dein Bedarf"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Less time?": {
       "localizations": {
         "de": {
@@ -5367,6 +6035,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Leichter als vorgeschlagen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Lighter, and the strength stays": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leichter, und die Kraft bleibt"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Lighter, but a bit weaker": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leichter, aber etwas schwächer"
           }
         }
       },
@@ -5449,12 +6139,56 @@
       },
       "extractionState": "manual"
     },
+    "Look back": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rückblick ansehen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Look back on %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rückblick am %@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Looks after the crew": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Verwaltet die Crew"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Lose a little slower": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nimm etwas langsamer ab"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Lose fat, keep the strength": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fett verlieren, Kraft behalten"
           }
         }
       },
@@ -5603,12 +6337,45 @@
       },
       "extractionState": "manual"
     },
+    "More muscle, set by set": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehr Muskeln, Satz für Satz"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "More reps with %@": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Mehr Wiederholungen mit %@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "More sets where a muscle gets few": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehr Sätze, wo ein Muskel wenig bekommt"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "More than you need": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehr als dein Bedarf"
           }
         }
       },
@@ -6043,6 +6810,17 @@
       },
       "extractionState": "manual"
     },
+    "No goal": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Ziel"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "No gym yet": {
       "localizations": {
         "de": {
@@ -6076,6 +6854,17 @@
       },
       "extractionState": "manual"
     },
+    "No, thanks": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nein, danke"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Nobody has trained this week yet": {
       "localizations": {
         "de": {
@@ -6098,12 +6887,34 @@
       },
       "extractionState": "manual"
     },
+    "Not enough values yet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch zu wenige Werte"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Not in your files": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Nicht in deinen Dateien"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Not now": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht jetzt"
           }
         }
       },
@@ -6329,6 +7140,17 @@
       },
       "extractionState": "manual"
     },
+    "Once more, then the week is full": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch einmal, dann ist die Woche voll"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "One day on, one off": {
       "localizations": {
         "de": {
@@ -6384,6 +7206,17 @@
       },
       "extractionState": "manual"
     },
+    "One more set of %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Satz mehr: %@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "One more.": {
       "localizations": {
         "de": {
@@ -6401,6 +7234,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eine Bewegung, ein Muskel"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "One portion is about %lld g": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Portion sind etwa %lld g"
           }
         }
       },
@@ -6456,6 +7300,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eine Stufe zurück"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "One tap per portion on the Today tab": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Tipp pro Portion, auf dem Tab Heute"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "One value every few days is enough": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Wert alle paar Tage reicht"
           }
         }
       },
@@ -6670,6 +7536,72 @@
       },
       "extractionState": "manual"
     },
+    "Per day, estimated from your weight of the last four weeks. Without writing down any food.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro Tag, geschätzt aus deinem Gewicht der letzten vier Wochen. Ganz ohne Essen einzutragen."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Per week, above the range": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro Woche, über dem Bereich"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Per week, below the range": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro Woche, unter dem Bereich"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Per week, faster than planned": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro Woche, schneller als geplant"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Per week, right in range": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro Woche, genau im Bereich"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Per week, slower than planned": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro Woche, langsamer als geplant"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Plan": {
       "localizations": {
         "de": {
@@ -6692,12 +7624,34 @@
       },
       "extractionState": "manual"
     },
+    "Plates on the way": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scheiben auf dem Weg"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Plates, without weights": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Scheiben, ohne Gewichte"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Portion %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portion %lld"
           }
         }
       },
@@ -6720,6 +7674,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Drücken, Ziehen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Protein": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eiweiß"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Protein today": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eiweiß heute"
           }
         }
       },
@@ -6786,6 +7762,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Oberschenkel vorn"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Range for %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bereich für %@"
           }
         }
       },
@@ -7165,12 +8152,12 @@
       },
       "extractionState": "manual"
     },
-    "Right on track": {
+    "Roughly. Water and salt move the scale by a kilogram quickly. That is why you see a range, and only after three weeks of weight.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Genau im Plan"
+            "value": "Grob. Wasser und Salz bewegen die Waage schnell um ein Kilo. Darum siehst du eine Spanne, und erst nach drei Wochen mit Gewicht."
           }
         }
       },
@@ -7440,6 +8427,17 @@
       },
       "extractionState": "manual"
     },
+    "See what they brought, and choose what comes next.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schau, was sie gebracht haben, und wähle, was jetzt kommt."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "See who trained, without points": {
       "localizations": {
         "de": {
@@ -7627,6 +8625,17 @@
       },
       "extractionState": "manual"
     },
+    "Several exercises got weaker while you lost weight. A few weeks at the same weight help.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehrere Übungen wurden schwächer, während du abgenommen hast. Ein paar Wochen mit gleichem Gewicht helfen."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Several or unsure": {
       "localizations": {
         "de": {
@@ -7666,6 +8675,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Schultern"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Show": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigen"
           }
         }
       },
@@ -7715,45 +8735,23 @@
       },
       "extractionState": "manual"
     },
-    "Slow enough to gain mostly muscle.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Langsam genug, um vor allem Muskeln aufzubauen."
-          }
-        }
-      },
-      "extractionState": "manual"
-    },
-    "Slow enough to keep your strength.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Langsam genug, um deine Kraft zu halten."
-          }
-        }
-      },
-      "extractionState": "manual"
-    },
-    "Slower is easier on your strength. You can eat a little more.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Langsamer schont deine Kraft. Du darfst etwas mehr essen."
-          }
-        }
-      },
-      "extractionState": "manual"
-    },
     "Small gym": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Kleines Gym"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Small steps are enough": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kleine Schritte reichen"
           }
         }
       },
@@ -7913,6 +8911,17 @@
       },
       "extractionState": "manual"
     },
+    "Stay strong without much effort": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stark bleiben mit wenig Aufwand"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Steady": {
       "localizations": {
         "de": {
@@ -7979,12 +8988,12 @@
       },
       "extractionState": "manual"
     },
-    "Strength held": {
+    "Strength": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kraft gehalten"
+            "value": "Kraft"
           }
         }
       },
@@ -8144,12 +9153,23 @@
       },
       "extractionState": "manual"
     },
-    "That is fine for a while. For this goal it may go down slowly.": {
+    "That fits": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das ist eine Weile völlig in Ordnung. Für dieses Ziel darf es langsam sinken."
+            "value": "Passt so"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "That is fine for a while. For this goal, a little more movement helps first.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist eine Weile okay. Für dieses Ziel hilft zuerst etwas mehr Bewegung."
           }
         }
       },
@@ -8254,6 +9274,17 @@
       },
       "extractionState": "manual"
     },
+    "The same again counts as a win": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gehalten zählt als Sieg"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "The week is wide open": {
       "localizations": {
         "de": {
@@ -8271,6 +9302,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Du holst die Woche"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "The weights stay heavy": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Gewichte bleiben schwer"
           }
         }
       },
@@ -8804,6 +9846,17 @@
       },
       "extractionState": "manual"
     },
+    "Week %lld of %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Woche %1$lld von %2$lld"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Week after": {
       "localizations": {
         "de": {
@@ -8914,6 +9967,17 @@
       },
       "extractionState": "manual"
     },
+    "What comes next?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was kommt jetzt?"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "What do you do together?": {
       "localizations": {
         "de": {
@@ -9013,6 +10077,17 @@
       },
       "extractionState": "manual"
     },
+    "What should change?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was soll sich ändern?"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "What should come along?": {
       "localizations": {
         "de": {
@@ -9035,12 +10110,34 @@
       },
       "extractionState": "manual"
     },
+    "What this means for your training": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das heißt für dein Training"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "What we do together": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Das machen wir zusammen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "What you need": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bedarf"
           }
         }
       },
@@ -9296,12 +10393,34 @@
       },
       "extractionState": "manual"
     },
+    "You can choose a goal at any time": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Ziel kannst du jederzeit wählen"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "You can do that already. Aim a bit higher.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Das schaffst du schon. Nimm dir etwas mehr vor."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "You can go on just like this.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mach einfach so weiter."
           }
         }
       },
@@ -9324,6 +10443,39 @@
           "stringUnit": {
             "state": "translated",
             "value": "Du entscheidest pro Crew"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "You eat about %@ kcal less than you need": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du isst etwa %@ kcal weniger, als du brauchst"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "You eat about %@ kcal more than you need": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du isst etwa %@ kcal mehr, als du brauchst"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "You eat about as much as you need": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du isst etwa so viel, wie du brauchst"
           }
         }
       },
@@ -9368,6 +10520,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Du hast dieses Gym"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "You kept at it": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du bist drangeblieben"
           }
         }
       },
@@ -9615,6 +10778,17 @@
       },
       "extractionState": "manual"
     },
+    "Your strength is all there": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Kraft ist noch ganz da"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Your training was found": {
       "localizations": {
         "de": {
@@ -9648,12 +10822,78 @@
       },
       "extractionState": "manual"
     },
-    "Your weight stays where it is.": {
+    "Your weight": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dein Gewicht bleibt, wo es ist."
+            "value": "Dein Gewicht"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Your weight drops faster than planned, and that costs strength. Eat a little more, and one cardio session less is fine too.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Gewicht fällt schneller als geplant, und das kostet Kraft. Iss etwas mehr. Einmal Cardio weniger ist auch okay."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Your weight drops faster than planned. That costs strength and muscle, so eat a little more.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Gewicht fällt schneller als geplant. Das kostet Kraft und Muskeln, also iss etwas mehr."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Your weight has not moved for a while. More movement is easier than less food.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Gewicht steht seit einer Weile. Mehr Bewegung fällt leichter als weniger Essen."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Your weight holds, your strength less": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Gewicht hält, deine Kraft weniger"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Your weight is not going up. Muscles need something to grow from.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Gewicht steigt nicht. Muskeln brauchen etwas, aus dem sie wachsen."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Your weight may rise slowly": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Gewicht darf langsam steigen"
           }
         }
       },
@@ -9703,12 +10943,45 @@
       },
       "extractionState": "manual"
     },
+    "cm at the waist": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cm an der Taille"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "does not share days": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "teilt keine Tage"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "exercises held": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übungen gehalten"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "held or better": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gehalten oder besser"
           }
         }
       },
@@ -9764,6 +11037,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "kg Kreuzheben"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "kg on average": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kg im Schnitt"
           }
         }
       },
@@ -9984,6 +11268,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Trainings"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "≈ %lld kcal": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %lld kcal"
           }
         }
       },

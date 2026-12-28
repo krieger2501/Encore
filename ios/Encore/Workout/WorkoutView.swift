@@ -121,9 +121,11 @@ struct WorkoutView: View {
         model.pickedDayID = nil
         planDayID = log.workout.planDayID
         if log.lastSet != nil { model.finished(log.workout) }
+        let change = model.phase.countsHeldAsWin ? model.aim.flatMap { model.result(of: $0).weightChange } : nil
+        let lighterBy = change.flatMap { $0.grams <= -500 ? Weight(grams: -$0.grams) : nil }
         let summary = WorkoutSummary(
             log: log, minutes: max(1, Int(Date.now.timeIntervalSince(log.workout.startedAt) / 60)),
-            bodyWeight: model.bodyWeight, history: before
+            bodyWeight: model.bodyWeight, history: before, countsHeld: model.phase.countsHeldAsWin, lighterBy: lighterBy
         ) { exercise in
             guard let gym, let definition = exercise.slot.exercise else { return nil }
             return model.nextSession(

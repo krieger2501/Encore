@@ -35,7 +35,7 @@ struct DoneToday: View {
     }
 
     private func result(_ log: WorkoutLog) -> some View {
-        let wins = model.wins(in: log)
+        let wins = model.wins(in: log, countsHeld: model.countsHeld(on: log.workout.startedAt))
         return HStack(alignment: .top, spacing: 16) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(log.workout.name).textStyle(.caption).foregroundStyle(Palette.steel)

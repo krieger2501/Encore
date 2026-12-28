@@ -59,7 +59,7 @@ cd server && pnpm check && pnpm test       # needs Postgres, see server/README.m
 ```
 
 The app has UI tests in German. In Xcode, press Command-U, or run a single class: `SetupTests`, `TrainingTests`, `HistoryTests`,
-`CrewTests` or `SystemTests`. GitHub runs them every night if something changed, and on demand: Actions, App, Run workflow. A push
+`GoalTests`, `CrewTests` or `SystemTests`. GitHub runs them every night if something changed, and on demand: Actions, App, Run workflow. A push
 only compiles the app and runs the fast tests. Screenshots are attached to each run.
 
 ## Rules

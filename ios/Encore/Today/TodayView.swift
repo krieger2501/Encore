@@ -17,6 +17,7 @@ struct TodayView: View {
                 HStack {
                     GymChip(isManagingGyms: $isManagingGyms)
                     Spacer()
+                    if let aim = model.aim { AimChip(aim: aim) }
                     Button { isShowingSettings = true } label: {
                         Image(systemName: "gearshape").chip()
                     }
@@ -26,11 +27,15 @@ struct TodayView: View {
                 if let day = model.currentDay, model.isDoneForToday {
                     DoneToday(next: day)
                     if model.showsCardio { CardioCard(isBrowsing: false) }
+                    if model.showsProtein { ProteinCard() }
                 } else if let day = model.currentDay {
                     header(for: day)
                     RhythmBar()
                     if !day.day.isRest, !day.slots.isEmpty { slotCard(for: day) }
-                    if model.showsCardio { CardioCard(isBrowsing: model.isBrowsing) }
+                    if day.day.isRest, isToday, model.showsProtein { ProteinCard() }
+                    if model.showsCardio { CardioCard(isBrowsing: model.isBrowsing, isRestDay: day.day.isRest) }
+                    if !day.day.isRest, isToday, model.showsProtein { ProteinCard() }
+                    if day.day.isRest, isToday, model.showsBody { WeightCard() }
                 } else if model.isLoaded {
                     ContentUnavailableView(
                         "No plan yet", systemImage: "calendar",
@@ -41,6 +46,7 @@ struct TodayView: View {
         }
         .safeAreaInset(edge: .bottom) { nextStep }
         .background(Palette.ground)
+        .task(id: "\(model.revision) \(model.isLoaded)") { model.refreshSuggestion() }
         .fullScreenCover(item: $shortened) { day in
             if let gym = model.currentGym { ShortWorkoutSheet(day: day, gym: gym) }
         }
@@ -49,6 +55,9 @@ struct TodayView: View {
         .sheet(isPresented: $isShowingSettings) { SettingsView() }
         .sheet(item: $newMachine) { MachineEditor(gym: $0.gym, exercise: $0.exercise) }
     }
+
+    /// Another day of the plan says nothing about today.
+    private var isToday: Bool { !model.isBrowsing }
 
     private func header(for day: TrainingSetup.Day) -> some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -124,6 +133,40 @@ struct TodayView: View {
         .padding(.horizontal, Metrics.screenMargin)
         .padding(.vertical, 8)
         .background(Palette.ground)
+    }
+}
+
+/// A rest day is a good day for the scale.
+private struct WeightCard: View {
+    @Environment(AppModel.self) private var model
+    @State private var average: Weight?
+    @State private var last: BodyWeight?
+    @State private var isAdding = false
+
+    var body: some View {
+        Button { isAdding = true } label: {
+            HStack(spacing: 12) {
+                TwoLineLabel(
+                    title: Text("Weight"), detail: Text(average == nil ? "One value every few days is enough" : "Average of the last 7 days"))
+                Spacer(minLength: 0)
+                if let average {
+                    Text(average.oneDecimal + " kg").textStyle(.number)
+                } else {
+                    Image(systemName: "plus").textStyle(.headline)
+                }
+            }
+            .foregroundStyle(Palette.ink)
+            .padding(.horizontal, 16)
+            .frame(minHeight: Metrics.Height.row)
+            .card()
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(Text("Add weight"))
+        .task(id: model.revision) {
+            average = model.weightTrend.average()
+            last = model.read { try $0.latestBodyWeight() } ?? nil
+        }
+        .sheet(isPresented: $isAdding) { WeightEntry(last: last?.weight) }
     }
 }
 

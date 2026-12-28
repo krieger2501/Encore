@@ -6,6 +6,7 @@ final class SetupTests: EncoreTestCase {
 
     func goThroughSetup() {
         tap("Los geht's", on: "01-welcome")
+        tap("Weiter", on: "01b-goal")
         tap("Weiter", on: "02-plan")
         tap("Weiter", on: "03-gym")
         tap("Weiter", on: "04-weights")
@@ -77,7 +78,7 @@ final class SetupTests: EncoreTestCase {
     func testLanguageChangesWithoutRestart() {
         tap(app.buttons["English"])
         tap("Let's go", on: "23-welcome-english")
-        for _ in 0..<4 { tap("Continue") }
+        for _ in 0..<5 { tap("Continue") }
         tap("To the first workout")
         tap("Settings")
         tap(app.buttons["Deutsch"], on: "24-settings")

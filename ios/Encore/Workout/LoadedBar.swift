@@ -4,6 +4,8 @@ import TrainingCore
 /// A workout as a loaded bar. Every exercise is a plate, wins are the large black ones.
 struct LoadedBar: View {
     let results: [SessionResult]
+    /// While getting leaner, the same again is a large plate too.
+    var countsHeld = false
     @State private var isLoaded = false
 
     var body: some View {
@@ -25,8 +27,8 @@ struct LoadedBar: View {
     }
 
     private func plate(_ result: SessionResult) -> some View {
-        let isLarge = result.isWin || result == .first
-        return Text(result.isWin ? result.gain.replacing(" kg", with: "") : "")
+        let isLarge = result.isWin(countsHeld: countsHeld) || result == .first
+        return Text(result.isWin ? result.gain.replacing(" kg", with: "") : isLarge && result == .held ? "=" : "")
             .textStyle(.plate)
             .lineLimit(1)
             .minimumScaleFactor(0.4)

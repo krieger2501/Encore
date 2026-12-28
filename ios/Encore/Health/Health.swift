@@ -9,13 +9,14 @@ enum Health {
     private static let pulse = HKQuantityType(.heartRate)
     private static let steps = HKQuantityType(.stepCount)
     private static let bodyMass = HKQuantityType(.bodyMass)
+    private static let food = HKQuantityType(.dietaryEnergyConsumed)
     private static let waistSize = HKQuantityType(.waistCircumference)
     private static let perMinute = HKUnit.count().unitDivided(by: .minute())
 
     static var isAvailable: Bool { HKHealthStore.isHealthDataAvailable() }
 
     /// Asks only for what the switched-on modules need. iOS shows its own sheet and never says what was refused.
-    static func requestAccess(cardio: Bool, bodyWeight: Bool, waist: Bool) async throws {
+    static func requestAccess(cardio: Bool, bodyWeight: Bool, waist: Bool, food wantsFood: Bool) async throws {
         var share: Set<HKSampleType> = [HKObjectType.workoutType()]
         var read: Set<HKObjectType> = [steps]
         if cardio { read.insert(pulse) }
@@ -24,6 +25,7 @@ enum Health {
             read.insert(bodyMass)
         }
         if waist { share.insert(waistSize) }
+        if wantsFood { read.insert(food) }
         try await store.requestAuthorization(toShare: share, read: read)
     }
 
@@ -99,6 +101,29 @@ enum Health {
         let result = await statistics(of: steps, from: start, to: today, .cumulativeSum)
         guard let sum = result?.sumQuantity()?.doubleValue(for: .count()), sum > 0 else { return nil }
         return Int(sum / 7)
+    }
+
+    /// What was eaten on the last seven full days, from the app with the most days. `nil` with fewer than three.
+    static func eaten() async -> Eaten? {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: .now)
+        guard let start = calendar.date(byAdding: .day, value: -7, to: today) else { return nil }
+        let period = HKQuery.predicateForSamples(withStart: start, end: today)
+        let query = HKSampleQueryDescriptor(
+            predicates: [.quantitySample(type: food, predicate: period)], sortDescriptors: [SortDescriptor(\.startDate)])
+        let samples = (try? await query.result(for: store)) ?? []
+        // Two apps would count the same meal twice.
+        let bySource = Dictionary(grouping: samples) { $0.sourceRevision.source.name }
+        let days = bySource.mapValues { samples in
+            samples.reduce(into: [Date: Double]()) { days, sample in
+                days[calendar.startOfDay(for: sample.startDate), default: 0] += sample.quantity.doubleValue(for: .kilocalorie())
+            }
+        }
+        guard let (source, values) = days.max(by: { ($0.value.count, $1.key) < ($1.value.count, $0.key) }), values.count >= 3 else {
+            return nil
+        }
+        let average = values.values.reduce(0, +) / Double(values.count)
+        return Eaten(kilocalories: Int((average / 10).rounded() * 10), source: source)
     }
 
     static func latestPulse(since date: Date) async -> Int? {

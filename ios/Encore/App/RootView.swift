@@ -11,12 +11,12 @@ struct RootView: View {
             if model.needsSetup {
                 SetupGuide(mode: .firstLaunch)
             } else {
-                TabView {
-                    Tab("Today", systemImage: "figure.strengthtraining.traditional") { TodayView() }
-                    Tab("Plan", systemImage: "calendar") { PlanView() }
-                    Tab("History", systemImage: "chart.line.uptrend.xyaxis") { HistoryView() }
+                TabView(selection: $model.tab) {
+                    Tab("Today", systemImage: "figure.strengthtraining.traditional", value: AppModel.Tab.today) { TodayView() }
+                    Tab("Plan", systemImage: "calendar", value: AppModel.Tab.plan) { PlanView() }
+                    Tab("History", systemImage: "chart.line.uptrend.xyaxis", value: AppModel.Tab.history) { HistoryView() }
                     if model.showsCrew, model.crew.isAvailable {
-                        Tab("Crew", systemImage: "person.2") { CrewView() }
+                        Tab("Crew", systemImage: "person.2", value: AppModel.Tab.crew) { CrewView() }
                     }
                 }
                 .fullScreenCover(isPresented: $model.isTraining) { WorkoutView() }

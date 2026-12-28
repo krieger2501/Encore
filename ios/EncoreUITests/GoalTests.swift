@@ -1,0 +1,66 @@
+import XCTest
+
+/// Goals for the body, with a made-up person in the sixth week of getting leaner.
+final class GoalTests: EncoreTestCase {
+    override var aimDays: Int? { name.contains("Review") ? 86 : 37 }
+
+    func testSixthWeekOfGettingLeaner() {
+        let chip = app.buttons["Ziel: Leaner"]
+        XCTAssert(chip.waitForExistence(timeout: 10))
+        XCTAssertEqual(chip.value as? String, "Woche 6 von 12")
+        capture("110-today")
+        app.swipeUp()
+        tap("Portion 2")
+        XCTAssert(app.staticTexts["2 von 4"].waitForExistence(timeout: 5))
+        capture("111-protein")
+
+        chip.tap()
+        XCTAssert(app.staticTexts["Leichter, und die Kraft bleibt"].waitForExistence(timeout: 5))
+        tap(app.buttons.matching(startsWith("Energie")).firstMatch, on: "112-goal")
+        XCTAssert(app.staticTexts.matching(startsWith("Du isst etwa")).firstMatch.waitForExistence(timeout: 5))
+        capture("113-energy")
+        app.navigationBars.buttons.firstMatch.tap()
+        app.swipeUp()
+        capture("114-goal-weight")
+        app.swipeUp()
+        capture("115-goal-end")
+        app.swipeDown()
+        app.swipeDown()
+        tap("Ändern")
+        tap("Abbrechen", on: "116-choose-goal")
+
+        app.tabBars.buttons["Heute"].tap()
+        tap(app.buttons["Torso A"])
+        tap("Training starten")
+        tap("Bin schon warm")
+        for _ in 0..<2 { app.buttons["Leichter"].tap() }
+        tap("Satz 1 fertig")
+        tap("Satz 2 starten")
+        tap("Satz 2 fertig")
+        tap(app.buttons["exercise-list"])
+        tap("Training beenden")
+        tap("Fertig", on: "117-summary")
+    }
+
+    func testReviewAfterTwelveWeeks() {
+        tap(app.buttons["Ziel: Leaner"], on: "120-today")
+        tap("Rückblick ansehen", on: "121-weeks-are-over")
+        XCTAssert(app.staticTexts["12 Wochen Leaner"].waitForExistence(timeout: 5))
+        tap("So machen wir es", on: "122-review")
+        XCTAssert(app.staticTexts["Halten, Woche 1 von 4"].waitForExistence(timeout: 5))
+        capture("123-hold")
+    }
+
+    func testChoosingWithoutAnything() {
+        app.terminate()
+        app.launchArguments = app.launchArguments.filter { $0 != "-aim" && $0 != "37" }
+        app.launch()
+        app.tabBars.buttons["Verlauf"].tap()
+        tap("Ziel")
+        tap("Ziel wählen", on: "125-no-goal")
+        tap(app.buttons.matching(startsWith("Aufbauen")).firstMatch)
+        tap("So machen wir es", on: "126-build")
+        XCTAssert(app.staticTexts["Aufbauen, Woche 1 von 12"].waitForExistence(timeout: 5))
+        capture("127-build-start")
+    }
+}

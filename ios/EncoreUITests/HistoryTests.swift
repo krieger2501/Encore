@@ -102,7 +102,7 @@ final class HistoryTests: EncoreTestCase {
         tap("Für morgen vormerken", on: "53-cardio-week")
         XCTAssert(app.staticTexts.matching(startsWith("Vorgemerkt")).firstMatch.waitForExistence(timeout: 5))
 
-        tap("Körper")
+        tap("Ziel")
         tap("Gewicht eintragen", on: "54-body-empty")
         XCTAssert(app.keyboards.firstMatch.waitForExistence(timeout: 10))
         app.textFields.firstMatch.typeText("81,4")

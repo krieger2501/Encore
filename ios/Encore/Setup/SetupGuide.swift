@@ -13,7 +13,7 @@ struct SetupGuide: View {
     }
 
     private enum Step {
-        case welcome, plan, gym, weights, machines, ready
+        case welcome, aim, plan, gym, weights, machines, ready
     }
 
     @Environment(AppModel.self) private var model
@@ -25,7 +25,7 @@ struct SetupGuide: View {
 
     private var steps: [Step] {
         switch mode {
-        case .firstLaunch: [.welcome, .plan, .gym, .weights, .machines, .ready]
+        case .firstLaunch: [.welcome, .aim, .plan, .gym, .weights, .machines, .ready]
         case .again: [.plan, .gym, .weights, .machines, .ready]
         case .newGym: [.gym, .weights, .machines]
         }
@@ -44,6 +44,7 @@ struct SetupGuide: View {
                     VStack(alignment: .leading, spacing: 16) {
                         switch step {
                         case .welcome: EmptyView()
+                        case .aim: AimStep(phase: $draft.phase)
                         case .plan: PlanStep(draft: $draft, canKeepPlan: !model.setup.days.isEmpty, savedDays: savedDays)
                         case .gym: GymStep(draft: $draft)
                         case .weights: WeightsStep(draft: $draft)
@@ -94,7 +95,7 @@ struct SetupGuide: View {
         case .welcome: "Let's go"
         case .ready: "To the first workout"
         case .machines where mode == .newGym: "Save gym"
-        case .plan, .gym, .weights, .machines: "Continue"
+        case .aim, .plan, .gym, .weights, .machines: "Continue"
         }
     }
 
@@ -132,6 +133,7 @@ struct SetupGuide: View {
             if needsFirstDay { try store.add(PlanDay(name: localized("Day \(1)"))) }
         }
         guard isSaved else { return }
+        if let phase = draft.phase { model.startAim(phase) }
         model.currentGymID = gym.id
         model.pickedDayID = nil
         model.isImporting = importing
@@ -147,6 +149,8 @@ struct SetupDraft {
         case keep
     }
 
+    /// The goal for the body. Nobody has to have one.
+    var phase: Phase?
     var plan = Plan.template(.torsoLimbs)
     var gymName = ""
     private(set) var presetID = GymPreset.large.id

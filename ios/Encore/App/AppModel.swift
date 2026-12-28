@@ -38,14 +38,37 @@ final class AppModel {
         didSet { UserDefaults.standard.set(restSeconds, forKey: Keys.rest) }
     }
 
-    var phase: Phase {
-        didSet { UserDefaults.standard.set(phase.rawValue, forKey: Keys.phase) }
+    enum Tab: Hashable {
+        case today, plan, history, crew
     }
+
+    enum HistoryPage: Hashable {
+        case week, exercises, year, aim
+    }
+
+    var tab = Tab.today
+    var historyPage = HistoryPage.week
+    /// A change that would fit the goal for the body, until the user has decided.
+    var suggestion: AimSuggestion?
+    /// What another app says about eating, if there is one.
+    var eaten: Eaten?
     var showsCardio: Bool {
         didSet { UserDefaults.standard.set(showsCardio, forKey: Keys.cardio) }
     }
     var showsBody: Bool {
         didSet { UserDefaults.standard.set(showsBody, forKey: Keys.body) }
+    }
+    /// A daily tick for protein. Off until somebody wants it.
+    var showsProtein: Bool {
+        didSet { UserDefaults.standard.set(showsProtein, forKey: Keys.protein) }
+    }
+    /// How much energy the weight trend stands for. Off until somebody wants it.
+    var showsEnergy: Bool {
+        didSet { UserDefaults.standard.set(showsEnergy, forKey: Keys.energy) }
+    }
+    /// Whether to show what another app says about eating. `nil` until the user was asked.
+    var showsEaten: Bool? {
+        didSet { UserDefaults.standard.set(showsEaten, forKey: Keys.eaten) }
     }
     var showsWaist: Bool {
         didSet { UserDefaults.standard.set(showsWaist, forKey: Keys.waist) }
@@ -115,7 +138,9 @@ final class AppModel {
         static let rest = "restSeconds"
         static let restFits = "restFitsExercise"
         static let restChange = "restChange"
-        static let phase = "phase"
+        static let protein = "showsProtein"
+        static let energy = "showsEnergy"
+        static let eaten = "showsEaten"
         static let cardio = "showsCardio"
         static let body = "showsBody"
         static let suggestions = "showsSuggestions"
@@ -141,7 +166,9 @@ final class AppModel {
         restChange = UserDefaults.standard.data(forKey: Keys.restChange).flatMap {
             try? JSONDecoder().decode(RestChange.self, from: $0)
         }
-        phase = UserDefaults.standard.string(forKey: Keys.phase).flatMap(Phase.init) ?? .hold
+        showsProtein = UserDefaults.standard.bool(forKey: Keys.protein)
+        showsEnergy = UserDefaults.standard.bool(forKey: Keys.energy)
+        showsEaten = UserDefaults.standard.object(forKey: Keys.eaten) as? Bool
         showsCardio = UserDefaults.standard.object(forKey: Keys.cardio) as? Bool ?? true
         showsBody = UserDefaults.standard.object(forKey: Keys.body) as? Bool ?? true
         showsSuggestions = UserDefaults.standard.object(forKey: Keys.suggestions) as? Bool ?? true
@@ -409,12 +436,14 @@ final class AppModel {
     }
 
     /// Exercises that went better than the last time on the same machine.
-    /// - Parameter withFirstTimes: Whether a new machine counts too.
-    func wins(in log: WorkoutLog, withFirstTimes: Bool = false) -> Int {
+    /// - Parameters:
+    ///   - withFirstTimes: Whether a new machine counts too.
+    ///   - countsHeld: Whether the same again counts too, as while getting leaner.
+    func wins(in log: WorkoutLog, withFirstTimes: Bool = false, countsHeld: Bool = false) -> Int {
         log.exercises.count { exercise in
             guard let mark = SessionMark(exercise.sets.map(\.record)) else { return false }
             let result = SessionResult(today: mark, before: SessionMark(sets(before: log.workout.startedAt, like: exercise)))
-            return result.isWin || withFirstTimes && result == .first
+            return result.isWin(countsHeld: countsHeld) || withFirstTimes && result == .first
         }
     }
 
