@@ -25,6 +25,15 @@ shot() {
   echo "SCREEN $2 $(base64 -i "$work/small.jpg" | tr -d '\n')"
 }
 
+# The iPhone installs the Watch app as well, and for a moment nothing starts then.
+launch() {
+  for _ in 1 2 3 4 5 6; do
+    xcrun simctl launch --terminate-running-process "$@" > /dev/null && return
+    sleep 10
+  done
+  return 1
+}
+
 xcrun simctl boot "$phone"
 xcrun simctl boot "$watch"
 xcrun simctl bootstatus "$phone" -b > /dev/null
@@ -33,14 +42,14 @@ xcrun simctl install "$phone" "$bundle"
 xcrun simctl install "$watch" "$bundle/Watch/EncoreWatch.app"
 
 for example in start set rest done cardio intervals feeling machine offline; do
-  xcrun simctl launch --terminate-running-process "$watch" $app.watchkitapp -example "$example" > /dev/null
+  launch "$watch" $app.watchkitapp -example "$example"
   sleep 6
   shot "$watch" "watch-$example"
 done
 
-xcrun simctl launch "$phone" $app -inMemory -ready -AppleLanguages "(de)" > /dev/null
+launch "$phone" $app -inMemory -ready -AppleLanguages "(de)"
 sleep 15
-xcrun simctl launch --terminate-running-process "$watch" $app.watchkitapp -tour > /dev/null
+launch "$watch" $app.watchkitapp -tour
 sleep 75
 xcrun simctl list pairs
 shot "$watch" watch-tour
