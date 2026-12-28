@@ -1,11 +1,12 @@
 #!/bin/bash
-# Takes a screenshot of every Watch screen, then lets both apps train together in a pair of simulators.
+# Takes a screenshot of every Watch screen, or lets both apps train together in a pair of simulators.
 #
-# Usage: scripts/try_watch.sh products.tgz folder-for-screenshots
+# Usage: scripts/try_watch.sh screens|together products.tgz folder-for-screenshots
 set -euo pipefail
 
-products=$1
-screens=$2
+part=$1
+products=$2
+screens=$3
 app=com.krieger2501.encore
 mkdir -p "$screens" && work=$(mktemp -d) && tar -C "$work" -xzf "$products"
 bundle=$(ls -d "$work"/*/Encore.app)
@@ -42,31 +43,38 @@ launch() {
   return 1
 }
 
-# Both take minutes to start, so they do it at the same time.
-start "$phone" &
-start "$watch"
-sim install "$watch" "$bundle/Watch/EncoreWatch.app"
-for example in start set rest done cardio intervals feeling machine offline; do
-  launch "$watch" $app.watchkitapp -example "$example" || continue
-  sleep 6
-  shot "$watch" "watch-$example"
-done
+if [ "$part" = screens ]; then
+  start "$watch"
+  sim install "$watch" "$bundle/Watch/EncoreWatch.app"
+  for example in start set rest done cardio intervals feeling machine offline; do
+    launch "$watch" $app.watchkitapp -example "$example" || continue
+    sleep 6
+    shot "$watch" "watch-$example"
+  done
+  exit
+fi
 
-# The iPhone comes later: it installs the Watch app once more, and nothing starts there meanwhile.
-wait
+# One after the other. Together they are too much for the machine.
+start "$phone"
+start "$watch"
 LIMIT=180 sim install "$phone" "$bundle"
+sim install "$watch" "$bundle/Watch/EncoreWatch.app"
 launch "$phone" $app -inMemory -ready -AppleLanguages "(de)"
-sleep 45
-echo "$(date +%T) training together" && sim list pairs | grep -A2 "$(sim list pairs | grep -B1 "$watch" | head -1 | cut -c1-36)"
+sleep 30
+echo "$(date +%T) training together"
 launch "$watch" $app.watchkitapp -tour
-for _ in $(seq 1 20); do
-  sleep 15
-  LIMIT=60 sim spawn "$watch" log show --last 5m --style compact --predicate "subsystem == '$app' AND category == 'Watch'" > "$work/log" 2> /dev/null || true
+
+watch_log() {
+  LIMIT=90 sim spawn "$1" log show --last 10m --style compact \
+    --predicate "subsystem == '$app' AND category == 'Watch'" 2> /dev/null | cut -c1-190 | tail -40
+}
+for _ in $(seq 1 12); do
+  sleep 20
+  watch_log "$watch" > "$work/log" || true
   grep -q "tour done" "$work/log" && break
 done
 shot "$watch" watch-tour
 shot "$phone" phone-tour
-for each in "$phone" "$watch"; do
-  echo "== log $each"
-  LIMIT=120 sim spawn "$each" log show --last 10m --style compact --predicate "subsystem == '$app' AND category == 'Watch'" | cut -c1-160 | tail -30
-done
+echo "== log Watch" && cat "$work/log"
+echo "== log iPhone" && watch_log "$phone"
+grep -q "tour done" "$work/log"

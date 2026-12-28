@@ -143,20 +143,24 @@ jobs:
   watch:
     needs: build
     if: needs.build.outputs.watch == 'true'
-    name: Watch
+    name: Watch-${{ matrix.part }}
     runs-on: xcode-27
-    timeout-minutes: 35
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [screens, together]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
           name: products
           path: ${{ runner.temp }}
-      - run: scripts/try_watch.sh "$RUNNER_TEMP/products.tgz" "$RUNNER_TEMP/screens"
-        timeout-minutes: 28
+      - run: scripts/try_watch.sh ${{ matrix.part }} "$RUNNER_TEMP/products.tgz" "$RUNNER_TEMP/screens"
+        timeout-minutes: 25
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: screens-Watch
+          name: screens-Watch-${{ matrix.part }}
           path: ${{ runner.temp }}/screens
           retention-days: 7
