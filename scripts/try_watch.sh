@@ -11,15 +11,12 @@ mkdir -p "$screens" && work=$(mktemp -d) && tar -C "$work" -xzf "$products"
 bundle=$(ls -d "$work"/*/Encore.app)
 
 sudo xcode-select -s "$(ls -d /Applications/Xcode_27*.app | grep -vi beta | sort -V | tail -1)"
-device() { xcrun simctl list devices available -j | python3 -c "
+# Every runner has pairs already, and a Watch belongs to one iPhone only.
+read -r phone watch < <(xcrun simctl list pairs -j | python3 -c "
 import json, sys
-found = [d['udid'] for system, all in json.load(sys.stdin)['devices'].items() if '$1' in system for d in all if '$2' in d['name']]
-print(found[-1] if found else '')"; }
-phone=$(device iOS "iPhone 17")
-watch=$(device watchOS 46mm)
+pairs = json.load(sys.stdin)['pairs'].values()
+print(next(p['phone']['udid'] + ' ' + p['watch']['udid'] for p in pairs if '46mm' in p['watch']['name']))")
 echo "iPhone $phone, Watch $watch"
-[ -n "$watch" ] || { xcrun simctl list runtimes; xcrun simctl list devices available; exit 1; }
-xcrun simctl pair "$watch" "$phone" || xcrun simctl list pairs
 
 # Coding agents can read logs but not the artifact storage.
 shot() {
@@ -44,10 +41,11 @@ done
 xcrun simctl launch "$phone" $app -inMemory -ready -AppleLanguages "(de)" > /dev/null
 sleep 15
 xcrun simctl launch --terminate-running-process "$watch" $app.watchkitapp -tour > /dev/null
-sleep 40
+sleep 75
+xcrun simctl list pairs
 shot "$watch" watch-tour
 shot "$phone" phone-tour
 for each in "$phone" "$watch"; do
   echo "== log $each"
-  xcrun simctl spawn "$each" log show --last 3m --style compact --predicate "subsystem == '$app' AND category == 'Watch'" | cut -c1-160 | tail -30
+  xcrun simctl spawn "$each" log show --last 5m --style compact --predicate "subsystem == '$app' AND category == 'Watch'" | cut -c1-160 | tail -30
 done

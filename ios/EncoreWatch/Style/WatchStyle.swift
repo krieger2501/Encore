@@ -36,7 +36,7 @@ enum WatchMetrics {
     static let gap = 6 * scale
     static let button = 50 * scale
     static let smallButton = 42 * scale
-    static let card = 92 * scale
+    static let card = 84 * scale
     static let cardRadius = 17 * scale
     static let plateRadius = 3 * scale
     static let bar = 11 * scale
@@ -74,8 +74,8 @@ struct PulseLabel: View {
 
     var body: some View {
         HStack(spacing: isLarge ? 7 : 4) {
-            Image(systemName: "heart.fill").imageScale(isLarge ? .medium : .small).foregroundStyle(Palette.heart)
-            Text(pulse, format: .number)
+            Image(systemName: "heart.fill").imageScale(.small).foregroundStyle(Palette.heart)
+            Text(pulse, format: .number).fixedSize()
         }
         .watchText(isLarge ? .pulse : .headline)
         .accessibilityElement()

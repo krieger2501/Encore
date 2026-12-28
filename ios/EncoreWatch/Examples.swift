@@ -47,8 +47,11 @@
         /// Taps through a workout and cardio with a real iPhone app behind it. The log shows whether both agree.
         func takeTour() async {
             func wait() async { try? await Task.sleep(for: .seconds(3)) }
-            await wait()
-            await perform(.refresh)
+            // A fresh pair of simulators needs a while until both apps know each other.
+            for _ in 0..<20 {
+                await wait()
+                if await perform(.refresh) { break }
+            }
             await perform(.startWorkout)
             for _ in 0..<2 {
                 await wait()

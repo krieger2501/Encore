@@ -1,4 +1,7 @@
+import OSLog
 import WatchConnectivity
+
+nonisolated private let trace = Logger(subsystem: "com.krieger2501.encore", category: "Watch")
 
 /// The connection to the iPhone. A message wakes Encore there, even with the screen off.
 final class PhoneLink: NSObject {
@@ -17,11 +20,17 @@ final class PhoneLink: NSObject {
         for _ in 0..<20 where WCSession.default.activationState != .activated || !WCSession.default.isReachable {
             try? await Task.sleep(for: .milliseconds(150))
         }
-        guard WCSession.default.activationState == .activated else { return nil }
+        let session = WCSession.default
+        guard session.activationState == .activated else {
+            trace.notice("Not activated, iPhone app installed: \(session.isCompanionAppInstalled)")
+            return nil
+        }
+        if !session.isReachable { trace.notice("Not reachable, iPhone app installed: \(session.isCompanionAppInstalled)") }
         return await withCheckedContinuation { continuation in
             WCSession.default.sendMessage(WatchMessage.encode(action)) { reply in
                 continuation.resume(returning: WatchMessage.decode(WatchState.self, from: reply))
-            } errorHandler: { _ in
+            } errorHandler: { error in
+                trace.notice("No answer: \(error.localizedDescription, privacy: .public)")
                 continuation.resume(returning: nil)
             }
         }
