@@ -15,38 +15,49 @@ repository, and `bin/edge check encore -f infra/prod/compose.yaml` checks them.
 
 ## Set up once
 
-1. **Edge repository:** `bin/edge project add encore 7/4/3`. It has to get index 5, because `prod/compose.yaml` contains the address
-   `10.203.5.2`. Commit and push.
-2. **DNS:** `encore.krieger2501.de` points to the server.
-3. **On the server**, as administrator:
+Encore is registered in the edge repository with index 5. `prod/compose.yaml` relies on that, it contains the address `10.203.5.2`.
+
+1. **DNS:** `encore.krieger2501.de` points to the server.
+2. **On your Mac:** make a key that only deploys, and show its public half.
 
    ```sh
-   cd /opt/edge && git pull && bin/edge apply
+   ssh-keygen -t ed25519 -N "" -C ci-encore -f ci-encore && cat ci-encore.pub
+   ```
+
+3. **On the server,** as administrator. Put the public half into the first line.
+
+   ```sh
+   KEY='ssh-ed25519 AAAA… ci-encore'
+
+   (cd /opt/edge && git pull && bin/edge apply)
    sudo install -d -o deploy -g deploy -m 0750 /opt/encore /opt/encore/env
-   sudo -u deploy bash -c '
-     umask 077; cd /opt/encore/env; password=$(openssl rand -hex 24)
+   # The scripts for the first deployment. Later ones bring their own.
+   sudo -u deploy bash -c 'curl -fsSL https://github.com/krieger2501/Encore/archive/refs/heads/main.tar.gz |
+     tar -xzf - -C /opt/encore --strip-components=3 Encore-main/infra/prod'
+   # New passwords, but never a second time: the database keeps the first ones.
+   sudo -u deploy bash -c 'cd /opt/encore/env && [ ! -e postgres.env ] || exit 0
+     umask 077; password=$(openssl rand -hex 24)
      printf "POSTGRES_PASSWORD=%s\nENCORE_PASSWORD=%s\n" "$(openssl rand -hex 24)" "$password" > postgres.env
      printf "DATABASE_URL=postgres://encore:%s@postgres:5432/encore\n" "$password" > server.env'
+   # This key may do nothing but deploy.
+   echo "command=\"/opt/encore/bin/deploy.sh\",restrict $KEY" | sudo -u deploy tee -a ~deploy/.ssh/authorized_keys
    ```
 
-4. **Key for GitHub Actions:** `ssh-keygen -t ed25519 -N "" -C ci-encore -f ci-encore`. The public half goes into
-   `~deploy/.ssh/authorized_keys`, and may do nothing but deploy:
-
-   ```
-   command="/opt/encore/bin/deploy.sh",restrict ssh-ed25519 AAAA… ci-encore
-   ```
-
-5. **GitHub**, Settings, Environments: create `production`, allow only the branch `main`, and add the variable `DEPLOY_HOST`
-   (address of the server) and the secrets `DEPLOY_SSH_KEY` (private half) and `DEPLOY_KNOWN_HOSTS` (from `ssh-keyscan`).
-6. **The scripts have to be there before the first deployment:**
+4. **On your Mac again:** give GitHub the key and the address, then delete the key here.
 
    ```sh
-   tar -czf - -C infra/prod . | ssh you@server 'sudo -u deploy tar -xzf - -C /opt/encore'
+   HOST=<address of the server>
+   REPO=krieger2501/Encore
+   gh api -X PUT repos/$REPO/environments/production
+   gh variable set DEPLOY_HOST --env production --repo $REPO --body "$HOST"
+   gh secret set DEPLOY_SSH_KEY --env production --repo $REPO < ci-encore
+   ssh-keyscan -t ed25519 "$HOST" | gh secret set DEPLOY_KNOWN_HOSTS --env production --repo $REPO
+   rm ci-encore ci-encore.pub
    ```
 
-7. **First deployment:** see below. If the server may not pull the image, its token for ghcr.io needs access to the new package
-   `encore-server`, or the package has to be made public. Then run the workflow again.
-8. **App:** add `CREW_SERVER = encore.krieger2501.de` to `ios/Local.xcconfig`.
+5. **First deployment:** see below. If it stops at pulling the image, the token of the server for ghcr.io does not see the new
+   package `encore-server`. Make the package public, or give the token access, and run it again.
+6. **App:** add `CREW_SERVER = encore.krieger2501.de` to `ios/Local.xcconfig`.
 
 ## Deploy
 
@@ -63,7 +74,7 @@ sudo bash -c 'set -a; . /etc/edge/backup.env
 R=/tmp/restore-encore/var/backups/edge/encore
 ```
 
-On an empty machine, first do steps 1 to 3, but copy `$R/env` to `/opt/encore/env` instead of making new passwords, and deploy the
+On an empty machine, first do steps 1 to 4, but copy `$R/env` to `/opt/encore/env` instead of making new passwords, and deploy the
 commit in `$R/.env`. Then replace the database:
 
 ```sh
