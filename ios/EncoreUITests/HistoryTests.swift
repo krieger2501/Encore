@@ -104,6 +104,7 @@ final class HistoryTests: EncoreTestCase {
 
         tap("Körper")
         tap("Gewicht eintragen", on: "54-body-empty")
+        XCTAssert(app.keyboards.firstMatch.waitForExistence(timeout: 10))
         app.textFields.firstMatch.typeText("81,4")
         tap("Sichern", on: "55-weight")
         XCTAssert(app.staticTexts["81,4"].waitForExistence(timeout: 5))
