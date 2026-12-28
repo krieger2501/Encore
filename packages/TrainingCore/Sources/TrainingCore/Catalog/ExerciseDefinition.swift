@@ -34,8 +34,11 @@ extension ExerciseDefinition {
         equipment == .bodyWeight || isAssisted
     }
 
+    /// The part of the body with the most trained muscles. If that is a tie, the upper one.
     public var region: BodyRegion {
-        Muscle.allCases.first(where: direct.contains)?.region ?? .core
+        let regions = direct.map(\.region)
+        func count(_ region: BodyRegion) -> Int { regions.count { $0 == region } }
+        return BodyRegion.allCases.reduce(.core) { count($1) > count($0) ? $1 : $0 }
     }
 }
 

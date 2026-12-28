@@ -5,6 +5,8 @@ import TrainingStore
 /// The way into cardio on the Today tab, with a suggestion for the next session.
 struct CardioCard: View {
     @Environment(AppModel.self) private var model
+    /// Another day of the plan is on screen, so what was done today does not belong here.
+    let isBrowsing: Bool
     @State private var last: CardioEntry?
     @State private var isLogging = false
 
@@ -28,9 +30,9 @@ struct CardioCard: View {
     }
 
     private var detail: Text {
-        if let note = model.cardioNote, note.isToday { return Text("Noted for today: \(note.minutes) min") }
+        if !isBrowsing, let note = model.cardioNote, note.isToday { return Text("Noted for today: \(note.minutes) min") }
         guard let last else { return Text("After the workout or on a rest day") }
-        if Calendar.current.isDateInToday(last.endedAt) { return Text("Done today: \(last.load.summary)") }
+        if !isBrowsing, Calendar.current.isDateInToday(last.endedAt) { return Text("Done today: \(last.load.summary)") }
         return Text("\(last.kind.name), \(CardioAdvisor.next(after: last.load, feeling: last.feeling).summary)")
     }
 }

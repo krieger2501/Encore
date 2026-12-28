@@ -27,7 +27,7 @@ struct TodayView: View {
                     header(for: day)
                     RhythmBar()
                     if !day.day.isRest, !day.slots.isEmpty { slotCard(for: day) }
-                    if model.showsCardio { CardioCard() }
+                    if model.showsCardio { CardioCard(isBrowsing: model.isBrowsing) }
                 } else if model.isLoaded {
                     ContentUnavailableView(
                         "No plan yet", systemImage: "calendar",
@@ -56,7 +56,9 @@ struct TodayView: View {
                 .accessibilityAddTraits(.isHeader)
             HStack {
                 Group {
-                    if day.day.isRest {
+                    if let date = model.doneDays[day.id] {
+                        Text(Calendar.current.isDateInToday(date) ? "Done today" : "Done on \(date.shortDay)")
+                    } else if day.day.isRest {
                         Text("Your muscles grow today.")
                     } else {
                         Text("\(day.slots.count) exercises, \(minutes(for: day)) min")
@@ -158,14 +160,16 @@ private struct RhythmBar: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
+        let done = model.doneDays
         HStack(alignment: .top, spacing: 4) {
             ForEach(model.setup.days) { day in
                 let isCurrent = day.id == model.currentDay?.id
+                let isDone = done[day.id] != nil
                 Button {
                     model.pickedDayID = day.id
                 } label: {
                     VStack(spacing: 6) {
-                        RhythmPlate(isCurrent: isCurrent, isRest: day.day.isRest)
+                        RhythmPlate(isCurrent: isCurrent, isRest: day.day.isRest, progress: isDone ? .done : .open)
                         Text(day.day.isRest ? localized("Rest") : day.day.name)
                             .textStyle(.caption)
                             .lineLimit(1)
@@ -177,6 +181,7 @@ private struct RhythmBar: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(day.day.displayName))
+                .accessibilityValue(isDone ? Text("Done") : Text(verbatim: ""))
                 .accessibilityAddTraits(isCurrent ? .isSelected : [])
             }
         }

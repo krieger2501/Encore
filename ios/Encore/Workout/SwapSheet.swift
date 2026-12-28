@@ -37,7 +37,16 @@ struct SwapSheet: View {
             .buttonStyle(.plain)
             Text("What instead?").textStyle(.title).accessibilityAddTraits(.isHeader)
             ScrollView {
-                VStack(spacing: 8) { ForEach(options) { card($0) } }
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(close) { card($0) }
+                    if !further.isEmpty {
+                        Text(close.isEmpty ? "Nothing here for exactly these muscles. Close to it:" : "Close to it")
+                            .textStyle(.headline)
+                            .foregroundStyle(Palette.steel)
+                            .padding(.top, close.isEmpty ? 0 : 12)
+                        ForEach(further) { card($0) }
+                    }
+                }
             }
             .scrollIndicators(.hidden)
             SegmentBar(
@@ -83,18 +92,30 @@ struct SwapSheet: View {
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
-    /// Other machines for the same exercise first, then the closest exercises that this gym has.
-    private var options: [Option] {
+    private var options: [Option] { close + further }
+
+    /// The same muscles: other machines for the same exercise first, then the closest exercises that this gym has.
+    private var close: [Option] {
         guard let current = exercise.slot.exercise else { return [] }
         let sameExercise = model.setup.machines(for: current.id, in: gym.id)
             .filter { $0.id != exercise.slot.machineID }
             .map { Option(exercise: current, machine: $0) }
+        return sameExercise + available(ExerciseCatalog.alternatives(to: current)).prefix(6)
+    }
+
+    /// The same part of the body. Only shown if there is little else.
+    private var further: [Option] {
+        guard let current = exercise.slot.exercise, close.count < 3 else { return [] }
+        return Array(available(ExerciseCatalog.neighbours(of: current)).prefix(6 - close.count))
+    }
+
+    /// What this gym has and what is not part of today anyway.
+    private func available(_ exercises: [ExerciseDefinition]) -> [Option] {
         let today = Set(model.setup.activeWorkout?.exercises.map(\.slot.exerciseID) ?? [])
-        let others = ExerciseCatalog.alternatives(to: current).filter { !today.contains($0.id) }.compactMap { other in
+        return exercises.filter { !today.contains($0.id) }.compactMap { other in
             let machine = model.setup.machines(for: other.id, in: gym.id).first
             return other.needsMachine && machine == nil ? nil : Option(exercise: other, machine: machine)
         }
-        return sameExercise + others.prefix(6)
     }
 
     private func detail(of option: Option) -> String {

@@ -102,15 +102,37 @@ struct ChipButton: View {
     }
 }
 
-/// One plate of the rhythm. Yellow is today, black is training, steel is rest.
+/// One plate of the rhythm. Yellow is the day on screen, black is training, steel is rest.
 struct RhythmPlate: View {
+    /// How far the current round is. Lists without a round leave it out.
+    enum Progress {
+        case done, open
+    }
+
     let isCurrent: Bool
     let isRest: Bool
+    var progress: Progress?
 
     var body: some View {
-        RoundedRectangle(cornerRadius: Metrics.Radius.plate)
-            .fill(isCurrent ? Palette.pin : isRest ? Palette.steel : Palette.ink)
-            .frame(height: 14)
+        let plate = RoundedRectangle(cornerRadius: Metrics.Radius.plate)
+        ZStack {
+            if isCurrent {
+                plate.fill(Palette.pin)
+            } else if isRest {
+                plate.fill(Palette.steel)
+            } else if progress == .open {
+                plate.strokeBorder(Palette.ink, lineWidth: 2)
+            } else {
+                plate.fill(Palette.ink)
+            }
+            if progress == .done {
+                Image(systemName: "checkmark")
+                    .textStyle(.caption)
+                    .imageScale(.small)
+                    .foregroundStyle(isCurrent ? Palette.ink : Palette.card)
+            }
+        }
+        .frame(height: progress == nil ? 14 : 20)
     }
 }
 

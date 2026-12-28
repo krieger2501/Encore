@@ -14,30 +14,66 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
+  # Compiling is slow, so it happens once. Every test machine gets the finished app.
+  build:
     runs-on: xcode-27
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       # The same generation of Xcode as on the developer's Mac. Newer compilers check more.
       - name: Choose the newest Xcode
         run: |
-          ls -d /Applications/Xcode*.app
-          newest=$(ls -d /Applications/Xcode_27*.app | grep -vi beta | sort -V | tail -1)
-          sudo xcode-select -s "$newest"
-          xcrun simctl list devices available | grep iPhone | head -20
-      - name: Build and test
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_27*.app | grep -vi beta | sort -V | tail -1)"
+          xcodebuild -version | tee xcode-version.txt
+      # Keeps the compiled database library. The app itself is always built again.
+      - uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/build
+          key: build-${{ hashFiles('xcode-version.txt', 'ios/Encore.xcodeproj/project.pbxproj', '**/Package.resolved', 'packages/*/Package.swift') }}
+      - name: Build
         working-directory: ios
         run: |
-          xcodebuild -version
-          set -o pipefail
-          xcodebuild test -project Encore.xcodeproj -scheme Encore \
+          rm -rf "$RUNNER_TEMP/build/Build/Products"/*.xctestrun
+          xcodebuild build-for-testing -project Encore.xcodeproj -scheme Encore -derivedDataPath "$RUNNER_TEMP/build" \
             -destination 'platform=iOS Simulator,name=iPhone 17' \
-            -resultBundlePath "$RUNNER_TEMP/Encore.xcresult" \
-            CODE_SIGN_IDENTITY=- -quiet
-      - name: Explain failures
-        if: failure()
-        run: xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/Encore.xcresult" | grep -E '"(failureText|testName)"'
+            CODE_SIGN_IDENTITY=- COMPILER_INDEX_STORE_ENABLE=NO -quiet
+          tar -C "$RUNNER_TEMP/build/Build/Products" -czf "$RUNNER_TEMP/products.tgz" $(cd "$RUNNER_TEMP/build/Build/Products" && ls -d *.xctestrun */Encore.app */EncoreUITests-Runner.app)
+          ls -lh "$RUNNER_TEMP/products.tgz"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: products
+          path: ${{ runner.temp }}/products.tgz
+          compression-level: 0
+          retention-days: 1
+
+  test:
+    needs: build
+    name: ${{ matrix.tests }}
+    runs-on: xcode-27
+    timeout-minutes: 15
+    # One machine per class of UI tests. A new class needs a line here.
+    strategy:
+      fail-fast: false
+      matrix:
+        tests: [SetupTests, TrainingTests, HistoryTests, SystemTests]
+    steps:
+      - name: Choose the newest Xcode and start the simulator
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_27*.app | grep -vi beta | sort -V | tail -1)"
+          xcrun simctl boot "iPhone 17"
+      - uses: actions/download-artifact@v8
+        with:
+          name: products
+          path: ${{ runner.temp }}
+      - name: Test
+        run: |
+          cd "$RUNNER_TEMP" && mkdir products && tar -C products -xzf products.tgz
+          xcodebuild test-without-building -xctestrun products/*.xctestrun \
+            -destination 'platform=iOS Simulator,name=iPhone 17' \
+            -only-testing:EncoreUITests/${{ matrix.tests }} \
+            -resultBundlePath "$RUNNER_TEMP/Encore.xcresult" > test.log 2>&1 || failed=1
+          grep -E "^Test [Cc]ase .*(passed|failed)|error:" test.log || tail -40 test.log
+          exit ${failed:-0}
       - name: Collect screenshots
         if: always()
         run: xcrun xcresulttool export attachments --path "$RUNNER_TEMP/Encore.xcresult" --output-path "$RUNNER_TEMP/screens"
@@ -53,6 +89,6 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: screens
+          name: screens-${{ matrix.tests }}
           path: ${{ runner.temp }}/screens
           retention-days: 7

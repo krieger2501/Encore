@@ -125,13 +125,31 @@ final class AppModel {
     }
 
     var currentDay: TrainingSetup.Day? {
-        if let picked = setup.days.first(where: { $0.id == pickedDayID }) { return picked }
+        setup.days.first { $0.id == pickedDayID } ?? nextDayIndex.map { setup.days[$0] }
+    }
+
+    /// Whether the screen shows another day than the one that is up next.
+    var isBrowsing: Bool {
+        pickedDayID != nil && currentDay?.id != nextDayIndex.map { setup.days[$0].id }
+    }
+
+    private var nextDayIndex: Int? {
         let last = setup.lastWorkout
-        let index = Rhythm.nextDay(
+        return Rhythm.nextDay(
             isRest: setup.days.map(\.day.isRest),
             lastTrained: setup.days.firstIndex { $0.id == last?.planDayID },
             daysSince: last.map { Self.days(since: $0.startedAt) } ?? 0)
-        return index.map { setup.days[$0] }
+    }
+
+    /// When the days of the current round were trained.
+    var doneDays: [UUID: Date] {
+        guard let next = nextDayIndex else { return [:] }
+        let recent = setup.recentWorkouts.compactMap { workout in
+            setup.days.firstIndex { $0.id == workout.planDayID }.map { (index: $0, date: workout.startedAt) }
+        }
+        let done = Rhythm.doneDays(next: next, trained: recent.map(\.index))
+        return Dictionary(
+            recent.filter { done.contains($0.index) }.map { (setup.days[$0.index].id, $0.date) }, uniquingKeysWith: { newest, _ in newest })
     }
 
     /// Whether the rhythm has a rest day tomorrow.

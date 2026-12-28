@@ -50,7 +50,8 @@ cd packages/TrainingCore && swift test
 cd packages/TrainingStore && swift test
 ```
 
-The app has a UI test for the first launch. In Xcode, press Command-U.
+The app has UI tests in German. In Xcode, press Command-U, or run a single class: `SetupTests`, `TrainingTests`, `HistoryTests`
+or `SystemTests`. On GitHub each class runs on its own machine, and the screenshots are attached to the run.
 
 ## Check an export
 

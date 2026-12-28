@@ -3,9 +3,17 @@ import TrainingStore
 
 @main
 struct EncoreApp: App {
-    @State private var model = Result { try AppModel(store: .forApp()) }
+    @State private var model = Result {
+        let model = try AppModel(store: .forApp())
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-ready") { model.setUpForTests() }
+        #endif
+        return model
+    }
 
     init() {
+        // UI tests do not wait for sheets to slide in.
+        if ProcessInfo.processInfo.arguments.contains("-inMemory") { UIView.setAnimationsEnabled(false) }
         applyNavigationTitleStyle()
     }
 
@@ -35,3 +43,15 @@ extension TrainingStore {
         return try .open(at: .applicationSupportDirectory.appending(path: "Encore/encore.sqlite"))
     }
 }
+
+#if DEBUG
+extension AppModel {
+    /// What the setup guide saves if the user only taps "Continue". Saves UI tests half a minute each.
+    fileprivate func setUpForTests() {
+        let draft = SetupDraft()
+        let gym = Gym(name: localized("My gym"), equipment: draft.equipment)
+        save { try $0.setUp(plan: draft.localizedTemplate, gym: gym, machines: draft.machines(in: gym)) }
+        currentGymID = gym.id
+    }
+}
+#endif
