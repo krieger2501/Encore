@@ -48,7 +48,7 @@ final class TrainingTests: EncoreTestCase {
 
         tap(app.buttons["exercise-list"], on: "95-after-encore")
         tap("Übung hinzufügen", on: "96-list")
-        tap("Arme und Kabelzug")
+        tap("Arme")
         tap(app.buttons.matching(startsWith("Hammer Curls")).firstMatch)
         tap(app.buttons["take"])
         tap(app.buttons["today-hammer-curl"], on: "97-added")

@@ -3532,16 +3532,16 @@
       },
       "extractionState": "manual"
     },
-    "Arms and cable": {
+    "Arms": {
+      "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Arme und Kabelzug"
+            "value": "Arme"
           }
         }
-      },
-      "extractionState": "manual"
+      }
     },
     "As strong as in %@": {
       "localizations": {

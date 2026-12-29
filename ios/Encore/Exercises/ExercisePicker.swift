@@ -201,15 +201,20 @@ struct ExercisePicker: View {
     private var confirmation: some View {
         Group {
             if let picked = model.setup.exercises.first(where: { $0.id == pickedID }) {
-                Button(action ?? localized("Take this one")) { pick(picked) }.accessibilityIdentifier("take")
+                primary(action ?? localized("Take this one"), id: "take") { pick(picked) }
             } else if !words.isEmpty, found.isEmpty, !isSearching || similar.isEmpty {
-                Button("Add it yourself") { newExercise = OwnExerciseDraft(name: name) }.accessibilityIdentifier("own-exercise")
+                primary(localized("Add it yourself"), id: "own-exercise") { newExercise = OwnExerciseDraft(name: name) }
             }
         }
-        .buttonStyle(.primary)
-        .padding(.horizontal, Metrics.screenMargin)
-        .padding(.vertical, 12)
-        .background(Palette.ground)
+    }
+
+    private func primary(_ title: String, id: String, action: @escaping () -> Void) -> some View {
+        Button(title, action: action)
+            .buttonStyle(.primary)
+            .accessibilityIdentifier(id)
+            .padding(.horizontal, Metrics.screenMargin)
+            .padding(.vertical, 12)
+            .background(Palette.ground)
     }
 
     /// Own exercises can be changed where they are found.

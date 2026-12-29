@@ -104,9 +104,8 @@ struct PlanStep: View {
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
                         .background(Palette.pin, in: .rect(cornerRadius: Metrics.Radius.plate))
-                        .padding(.trailing, 4)
                 }
-                ForEach(rhythm.indices, id: \.self) { index in
+                ForEach(fits ? [] : Array(rhythm.indices), id: \.self) { index in
                     RoundedRectangle(cornerRadius: Metrics.Radius.plate)
                         .fill(rhythm[index] ? Palette.ink : Palette.steel)
                         .frame(width: 14, height: 14)

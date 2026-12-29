@@ -11,7 +11,8 @@ final class FreedomTests: EncoreTestCase {
         tap(app.buttons["Gym: Mein Gym"])
         tap("Gyms und Geräte")
         tap(app.cells.staticTexts["Mein Gym"].firstMatch)
-        let machine = app.staticTexts[name].firstMatch
+        // Behind the sheet, Today may show the same name.
+        let machine = app.cells.staticTexts[name].firstMatch
         for _ in 0..<8 where !machine.exists || !machine.isHittable { app.swipeUp(velocity: .slow) }
         Thread.sleep(forTimeInterval: 1)
         tap(machine)
@@ -36,7 +37,7 @@ final class FreedomTests: EncoreTestCase {
         capture("156-machine-done")
         tap("Gerät sichern")
 
-        let press = app.staticTexts["Beinpresse"].firstMatch
+        let press = app.cells.staticTexts["Beinpresse"].firstMatch
         for _ in 0..<12 where !press.exists || !press.isHittable { app.swipeUp(velocity: .slow) }
         Thread.sleep(forTimeInterval: 1)
         tap(press)
@@ -91,8 +92,8 @@ final class FreedomTests: EncoreTestCase {
         tap("Leeren")
         app.typeText("zercher squat\n")
         tap(app.buttons["own-exercise"], on: "179-unknown")
-        tap(app.buttons["muscle-quads"])
-        tap(app.buttons["muscle-glutes"])
+        tap(app.buttons["muscle-quads"].firstMatch)
+        tap(app.buttons["muscle-glutes"].firstMatch)
         tap(app.buttons["muscle-abs"].firstMatch)
         tap(app.buttons["muscle-abs"].firstMatch)
         tap(app.buttons["continue"], on: "180-muscles")

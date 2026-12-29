@@ -226,7 +226,7 @@ extension BodyRegion {
         case .chest: localized("Chest")
         case .back: localized("Back muscles")
         case .shoulders: localized("Shoulders")
-        case .arms: localized("Arms and cable")
+        case .arms: localized("Arms")
         case .legs: localized("Legs")
         case .core: localized("Abs")
         }
