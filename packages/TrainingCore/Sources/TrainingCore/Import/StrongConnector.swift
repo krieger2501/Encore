@@ -3,7 +3,12 @@ public struct StrongConnector: HistoryConnector {
     public let id = "strong"
     public let displayName = "Strong"
 
-    public init() {}
+    /// Some versions export plain numbers. Then it is the unit that the user prefers.
+    let unit: WeightUnit
+
+    public init(unit: WeightUnit = .kilograms) {
+        self.unit = unit
+    }
 
     public func recognizes(_ text: String) -> Bool {
         CSVTable(text).has("date", "exercise name", "set order", "reps")
@@ -11,11 +16,11 @@ public struct StrongConnector: HistoryConnector {
 
     public func read(_ text: String) throws(ImportError) -> ImportedHistory {
         guard recognizes(text) else { throw .unknownFormat }
-        return SetTable.history(in: CSVTable(text), parse: Self.set)
+        return SetTable.history(in: CSVTable(text), parse: set)
     }
 
     /// `nil` for rests and notes, which are lines of their own.
-    private static func set(in row: CSVTable.Row) throws -> SetRow? {
+    private func set(in row: CSVTable.Row) throws -> SetRow? {
         let order = row["set order"]
         if let order, ["rest timer", "note", "notes"].contains(order.lowercased()) { return nil }
         guard let start = row["date"].flatMap(LocalTimestamp.init(exported:)), let exercise = row["exercise name"] else {
@@ -29,18 +34,19 @@ public struct StrongConnector: HistoryConnector {
         let isNumbered = kind == .working && order?.uppercased() != "F"
         return try SetRow(
             workout: row["workout name"] ?? "", start: start,
-            durationInMinutes: row["duration", "workout duration", "duration (sec)"].flatMap(minutes),
+            durationInMinutes: row["duration", "workout duration", "duration (sec)"].flatMap(Self.minutes),
             exercise: ExerciseKey(title: exercise), superset: nil, kind: kind,
             order: isNumbered ? row.count(order) : nil, load: load(in: row), reps: row.count(row["reps"]),
             seconds: row.count(row["seconds"]),
             hasDistance: (row.number(row["distance", "distance (meters)"]) ?? 0) > 0, reserve: row.reserve(row["rpe"]))
     }
 
-    /// The unit is in the name of the column, in a column of its own, or missing. Then it has to be kilograms.
-    private static func load(in row: CSVTable.Row) throws -> Weight? {
+    /// The unit is in the name of the column, in a column of its own, or missing.
+    private func load(in row: CSVTable.Row) throws -> Weight? {
         if let text = row["weight (lbs)", "weight (lb)"] { return try row.weight(text, in: .pounds) }
-        let isPounds = row["weight unit"]?.lowercased().hasPrefix("lb") == true
-        return try row.weight(row["weight", "weight (kg)"], in: isPounds ? .pounds : .kilograms)
+        if let text = row["weight (kg)"] { return try row.weight(text, in: .kilograms) }
+        let named = row["weight unit"].map { $0.lowercased().hasPrefix("lb") ? WeightUnit.pounds : .kilograms }
+        return try row.weight(row["weight"], in: named ?? unit)
     }
 
     /// `1h 5m`, `48m`, `1h5min` or plain seconds.

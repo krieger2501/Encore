@@ -75,6 +75,7 @@ struct PlanStep: View {
             options: [2, 3, 4, 5].map { ($0, localized("\($0) times")) },
             selection: Binding { draft.timesPerWeek } set: { times in withAnimation(.snappy) { draft.train(times) } }
         )
+        .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("Times a week"))
         BodyMaps(days: days).frame(height: 172)
         VStack(spacing: 8) {

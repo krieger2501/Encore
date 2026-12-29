@@ -92,7 +92,7 @@ struct FreeNext: View {
                 }
                 .frame(minHeight: Metrics.Height.touch)
             }
-            Text("What comes next?").textStyle(.title).accessibilityAddTraits(.isHeader)
+            Text("What do you do next?").textStyle(.title).accessibilityAddTraits(.isHeader)
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(log.exercises.filter { !$0.sets.isEmpty }) { done($0) }

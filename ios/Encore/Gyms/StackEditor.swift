@@ -21,11 +21,7 @@ struct StackEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack(alignment: .top, spacing: 12) {
-                StepHeader(title: isFromHistory ? "Do the plates match?" : "What is on the plates?")
-                Spacer(minLength: 0)
-                SegmentBar(options: WeightUnit.allCases.map { ($0, $0.label) }, selection: $pattern.unit).frame(width: 120)
-            }
+            StepHeader(title: isFromHistory ? "Do the plates match?" : "What is on the plates?")
             HStack(alignment: .top, spacing: 16) {
                 column
                 VStack(alignment: .leading, spacing: 12) {
@@ -38,6 +34,7 @@ struct StackEditor: View {
                     }
                     keypad.disabled(index == nil).opacity(index == nil ? 0.4 : 1)
                     counter
+                    SegmentBar(options: WeightUnit.allCases.map { ($0, $0.label) }, selection: $pattern.unit)
                     if let index, index > 2 {
                         SegmentBar(
                             options: [(true, localized("Only this")), (false, localized("From here"))],
@@ -45,19 +42,14 @@ struct StackEditor: View {
                     }
                 }
             }
+            .frame(maxHeight: .infinity, alignment: .top)
+            Button("That fits") { onDone(pattern) }.buttonStyle(.primary).disabled(pattern.loads == nil)
         }
         .foregroundStyle(Palette.ink)
         .padding(.horizontal, Metrics.screenMargin)
-        .padding(.top, 8)
+        .padding(.vertical, 8)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Palette.ground)
-        .safeAreaInset(edge: .bottom) {
-            Button("That fits") { onDone(pattern) }
-                .buttonStyle(.primary)
-                .disabled(pattern.loads == nil)
-                .padding(.horizontal, Metrics.screenMargin)
-                .padding(.vertical, 12)
-        }
         .sensoryFeedback(.selection, trigger: index)
     }
 
@@ -128,15 +120,27 @@ struct StackEditor: View {
         HStack(spacing: 4) {
             Text("\(pattern.count) plates").textStyle(.body).lineLimit(1).minimumScaleFactor(0.7)
             Spacer(minLength: 0)
-            RoundStepButton(systemImage: "minus", label: Text("One plate less"), isOnDark: false, width: Metrics.Height.touch) {
+            count("minus", Text("One plate less")) {
                 pattern.count = max(3, pattern.count - 1)
                 if let index, index >= pattern.count { self.index = nil }
             }
-            RoundStepButton(systemImage: "plus", label: Text("One plate more"), isOnDark: false, width: Metrics.Height.touch) {
+            count("plus", Text("One plate more")) {
                 pattern.count = min(StackPattern.largest, pattern.count + 1)
             }
         }
-        .background(Palette.ground)
+    }
+
+    private func count(_ icon: String, _ label: Text, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .textStyle(.headline)
+                .frame(width: Metrics.Height.touch, height: Metrics.Height.touch)
+                .background(Palette.card, in: .rect(cornerRadius: Metrics.Radius.control))
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .buttonRepeatBehavior(.enabled)
+        .accessibilityLabel(label)
     }
 
     private var separator: String { AppLanguage.current.locale.decimalSeparator ?? "." }

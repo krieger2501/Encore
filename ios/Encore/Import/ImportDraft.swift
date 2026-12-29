@@ -30,7 +30,7 @@ struct ImportDraft {
     init(texts: [String], gyms available: [Gym], knowsWeights: Bool) throws {
         var history = ImportedHistory()
         // Files without anything useful, like the list of own exercises, do not hurt.
-        for text in texts { if let connector = HistoryConnectors.matching(text) { history.add(try connector.read(text)) } }
+        for text in texts { if let connector = HistoryConnectors.matching(text, unit: .current) { history.add(try connector.read(text)) } }
         guard !history.workouts.isEmpty || history.currentPlan != nil || !history.weights.isEmpty else {
             throw ImportError.unknownFormat
         }

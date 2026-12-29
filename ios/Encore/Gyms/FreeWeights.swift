@@ -25,6 +25,7 @@ struct FreeWeights: View {
                 options: regularSteps.map { (.every($0), $0.formatted(in: unit)) } + [(.mixed, localized("Mixed"))],
                 selection: Binding { equipment.fineStep == nil ? .every(equipment.dumbbellStep) : .mixed } set: { use($0) }
             )
+            .accessibilityElement(children: .contain)
             .accessibilityLabel(Text("Dumbbells go up in steps of"))
             VStack(spacing: 0) {
                 if let fineStep = equipment.fineStep, let fineUntil = equipment.fineUntil {

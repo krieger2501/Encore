@@ -94,8 +94,8 @@ Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps,Distance,Seconds,
 ```
 
 - `Set Order` is a number, `W` for a warm-up, `D` for a drop set or `F` for failure. `Rest Timer` and `Note` are not sets.
-- The unit is in the header (`Weight (lbs)`), in a column `Weight Unit`, or missing. **Then the loads are taken as
-  kilograms**, because nothing in the file tells.
+- The unit is in the header (`Weight (lbs)`), in a column `Weight Unit`, or missing. **Then the loads are read in
+  the unit from the settings**, because nothing in the file tells.
 - `Duration` is written like `1h 5m` or in seconds.
 
 ## What Hevy and Strong have in common

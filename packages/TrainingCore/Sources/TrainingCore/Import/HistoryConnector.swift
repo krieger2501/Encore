@@ -1,6 +1,6 @@
 /// Reads the export file of one other training app.
 ///
-/// To support another app, add a type that conforms to this protocol and list it in `HistoryConnectors.all`.
+/// To support another app, add a type that conforms to this protocol and list it in `HistoryConnectors.all(unit:)`.
 public protocol HistoryConnector: Sendable {
     /// Stable identifier, stored with the imported workouts.
     var id: String { get }
@@ -17,9 +17,12 @@ public enum ImportError: Error, Equatable {
 }
 
 public enum HistoryConnectors {
-    public static let all: [any HistoryConnector] = [AlphaProgressionConnector(), HevyConnector(), StrongConnector()]
+    /// - Parameter unit: What weights are in if the file does not say it.
+    public static func all(unit: WeightUnit = .kilograms) -> [any HistoryConnector] {
+        [AlphaProgressionConnector(), HevyConnector(), StrongConnector(unit: unit)]
+    }
 
-    public static func matching(_ text: String) -> (any HistoryConnector)? {
-        all.first { $0.recognizes(text) }
+    public static func matching(_ text: String, unit: WeightUnit = .kilograms) -> (any HistoryConnector)? {
+        all(unit: unit).first { $0.recognizes(text) }
     }
 }

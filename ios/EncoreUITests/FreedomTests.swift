@@ -12,7 +12,8 @@ final class FreedomTests: EncoreTestCase {
         tap("Gyms und Geräte")
         tap(app.cells.staticTexts["Mein Gym"].firstMatch)
         let machine = app.staticTexts[name].firstMatch
-        for _ in 0..<8 where !machine.exists || !machine.isHittable { app.swipeUp() }
+        for _ in 0..<8 where !machine.exists || !machine.isHittable { app.swipeUp(velocity: .slow) }
+        Thread.sleep(forTimeInterval: 1)
         tap(machine)
     }
 
@@ -27,7 +28,7 @@ final class FreedomTests: EncoreTestCase {
         // Rounded pounds: 23, 27, 32, 36, 41, 45.
         XCTAssertEqual(app.buttons["plate-5"].label, "Platte 5: 41 kg")
         capture("153-first-three")
-        type("50", on: 6)
+        type("47", on: 6)
         tap("Nur diese", on: "154-from-here")
         capture("155-only-this")
         tap("Passt so")
@@ -36,7 +37,8 @@ final class FreedomTests: EncoreTestCase {
         tap("Gerät sichern")
 
         let press = app.staticTexts["Beinpresse"].firstMatch
-        for _ in 0..<8 where !press.exists || !press.isHittable { app.swipeUp() }
+        for _ in 0..<12 where !press.exists || !press.isHittable { app.swipeUp(velocity: .slow) }
+        Thread.sleep(forTimeInterval: 1)
         tap(press)
         tap(app.buttons["machine-weight"])
         tap(app.buttons["kind-plates"])
@@ -79,9 +81,9 @@ final class FreedomTests: EncoreTestCase {
     func testOwnExerciseJoinsThePlan() {
         app.tabBars.buttons["Plan"].tap()
         tap(app.staticTexts["Limbs A"].firstMatch)
-        XCTAssert(app.buttons["pairs"].waitForExistence(timeout: 5) || app.buttons["add-exercise"].exists)
+        XCTAssert(app.buttons["slot-barbell-romanian-deadlift"].waitForExistence(timeout: 5))
         capture("175-plan-day")
-        for _ in 0..<6 where !app.buttons["add-exercise"].isHittable { app.swipeUp() }
+        for _ in 0..<6 where !app.buttons["add-exercise"].exists || !app.buttons["add-exercise"].isHittable { app.swipeUp() }
         tap(app.buttons["add-exercise"], on: "176-plan-day-end")
         tap(app.textFields["search"], on: "177-find")
         app.typeText("curls")
@@ -109,7 +111,7 @@ final class FreedomTests: EncoreTestCase {
     func testPairsHangTogether() {
         app.tabBars.buttons["Plan"].tap()
         tap(app.staticTexts["Torso A"].firstMatch)
-        for _ in 0..<6 where !app.buttons["pairs"].isHittable { app.swipeUp() }
+        for _ in 0..<6 where !app.buttons["pairs"].exists || !app.buttons["pairs"].isHittable { app.swipeUp() }
         tap(app.buttons["pairs"])
         tap(app.buttons.matching(NSPredicate(format: "label CONTAINS ' + '")).firstMatch, on: "185-pairs-menu")
         app.swipeDown()

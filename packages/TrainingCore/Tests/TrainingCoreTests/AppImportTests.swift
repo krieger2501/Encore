@@ -134,6 +134,17 @@ struct HevyTests {
 }
 
 struct StrongTests {
+    @Test func usesThePreferredUnitWithoutOneInTheFile() throws {
+        let text = """
+            Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps,Distance,Seconds
+            2025-05-02 08:00:11,Sample,45m,"Squat (Barbell)",1,135,5,0,0
+            """
+        for unit in WeightUnit.allCases {
+            let history = try #require(HistoryConnectors.matching(text, unit: unit)).read(text)
+            #expect(history.workouts.first?.exercises.first?.sets.first?.load == unit.weight(135))
+        }
+    }
+
     @Test func readsCommasAndPlainSeconds() throws {
         let text = """
             Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps,Distance,Seconds,Notes,Workout Notes,RPE

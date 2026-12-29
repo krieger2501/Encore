@@ -29,10 +29,11 @@ struct PairBar: View {
                 Text("\(min(exercise.sets.count + (isAhead ? 0 : 1), exercise.slot.sets)) of \(exercise.slot.sets)")
                     .textStyle(.caption)
                     .foregroundStyle(Palette.steel)
-                    .layoutPriority(1)
+                    .fixedSize()
             }
-            .lineLimit(1)
+            .lineLimit(2)
             .minimumScaleFactor(0.7)
+            .multilineTextAlignment(.leading)
             .padding(.horizontal, 12)
             .frame(maxWidth: .infinity, minHeight: Metrics.Height.touch)
             .background(Palette.raised, in: .rect(cornerRadius: Metrics.Radius.control))

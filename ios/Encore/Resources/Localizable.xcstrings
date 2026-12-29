@@ -12564,6 +12564,17 @@
         }
       }
     },
+    "What do you do next?": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was kommt als Nächstes?"
+          }
+        }
+      }
+    },
     "What do you do together?": {
       "localizations": {
         "de": {
