@@ -52,7 +52,7 @@ struct StackEditor: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Palette.ground)
         .safeAreaInset(edge: .bottom) {
-            Button("That's right") { onDone(pattern) }
+            Button("That fits") { onDone(pattern) }
                 .buttonStyle(.primary)
                 .disabled(pattern.loads == nil)
                 .padding(.horizontal, Metrics.screenMargin)

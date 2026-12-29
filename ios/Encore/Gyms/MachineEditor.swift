@@ -331,7 +331,7 @@ private struct PlateLoadPage: View {
         }
         .background(Palette.ground)
         .safeAreaInset(edge: .bottom) {
-            Button("That's right", action: onDone)
+            Button("That fits", action: onDone)
                 .buttonStyle(.primary)
                 .padding(.horizontal, Metrics.screenMargin)
                 .padding(.vertical, 12)
