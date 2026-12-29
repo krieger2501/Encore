@@ -54,11 +54,13 @@ if [ "$part" = screens ]; then
   exit
 fi
 
-# One after the other. Together they are too much for the machine.
-start "$phone"
+# The Watch first, and the iPhone only when it has calmed down. Any other order froze the machine.
 start "$watch"
-LIMIT=180 sim install "$phone" "$bundle"
 sim install "$watch" "$bundle/Watch/EncoreWatch.app"
+launch "$watch" $app.watchkitapp -example start
+sleep 60
+start "$phone"
+LIMIT=180 sim install "$phone" "$bundle"
 launch "$phone" $app -inMemory -ready -AppleLanguages "(de)"
 sleep 30
 echo "$(date +%T) training together"
