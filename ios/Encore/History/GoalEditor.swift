@@ -24,6 +24,7 @@ struct GoalEditor: View {
 
     private var definition: ExerciseDefinition? { ExerciseCatalog.definition(id: exerciseID) }
     private var machine: Machine? { model.setup.machines.first { $0.id == machineID } }
+    private var isTimed: Bool { definition?.isTimed == true }
     private var isOpen: Bool { goal != nil && goal?.reachedAt == nil }
 
     private var ladder: LoadLadder? {
@@ -50,8 +51,9 @@ struct GoalEditor: View {
                 Text(definition?.label(for: load) ?? load.formatted), less: { load = ladder?.previous(before: load) ?? load },
                 more: { load = ladder?.next(after: load) ?? load }, lessLabel: Text("Lighter"), moreLabel: Text("Heavier"))
             stepper(
-                Text("\(reps) reps"), less: { reps = max(1, reps - 1) }, more: { reps = min(30, reps + 1) },
-                lessLabel: Text("One rep less"), moreLabel: Text("One rep more"))
+                Text(verbatim: "\(reps) \(definition?.countUnit ?? localized("reps"))"),
+                less: { reps = definition?.count(before: reps) ?? max(1, reps - 1) }, more: { reps = definition?.count(after: reps) ?? reps + 1 },
+                lessLabel: isTimed ? Text("Shorter") : Text("One rep less"), moreLabel: isTimed ? Text("Longer") : Text("One rep more"))
             Text(isTooEasy ? localized("You can do that already. Aim a bit higher.") : goalForecastLabel(forecast(load, reps)))
                 .textStyle(.body)
                 .foregroundStyle(Palette.quiet)
@@ -87,6 +89,11 @@ struct GoalEditor: View {
         guard load == .zero else { return }
         if isOpen, let goal { return (load, reps) = (goal.load, goal.reps) }
         let best = last?.sets.map(\.load).max() ?? .zero
+        if isTimed {
+            // Half a minute more is a good while of holding.
+            let longest = last?.sets.map(\.reps).max() ?? HoldAdvisor.first
+            return (load, reps) = (best, min(HoldAdvisor.longest, (longest + 30) / 10 * 10))
+        }
         let wish = Weight.kilograms(((best.kilograms * 1.15 + 5) / 10).rounded(.up) * 10)
         load = ladder?.closest(notAbove: wish).flatMap { $0 > best ? $0 : nil } ?? ladder?.next(after: best) ?? wish
     }

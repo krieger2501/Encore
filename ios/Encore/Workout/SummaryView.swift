@@ -7,6 +7,7 @@ struct WorkoutSummary {
     struct Item: Identifiable {
         let id: UUID
         let name: String
+        let exercise: ExerciseDefinition?
         let mark: SessionMark
         /// "40 × 8, 7"
         let performance: String
@@ -56,7 +57,8 @@ struct WorkoutSummary {
         let items = done.compactMap { exercise -> Item? in
             guard let mark = SessionMark(exercise.sets.map(\.record)) else { return nil }
             return Item(
-                id: exercise.id, name: exerciseName(exercise.sets[0].exerciseID), mark: mark,
+                id: exercise.id, name: exerciseName(exercise.sets[0].exerciseID),
+                exercise: ExerciseCatalog.definition(id: exercise.sets[0].exerciseID), mark: mark,
                 performance: Self.performance(of: exercise.sets, mark), result: SessionResult(today: mark, before: history[exercise.id]), next: next(exercise))
         }
         extras = done.map(\.slot).filter(\.isExtra)
@@ -236,7 +238,7 @@ private struct ResultRow: View {
     private var detail: String {
         switch item.result {
         case .heavier: localized("New step: \(item.mark.load.formatted)")
-        case .moreReps: localized("More reps with \(item.mark.load.formatted)")
+        case .moreReps: moreLabel(item.mark.load, of: item.exercise)
         case .held where isWin: lighterBy.map { localized("Held, at \($0.oneDecimal + " " + WeightUnit.current.label) less") } ?? localized("Held")
         case .first, .held, .below: nextTime
         }
@@ -245,6 +247,7 @@ private struct ResultRow: View {
     private var nextTime: String {
         switch item.next?.reason {
         case .heavier: localized("Next time \(item.next?.load.formatted ?? "")")
+        case .moreReps where item.exercise?.isTimed == true: localized("Next time a bit longer")
         case .moreReps: localized("Next time one more rep")
         case .allSets: localized("Next time with every set")
         case .onceMore: localized("Next time the same once more")

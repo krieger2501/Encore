@@ -1668,17 +1668,6 @@
       },
       "extractionState": "manual"
     },
-    "%lld reps": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld Wdh."
-          }
-        }
-      },
-      "extractionState": "manual"
-    },
     "%lld s to your goal": {
       "extractionState": "manual",
       "localizations": {
@@ -6321,6 +6310,17 @@
       },
       "extractionState": "manual"
     },
+    "Held longer": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Länger gehalten"
+          }
+        }
+      }
+    },
     "Held or better": {
       "localizations": {
         "de": {
@@ -7936,6 +7936,7 @@
       "extractionState": "manual"
     },
     "More reps": {
+      "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -7943,8 +7944,7 @@
             "value": "Mehr Wdh."
           }
         }
-      },
-      "extractionState": "manual"
+      }
     },
     "More reps with %@": {
       "localizations": {
@@ -8319,6 +8319,17 @@
         }
       },
       "extractionState": "manual"
+    },
+    "Next time a bit longer": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nächstes Mal etwas länger"
+          }
+        }
+      }
     },
     "Next time one more rep": {
       "localizations": {
@@ -13503,16 +13514,16 @@
       },
       "extractionState": "manual"
     },
-    "Your goal: %@ × %lld": {
+    "Your goal: %@": {
+      "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dein Ziel: %1$@ × %2$lld"
+            "value": "Dein Ziel: %@"
           }
         }
-      },
-      "extractionState": "manual"
+      }
     },
     "Your goals": {
       "localizations": {

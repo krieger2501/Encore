@@ -228,7 +228,7 @@ struct WeekSection: View {
 
     private func detail(of win: Win) -> String {
         if case .heavier = win.result { return localized("New step: \(win.mark.load.formatted)") }
-        return localized("More reps with \(win.mark.load.formatted)")
+        return moreLabel(win.mark.load, of: ExerciseCatalog.definition(id: win.id))
     }
 
     /// What the next workout fills up.

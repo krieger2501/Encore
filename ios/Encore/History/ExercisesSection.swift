@@ -127,6 +127,12 @@ struct ExercisesSection: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// Without any weight the repetitions or seconds say more than a zero.
+    private static func label(_ best: SetRecord, of exercise: ExerciseDefinition?) -> String {
+        if exercise?.movesBodyWeight == true, best.load == .zero { return setLabel(best, of: exercise) }
+        return exercise?.label(for: best.load) ?? best.load.formatted
+    }
+
     private func changeLabel(_ change: Int?) -> String {
         guard let change else { return localized("new") }
         return change == 0 ? localized("holds") : change > 0 ? "+\(change) %" : "−\(-change) %"
@@ -136,7 +142,7 @@ struct ExercisesSection: View {
         defer { isReady = true }
         items = (model.read { try $0.trainedExerciseIDs() } ?? []).compactMap { id in
             let sessions = model.read { try $0.sessions(of: id) } ?? []
-            guard let last = sessions.last, let best = last.sets.map(\.load).max() else { return nil }
+            guard let last = sessions.last, let best = last.sets.max(by: { ($0.load, $0.reps) < ($1.load, $1.reps) }) else { return nil }
             let index = model.strengthIndex(of: id, in: sessions)
             // The last session before the period, otherwise the first one in it.
             let old = sessions.lastIndex { AppModel.days(since: $0.date) >= Self.period }
@@ -146,7 +152,7 @@ struct ExercisesSection: View {
             }
             let definition = ExerciseCatalog.definition(id: id)
             return Item(
-                id: id, region: definition?.region, load: definition?.label(for: best) ?? best.formatted, change: change,
+                id: id, region: definition?.region, load: Self.label(best, of: definition), change: change,
                 columns: PlateSpark.columns(for: Array(index.suffix(9))))
         }
     }

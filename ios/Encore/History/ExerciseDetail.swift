@@ -51,8 +51,11 @@ struct ExerciseDetail: View {
             VStack(alignment: .leading, spacing: 16) {
                 header
                 if isReady {
-                    if here.count > 1 { StairsChart(steps: stairs, next: nextStep?.load, goal: goal?.load, plate: step) }
-                    if let nextStep { nextCard(nextStep) }
+                    // Holding longer has no steps, the trend below shows it.
+                    if definition?.isTimed != true {
+                        if here.count > 1 { StairsChart(steps: stairs, next: nextStep?.load, goal: goal?.load, plate: step) }
+                        if let nextStep { nextCard(nextStep) }
+                    }
                     goalCard
                     stats
                     latest
@@ -129,7 +132,7 @@ struct ExerciseDetail: View {
                 if let goal {
                     Disc(value: goal.load.number, unit: WeightUnit.current.label, isEarned: goal.reachedAt != nil, size: 72)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(goal.reachedAt != nil ? "Goal reached" : "Your goal: \(goal.load.formatted) × \(goal.reps)").textStyle(.headline)
+                        Text(goal.reachedAt != nil ? "Goal reached" : "Your goal: \(setLabel(SetRecord(load: goal.load, reps: goal.reps), of: definition))").textStyle(.headline)
                         Text(goalDetail(goal)).textStyle(.caption).foregroundStyle(Palette.quiet)
                         if goal.reachedAt == nil {
                             PlateProgress(filled: Int((progress(of: goal) * 10).rounded(.down)), total: 10)

@@ -75,6 +75,12 @@ func setLabel(_ load: Weight, counts: [Int], of exercise: ExerciseDefinition?, i
     return "\(isOnBody && load > .zero ? "+" : "")\(load.number(in: unit)) × \(counts)"
 }
 
+/// What got better without more weight: "More reps with 45 kg", or "Held longer"
+func moreLabel(_ load: Weight, of exercise: ExerciseDefinition?) -> String {
+    if exercise?.isTimed == true { return localized("Held longer") }
+    return exercise?.movesBodyWeight == true && load == .zero ? localized("More reps") : localized("More reps with \(load.formatted)")
+}
+
 /// "40 × 10, 9", or every set on its own if the loads differ
 func setList(_ sets: [SetRecord], of exercise: ExerciseDefinition?, in unit: WeightUnit = .current) -> String {
     guard let first = sets.first else { return "" }
