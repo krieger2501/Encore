@@ -165,6 +165,11 @@ struct TodayView: View {
         .padding(.vertical, 8)
         .background(Palette.ground)
     }
+
+    /// It was started on the sheet, and two screens cannot open at once.
+    private func showFreeWorkout() {
+        if model.setup.activeWorkout != nil { model.isTraining = true }
+    }
 }
 
 /// A rest day is a good day for the scale.
@@ -234,11 +239,6 @@ private struct GymChip: View {
             .onChange(of: isChoosing) { _, isOpen in if isOpen { wantsToManage = false } }
         }
     }
-
-    /// It was started on the sheet, and two screens cannot open at once.
-    private func showFreeWorkout() {
-        if model.setup.activeWorkout != nil { model.isTraining = true }
-    }
 }
 
 private struct SlotRow: View {
@@ -250,6 +250,10 @@ private struct SlotRow: View {
     @State private var isShowingInfo = false
     @State private var isShowingStall = false
 
+    private func load(of session: SessionPlanner.Session) -> String? {
+        slot.exercise.map { $0.label(for: session.load, in: model.unit(of: $0, on: machine, in: gym)) }
+    }
+
     var body: some View {
         let next = nextSession
         let isStalled = isStalled
@@ -257,7 +261,7 @@ private struct SlotRow: View {
             ExerciseFigure(exerciseID: slot.exerciseID).frame(width: 60, height: 52)
             TwoLineLabel(title: Text(slot.name), detail: Text(isStalled ? localized("On a plateau, tap for ideas") : detail(next)))
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Text(next.map { slot.exercise?.label(for: $0.load) ?? $0.load.formatted } ?? target)
+            Text(next.flatMap(load(of:)) ?? target)
                 .textStyle(.number)
                 .fixedSize()
         }

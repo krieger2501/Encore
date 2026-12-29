@@ -70,7 +70,12 @@ struct PlanStep: View {
     let savedDays: [(name: String, exerciseIDs: [String])]
 
     var body: some View {
-        StepHeader(title: "How do you want to train?")
+        StepHeader(title: "How often do you want to train?")
+        SegmentBar(
+            options: [2, 3, 4, 5].map { ($0, localized("\($0) times")) },
+            selection: Binding { draft.timesPerWeek } set: { times in withAnimation(.snappy) { draft.train(times) } }
+        )
+        .accessibilityLabel(Text("Times a week"))
         BodyMaps(days: days).frame(height: 172)
         VStack(spacing: 8) {
             if canKeepPlan {
@@ -79,19 +84,27 @@ struct PlanStep: View {
             ForEach(PlanTemplate.all) { template in
                 choice(
                     localized(String.LocalizationValue(template.name)), detail(of: template), .template(template),
-                    rhythm: template.days.map { !$0.slots.isEmpty })
+                    rhythm: template.days.map { !$0.slots.isEmpty }, fits: template.id == SetupDraft.template(for: draft.timesPerWeek).id)
             }
             choice(localized("My own plan"), localized("You add days and exercises yourself"), .own, rhythm: [])
         }
     }
 
-    private func choice(_ title: String, _ detail: String, _ plan: SetupDraft.Plan, rhythm: [Bool]) -> some View {
+    private func choice(_ title: String, _ detail: String, _ plan: SetupDraft.Plan, rhythm: [Bool], fits: Bool = false) -> some View {
         ChoiceCard(title: title, detail: detail, isOn: draft.plan == plan) {
             withAnimation(.snappy) { draft.plan = plan }
         } extra: {
         }
         .overlay(alignment: .trailing) {
             HStack(spacing: 4) {
+                if fits {
+                    Text("Fits well")
+                        .textStyle(.dayStrong)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(Palette.pin, in: .rect(cornerRadius: Metrics.Radius.plate))
+                        .padding(.trailing, 4)
+                }
                 ForEach(rhythm.indices, id: \.self) { index in
                     RoundedRectangle(cornerRadius: Metrics.Radius.plate)
                         .fill(rhythm[index] ? Palette.ink : Palette.steel)
@@ -116,9 +129,9 @@ struct PlanStep: View {
 
     private func detail(of template: PlanTemplate) -> String {
         switch template.id {
-        case PlanTemplate.fullBody.id: localized("One day on, one off")
-        case PlanTemplate.pushPullLegs.id: localized("Three days on, one off")
-        default: localized("Two days on, one off")
+        case PlanTemplate.fullBody.id: localized("Everything, every other day")
+        case PlanTemplate.pushPullLegs.id: localized("Push, pull, legs")
+        default: localized("Upper body, then arms and legs")
         }
     }
 }
@@ -134,7 +147,7 @@ struct GymStep: View {
                 let isLarge = preset.id == GymPreset.large.id
                 ChoiceCard(
                     title: isLarge ? localized("Large gym") : localized("Small gym"),
-                    detail: localized("Dumbbells up to \(preset.equipment.heaviestDumbbell.formatted)"),
+                    detail: localized("Dumbbells up to \(SetupDraft.equipment(of: preset).heaviestDumbbell.formatted)"),
                     isOn: draft.presetID == preset.id
                 ) {
                     withAnimation(.snappy) { draft.use(preset) }
@@ -184,22 +197,39 @@ struct MachinesStep: View {
                 .accessibilityLabel(Text("\(draft.stationIDs.count) machines"))
         }
         RegionChips(selection: $region)
-        LazyVGrid(columns: [GridItem(spacing: 8), GridItem()], spacing: 8) {
+        LazyVGrid(columns: Array(repeating: GridItem(spacing: 8), count: 3), spacing: 8) {
             ForEach(Station.all.filter { $0.region == region }) { station in
                 let isOn = draft.stationIDs.contains(station.id)
                 Button {
                     withAnimation(.snappy) { toggle(station) }
                 } label: {
-                    FigureTile(
-                        exerciseID: figure(for: station), title: station.localizedName, detail: detail(of: station),
-                        isOn: isOn
-                    )
-                    .opacity(isOn ? 1 : 0.45)
+                    tile(station, isOn: isOn)
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(isOn ? .isSelected : [])
             }
         }
+    }
+
+    private func tile(_ station: Station, isOn: Bool) -> some View {
+        VStack(spacing: 2) {
+            ExerciseFigure(exerciseID: figure(for: station)).frame(maxWidth: .infinity).frame(height: 76)
+            Text(station.localizedName)
+                .textStyle(.dayStrong)
+                .lineLimit(2, reservesSpace: true)
+                .minimumScaleFactor(0.8)
+                .multilineTextAlignment(.center)
+        }
+        .foregroundStyle(Palette.ink)
+        .opacity(isOn ? 1 : 0.45)
+        .padding(6)
+        .frame(maxWidth: .infinity)
+        .background(isOn ? Palette.card : .clear, in: .rect(cornerRadius: Metrics.Radius.group))
+        .overlay {
+            RoundedRectangle(cornerRadius: Metrics.Radius.group)
+                .strokeBorder(isOn ? Palette.ink : .clear, lineWidth: Metrics.selectionLine)
+        }
+        .contentShape(.rect)
     }
 
     /// An exercise from the plan if there is one, so the picture is familiar.
@@ -213,11 +243,6 @@ struct MachinesStep: View {
         } else {
             draft.stationIDs.insert(station.id)
         }
-    }
-
-    private func detail(of station: Station) -> String {
-        let count = station.exerciseIDs.count { plannedExercises.contains($0) }
-        return count > 0 ? localized("\(count) in your plan") : ""
     }
 }
 

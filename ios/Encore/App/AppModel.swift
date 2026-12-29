@@ -194,7 +194,7 @@ final class AppModel {
         (bodyWeight, knowsBodyWeight) = (latest?.weight ?? SessionPlanner.assumedBodyWeight, latest != nil)
         currentGymID = UserDefaults.standard.string(forKey: Keys.gym).flatMap(UUID.init)
         language = .initial
-        unit = UserDefaults.standard.string(forKey: Keys.unit).flatMap(WeightUnit.init) ?? .kilograms
+        unit = UserDefaults.standard.string(forKey: Keys.unit).flatMap(WeightUnit.init) ?? Self.usualUnit
         restSeconds = UserDefaults.standard.object(forKey: Keys.rest) as? Int ?? 150
         restFitsExercise = UserDefaults.standard.object(forKey: Keys.restFits) as? Bool ?? true
         restChange = UserDefaults.standard.data(forKey: Keys.restChange).flatMap {
@@ -253,7 +253,8 @@ final class AppModel {
 
     /// A button on the Lock Screen can start the app without any screen.
     func loadIfNeeded() {
-        if !isLoaded { isLoaded = save { _ in } }
+        // A cable tower that somebody has already can do more since the last version.
+        if !isLoaded { isLoaded = save { try $0.completeStations() } }
     }
 
     /// Runs a change and reports whether it was saved.
@@ -383,6 +384,14 @@ final class AppModel {
                         Strength.estimatedOneRepMax(load: $0.load + body, reps: $0.reps)
                     }.max() ?? 0)
             })
+    }
+
+    /// Only the United States train in pounds as a rule.
+    private static var usualUnit: WeightUnit { Locale.current.measurementSystem == .us ? .pounds : .kilograms }
+
+    /// What is printed on the weights of an exercise.
+    func unit(of exercise: ExerciseDefinition, on machine: Machine?, in gym: Gym?) -> WeightUnit {
+        gym.map { Loading(exercise: exercise, machine: machine, equipment: $0.equipment).unit } ?? .current
     }
 
     /// The plates that the history of a machine speaks of, if they are not the ones it has.

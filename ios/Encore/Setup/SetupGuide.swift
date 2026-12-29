@@ -196,10 +196,11 @@ struct SetupDraft {
 
     /// The goal for the body. Nobody has to have one.
     var phase: Phase?
+    private(set) var timesPerWeek = 4
     var plan = Plan.template(.torsoLimbs)
     var gymName = ""
     private(set) var presetID = GymPreset.large.id
-    var equipment = GymPreset.large.equipment
+    var equipment = Self.equipment(of: .large)
     var stationIDs = GymPreset.large.stationIDs
     /// Otherwise the app asks at the first dumbbell or bar.
     var hasSeenWeights = false
@@ -210,8 +211,30 @@ struct SetupDraft {
 
     mutating func use(_ preset: GymPreset) {
         presetID = preset.id
-        equipment = preset.equipment
+        equipment = Self.equipment(of: preset)
         stationIDs = preset.stationIDs
+    }
+
+    /// Racks in pounds look the same nearly everywhere.
+    static func equipment(of preset: GymPreset) -> GymEquipment {
+        guard WeightUnit.current == .pounds else { return preset.equipment }
+        var equipment = GymEquipment.pounds
+        if preset.id != GymPreset.large.id { equipment.heaviestDumbbell = WeightUnit.pounds.weight(60) }
+        return equipment
+    }
+
+    /// The plan that goes with this many days a week.
+    static func template(for timesPerWeek: Int) -> PlanTemplate {
+        switch timesPerWeek {
+        case ...3: .fullBody
+        case 4: .torsoLimbs
+        default: .pushPullLegs
+        }
+    }
+
+    mutating func train(_ timesPerWeek: Int) {
+        self.timesPerWeek = timesPerWeek
+        plan = .template(Self.template(for: timesPerWeek))
     }
 
     /// The template with day names in the language of the app.
@@ -229,10 +252,19 @@ struct SetupDraft {
             station.exerciseIDs.map { exerciseID in
                 let isShared = station.exerciseIDs.count > 1
                 let exerciseName = ExerciseCatalog.definition(id: exerciseID)?.localizedName
-                return Machine(
+                var machine = Machine(
                     gymID: gym.id, exerciseID: exerciseID,
                     name: isShared ? station.localizedName : exerciseName ?? station.localizedName,
-                    lightest: station.lightest, heaviest: station.heaviest, step: station.step, addOn: station.addOn)
+                    lightest: station.lightest, heaviest: station.heaviest, step: station.step, addOn: station.addOn,
+                    usesPlates: station.usesPlates)
+                if WeightUnit.current == .pounds {
+                    // Twice the number, that is what is printed on them.
+                    let pounds = [station.lightest, station.heaviest, station.step].map { WeightUnit.pounds.weight($0.kilograms * 2) }
+                    (machine.lightest, machine.heaviest, machine.step) = (pounds[0], pounds[1], pounds[2])
+                    machine.addOn = station.addOn == nil ? nil : WeightUnit.pounds.weight(5)
+                    machine.unit = .pounds
+                }
+                return machine
             }
         }
     }

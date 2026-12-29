@@ -2,92 +2,137 @@ import SwiftUI
 import TrainingCore
 import TrainingStore
 
-/// Sets, repetitions and the exercise itself.
+/// Sets, repetitions, rest and partner of one exercise in the plan.
 struct SlotEditor: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State var slot: PlanSlot
-    /// The exercise behind it, if there is one.
+    let dayName: String
+    /// The exercises around it, if there are any.
     let next: PlanSlot?
+    let previous: PlanSlot?
     @State private var isSwapping = false
+    @State private var isWritingNote = false
+
+    private var isTimed: Bool { slot.exercise?.isTimed == true }
 
     var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    Stepper(value: $slot.sets, in: 1...10) { value("Sets", slot.sets) }
-                    Stepper(value: $slot.minReps, in: 1...slot.maxReps) { value("Reps from", slot.minReps) }
-                    Stepper(value: $slot.maxReps, in: slot.minReps...50) { value("Reps to", slot.maxReps) }
-                } footer: {
-                    Hint(text: Text("Reach the upper number in every set, and more weight is next."))
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack {
+                    Button { dismiss() } label: { Text("Cancel").chip() }.buttonStyle(.plain)
+                    Spacer(minLength: 12)
+                    Text(dayName).textStyle(.body).foregroundStyle(Palette.quiet).lineLimit(1)
                 }
-                Section {
-                    Toggle(isOn: hasOwnRest) {
-                        TwoLineLabel(title: Text("Own rest"), detail: Text("Otherwise \(clockLabel(usualRest))"))
-                    }
-                    if let rest = slot.restSeconds {
-                        Stepper {
-                            HStack {
-                                Text("Rest").textStyle(.body)
-                                Spacer()
-                                Text(clockLabel(rest)).textStyle(.number).monospacedDigit()
-                            }
-                        } onIncrement: {
-                            slot.restSeconds = min(600, rest + 15)
-                        } onDecrement: {
-                            slot.restSeconds = max(15, rest - 15)
+                HStack(spacing: 12) {
+                    Text(slot.name).textStyle(.title).lineLimit(3).minimumScaleFactor(0.6).accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: 0)
+                    ExerciseFigure(exerciseID: slot.exerciseID).frame(width: 120, height: 100)
+                }
+                VStack(spacing: 0) {
+                    line("Sets", nil, "\(slot.sets)", id: "sets") { slot.sets = min(10, max(1, slot.sets + $0)) }
+                    if !isTimed {
+                        Divider()
+                        line("Repetitions", Text("From"), "\(slot.minReps)", id: "from") {
+                            slot.minReps = min(slot.maxReps, max(1, slot.minReps + $0))
+                        }
+                        Divider()
+                        line("Repetitions", Text("Up to, then more weight"), "\(slot.maxReps)", id: "to") {
+                            slot.maxReps = min(50, max(slot.minReps, slot.maxReps + $0))
                         }
                     }
+                    Divider()
+                    line("Rest", restDetail, clockLabel(rest), id: "rest") { slot.restSeconds = min(600, max(15, rest + 15 * $0)) }
                 }
-                if let next {
-                    Section {
+                .padding(.leading, 16)
+                .padding(.trailing, 8)
+                .card()
+                if slot.restSeconds != nil {
+                    Button { slot.restSeconds = nil } label: {
+                        Text("Back to the usual rest of \(clockLabel(usualRest))")
+                            .textStyle(.body)
+                            .underline()
+                            .frame(minHeight: Metrics.Height.touch)
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                }
+                VStack(spacing: 0) {
+                    if let next {
                         Toggle(isOn: $slot.pairsWithNext) {
-                            TwoLineLabel(title: Text("In turns with the next one"), detail: Text(next.name))
+                            TwoLineLabel(title: Text("In turns with \(next.name)"), detail: Text("One set each, then the rest"))
                         }
-                    } footer: {
-                        Hint(text: Text("One set of each, then the rest. Saves time with small muscles that do not tire each other."))
+                        .padding(.vertical, 12)
+                        Divider()
                     }
+                    Button { isWritingNote = true } label: {
+                        HStack {
+                            TwoLineLabel(
+                                title: Text("Note"), detail: Text(model.setup.notes[slot.exerciseID]?.text ?? localized("Nothing yet")))
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right").textStyle(.caption).foregroundStyle(Palette.darkSteel)
+                        }
+                        .padding(.vertical, 12)
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("slot-note")
                 }
-                Section {
-                    Button("Swap exercise", systemImage: "arrow.left.arrow.right") { isSwapping = true }
+                .padding(.horizontal, 16)
+                .card()
+                HStack(spacing: 8) {
+                    Button("Swap exercise") { isSwapping = true }.buttonStyle(.outlined)
+                    Button("Remove", role: .destructive, action: remove)
                         .textStyle(.headline)
+                        .foregroundStyle(Palette.danger)
+                        .frame(maxWidth: .infinity, minHeight: Metrics.Height.primary)
                 }
             }
-            .groundedList()
-            .safeAreaInset(edge: .bottom) {
-                Button("Save") {
-                    if model.save({ try $0.update(slot) }) { dismiss() }
-                }
-                .buttonStyle(.primary)
-                .padding(Metrics.screenMargin)
-            }
-            .navigationTitle(slot.name)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-            }
-            .sheet(isPresented: $isSwapping) {
-                ExercisePicker(title: "Swap exercise", replacing: slot.exercise) { slot.exerciseID = $0.id }
-            }
+            .padding(Metrics.screenMargin)
         }
+        .foregroundStyle(Palette.ink)
+        .background(Palette.ground)
+        .safeAreaInset(edge: .bottom) {
+            Button("Save") {
+                if model.save({ try $0.update(slot) }) { dismiss() }
+            }
+            .buttonStyle(.primary)
+            .padding(.horizontal, Metrics.screenMargin)
+            .padding(.vertical, 12)
+            .background(Palette.ground)
+        }
+        .sensoryFeedback(.selection, trigger: slot)
+        .sheet(isPresented: $isSwapping) {
+            ExercisePicker(title: "Swap exercise", replacing: slot.exercise) { slot.exerciseID = $0.id }
+        }
+        .sheet(isPresented: $isWritingNote) { if let exercise = slot.exercise { NoteSheet(exercise: exercise, machine: nil) } }
         // Smaller sheets float above the edge and only dock when pulled up.
         .presentationDetents([.large])
         .presentationBackground(Palette.ground)
     }
 
-    private var usualRest: Int {
-        model.rest(of: slot.exerciseID, own: nil, isInTurns: slot.pairsWithNext)
+    private var isInTurns: Bool { slot.pairsWithNext || previous?.pairsWithNext == true }
+    private var usualRest: Int { model.rest(of: slot.exerciseID, own: nil, isInTurns: isInTurns) }
+    private var rest: Int { slot.restSeconds ?? usualRest }
+
+    private var restDetail: Text {
+        isInTurns ? Text("After both exercises") : slot.restSeconds == nil ? Text("Fits the exercise") : Text("Your own")
     }
 
-    private var hasOwnRest: Binding<Bool> {
-        Binding { slot.restSeconds != nil } set: { slot.restSeconds = $0 ? usualRest : nil }
-    }
-
-    private func value(_ title: LocalizedStringKey, _ number: Int) -> some View {
-        HStack {
-            Text(title).textStyle(.body)
-            Spacer()
-            Text(number, format: .number).textStyle(.number)
+    private func line(
+        _ title: LocalizedStringKey, _ detail: Text?, _ value: String, id: String, onChange: @escaping (Int) -> Void
+    ) -> some View {
+        HStack(spacing: 8) {
+            TwoLineLabel(title: Text(title), detail: detail)
+            Spacer(minLength: 0)
+            ValueStepper(value: value, onLess: { onChange(-1) }, onMore: { onChange(1) })
         }
+        .padding(.vertical, 12)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(id)
+    }
+
+    private func remove() {
+        if model.save({ try $0.delete(slot) }) { dismiss() }
     }
 }
