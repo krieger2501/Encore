@@ -56,7 +56,8 @@ that for all crews at once. The two memberships of one person have different ide
 
 - At most twelve people per crew and ten crews per person.
 - A code looks like `HANTEL-482719`, works for seven days, and can be replaced at any time, which makes the old one useless.
-  The server allows few attempts per hour.
+  The server allows few attempts per hour. Removing somebody makes the code useless too, so they cannot come back with it.
+- The server keeps five weeks and three months of numbers, 100 pieces of news and 20 gyms per person and crew.
 - Whoever creates a crew looks after it: name, duel and goal, removing somebody. If that person leaves, the one who has been there
   longest takes over. An empty crew disappears.
 - Whoever is not in a crew cannot find out that it exists.

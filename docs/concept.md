@@ -26,7 +26,7 @@ seven switches in three groups are easier to understand than presets that change
 | Cardio | on |
 | Sets per muscle | on |
 | Crew | off |
-| Goal for the body and weight | off, on as soon as a goal is chosen |
+| Goal for the body and weight | on, without a goal until somebody chooses one |
 | Protein, energy, waist | off |
 
 Off means off: no cards, no notifications, no health queries, no influence on suggestions.

@@ -2,6 +2,7 @@ import { type Context, Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { routePath } from "hono/route";
 import { z } from "zod";
+import { limitKey } from "./address.ts";
 import { hashToken, newToken, readCode } from "./codes.ts";
 import * as crews from "./crews.ts";
 import type { Database } from "./database.ts";
@@ -26,8 +27,18 @@ export function createApp(sql: Database, options: Options) {
   const newPeople = new Limit(10, 3600);
   const codeTries = new Limit(20, 3600);
   const calls = new Limit(120, 60);
+  /** Before anything reaches the database. Generous, because a whole gym can have one address. */
+  const callers = new Limit(600, 60);
+  const caller = (c: Context) => limitKey(options.address(c));
 
   app.use(bodyLimit({ maxSize: 64 * 1024, onError: (c) => c.json({ reason: "tooLarge" }, 413) }));
+
+  app.use("/v1/*", async (c, next) => {
+    // Answers are personal, so nobody on the way may keep them.
+    c.header("Cache-Control", "no-store");
+    if (!callers.allows(caller(c))) return c.json({ reason: "tooManyTries" }, 429);
+    await next();
+  });
 
   app.onError((error, c) => {
     if (error instanceof crews.Refusal) return c.json({ reason: error.reason }, error.status);
@@ -48,7 +59,7 @@ export function createApp(sql: Database, options: Options) {
 
   /** An account is only a token. The app keeps it in the keychain, the server only knows its hash. */
   app.post("/v1/people", async (c) => {
-    if (!newPeople.allows(options.address(c))) return c.json({ reason: "tooManyTries" }, 429);
+    if (!newPeople.allows(caller(c))) return c.json({ reason: "tooManyTries" }, 429);
     const token = newToken();
     await sql`insert into person (token_hash) values (${hashToken(token)})`;
     return c.json({ token }, 201);
@@ -66,8 +77,7 @@ export function createApp(sql: Database, options: Options) {
   });
 
   const code = (c: Context<Env>, text: string) => {
-    if (!codeTries.allows(c.var.person) || !codeTries.allows(options.address(c)))
-      throw new crews.Refusal(403, "tooManyTries");
+    if (!codeTries.allows(c.var.person) || !codeTries.allows(caller(c))) throw new crews.Refusal(403, "tooManyTries");
     const read = readCode(text);
     if (!read) throw new crews.Refusal(404, "noCode");
     return read;

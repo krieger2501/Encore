@@ -6,6 +6,9 @@ import type * as input from "./input.ts";
 /** A small group of people who know each other, not a network. */
 export const mostMembers = 12;
 export const mostCrews = 10;
+/** Per person and crew. Enough for everybody, and nobody can fill the disk. */
+const mostGyms = 20;
+const mostEvents = 100;
 const codeDays = 7;
 const eventDays = 30;
 
@@ -131,6 +134,8 @@ export async function removeMember(sql: Database, person: string, crew: string, 
     if (me.id !== member && !me.is_owner) throw new Refusal(403, "onlyOwner");
     const [gone] = await tx`delete from member where id = ${member} and crew_id = ${crew} returning id`;
     if (!gone) throw new Refusal(404, "noMember");
+    // Whoever was removed still knows the code, so it must not open the door again.
+    if (me.id !== member) await tx`update crew set code = null, code_expires_at = null where id = ${crew}`;
     await settleOwners(tx as unknown as Database);
   });
 }
@@ -189,6 +194,17 @@ export async function saveProgress(sql: Database, person: string, wish: z.infer<
         select id, ${month.first}, ${month.kilograms} from member where person_id = ${person} and shares_weight
         on conflict (member_id, first) do update set kilograms = excluded.kilograms`;
     }
+    // The app shows two weeks and two months. Older numbers are nobody's business.
+    await tx`
+      delete from week using (
+        select w.member_id, w.monday, row_number() over (partition by w.member_id order by w.monday desc) as place
+        from week w join member m on m.id = w.member_id where m.person_id = ${person}) old
+      where week.member_id = old.member_id and week.monday = old.monday and place > 5`;
+    await tx`
+      delete from month using (
+        select k.member_id, k.first, row_number() over (partition by k.member_id order by k.first desc) as place
+        from month k join member m on m.id = k.member_id where m.person_id = ${person}) old
+      where month.member_id = old.member_id and month.first = old.first and place > 3`;
   });
 }
 
@@ -198,6 +214,12 @@ export async function addEvent(sql: Database, person: string, event: z.infer<typ
     select crew_id, id, ${event.kind}, ${event.key}, ${event.subject}, ${"value" in event ? event.value : null}
     from member where person_id = ${person} and shares_medals
     on conflict (member_id, key) do nothing`;
+  await sql`
+    delete from event where id in (
+      select id from (
+        select e.id, row_number() over (partition by e.member_id order by e.created_at desc, e.id) as place
+        from event e join member m on m.id = e.member_id where m.person_id = ${person}) mine
+      where place > ${mostEvents})`;
 }
 
 export async function setCheer(sql: Database, person: string, crew: string, event: string, isOn: boolean) {
@@ -222,6 +244,8 @@ export async function shareGym(
     const me = await membership(tx as unknown as Database, person, crew);
     const [known] = await tx`select member_id from gym where crew_id = ${crew} and id = ${gym}`;
     if (known && known.member_id !== me.id) throw new Refusal(403, "notYourGym");
+    const [mine] = await tx`select count(*)::int from gym where member_id = ${me.id}`;
+    if (!known && mine!.count >= mostGyms) throw new Refusal(409, "tooManyGyms");
     const { name, ...content } = wish;
     await tx`
       insert into gym (id, crew_id, member_id, name, content, machine_count)
@@ -338,6 +362,8 @@ export async function snapshot(sql: Database, person: string, monday: string, fi
 /** Old news and people without a crew who never came back. Runs once a day. */
 export async function tidyUp(sql: Database) {
   await sql`delete from event where created_at < now() - interval '90 days'`;
+  await sql`delete from week where monday not between current_date - 60 and current_date + 14`;
+  await sql`delete from month where first not between current_date - 100 and current_date + 45`;
   await sql`
     delete from person where seen_on < current_date - 365
       or (seen_on < current_date - 30 and not exists (select 1 from member where person_id = person.id))`;

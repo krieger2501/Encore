@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { after, before, beforeEach, test } from "node:test";
-import { callerAddress } from "../src/address.ts";
+import { callerAddress, limitKey } from "../src/address.ts";
 import { createApp } from "../src/app.ts";
 import { newCode, readCode } from "../src/codes.ts";
 import { readConfig } from "../src/config.ts";
@@ -368,4 +368,75 @@ test("tidying up keeps everybody who is in a crew", async () => {
   await tidyUp(sql);
   assert.equal((await alex.crews()).length, 1);
   assert.equal((await lonely.call("GET", "/v1/crews")).status, 401);
+});
+
+test("a whole IPv6 network counts as one caller", () => {
+  assert.equal(limitKey("203.0.113.7"), "203.0.113.7");
+  assert.equal(limitKey("2001:db8:1:2:3:4:5:6"), limitKey("2001:0DB8:1:2::9"));
+  assert.notEqual(limitKey("2001:db8:1:2::1"), limitKey("2001:db8:1:3::1"));
+  assert.equal(limitKey("::1"), "0:0:0:0::/64");
+});
+
+test("whoever was removed cannot come back with the old code", async () => {
+  const [alex, sam] = [await Person.create(), await Person.create()];
+  const crew = await alex.start();
+  await sam.join(crew.code.text, "Sam");
+  const member = (await alex.crews())[0].members.find((one: any) => one.name === "Sam");
+  assert.equal((await alex.call("DELETE", `/v1/crews/${crew.id}/members/${member.id}`)).status, 204);
+  assert.equal((await sam.join(crew.code.text, "Sam")).status, 404);
+  assert.equal((await alex.crews())[0].code, null);
+  assert.equal((await alex.call("POST", `/v1/crews/${crew.id}/code`)).status, 204);
+  assert.ok((await alex.crews())[0].code.text);
+});
+
+test("leaving by yourself keeps the code for the others", async () => {
+  const [alex, sam] = [await Person.create(), await Person.create()];
+  const crew = await alex.start();
+  await sam.join(crew.code.text, "Sam");
+  await sam.call("DELETE", `/v1/crews/${crew.id}/members/${(await sam.crews())[0].me}`);
+  assert.equal((await alex.crews())[0].code.text, crew.code.text);
+});
+
+test("nobody can fill the database", async () => {
+  const alex = await Person.create();
+  const crew = await alex.start();
+  for (let day = 1; day <= 8; day += 1) {
+    const monday = new Date(Date.UTC(2026, 0, 5 + 7 * day)).toISOString().slice(0, 10);
+    const first = `2025-0${day}-01`;
+    await alex.call("PUT", "/v1/progress", {
+      weeks: [{ monday, plates: 1, days: 1 }],
+      months: [{ first, kilograms: 1 }],
+    });
+  }
+  const [rows] =
+    await sql`select (select count(*)::int from week) as weeks, (select count(*)::int from month) as months`;
+  assert.deepEqual({ ...rows }, { weeks: 5, months: 3 });
+
+  const equipment = {
+    bar: 20000,
+    ezBar: 10000,
+    plates: [20000],
+    lightestDumbbell: 2000,
+    heaviestDumbbell: 50000,
+    dumbbellStep: 2000,
+  };
+  const gyms = Array.from({ length: 21 }, () => crypto.randomUUID());
+  const answers: number[] = [];
+  for (const gym of gyms) {
+    const body = { name: "Gym", equipment, machines: [] };
+    answers.push((await alex.call("PUT", `/v1/crews/${crew.id}/gyms/${gym}`, body)).status);
+  }
+  assert.deepEqual([...new Set(answers.slice(0, 20)), answers[20]], [204, 409]);
+  // One that is there already can still change.
+  assert.equal(
+    (await alex.call("PUT", `/v1/crews/${crew.id}/gyms/${gyms[0]}`, { name: "Other", equipment, machines: [] })).status,
+    204,
+  );
+});
+
+test("strangers are stopped before they reach the database", async () => {
+  let last = 0;
+  for (let call = 0; call < 601; call += 1) last = (await app.request("/v1/crews")).status;
+  assert.equal(last, 429);
+  assert.equal((await app.request("/healthz")).status, 200);
 });
