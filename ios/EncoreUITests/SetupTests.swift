@@ -70,7 +70,7 @@ final class SetupTests: EncoreTestCase {
         tap("Fertig")
         app.tabBars.buttons["Verlauf"].tap()
         // Today's column in the week opens both workouts.
-        tap(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Übungen' AND label CONTAINS ','")).firstMatch, on: "19b-week")
+        tap(app.buttons.matching(NSPredicate(format: "label MATCHES '.*, [1-9][0-9]* Übungen.*'")).firstMatch, on: "19b-week")
         tap(app.buttons.matching(startsWith("Torso A")).firstMatch, on: "19c-day")
         XCTAssert(app.staticTexts["besser als davor"].waitForExistence(timeout: 5))
         tap(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'sets-'")).firstMatch, on: "19d-workout")
