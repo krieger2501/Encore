@@ -265,7 +265,7 @@ private struct LoadKindPage: View {
 /// Plates on a sleeve.
 private struct PlatesMark: View {
     var body: some View {
-        HStack(spacing: 3) {
+        HStack(spacing: 4) {
             bar(6, 56, Palette.darkSteel)
             bar(14, 80, Palette.ink)
             bar(12, 68, Palette.ink)
@@ -369,11 +369,11 @@ private struct PlateLoadPage: View {
     }
 
     private func side(_ plates: some Sequence<Weight>) -> some View {
-        HStack(spacing: 3) {
+        HStack(spacing: 4) {
             ForEach(Array(plates.enumerated()), id: \.offset) { _, plate in
                 RoundedRectangle(cornerRadius: Metrics.Radius.plate)
                     .fill(Palette.card)
-                    .frame(width: 20, height: 56 + 64 * plate.kilograms / (equipment.plates.max()?.kilograms ?? 25))
+                    .frame(width: 20, height: 57 + 63 * plate.kilograms / (equipment.plates.max()?.kilograms ?? 25))
             }
         }
     }

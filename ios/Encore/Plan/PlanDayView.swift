@@ -35,14 +35,14 @@ struct PlanDayView: View {
                 if slots.count > 1 { Hint(text: Text("Press and hold an exercise to move it.")).padding(.top, 12) }
             }
             .listRowInsets(EdgeInsets(top: 0, leading: Metrics.screenMargin, bottom: 0, trailing: Metrics.screenMargin))
-            .listRowBackground(Color.clear)
+            .listRowBackground(Rectangle().fill(.clear))
             .listRowSeparator(.hidden)
             VStack(alignment: .leading, spacing: 8) {
                 Text("In your week").textStyle(.section).accessibilityAddTraits(.isHeader)
                 PlanBalance(dayID: dayID).padding(.horizontal, 16).card()
             }
             .listRowInsets(EdgeInsets(top: 24, leading: Metrics.screenMargin, bottom: 24, trailing: Metrics.screenMargin))
-            .listRowBackground(Color.clear)
+            .listRowBackground(Rectangle().fill(.clear))
             .listRowSeparator(.hidden)
         }
         .listStyle(.plain)
@@ -95,10 +95,10 @@ struct PlanDayView: View {
             if isSecond {
                 Text("In turns")
                     .textStyle(.dayStrong)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 4)
                     .background(Palette.pin, in: .capsule)
-                    .padding(.trailing, 44)
+                    .padding(.horizontal, 24)
                     .offset(y: -13)
             }
         }

@@ -13,7 +13,7 @@ on:
         description: UI tests to run
         type: choice
         default: all
-        options: [all, SetupTests, TrainingTests, HistoryTests, GoalTests, PlanTests, CrewTests, SystemTests, Watch]
+        options: [all, SetupTests, TrainingTests, HistoryTests, GoalTests, PlanTests, CrewTests, FreedomTests, SystemTests, Watch]
 
 permissions:
   contents: read
@@ -41,7 +41,7 @@ jobs:
       - name: Decide which UI tests run
         id: plan
         run: |
-          all='["SetupTests","TrainingTests","HistoryTests","GoalTests","PlanTests","CrewTests","SystemTests"]'
+          all='["SetupTests","TrainingTests","HistoryTests","GoalTests","PlanTests","CrewTests","FreedomTests","SystemTests"]'
           case "${{ github.event_name }}" in
             workflow_dispatch) [ "$CHOICE" = all ] && tests=$all || tests="[\"$CHOICE\"]" ;;
             schedule) [ -n "$(git log --since='25 hours ago' --format=%h -- ios packages)" ] && tests=$all || tests='[]' ;;

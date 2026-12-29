@@ -137,10 +137,12 @@ struct ExercisePicker: View {
             }
             .card()
             Button { newExercise = OwnExerciseDraft(name: search) } label: {
-                (Text("Not there?").foregroundStyle(Palette.quiet) + Text(verbatim: " ") + Text("Add your own exercise").underline().bold())
-                    .textStyle(.body)
-                    .frame(minHeight: Metrics.Height.touch)
-                    .contentShape(.rect)
+                HStack(spacing: 6) {
+                    Text("Not there?").textStyle(.body).foregroundStyle(Palette.quiet)
+                    Text("Add your own exercise").textStyle(.headline).underline()
+                }
+                .frame(minHeight: Metrics.Height.touch)
+                .contentShape(.rect)
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("own-exercise")

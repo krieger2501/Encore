@@ -93,8 +93,8 @@ final class SetupTests: EncoreTestCase {
         tap("Bearbeiten", on: "25-plan")
         tap("Fertig")
         tap(app.staticTexts["Torso A"].firstMatch)
-        app.swipeUp()
-        tap("Übung hinzufügen", on: "25b-plan-day")
+        for _ in 0..<6 where !app.buttons["add-exercise"].isHittable { app.swipeUp() }
+        tap(app.buttons["add-exercise"], on: "25b-plan-day")
         XCTAssert(app.buttons["Brust"].waitForExistence(timeout: 5))
         capture("25c-picker")
     }

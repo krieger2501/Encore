@@ -50,6 +50,7 @@ final class TrainingTests: EncoreTestCase {
         tap("Übung hinzufügen", on: "96-list")
         tap("Arme und Kabelzug")
         tap(app.buttons.matching(startsWith("Hammer Curls")).firstMatch)
+        tap(app.buttons["take"])
         tap(app.buttons["today-hammer-curl"], on: "97-added")
         tap("Satz 1 fertig")
         tap(app.buttons["exercise-list"])
@@ -59,10 +60,11 @@ final class TrainingTests: EncoreTestCase {
         tap("Fertig")
         app.tabBars.buttons["Plan"].tap()
         tap(app.staticTexts["Torso A"].firstMatch)
-        app.swipeUp()
-        tap(app.staticTexts["Hammer Curls"].firstMatch)
-        flip(app.switches.matching(startsWith("Eigene Pause")).firstMatch)
-        XCTAssert(app.staticTexts["1:30"].waitForExistence(timeout: 5))
+        let curls = app.staticTexts["Hammer Curls"].firstMatch
+        for _ in 0..<6 where !curls.exists || !curls.isHittable { app.swipeUp() }
+        tap(curls)
+        tap(app.otherElements["rest"].buttons["Mehr"])
+        XCTAssert(app.staticTexts["1:45"].waitForExistence(timeout: 5))
         capture("99-own-rest")
     }
 

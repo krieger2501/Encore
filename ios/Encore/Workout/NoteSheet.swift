@@ -91,7 +91,7 @@ struct NoteBar: View {
 
     var body: some View {
         Button(action: onTap) {
-            HStack(spacing: 10) {
+            HStack(spacing: 8) {
                 Image(systemName: "pencil").imageScale(.small).foregroundStyle(Palette.pin).accessibilityHidden(true)
                 Text(note.text).textStyle(.headline).lineLimit(2)
                 Spacer(minLength: 0)

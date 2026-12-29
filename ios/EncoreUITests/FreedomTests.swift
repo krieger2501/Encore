@@ -1,0 +1,163 @@
+import XCTest
+
+/// Everything that is different elsewhere: uneven stacks, plates, own exercises, notes, and training without a plan.
+final class FreedomTests: EncoreTestCase {
+    private func type(_ text: String, on plate: Int) {
+        tap(app.buttons["plate-\(plate)"])
+        for key in text { tap(app.buttons["key-\(key)"]) }
+    }
+
+    private func openMachine(_ name: String) {
+        tap(app.buttons["Gym: Mein Gym"])
+        tap("Gyms und Geräte")
+        tap(app.cells.staticTexts["Mein Gym"].firstMatch)
+        let machine = app.staticTexts[name].firstMatch
+        for _ in 0..<8 where !machine.exists || !machine.isHittable { app.swipeUp() }
+        tap(machine)
+    }
+
+    func testUnevenStackAndPlates() {
+        openMachine("Butterfly")
+        tap(app.buttons["machine-weight"], on: "150-machine")
+        tap(app.buttons["kind-stack"], on: "151-kind")
+        capture("152-plates")
+        type("23", on: 1)
+        type("27", on: 2)
+        type("32", on: 3)
+        // Rounded pounds: 23, 27, 32, 36, 41, 45.
+        XCTAssertEqual(app.buttons["plate-5"].label, "Platte 5: 41 kg")
+        capture("153-first-three")
+        type("50", on: 6)
+        tap("Nur diese", on: "154-from-here")
+        capture("155-only-this")
+        tap("Passt")
+        XCTAssert(app.buttons["machine-weight"].label.contains("Steckgewicht, 23 bis"))
+        capture("156-machine-done")
+        tap("Gerät sichern")
+
+        let press = app.staticTexts["Beinpresse"].firstMatch
+        for _ in 0..<8 where !press.exists || !press.isHittable { app.swipeUp() }
+        tap(press)
+        tap(app.buttons["machine-weight"])
+        tap(app.buttons["kind-plates"])
+        tap("Schwerer", on: "157-plate-loaded")
+        tap(app.buttons.matching(startsWith("Scheiben in")).firstMatch, on: "158-machine-counts")
+        capture("159-bars")
+        tap("Abbrechen")
+        tap("Passt")
+        tap("Gerät sichern", on: "160-with-plates")
+        app.navigationBars.buttons.firstMatch.tap()
+        tap("Fertig")
+
+        // The set screen shows what to put on.
+        train("Limbs A")
+        tap("Training starten")
+        tap(app.buttons["exercise-list"])
+        tap(app.buttons["today-leg-press"])
+        tap("Schwerer", on: "161-set-plates")
+        capture("162-set-plates-heavier")
+    }
+
+    func testMixedRackAndPounds() {
+        tap(app.buttons["Gym: Mein Gym"])
+        tap("Gyms und Geräte")
+        tap(app.cells.staticTexts["Mein Gym"].firstMatch)
+        tap("Kurzhanteln und Scheiben")
+        tap("Gemischt", on: "165-rack")
+        capture("166-mixed")
+        tap(app.buttons.matching(startsWith("Stangen und Scheiben")).firstMatch)
+        tap("Fertig", on: "167-bars-sheet")
+        tap("lb")
+        tap("Sichern", on: "168-pounds")
+        app.navigationBars.buttons.firstMatch.tap()
+        tap("Fertig")
+        tap("Training starten")
+        tap("Schwerer", on: "169-check-pounds")
+        capture("170-set-pounds")
+    }
+
+    func testOwnExerciseJoinsThePlan() {
+        app.tabBars.buttons["Plan"].tap()
+        tap(app.staticTexts["Limbs A"].firstMatch)
+        XCTAssert(app.buttons["pairs"].waitForExistence(timeout: 5) || app.buttons["add-exercise"].exists)
+        capture("175-plan-day")
+        for _ in 0..<6 where !app.buttons["add-exercise"].isHittable { app.swipeUp() }
+        tap(app.buttons["add-exercise"], on: "176-plan-day-end")
+        tap(app.textFields["search"], on: "177-find")
+        app.typeText("curls")
+        capture("178-found")
+        tap("Leeren")
+        app.typeText("zercher squat\n")
+        tap(app.buttons["own-exercise"], on: "179-unknown")
+        tap(app.buttons["muscle-quads"])
+        tap(app.buttons["muscle-glutes"])
+        tap(app.buttons["muscle-abs"].firstMatch)
+        tap(app.buttons["muscle-abs"].firstMatch)
+        tap(app.buttons["continue"], on: "180-muscles")
+        tap("Bild ändern", on: "181-equipment")
+        tap("Dieses Bild nehmen", on: "182-picture")
+        tap(app.buttons["continue"])
+        let own = app.staticTexts["Zercher squat"].firstMatch
+        XCTAssert(own.waitForExistence(timeout: 10))
+        for _ in 0..<4 where !own.isHittable { app.swipeUp() }
+        tap(own, on: "183-in-plan")
+        tap(app.otherElements["sets"].buttons["Mehr"])
+        capture("184-slot")
+        tap("Sichern")
+    }
+
+    func testPairsHangTogether() {
+        app.tabBars.buttons["Plan"].tap()
+        tap(app.staticTexts["Torso A"].firstMatch)
+        for _ in 0..<6 where !app.buttons["pairs"].isHittable { app.swipeUp() }
+        tap(app.buttons["pairs"])
+        tap(app.buttons.matching(NSPredicate(format: "label CONTAINS ' + '")).firstMatch, on: "185-pairs-menu")
+        app.swipeDown()
+        app.swipeDown()
+        XCTAssert(app.staticTexts["Im Wechsel"].waitForExistence(timeout: 5))
+        capture("186-pair-in-plan")
+        app.tabBars.buttons["Heute"].tap()
+        tap("Training starten")
+        tap("Satz 1 fertig", on: "187-pair")
+        capture("188-pair-second")
+    }
+
+    func testFreeWorkoutWithNoteAndPlank() {
+        tap(app.buttons["day"])
+        let free = app.buttons["free-workout"]
+        XCTAssert(free.waitForExistence(timeout: 5))
+        if !free.isHittable { app.swipeUp() }
+        tap(free, on: "190-choice")
+        tap(app.buttons["all-exercises"], on: "191-start")
+        tap(app.textFields["search"])
+        app.typeText("plank\n")
+        tap(app.buttons["exercise-plank"], on: "192-search")
+        tap(app.buttons["take"])
+        // A note for next time, and the clock.
+        tap(app.buttons["place"], on: "193-hold")
+        tap(app.textFields["note"])
+        app.typeText("Po anspannen")
+        tap("Immer")
+        tap("Sichern", on: "194-note")
+        XCTAssert(app.buttons["note-bar"].waitForExistence(timeout: 5))
+        tap("Los", on: "195-with-note")
+        capture("196-get-ready")
+        Thread.sleep(forTimeInterval: 9)
+        tap("Fertig", on: "197-running")
+        XCTAssert(app.buttons["set-1"].waitForExistence(timeout: 5))
+        XCTAssert(app.buttons["set-1"].label.hasSuffix("s"))
+        tap("Satz 2 starten", on: "198-held")
+        tap("Los")
+        Thread.sleep(forTimeInterval: 8)
+        tap("Fertig")
+        tap("Nächste Übung", on: "199-done")
+        XCTAssert(app.staticTexts["Was kommt als Nächstes?"].waitForExistence(timeout: 5))
+        tap(app.buttons["next-exercise"], on: "200-next")
+        XCTAssert(app.buttons["exercise-list"].waitForExistence(timeout: 5))
+        capture("201-second")
+        tap(app.buttons["exercise-list"])
+        tap("Training beenden")
+        XCTAssert(app.staticTexts["Starker Anfang"].waitForExistence(timeout: 5))
+        capture("202-summary")
+    }
+}

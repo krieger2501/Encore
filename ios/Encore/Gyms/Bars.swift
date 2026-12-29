@@ -122,7 +122,7 @@ private struct BarDrawing: View {
                 }
             }
             for x in [2, width - 8] {
-                context.fill(Path(roundedRect: CGRect(x: x, y: 1, width: 6, height: size.height - 2), cornerRadius: 2), with: .color(Palette.ink))
+                context.fill(Path(CGRect(x: x, y: 1, width: 6, height: size.height - 2)), with: .color(Palette.ink))
             }
         }
         .accessibilityHidden(true)

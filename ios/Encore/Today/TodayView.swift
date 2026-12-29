@@ -251,7 +251,13 @@ private struct SlotRow: View {
     @State private var isShowingStall = false
 
     private func load(of session: SessionPlanner.Session) -> String? {
-        slot.exercise.map { $0.label(for: session.load, in: model.unit(of: $0, on: machine, in: gym)) }
+        slot.exercise.map { exercise in
+            // Without any weight the repetitions or seconds say more than a zero.
+            if exercise.movesBodyWeight, session.load == .zero, let reps = session.reps.first {
+                return setLabel(SetRecord(load: .zero, reps: reps), of: exercise)
+            }
+            return exercise.label(for: session.load, in: model.unit(of: exercise, on: machine, in: gym))
+        }
     }
 
     var body: some View {
@@ -295,7 +301,11 @@ private struct SlotRow: View {
         gym != nil && slot.exercise?.needsMachine == true && machine == nil
     }
 
-    private var target: String { targetLabel(sets: model.setsToday(of: slot), minReps: slot.minReps, maxReps: slot.maxReps) }
+    private var target: String {
+        var slot = slot
+        slot.sets = model.setsToday(of: slot)
+        return slot.target
+    }
 
     /// Only with a history. A guess would look like a recommendation.
     private var nextSession: SessionPlanner.Session? {
