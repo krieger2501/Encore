@@ -139,28 +139,25 @@ jobs:
           path: ${{ runner.temp }}/screens
           retention-days: 7
 
-  # The Watch app has no UI tests. This looks at every screen, then lets it train together with the app on an iPhone.
+  # The Watch app has no UI tests, so this looks at every screen. An iPhone next to it is too much for these machines: they
+  # freeze. Training together has to be tried on a Mac, see CONTRIBUTING.md.
   watch:
     needs: build
     if: needs.build.outputs.watch == 'true'
-    name: Watch-${{ matrix.part }}
+    name: Watch
     runs-on: xcode-27
     timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [screens, together]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
           name: products
           path: ${{ runner.temp }}
-      - run: scripts/try_watch.sh ${{ matrix.part }} "$RUNNER_TEMP/products.tgz" "$RUNNER_TEMP/screens"
+      - run: scripts/try_watch.sh "$RUNNER_TEMP/products.tgz" "$RUNNER_TEMP/screens"
         timeout-minutes: 25
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: screens-Watch-${{ matrix.part }}
+          name: screens-Watch
           path: ${{ runner.temp }}/screens
           retention-days: 7

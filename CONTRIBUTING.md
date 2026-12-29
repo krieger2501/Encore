@@ -60,8 +60,16 @@ cd server && pnpm check && pnpm test       # needs Postgres, see server/README.m
 ```
 
 The app has UI tests in German. In Xcode, press Command-U, or run a single class: `SetupTests`, `TrainingTests`, `HistoryTests`,
-`GoalTests`, `CrewTests` or `SystemTests`. GitHub runs them every night if something changed, and on demand: Actions, App, Run workflow. A push
+`GoalTests`, `PlanTests`, `CrewTests` or `SystemTests`. GitHub runs them every night if something changed, and on demand: Actions, App, Run workflow. A push
 only compiles the app and runs the fast tests. Screenshots are attached to each run.
+
+### iPhone and Watch together
+
+1. In Xcode, choose **Encore** and an iPhone simulator that has a Watch (Window > Devices and Simulators), add the launch arguments
+   `-inMemory` and `-ready`, and press Run.
+2. Choose the scheme **EncoreWatch** and the Watch of that iPhone, and press Run. The Watch shows the training of today.
+
+With `-tour` the Watch app starts a workout and logs two sets on its own. `-example rest` shows one screen without an iPhone.
 
 ## Rules
 
