@@ -113,7 +113,7 @@ struct SummaryView: View {
                 }
                 HStack(alignment: .top, spacing: 8) {
                     number("\(summary.sets)", summary.sets == 1 ? "Set" : "Sets")
-                    number(tonnesLabel(summary.moved.kilograms), "moved")
+                    if summary.moved > .zero { number(tonnesLabel(summary.moved.kilograms), "moved") }
                     number("\(summary.minutes)", summary.minutes == 1 ? "minute" : "minutes")
                 }
                 VStack(spacing: 0) {

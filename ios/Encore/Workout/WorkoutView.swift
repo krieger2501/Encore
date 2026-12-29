@@ -17,7 +17,9 @@ struct WorkoutView: View {
                 CardioView(context: finished.summary.name, onClose: { dismiss() })
             } else if let finished = model.finishedWorkout {
                 SummaryView(
-                    summary: finished.summary, goals: finished.goals, upNext: model.tomorrow,
+                    summary: finished.summary, goals: finished.goals,
+                    // Without a plan nothing moved on, so today's training is still up.
+                    upNext: finished.planDayID == nil ? model.nextTrainingDay : model.tomorrow,
                     planDayID: finished.planDayID, onCardio: model.showsCardio ? { isLoggingCardio = true } : nil, onClose: { dismiss() })
                     .preferredColorScheme(.light)
             } else if let log = model.setup.activeWorkout, let exercise = current(in: log), let gym = model.gym(of: log) {

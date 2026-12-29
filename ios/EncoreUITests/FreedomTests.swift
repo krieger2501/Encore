@@ -37,7 +37,7 @@ final class FreedomTests: EncoreTestCase {
         capture("156-machine-done")
         tap("Gerät sichern")
 
-        let press = app.cells.staticTexts["Beinpresse"].firstMatch
+        let press = app.cells.staticTexts["Hackenschmidt-Kniebeugen"].firstMatch
         for _ in 0..<12 where !press.exists || !press.isHittable { app.swipeUp(velocity: .slow) }
         Thread.sleep(forTimeInterval: 1)
         tap(press)
@@ -56,7 +56,7 @@ final class FreedomTests: EncoreTestCase {
         train("Limbs A")
         tap("Training starten")
         tap(app.buttons["exercise-list"])
-        tap(app.buttons["today-leg-press"])
+        tap(app.buttons["today-hack-squat"])
         tap("Schwerer", on: "161-set-plates")
         capture("162-set-plates-heavier")
     }
