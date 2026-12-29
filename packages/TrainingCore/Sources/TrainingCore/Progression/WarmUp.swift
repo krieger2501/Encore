@@ -3,6 +3,10 @@ public enum WarmUp {
     public struct Stage: Equatable, Sendable {
         public var load: Weight
         public var reps: Int
+
+        public init(load: Weight, reps: Int) {
+            (self.load, self.reps) = (load, reps)
+        }
     }
 
     /// Share of the working load and the repetitions with it.

@@ -493,7 +493,7 @@ struct SetView: View {
 
     private var firstHint: String {
         if exercise.sets.isEmpty, exercise.slot.sets > 1, currentLoad != .zero { return localized("Encore asks after the first set") }
-        return exercise.slot.target
+        return targetLabel(sets: exercise.slot.sets, minReps: exercise.slot.minReps, maxReps: exercise.slot.maxReps)
     }
 
     private func lastLoad(in loading: Loading) -> Weight? {
