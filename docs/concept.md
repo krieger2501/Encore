@@ -54,6 +54,9 @@ Off means off: no cards, no notifications, no health queries, no influence on su
 - **Kilograms and pounds:** a machine keeps the unit printed on it. Encore converts for the history.
 - **Time:** planks and carries are held. After tapping start there are five seconds
   to get into position. The last time plus five seconds is the next goal.
+- **Pairs:** two exercises of a day can be done in turns, one set of each, then the rest. They are tied together in the
+  plan day, and the set screen shows both.
+- **Notes:** a machine keeps its setup, an exercise can have a note. A note shows up only the next time, or always.
 - **One side at a time:** left and right together are one set, logged once.
 - **Own exercises:** when the search finds nothing, the name is taken over. One taps the muscles on the body, picks the
   equipment and the closest figure or a photo. After that it counts like any other.
@@ -109,6 +112,18 @@ Expected repetitions come from the Epley formula: load × (1 + reps ÷ 30). The 
 - **An extra exercise** counts for today. Afterwards Encore asks once if it should join the plan. There is no workout
   without a plan.
 - **Lock Screen:** the next set with one button to finish it, then the rest. Changes to load or repetitions happen in the app.
+
+## Without a plan
+
+- **Free workout:** under "What do you train today?". It starts with what is still open this week and what one does often.
+  After each exercise Encore suggests what fits next. Sets count like any others.
+- **How often:** the setup asks for the days per week first and marks the plan that fits: 2 or 3 full body, 4 Torso/Limbs,
+  5 Push/Pull/Legs.
+
+## For advanced lifters, later
+
+Reps in reserve for every set, drop sets and a light week every six weeks. All off at first, on a page of their own in the
+settings, so nobody else has to understand them.
 
 ## Which training is up
 
