@@ -38,8 +38,10 @@ public struct GymSuggester: Sendable {
             self.stationary = stationary
         }
 
-        public static let alphaProgression = Vocabulary(
-            dumbbell: ["Kurzhanteln"], stationary: ["Maschine", "Kabelzug"])
+        /// The words of all apps that can be imported. They do not get in each other's way.
+        public static let known = Vocabulary(
+            dumbbell: ["Kurzhanteln", "Dumbbell"],
+            stationary: ["Maschine", "Kabelzug", "Machine", "Cable", "Plate Loaded"])
     }
 
     /// Machines get replaced, so only workouts close in time are compared.
@@ -49,7 +51,7 @@ public struct GymSuggester: Sendable {
 
     public var vocabulary: Vocabulary
 
-    public init(vocabulary: Vocabulary = .alphaProgression) {
+    public init(vocabulary: Vocabulary = .known) {
         self.vocabulary = vocabulary
     }
 
@@ -96,7 +98,7 @@ public struct GymSuggester: Sendable {
     }
 
     private func directClue(in workout: ImportedWorkout) -> Clue? {
-        let allLoads = workout.exercises.flatMap(\.sets).compactMap(\.record?.load)
+        let allLoads = workout.exercises.flatMap(\.sets).compactMap(\.record?.load).filter { $0 != .zero }
         guard !allLoads.isEmpty else { return nil }
         if allLoads.filter(isConvertedFromPounds).count * 2 >= allLoads.count { return .pounds }
 

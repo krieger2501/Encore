@@ -38,7 +38,7 @@ shows whether the exercise as a whole gets stronger.
 - **Plain rules instead of a black box.** First more repetitions, then more weight, and only if the jump makes sense. Every
   suggestion says why in one line.
 - **Plates to earn.** Set a goal for an exercise and see about when you get there.
-- **Your old workouts come along.** Import them from Alpha Progression.
+- **Your old workouts come along.** Import them from Alpha Progression, Hevy or Strong.
 
 ## Not only lifting, and not only you
 
@@ -98,7 +98,7 @@ Encore works, but it is not in the App Store yet. These are drawn already and ge
 
 - **Every kind of machine:** plate-loaded machines, the Smith machine, uneven stacks, kilograms and pounds.
 - **135 exercises** instead of 66, sets on time, and your own exercises.
-- **Free workouts** without a plan, notes for the next time, and import from Hevy and Strong.
+- **Free workouts** without a plan, and notes for the next time.
 
 The [mockups](docs/mockups/README.md) show all of it and say what is built.
 

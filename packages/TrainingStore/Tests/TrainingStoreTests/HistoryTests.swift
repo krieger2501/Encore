@@ -88,6 +88,16 @@ struct HistoryImportTests {
         #expect(ImportedExerciseID.name(of: "pec-deck") == nil)
     }
 
+    @Test func timedSetsCountOnlyForHeldExercises() throws {
+        _ = try store.importHistory(request(odd: .catalog("plank")))
+        #expect(try store.sessions(of: "plank").map(\.sets) == Array(repeating: [.init(load: .zero, reps: 60)], count: 2))
+    }
+
+    @Test func namesWithoutEquipmentStayAsTheyAre() {
+        let id = ImportedExerciseID.make(for: ExerciseKey(name: "Odd exercise", equipment: ""))
+        #expect(ImportedExerciseID.name(of: id) == "Odd exercise")
+    }
+
     @Test func listsSessionsAcrossMachines() throws {
         _ = try store.importHistory(request())
         let sessions = try store.sessions(of: "chest-press-machine")

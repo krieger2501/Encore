@@ -2,36 +2,87 @@ import SwiftUI
 import TrainingCore
 import TrainingStore
 
-struct ImportSourceStep: View {
-    let problem: String?
+/// The apps Encore can read. The choice only shows the way to the export, the file itself says where it comes from.
+enum ImportSource: CaseIterable {
+    case alphaProgression, hevy, strong
 
-    private let steps: [LocalizedStringKey] = [
-        "Open Alpha Progression and tap Profile", "Open the settings at the top right",
-        "Account, then data export", "Save the files, then choose them all here",
-    ]
+    var name: String {
+        switch self {
+        case .alphaProgression: "Alpha Progression"
+        case .hevy: "Hevy"
+        case .strong: "Strong"
+        }
+    }
+
+    /// One file for each kind of data instead of one for everything.
+    var hasSeveralFiles: Bool { self == .alphaProgression }
+
+    var steps: [LocalizedStringKey] {
+        switch self {
+        case .alphaProgression:
+            ["Tap Profile", "Open the settings at the top right", "Account, then data export", "Save the files, then choose them all here"]
+        case .hevy:
+            ["Tap Profile", "Open the settings", "Export data, then the workouts", "Save the file, then choose it here"]
+        case .strong:
+            ["Open the settings", "Tap “Export Strong Data”", "Save the file, then choose it here"]
+        }
+    }
+}
+
+struct ImportSourceStep: View {
+    @Binding var source: ImportSource
+    let problem: String?
 
     var body: some View {
         StepHeader(title: "Bring your history along", text: "Your old sets become suggestions and trends.")
-        VStack(alignment: .leading, spacing: 12) {
-            Text(verbatim: "Alpha Progression").textStyle(.section)
-            ForEach(steps.indices, id: \.self) { index in
-                HStack(spacing: 12) {
-                    Text(index + 1, format: .number)
-                        .textStyle(.headline)
-                        .frame(width: 30, height: 30)
-                        .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.control))
-                        .foregroundStyle(Palette.card)
-                    Text(steps[index]).textStyle(.body)
-                }
-            }
+        VStack(spacing: 8) {
+            ForEach(ImportSource.allCases, id: \.self) { card(for: $0) }
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .card()
         if let problem {
             Text(problem).textStyle(.headline)
         }
-        Hint(text: Text("The files are only read on your iPhone. Other apps follow later."))
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Your app is missing?").textStyle(.section).accessibilityAddTraits(.isHeader)
+            Text("Just start. After the first workout Encore knows your weights.")
+                .textStyle(.body)
+                .foregroundStyle(Palette.quiet)
+        }
+    }
+
+    private func card(for app: ImportSource) -> some View {
+        Button { source = app } label: {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 12) {
+                    Text(verbatim: app.name).textStyle(.section)
+                    Spacer(minLength: 0)
+                    Text("CSV file").textStyle(.caption).foregroundStyle(Palette.quiet)
+                }
+                if app == source {
+                    ForEach(app.steps.indices, id: \.self) { step($0, app.steps[$0]) }
+                }
+            }
+            .multilineTextAlignment(.leading)
+            .padding(16)
+            .frame(maxWidth: .infinity, minHeight: Metrics.Height.row, alignment: .leading)
+            .card()
+            .overlay {
+                RoundedRectangle(cornerRadius: Metrics.Radius.card)
+                    .strokeBorder(app == source ? Palette.ink : .clear, lineWidth: Metrics.selectionLine)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(app == source ? .isSelected : [])
+    }
+
+    private func step(_ index: Int, _ text: LocalizedStringKey) -> some View {
+        HStack(spacing: 12) {
+            Text(index + 1, format: .number)
+                .textStyle(.headline)
+                .frame(width: 30, height: 30)
+                .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.control))
+                .foregroundStyle(Palette.card)
+            Text(text).textStyle(.body)
+        }
     }
 }
 
@@ -60,7 +111,7 @@ struct ImportSelectionStep: View {
         if draft.takesPlan, !model.setup.days.isEmpty {
             Hint(text: Text("The plan replaces the one in Encore. You can change it at any time, also the rest days."))
         }
-        Hint(text: Text("Old plans, body fat and empty sets stay behind."))
+        Hint(text: Text("Old plans, body fat, cardio and empty sets stay behind."))
     }
 
     private func tile(_ count: Int, _ title: LocalizedStringKey) -> some View {
@@ -205,9 +256,7 @@ struct ImportExercisesStep: View {
                     HStack(spacing: 12) {
                         TwoLineLabel(
                             title: Text(exercise.key.name),
-                            detail: exercise.count > 0
-                                ? Text("\(exercise.key.equipment), \(exercise.count) times")
-                                : Text("\(exercise.key.equipment), in your plan"))
+                            detail: detail(of: exercise))
                         Spacer(minLength: 0)
                         menu(for: exercise)
                     }
@@ -221,6 +270,13 @@ struct ImportExercisesStep: View {
                 ExercisePicker(title: "Which exercise is it?") { draft.answers[exercise.key] = .catalog($0.id) }
             }
         }
+    }
+
+    /// Many names in Hevy and Strong come without equipment.
+    private func detail(of exercise: ImportDraft.UnknownExercise) -> Text {
+        let equipment = exercise.key.equipment
+        if exercise.count == 0 { return Text("\(equipment), in your plan") }
+        return equipment.isEmpty ? Text("\(exercise.count) times") : Text("\(equipment), \(exercise.count) times")
     }
 
     private func menu(for exercise: ImportDraft.UnknownExercise) -> some View {

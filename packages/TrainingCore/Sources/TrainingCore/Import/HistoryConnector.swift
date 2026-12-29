@@ -17,7 +17,7 @@ public enum ImportError: Error, Equatable {
 }
 
 public enum HistoryConnectors {
-    public static let all: [any HistoryConnector] = [AlphaProgressionConnector()]
+    public static let all: [any HistoryConnector] = [AlphaProgressionConnector(), HevyConnector(), StrongConnector()]
 
     public static func matching(_ text: String) -> (any HistoryConnector)? {
         all.first { $0.recognizes(text) }

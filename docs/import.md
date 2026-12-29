@@ -11,11 +11,13 @@ Everything after that, gyms, exercises and the summary, is the same for all sour
 | Reserve (RIR), supersets, drop sets | read, not saved | Nothing uses them yet |
 | Current plan | yes, if wanted | Only the newest one makes sense. Supersets become exercises in turns |
 | Body weight | yes, if wanted | Off by default when it comes from Apple Health already |
-| Old plans, body fat, empty sets | no | Not used anywhere |
+| Held exercises | yes, if Encore counts that exercise in seconds | A plank yes, an unknown exercise no |
+| Old plans, body fat, empty sets, warm-ups, cardio | no | Not used anywhere |
 
 ## Guided import
 
-1. **Source**: where the export button is, then choose the files. The app recognises each one by its content.
+1. **Source**: a card for each app shows where the export button is, then choose the files. The app recognises each one by
+   its content, whatever card is selected.
 2. **Selection**: history, current plan and body weight, each with a switch.
 3. **Gyms**: the app suggests groups by the loads, the user picks a gym for each or leaves it open.
 4. **Exercises**: exact name matches are done already, frequent unknown ones are asked. The rest keeps its old name.
@@ -66,6 +68,43 @@ A list of blocks, newest workout first, with an empty line between them:
 Blocks with a heading, then `DATUM;KG` or `DATUM;%`. Only `Körpergewicht` is used.
 
 Other app languages use other words and are not supported yet.
+
+## Hevy
+
+Profile, settings, export and import data, export workouts. One CSV file with one line per set, newest workout first:
+
+```
+title,start_time,end_time,description,exercise_title,superset_id,exercise_notes,set_index,set_type,weight_kg,reps,distance_km,duration_seconds,rpe
+Sample,"5 May 2025, 18:00","5 May 2025, 19:05",,Chest Press (Machine),,,0,normal,40,8,,,
+```
+
+- Months are read in English and German.
+- `weight_lbs` instead of `weight_kg` for users with pounds.
+- `set_type`: `warmup` is left out, `dropset` counts as a drop set, everything else is a normal set.
+- Neighbours with the same `superset_id` are a superset.
+
+## Strong
+
+Settings, Export Strong Data. The app has to be set to English, because the names of the columns follow its language.
+One line per set again, with commas or semicolons:
+
+```
+Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps,Distance,Seconds,Notes,Workout Notes,RPE
+2025-05-05 18:00:00,Sample,1h 5m,Chest Press (Machine),1,40,8,0,0,,,
+```
+
+- `Set Order` is a number, `W` for a warm-up, `D` for a drop set or `F` for failure. `Rest Timer` and `Note` are not sets.
+- The unit is in the header (`Weight (lbs)`), in a column `Weight Unit`, or missing. **Then the loads are taken as
+  kilograms**, because nothing in the file tells.
+- `Duration` is written like `1h 5m` or in seconds.
+
+## What Hevy and Strong have in common
+
+- The equipment is in brackets behind the name: `Bench Press (Barbell)`. Many names have none. `ExerciseMapper` knows the
+  common names of both apps and ignores case, hyphens and apostrophes.
+- `(Assisted)` becomes a negative load, `(Weighted)` and exercises without any load count on top of the body weight.
+- Cardio is left out. A line that cannot be read is counted and shown before the import.
+- Neither file contains plans or the body weight.
 
 ## Finding the gym
 

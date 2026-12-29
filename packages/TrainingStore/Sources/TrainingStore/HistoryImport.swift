@@ -48,7 +48,7 @@ public enum ImportedExerciseID {
     private static let prefix = "imported:"
 
     public static func make(for key: ExerciseKey) -> String {
-        prefix + key.name + " · " + key.equipment
+        prefix + key.name + (key.equipment.isEmpty ? "" : " · " + key.equipment)
     }
 
     /// The old name, or `nil` for exercises from the catalog.
@@ -74,14 +74,16 @@ extension TrainingStore {
                     continue
                 }
                 let gymID = assignment.flatMap { request.gyms[$0.clue] }
-                let exercises = workout.exercises.compactMap { exercise -> (id: String, imported: ImportedExercise)? in
+                let exercises = workout.exercises.compactMap { exercise -> (id: String, targetReps: Int?, records: [SetRecord])? in
+                    let id: String
                     switch request.choices[exercise.key] ?? .keepName {
-                    case .catalog(let id): (id, exercise)
-                    case .keepName: (ImportedExerciseID.make(for: exercise.key), exercise)
-                    case .skip: nil
+                    case .catalog(let chosen): id = chosen
+                    case .keepName: id = ImportedExerciseID.make(for: exercise.key)
+                    case .skip: return nil
                     }
+                    let records = Self.records(of: exercise, as: id)
+                    return records.isEmpty ? nil : (id, exercise.targetReps, records)
                 }
-                .filter { !$0.imported.sets.compactMap(\.record).isEmpty }
                 guard !exercises.isEmpty else { continue }
 
                 let entry = Workout(
@@ -96,8 +98,8 @@ extension TrainingStore {
                     let machineID = gymID.flatMap { gymID in
                         machines.first { $0.gymID == gymID && $0.exerciseID == exercise.id }?.id
                     }
-                    let records = exercise.imported.sets.compactMap(\.record)
-                    let target = exercise.imported.targetReps ?? records.map(\.reps).max() ?? 1
+                    let records = exercise.records
+                    let target = exercise.targetReps ?? records.map(\.reps).max() ?? 1
                     let slot = WorkoutSlot(
                         id: UUID(), workoutID: entry.id, position: position, exerciseID: exercise.id,
                         machineID: machineID, sets: records.count, minReps: target, maxReps: target)
@@ -153,6 +155,15 @@ extension TrainingStore {
             try db.execute(
                 sql: "UPDATE setEntry SET machineID = ? WHERE exerciseID = ? AND machineID IS NULL",
                 arguments: [machine.id, exerciseID])
+        }
+    }
+
+    /// Held exercises count seconds, all others repetitions. Sets of the other kind mean nothing there and are left out.
+    private static func records(of exercise: ImportedExercise, as id: String) -> [SetRecord] {
+        let isTimed = ExerciseCatalog.definition(id: id)?.isTimed == true
+        return exercise.sets.compactMap { set -> SetRecord? in
+            guard case .timed(let seconds) = set else { return isTimed ? nil : set.record }
+            return isTimed ? SetRecord(load: .zero, reps: seconds) : nil
         }
     }
 

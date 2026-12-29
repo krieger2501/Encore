@@ -3934,6 +3934,17 @@
       },
       "extractionState": "manual"
     },
+    "CSV file": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CSV-Datei"
+          }
+        }
+      }
+    },
     "Cable": {
       "localizations": {
         "de": {
@@ -4219,6 +4230,17 @@
         }
       },
       "extractionState": "manual"
+    },
+    "Choose file": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datei wählen"
+          }
+        }
+      }
     },
     "Choose files": {
       "localizations": {
@@ -5063,6 +5085,17 @@
       },
       "extractionState": "manual"
     },
+    "Encore does not know this file. For the export, set Strong to English and Alpha Progression to German.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encore kennt diese Datei nicht. Stell für den Export Strong auf Englisch und Alpha Progression auf Deutsch."
+          }
+        }
+      }
+    },
     "Encore does not know “%@” yet": {
       "extractionState": "manual",
       "localizations": {
@@ -5414,6 +5447,17 @@
         }
       },
       "extractionState": "manual"
+    },
+    "Export data, then the workouts": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daten exportieren, dann die Trainings"
+          }
+        }
+      }
     },
     "Extra %@": {
       "localizations": {
@@ -6954,6 +6998,17 @@
         }
       },
       "extractionState": "manual"
+    },
+    "Just start. After the first workout Encore knows your weights.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fang einfach an. Nach dem ersten Training kennt Encore deine Gewichte."
+          }
+        }
+      }
     },
     "Just train": {
       "localizations": {
@@ -8761,16 +8816,16 @@
         }
       }
     },
-    "Old plans, body fat and empty sets stay behind.": {
+    "Old plans, body fat, cardio and empty sets stay behind.": {
+      "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alte Pläne, Körperfett und leere Sätze bleiben weg."
+            "value": "Alte Pläne, Körperfett, Cardio und leere Sätze bleiben weg."
           }
         }
-      },
-      "extractionState": "manual"
+      }
     },
     "On %@. Tap for the next one.": {
       "localizations": {
@@ -9179,16 +9234,16 @@
         }
       }
     },
-    "Open Alpha Progression and tap Profile": {
+    "Open the settings": {
+      "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "In Alpha Progression auf Profil tippen"
+            "value": "Die Einstellungen öffnen"
           }
         }
-      },
-      "extractionState": "manual"
+      }
     },
     "Open the settings at the top right": {
       "localizations": {
@@ -10236,6 +10291,17 @@
       },
       "extractionState": "manual"
     },
+    "Save the file, then choose it here": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datei sichern und hier wählen"
+          }
+        }
+      }
+    },
     "Save the files, then choose them all here": {
       "localizations": {
         "de": {
@@ -11177,6 +11243,17 @@
       },
       "extractionState": "manual"
     },
+    "Tap Profile": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf Profil tippen"
+          }
+        }
+      }
+    },
     "Tap for %@": {
       "localizations": {
         "de": {
@@ -11250,6 +11327,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tippe an, was nicht stimmt."
+          }
+        }
+      }
+    },
+    "Tap “Export Strong Data”": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf „Export Strong Data“ tippen"
           }
         }
       }
@@ -11409,17 +11497,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Die Datei nennt kein Gym. Deine Gewichte verraten es oft trotzdem."
-          }
-        }
-      },
-      "extractionState": "manual"
-    },
-    "The files are only read on your iPhone. Other apps follow later.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Dateien werden nur auf deinem iPhone gelesen. Andere Apps folgen später."
           }
         }
       },
@@ -11679,17 +11756,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Diese Crew sieht nur, an welchen Tagen du trainiert hast."
-          }
-        }
-      },
-      "extractionState": "manual"
-    },
-    "This file does not come from Alpha Progression, or it is a different export. Choose the files with your workouts, plans or measurements.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diese Datei kommt nicht aus Alpha Progression oder ist ein anderer Export. Wähle die Dateien mit deinen Trainings, Plänen oder Messwerten."
           }
         }
       },
@@ -13337,6 +13403,17 @@
         }
       },
       "extractionState": "manual"
+    },
+    "Your app is missing?": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine App fehlt?"
+          }
+        }
+      }
     },
     "Your best month: %@": {
       "localizations": {

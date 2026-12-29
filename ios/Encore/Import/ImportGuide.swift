@@ -12,6 +12,7 @@ struct ImportGuide: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State private var step = Step.source
+    @State private var source = ImportSource.alphaProgression
     @State private var draft: ImportDraft?
     @State private var problem: String?
     @State private var isPickingFile = false
@@ -34,7 +35,7 @@ struct ImportGuide: View {
                         case .check: ImportCheckStep(draft: draft)
                         }
                     } else {
-                        ImportSourceStep(problem: problem)
+                        ImportSourceStep(source: $source, problem: problem)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -50,7 +51,7 @@ struct ImportGuide: View {
         .background(Palette.ground)
         .fileImporter(
             isPresented: $isPickingFile, allowedContentTypes: [.commaSeparatedText, .plainText],
-            allowsMultipleSelection: true
+            allowsMultipleSelection: source.hasSeveralFiles
         ) { picked in
             if case .success(let urls) = picked, !urls.isEmpty { read(urls) }
         }
@@ -78,7 +79,7 @@ struct ImportGuide: View {
     private var buttonTitle: LocalizedStringKey {
         if result != nil { return "Done" }
         switch step {
-        case .source: return "Choose files"
+        case .source: return source.hasSeveralFiles ? "Choose files" : "Choose file"
         case .selection, .gyms, .exercises: return "Continue"
         case .check: return "Import"
         }
@@ -130,7 +131,7 @@ struct ImportGuide: View {
             problem = nil
             step = .selection
         } catch {
-            problem = localized("This file does not come from Alpha Progression, or it is a different export. Choose the files with your workouts, plans or measurements.")
+            problem = localized("Encore does not know this file. For the export, set Strong to English and Alpha Progression to German.")
         }
     }
 

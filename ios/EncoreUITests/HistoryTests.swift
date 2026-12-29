@@ -5,7 +5,9 @@ final class HistoryTests: EncoreTestCase {
     func testImportFeedsHistoryAndSuggestions() {
         app.tabBars.buttons["Verlauf"].tap()
         tap("Verlauf importieren", on: "30-empty-history")
-        tap("Dateien wählen", on: "31-import-source")
+        // The card only shows the way. The files say themselves where they come from.
+        tap(app.buttons.matching(startsWith("Hevy")).firstMatch, on: "31-import-source")
+        tap("Datei wählen", on: "31a-import-hevy")
         tap("Weiter", on: "31b-import-selection")
         tap("Weiter", on: "32-import-gyms")
         tap("Weiter", on: "33-import-exercises")

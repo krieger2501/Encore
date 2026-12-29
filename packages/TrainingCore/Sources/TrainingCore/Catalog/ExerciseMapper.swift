@@ -11,7 +11,20 @@ public struct ExerciseMapper: Sendable {
     }
 
     public func definition(for key: ExerciseKey) -> ExerciseDefinition? {
-        (userChoices[key] ?? Self.alphaProgression[key]).flatMap(ExerciseCatalog.definition)
+        (userChoices[key] ?? Self.alphaProgression[key] ?? Self.english[Self.plain(key)]).flatMap(ExerciseCatalog.definition)
+    }
+
+    private static let english = Dictionary(
+        hevyAndStrong.flatMap { id, titles in titles.map { (plain(ExerciseKey(title: $0)), id) } }
+    ) { first, _ in first }
+
+    /// Hevy writes "Pull Up" where others write "Pull-up", so case, hyphens and apostrophes do not count.
+    static func plain(_ key: ExerciseKey) -> ExerciseKey {
+        func plain(_ text: String) -> String {
+            text.lowercased().filter { $0 != "'" && $0 != "’" }
+                .split { $0 == " " || $0 == "-" }.joined(separator: " ")
+        }
+        return ExerciseKey(name: plain(key.name), equipment: plain(key.equipment))
     }
 
     static let alphaProgression: [ExerciseKey: String] = [
