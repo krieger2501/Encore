@@ -145,6 +145,8 @@ final class AppModel {
 
     /// The latest value from the scale, or an average person.
     private(set) var bodyWeight = SessionPlanner.assumedBodyWeight
+    /// Whether that is really the user and not the average.
+    private(set) var knowsBodyWeight = false
 
     @ObservationIgnored var watch: WatchBridge?
     let crew = CrewModel(connection: .forApp())
@@ -178,7 +180,8 @@ final class AppModel {
 
     init(store: TrainingStore) {
         self.store = store
-        bodyWeight = (try? store.latestBodyWeight()?.weight) ?? SessionPlanner.assumedBodyWeight
+        let latest = (try? store.latestBodyWeight()) ?? nil
+        (bodyWeight, knowsBodyWeight) = (latest?.weight ?? SessionPlanner.assumedBodyWeight, latest != nil)
         currentGymID = UserDefaults.standard.string(forKey: Keys.gym).flatMap(UUID.init)
         language = .initial
         restSeconds = UserDefaults.standard.object(forKey: Keys.rest) as? Int ?? 150
@@ -248,7 +251,8 @@ final class AppModel {
             try change(store)
             // The observation follows a moment later. Screens that open now already need the new state.
             setup = try store.setup()
-            bodyWeight = try store.latestBodyWeight()?.weight ?? SessionPlanner.assumedBodyWeight
+            let latest = try store.latestBodyWeight()
+            (bodyWeight, knowsBodyWeight) = (latest?.weight ?? SessionPlanner.assumedBodyWeight, latest != nil)
             revision += 1
             refreshLockScreen()
             return true

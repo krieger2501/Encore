@@ -91,6 +91,7 @@ final class TrainingTests: EncoreTestCase {
         capture("101-lock-screen-rest")
         XCUIDevice.shared.press(.home)
         app.activate()
+        tap(app.buttons.matching(startsWith("2 bis 3")).firstMatch)
         XCTAssert(app.buttons["set-1"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["set-2"].exists)
         capture("103-back-in-app")

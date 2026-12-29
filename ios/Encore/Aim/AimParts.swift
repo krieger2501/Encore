@@ -104,14 +104,22 @@ struct AimChip: View {
 struct ProteinCard: View {
     @Environment(AppModel.self) private var model
     @State private var done = 0
+    @State private var isAddingWeight = false
 
     var body: some View {
         let portions = model.proteinPortions
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top) {
-                TwoLineLabel(title: Text("Protein today"), detail: Text("One portion is about \(Protein.gramsPerPortion) g"))
+                TwoLineLabel(title: Text("Protein today"), detail: amount(portions))
                 Spacer(minLength: 0)
                 Text("\(done) of \(portions)").textStyle(.number)
+            }
+            if !model.knowsBodyWeight {
+                Button("Not your weight? Enter it once.") { isAddingWeight = true }
+                    .textStyle(.headline)
+                    .underline()
+                    .buttonStyle(.plain)
+                    .frame(minHeight: Metrics.Height.touch)
             }
             HStack(spacing: 8) {
                 ForEach(0..<portions, id: \.self) { index in
@@ -142,8 +150,15 @@ struct ProteinCard: View {
         }
         .padding(16)
         .card()
+        .sheet(isPresented: $isAddingWeight) { WeightEntry(last: nil) }
         .sensoryFeedback(.impact(weight: .light), trigger: done)
         .task(id: model.revision) { done = model.proteinToday }
+    }
+
+    /// How much it is depends on the person, so say whom it is for.
+    private func amount(_ portions: Int) -> Text {
+        let kilograms = Int(model.bodyWeight.kilograms.rounded())
+        return Text("\(portions) × \(Protein.gramsPerPortion) g, enough for \(kilograms) kg")
     }
 }
 

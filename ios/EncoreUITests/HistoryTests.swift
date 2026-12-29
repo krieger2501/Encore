@@ -39,11 +39,11 @@ final class HistoryTests: EncoreTestCase {
         tap("Training starten")
         tap(app.buttons["exercise-list"], on: "39-set-after-import")
         tap(app.buttons["today-pec-deck"])
-        XCTAssert(app.staticTexts["Letztes Mal"].waitForExistence(timeout: 5))
-        capture("40-machine-after-import")
-
-        tap("Aufgewärmt, weiter")
+        tap("Aufgewärmt, weiter", on: "40-machine-after-import")
         tap("Bin schon warm", on: "40b-warm-up-2")
+        let goal = app.descendants(matching: .any)["goal"].firstMatch
+        XCTAssert(goal.waitForExistence(timeout: 5))
+        XCTAssert(goal.label.contains("Letztes Mal"))
 
         // In turns: straight on to the partner, the rest comes after both.
         tap("Satz 1 fertig")
@@ -72,7 +72,8 @@ final class HistoryTests: EncoreTestCase {
         tap(app.buttons["exercise-list"])
         tap(app.buttons["today-pec-deck"])
         tap("Ja", on: "41-was-it-this-machine")
-        XCTAssert(app.staticTexts["Letztes Mal"].waitForExistence(timeout: 5))
+        tap("Bin schon warm")
+        XCTAssert(app.descendants(matching: .any)["goal"].firstMatch.waitForExistence(timeout: 5))
         capture("42-machine-took-over")
     }
 

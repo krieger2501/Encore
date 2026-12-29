@@ -2249,6 +2249,17 @@
       },
       "extractionState": "manual"
     },
+    "%lld × %lld g, enough for %lld kg": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld × %2$lld g, genug für %3$lld kg"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "1 year": {
       "localizations": {
         "de": {
@@ -7554,6 +7565,17 @@
       },
       "extractionState": "manual"
     },
+    "Not your weight? Enter it once.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht dein Gewicht? Trag es einmal ein."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Note for tomorrow": {
       "localizations": {
         "de": {
@@ -7846,17 +7868,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eine Bewegung, ein Muskel"
-          }
-        }
-      },
-      "extractionState": "manual"
-    },
-    "One portion is about %lld g": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eine Portion sind etwa %lld g"
           }
         }
       },
