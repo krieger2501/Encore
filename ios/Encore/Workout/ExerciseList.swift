@@ -50,7 +50,9 @@ struct ExerciseList: View {
                         .contentShape(.rect)
                     }
                     .buttonStyle(.plain)
-                    Hint(text: Text("Only counts for today. Afterwards Encore asks if it should join the plan."))
+                    if !log.isFree {
+                        Hint(text: Text("Only counts for today. Afterwards Encore asks if it should join the plan."))
+                    }
                 }
                 .padding(Metrics.screenMargin)
             }
@@ -80,8 +82,8 @@ struct ExerciseList: View {
             Text("All sets of today are deleted.")
         }
         .sheet(isPresented: $isAdding) {
-            ExercisePicker(title: "Add exercise", near: log.exercises.last?.slot.exercise?.region) { exercise in
-                guard let last = log.exercises.last?.slot else { return }
+            ExercisePicker(title: "Find an exercise", action: localized("Add for today"), near: log.exercises.last?.slot.exercise?.region) { exercise in
+                let last = log.exercises.last?.slot
                 let machine = model.setup.machines(for: exercise.id, in: gym.id).first
                 model.save { try $0.add(exercise.id, machineID: machine?.id, to: log.workout, after: last) }
             }

@@ -38,6 +38,9 @@ struct NextSet {
 }
 
 extension WorkoutLog {
+    /// Started without a plan.
+    var isFree: Bool { workout.planDayID == nil }
+
     func nextOpen(after id: Exercise.ID) -> Exercise? {
         guard let index = exercises.firstIndex(where: { $0.id == id }) else { return nil }
         return (exercises[(index + 1)...] + exercises[..<index]).first { !$0.isDone }

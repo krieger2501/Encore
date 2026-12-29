@@ -88,7 +88,7 @@ public struct Machine: Codable, Hashable, Identifiable, Sendable {
     /// Every load that is possible with a pin.
     public var ladder: LoadLadder {
         guard let addOn else { return stack }
-        return LoadLadder(stack.loads + stack.loads.map { $0 + addOn })
+        return LoadLadder(stack.loads + stack.loads.map { unit.exact($0 + addOn) })
     }
 
     /// Takes over a list of plates. Equal steps are saved as steps, everything else as it is.

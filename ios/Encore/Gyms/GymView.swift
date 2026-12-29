@@ -72,7 +72,7 @@ struct GymView: View {
             Text("It disappears from your lists together with its machines.")
         }
         .sheet(isPresented: $isPicking, onDismiss: openEditor) {
-            ExercisePicker(title: "What is it for?", onlyMachines: true) { pickedExercise = $0 }
+            ExercisePicker(title: "What is it for?", action: localized("Continue"), onlyMachines: true) { pickedExercise = $0 }
         }
         .sheet(isPresented: $isRenaming) { if let gym { GymEditor(gym: gym) } }
         .sheet(isPresented: $isEditingWeights) { if let gym { FreeWeightsEditor(gym: gym) } }

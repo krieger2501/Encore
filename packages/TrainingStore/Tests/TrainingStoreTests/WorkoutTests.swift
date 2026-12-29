@@ -267,7 +267,8 @@ struct FreedomTests {
 
     @Test func keepsUnevenPlates() throws {
         var machine = machine()
-        let plates = [23, 27, 32, 36, 41].map(Weight.kilograms)
+        let plates = [50, 60, 70, 85, 100].map(WeightUnit.pounds.weight)
+        machine.createdAt = Date(timeIntervalSinceReferenceDate: 0)
         machine.use(stack: plates)
         (machine.unit, machine.usesPlates, machine.sides) = (.pounds, true, 1)
         machine.emptyWeight = .kilograms(12)
@@ -275,9 +276,10 @@ struct FreedomTests {
         let saved = try #require(store.setup().machines.first)
         #expect(saved == machine)
         #expect(saved.stack.loads == plates)
-        #expect(saved.ladder.loads.contains(.kilograms(29.5)))
-        #expect((saved.lightest, saved.heaviest) == (.kilograms(23), .kilograms(41)))
+        #expect(saved.ladder.loads.contains(WeightUnit.pounds.exact(plates[1] + .kilograms(2.5))))
+        #expect((saved.lightest, saved.heaviest) == (plates[0], plates[4]))
 
+        machine.unit = .kilograms
         machine.use(stack: [5, 10, 15].map(Weight.kilograms))
         #expect(machine.loads == nil && machine.step == .kilograms(5) && machine.heaviest == .kilograms(15))
         machine.loads = [.kilograms(10), .kilograms(5)]

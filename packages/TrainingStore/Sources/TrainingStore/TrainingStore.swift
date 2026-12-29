@@ -81,6 +81,7 @@ public final class TrainingStore: Sendable {
     public func save(_ exercise: OwnExercise) throws {
         guard !exercise.name.isEmpty, !exercise.direct.isEmpty else { throw TrainingStoreError.incompleteExercise }
         try writer.write { db in try exercise.save(db) }
+        ExerciseCatalog.register([exercise.definition])
     }
 
     /// Hides it. Sets of the past keep it.

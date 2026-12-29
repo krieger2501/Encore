@@ -1,4 +1,5 @@
 import SwiftUI
+import TrainingCore
 import TrainingStore
 
 struct SettingsView: View {
@@ -68,6 +69,10 @@ struct SettingsView: View {
                         .padding(.horizontal, 16)
                         .card()
                         Hint(text: Text("The backup is one file with all your workouts, gyms and settings of your machines."))
+                    }
+                    group("Weights in") {
+                        SegmentBar(options: WeightUnit.allCases.map { ($0, $0.label) }, selection: $model.unit)
+                        Hint(text: Text("If a machine says something else, set it there."))
                     }
                     group("Language") {
                         SegmentBar(options: AppLanguage.allCases.map { ($0, $0.name) }, selection: $model.language)

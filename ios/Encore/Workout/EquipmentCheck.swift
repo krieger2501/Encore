@@ -84,11 +84,11 @@ struct EquipmentCheck: View {
                 ?? localized("Your workouts say so. You are only asked once.")
         }
         switch exercise.equipment {
-        case .machine where machine?.usesPlates == true: localized("Then only the plates count. You are only asked once.")
-        case .machine, .cable: localized("Have a quick look at the stack. You are only asked once.")
-        case .dumbbell: localized("Have a quick look at the shelf. You are only asked once.")
-        case .barbell, .bodyWeight: localized("Have a quick look at the plates. You are only asked once.")
-        case .ezBar, .smith, .trapBar: localized("It is often written on it. You are only asked once.")
+        case .machine where machine?.usesPlates == true: return localized("Then only the plates count. You are only asked once.")
+        case .machine, .cable: return localized("Have a quick look at the stack. You are only asked once.")
+        case .dumbbell: return localized("Have a quick look at the shelf. You are only asked once.")
+        case .barbell, .bodyWeight: return localized("Have a quick look at the plates. You are only asked once.")
+        case .ezBar, .smith, .trapBar: return localized("It is often written on it. You are only asked once.")
         }
     }
 

@@ -16,7 +16,7 @@ struct MuscleMap: View {
 
     private var summary: String {
         func names(_ state: MuscleWork) -> String {
-            Muscle.allCases.filter { work[$0] == state }.map(\.name)
+            Muscle.allCases.filter { work[$0] == state && WeekBalance.isWorthNaming($0) }.map(\.name)
                 .formatted(.list(type: .and).locale(AppLanguage.current.locale))
         }
         return [(MuscleWork.enough, "Enough"), (.started, "Started"), (.open, "Still open")].compactMap { state, title in

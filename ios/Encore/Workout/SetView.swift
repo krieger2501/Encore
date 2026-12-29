@@ -347,7 +347,8 @@ struct SetView: View {
 
     private var afterRest: String {
         if !isFinished { return isEncore ? localized("Then the encore") : localized("Then set \(exercise.sets.count + 1)") }
-        return next.map { localized("Then \($0.slot.name)") } ?? localized("That was the last one")
+        return next.map { localized("Then \($0.slot.name)") }
+            ?? (workout.planDayID == nil ? localized("Then you choose what comes next") : localized("That was the last one"))
     }
 
     /// Last time and today, for the set that is next.
@@ -417,6 +418,8 @@ struct SetView: View {
                 .frame(width: Metrics.menuWidth)
                 if let next {
                     Button("Next: \(next.slot.name)") { model.focusID = next.id }.buttonStyle(.training)
+                } else if workout.planDayID == nil {
+                    Button("Next exercise") { model.focusID = nil }.buttonStyle(.training)
                 } else {
                     Button("Finish workout", action: onFinish).buttonStyle(.training)
                 }

@@ -55,7 +55,7 @@ struct TodayView: View {
         .fullScreenCover(item: $shortened) { day in
             if let gym = model.currentGym { ShortWorkoutSheet(day: day, gym: gym) }
         }
-        .fullScreenCover(isPresented: $isChoosingDay) { DayChoiceSheet() }
+        .fullScreenCover(isPresented: $isChoosingDay, onDismiss: showFreeWorkout) { DayChoiceSheet() }
         .fullScreenCover(isPresented: $isAddingGym) { SetupGuide(mode: .newGym) }
         .sheet(isPresented: $isManagingGyms) { GymsView() }
         .sheet(isPresented: $isShowingSettings) { SettingsView() }
@@ -233,6 +233,11 @@ private struct GymChip: View {
             }
             .onChange(of: isChoosing) { _, isOpen in if isOpen { wantsToManage = false } }
         }
+    }
+
+    /// It was started on the sheet, and two screens cannot open at once.
+    private func showFreeWorkout() {
+        if model.setup.activeWorkout != nil { model.isTraining = true }
     }
 }
 

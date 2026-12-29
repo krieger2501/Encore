@@ -9,13 +9,25 @@ struct DayChoiceSheet: View {
 
     @State private var pickedID: UUID?
     @State private var keepsDue = true
+    @State private var isFree = false
 
     var body: some View {
+        if isFree, let gym = model.currentGym {
+            FreeStart(gym: gym, onCancel: { isFree = false }, onStart: { dismiss() })
+        } else {
+            choice
+        }
+    }
+
+    private var choice: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Button { dismiss() } label: { Text("Cancel").chip() }.buttonStyle(.plain)
                 Text("What do you train today?").textStyle(.title).accessibilityAddTraits(.isHeader)
-                VStack(spacing: 8) { ForEach(days) { card($0) } }
+                VStack(spacing: 8) {
+                    ForEach(days) { card($0) }
+                    if model.currentGym != nil { freeCard }
+                }
                 if let picked {
                     if let skipped {
                         VStack(alignment: .leading, spacing: 8) {
@@ -93,6 +105,25 @@ struct DayChoiceSheet: View {
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
         .accessibilityIdentifier("choose-\(day.day.name)")
+    }
+
+    private var freeCard: some View {
+        Button { isFree = true } label: {
+            HStack {
+                TwoLineLabel(title: Text("Free workout"), detail: Text("You add the exercises on the way"))
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").textStyle(.caption).foregroundStyle(Palette.darkSteel)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .overlay {
+                RoundedRectangle(cornerRadius: Metrics.Radius.card)
+                    .strokeBorder(Palette.darkSteel, style: .init(lineWidth: 2, dash: [6]))
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("free-workout")
     }
 
     private func detail(of day: TrainingSetup.Day) -> String {

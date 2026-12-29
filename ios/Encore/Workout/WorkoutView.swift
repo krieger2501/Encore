@@ -38,6 +38,9 @@ struct WorkoutView: View {
                 .fullScreenCover(item: $swapped) {
                     SwapSheet(exercise: $0, gym: gym, planDayID: log.workout.planDayID, onSwap: showSwapped)
                 }
+            } else if let log = model.setup.activeWorkout, let gym = model.gym(of: log) {
+                FreeNext(log: log, gym: gym) { model.finish(log) }
+                    .id(log.exercises.count)
             } else {
                 Palette.ink.ignoresSafeArea().onAppear { if model.isLoaded { dismiss() } }
             }
@@ -82,7 +85,9 @@ struct WorkoutView: View {
     }
 
     private func current(in log: WorkoutLog) -> WorkoutLog.Exercise? {
-        log.exercises.first { $0.id == model.focusID } ?? log.exercises.first { !$0.isDone } ?? log.exercises.last
+        if let exercise = log.exercises.first(where: { $0.id == model.focusID }) ?? log.exercises.first(where: { !$0.isDone }) { return exercise }
+        // Without a plan the next exercise has to be chosen first.
+        return log.isFree ? nil : log.exercises.last
     }
 
     /// Finished sets stay with the old exercise. The new one is then right behind it.
