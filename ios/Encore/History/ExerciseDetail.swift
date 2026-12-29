@@ -127,7 +127,7 @@ struct ExerciseDetail: View {
         Button { isSettingGoal = true } label: {
             HStack(spacing: 16) {
                 if let goal {
-                    Disc(value: goal.load.number, unit: "kg", isEarned: goal.reachedAt != nil, size: 72)
+                    Disc(value: goal.load.number, unit: WeightUnit.current.label, isEarned: goal.reachedAt != nil, size: 72)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(goal.reachedAt != nil ? "Goal reached" : "Your goal: \(goal.load.formatted) × \(goal.reps)").textStyle(.headline)
                         Text(goalDetail(goal)).textStyle(.caption).foregroundStyle(Palette.quiet)
@@ -154,7 +154,7 @@ struct ExerciseDetail: View {
     private var stats: some View {
         HStack(alignment: .top, spacing: 8) {
             if let best = here.flatMap(\.sets).max(by: { ($0.load, $0.reps) < ($1.load, $1.reps) }) {
-                tile("\(best.load.number) × \(best.reps)", "Best set")
+                tile(setLabel(best, of: definition), "Best set")
             }
             if let change = changeSinceStart { tile(change.value, change.title) }
             tile(tonnesLabel(here.flatMap(\.sets).reduce(0) { $0 + model.moved(exerciseID, $1.load, $1.reps) }), "moved here")
@@ -361,7 +361,7 @@ struct ExerciseDetail: View {
 
     private func summary(_ sets: [SetRecord]) -> String {
         guard let load = sets.map(\.load).max() else { return "" }
-        return "\(label(load)) × " + sets.filter { $0.load == load }.map { "\($0.reps)" }.joined(separator: ", ")
+        return setLabel(load, counts: sets.filter { $0.load == load }.map(\.reps), of: definition)
     }
 
     private var changeSinceStart: (value: String, title: LocalizedStringKey)? {
@@ -434,7 +434,7 @@ struct ExerciseDetail: View {
                 id: machineID,
                 name: machine?.name ?? (isOpen ? localized("Machine not assigned") : exercise?.equipment.name ?? ""),
                 gym: gyms.first { $0.id == machine?.gymID }?.name ?? (isOpen ? localized("From the import") : localized("In every gym")),
-                best: best.map { "\($0.load.formatted) × \($0.reps)" } ?? "")
+                best: best.map { setLabel($0, of: exercise) } ?? "")
         }
     }
 }

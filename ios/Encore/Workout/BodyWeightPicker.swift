@@ -8,7 +8,7 @@ struct BodyWeightPicker: View {
     /// A smaller picture and no quick choices.
     var isCompact = false
 
-    private static let common = [0, 2.5, 5, 7.5, 10, 15, 20, 25, 30].map(Weight.kilograms)
+    private static let common = [0, 2.5, 5, 7.5, 10, 15, 20, 25, 30]
 
     var body: some View {
         VStack(spacing: 12) {
@@ -21,7 +21,7 @@ struct BodyWeightPicker: View {
     private var quickChoices: some View {
         ScrollView(.horizontal) {
             HStack(spacing: 6) {
-                ForEach(Self.common, id: \.self) { extra in
+                ForEach(Self.common.map(WeightUnit.current.weight), id: \.self) { extra in
                     Button { load = extra } label: {
                         Text(extra == .zero ? localized("None") : extra.number)
                             .textStyle(.plate)

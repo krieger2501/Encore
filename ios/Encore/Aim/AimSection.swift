@@ -126,7 +126,7 @@ struct AimSection: View {
             Divider()
             row(
                 "Weight", pace(aim, trend),
-                trend.since(daysAgo: AppModel.days(since: aim.startedAt)).changePerWeek.map { ($0 > .zero ? "+" : "") + $0.oneDecimal + " kg" } ?? "–")
+                trend.since(daysAgo: AppModel.days(since: aim.startedAt)).changePerWeek.map { ($0 > .zero ? "+" : "") + $0.oneDecimal + " " + WeightUnit.current.label } ?? "–")
             if shown.energy {
                 Divider()
                 NavigationLink(value: EnergyPage.Link()) { energyRow(trend) }.buttonStyle(.plain)
@@ -201,7 +201,7 @@ struct AimSection: View {
                     NavigationLink(value: ExercisePage(exerciseID: goal.exerciseID)) {
                         HStack(spacing: 12) {
                             Disc(value: goal.load.number, isEarned: false, size: 56)
-                            Text("kg \(exerciseName(goal.exerciseID))")
+                            Text("\(WeightUnit.current.label) \(exerciseName(goal.exerciseID))")
                                 .textStyle(.caption)
                                 .foregroundStyle(Palette.quiet)
                                 .multilineTextAlignment(.leading)
@@ -250,14 +250,14 @@ struct AimSection: View {
                     Text("Average of the last 7 days").textStyle(.body).foregroundStyle(Palette.quiet)
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
                         Text((trend.average() ?? weights[weights.count - 1].weight).oneDecimal).textStyle(.numberLarge)
-                        Text("kg").textStyle(.section).foregroundStyle(Palette.quiet)
+                        Text(verbatim: WeightUnit.current.label).textStyle(.section).foregroundStyle(Palette.quiet)
                     }
                 }
                 Spacer(minLength: 0)
                 if let change = trend.changePerWeek {
                     VStack(alignment: .trailing, spacing: 2) {
                         Text("per week").textStyle(.caption).foregroundStyle(Palette.quiet)
-                        Text((change > .zero ? "+" : "") + change.oneDecimal + " kg").textStyle(.number)
+                        Text((change > .zero ? "+" : "") + change.oneDecimal + " " + WeightUnit.current.label).textStyle(.number)
                     }
                 }
             }
@@ -311,7 +311,7 @@ struct AimSection: View {
                     HStack(spacing: 12) {
                         Text(entry.measuredAt.shortDay).textStyle(.headline)
                         Spacer(minLength: 0)
-                        Text(entry.weight.oneDecimal + " kg").textStyle(.number)
+                        Text(entry.weight.oneDecimal + " " + WeightUnit.current.label).textStyle(.number)
                         Menu {
                             Button("Delete", systemImage: "trash", role: .destructive) {
                                 if model.save({ try $0.delete(entry) }) { model.deleted(entry.id, isWeight: true) }

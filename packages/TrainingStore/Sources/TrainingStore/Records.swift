@@ -82,7 +82,7 @@ public struct Machine: Codable, Hashable, Identifiable, Sendable {
 
     /// The plates of the stack, without the add-on.
     public var stack: LoadLadder {
-        loads.map { LoadLadder($0) } ?? LoadLadder(from: lightest, through: heaviest, step: step)
+        (loads.map { LoadLadder($0) } ?? LoadLadder(from: lightest, through: heaviest, step: step)).exact(in: unit)
     }
 
     /// Every load that is possible with a pin.

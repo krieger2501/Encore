@@ -20,8 +20,8 @@ struct WeightEntry: View {
                         .textStyle(.numberHeroSmall)
                         .keyboardType(.decimalPad)
                         .focused($isTyping)
-                        .accessibilityLabel(Text("Weight in kilograms"))
-                    Text("kg").textStyle(.section).foregroundStyle(Palette.quiet)
+                        .accessibilityLabel(Text(WeightUnit.current == .pounds ? "Weight in pounds" : "Weight in kilograms"))
+                    Text(verbatim: WeightUnit.current.label).textStyle(.section).foregroundStyle(Palette.quiet)
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
@@ -53,7 +53,8 @@ struct WeightEntry: View {
 
     /// Accepts comma and dot. Anything outside of 30 to 300 kg is a typo.
     private var weight: Weight? {
-        guard let value = Double(text.replacing(",", with: ".")), (30...300).contains(value) else { return nil }
-        return .kilograms((value * 10).rounded() / 10)
+        guard let value = Double(text.replacing(",", with: ".")) else { return nil }
+        let weight = WeightUnit.current.weight((value * 10).rounded() / 10)
+        return (30...300).contains(weight.kilograms) ? weight : nil
     }
 }

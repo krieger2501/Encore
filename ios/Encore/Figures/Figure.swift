@@ -15,6 +15,8 @@ nonisolated struct Figure: Decodable, Sendable {
         case bell, bells
         /// A plate seen from the side: in the hands, on the back, or a small one on the EZ bar.
         case bar, back, ez
+        /// A plate on the hips.
+        case hip
         /// The roll of a leg machine: in front of the foot, behind it, or above it when lying.
         case rollFront, rollBack, rollUp
     }
@@ -36,6 +38,8 @@ nonisolated struct Figure: Decodable, Sendable {
         var y: Double?
         var el: CGPoint?
         var kn: CGPoint?
+        /// How far both arms swing to one side.
+        var turn: Double?
         /// The resting arm when only one works.
         var other: [CGPoint]?
         // Both

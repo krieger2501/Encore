@@ -49,8 +49,9 @@ struct WorkoutSummary {
         let done = log.exercises.filter { !$0.sets.isEmpty }
         sets = done.reduce(0) { $0 + $1.sets.count }
         moved = done.flatMap(\.sets).reduce(.zero) { sum, set in
-            let isOwnWeight = ExerciseCatalog.definition(id: set.exerciseID)?.movesBodyWeight == true
-            return sum + (isOwnWeight ? set.load + bodyWeight : set.load) * set.reps
+            guard let exercise = ExerciseCatalog.definition(id: set.exerciseID) else { return sum + set.load * set.reps }
+            // Seconds are not repetitions.
+            return exercise.isTimed ? sum : sum + (set.load + exercise.bodyLoad(of: bodyWeight)) * set.reps
         }
         let items = done.compactMap { exercise -> Item? in
             guard let mark = SessionMark(exercise.sets.map(\.record)) else { return nil }
@@ -65,11 +66,8 @@ struct WorkoutSummary {
 
     /// Repetitions at the heaviest load. Body weight alone needs no number.
     private static func performance(of sets: [SetEntry], _ mark: SessionMark) -> String {
-        let reps = sets.filter { $0.load == mark.load }.map { "\($0.reps)" }.joined(separator: ", ")
-        guard let exercise = ExerciseCatalog.definition(id: sets[0].exerciseID), exercise.movesBodyWeight else {
-            return "\(mark.load.number) × \(reps)"
-        }
-        return mark.load == .zero ? "× \(reps)" : "\(mark.load > .zero ? "+" : "")\(mark.load.number) × \(reps)"
+        setLabel(
+            mark.load, counts: sets.filter { $0.load == mark.load }.map(\.reps), of: ExerciseCatalog.definition(id: sets[0].exerciseID))
     }
 }
 
@@ -103,7 +101,7 @@ struct SummaryView: View {
                 LoadedBar(results: summary.items.map(\.result), countsHeld: summary.countsHeld).padding(.horizontal, -Metrics.screenMargin)
                 ForEach(goals) { goal in
                     HStack(spacing: 16) {
-                        Disc(value: goal.load.number, unit: "kg", isEarned: true)
+                        Disc(value: goal.load.number, unit: WeightUnit.current.label, isEarned: true)
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Goal reached").textStyle(.section)
                             Text(exerciseName(goal.exerciseID)).textStyle(.body)
@@ -239,7 +237,7 @@ private struct ResultRow: View {
         switch item.result {
         case .heavier: localized("New step: \(item.mark.load.formatted)")
         case .moreReps: localized("More reps with \(item.mark.load.formatted)")
-        case .held where isWin: lighterBy.map { localized("Held, at \($0.oneDecimal) kg less") } ?? localized("Held")
+        case .held where isWin: lighterBy.map { localized("Held, at \($0.oneDecimal + " " + WeightUnit.current.label) less") } ?? localized("Held")
         case .first, .held, .below: nextTime
         }
     }

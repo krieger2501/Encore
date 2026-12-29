@@ -28,7 +28,7 @@ struct LoadedBar: View {
 
     private func plate(_ result: SessionResult) -> some View {
         let isLarge = result.isWin(countsHeld: countsHeld) || result == .first
-        return Text(result.isWin ? result.gain.replacing(" kg", with: "") : isLarge && result == .held ? "=" : "")
+        return Text(result.isWin ? result.gain.replacing(" " + WeightUnit.current.label, with: "") : isLarge && result == .held ? "=" : "")
             .textStyle(.plate)
             .lineLimit(1)
             .minimumScaleFactor(0.4)

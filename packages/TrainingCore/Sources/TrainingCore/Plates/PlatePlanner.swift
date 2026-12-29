@@ -22,6 +22,9 @@ public struct PlatePlanner: Sendable {
 
     public static let standardPlates = [25, 20, 15, 10, 5, 2.5, 1.25].map(Weight.kilograms)
 
+    /// Pounds in whole grams never add up exactly.
+    private static let tolerance = Weight(grams: 10)
+
     public var bar: Weight
     /// Plate sizes of this gym. Enough pairs of each size are assumed.
     public var plates: [Weight]
@@ -41,6 +44,7 @@ public struct PlatePlanner: Sendable {
 
         let simplest = heaviestFirst(for: target)
         let loaded = simplest.reduce(Weight.zero, +)
+        let missing = target - bar - loaded * sides
         let perSide = combinations(of: loaded, maximumCount: simplest.count + 1)
             .min { cost($0, target: target, shares: warmUpShares) < cost($1, target: target, shares: warmUpShares) }
             ?? simplest
@@ -48,7 +52,7 @@ public struct PlatePlanner: Sendable {
         return Plan(
             perSide: perSide,
             stages: stages(for: perSide, target: target, shares: warmUpShares),
-            missing: target - bar - loaded * sides
+            missing: abs(missing.grams) <= Self.tolerance.grams * sides ? .zero : missing
         )
     }
 
@@ -56,9 +60,9 @@ public struct PlatePlanner: Sendable {
         var remaining = Weight(grams: (target - bar).grams / sides)
         var result: [Weight] = []
         for plate in plates {
-            while plate <= remaining {
+            while plate <= remaining + Self.tolerance {
                 result.append(plate)
-                remaining = remaining - plate
+                remaining = max(.zero, remaining - plate)
             }
         }
         return result
@@ -67,10 +71,10 @@ public struct PlatePlanner: Sendable {
     /// All ways to build exactly `load` with plates in descending order.
     private func combinations(of load: Weight, maximumCount: Int) -> [[Weight]] {
         func build(_ remaining: Weight, from index: Int, current: [Weight]) -> [[Weight]] {
-            if remaining == .zero { return [current] }
+            if abs(remaining.grams) <= Self.tolerance.grams { return [current] }
             guard current.count < maximumCount else { return [] }
             return plates.indices.dropFirst(index).flatMap { next -> [[Weight]] in
-                guard plates[next] <= remaining else { return [] }
+                guard plates[next] <= remaining + Self.tolerance else { return [] }
                 return build(remaining - plates[next], from: next, current: current + [plates[next]])
             }
         }

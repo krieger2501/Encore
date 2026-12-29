@@ -45,7 +45,7 @@ struct GoalEditor: View {
                 Text("What do you want to lift?").textStyle(.title).accessibilityAddTraits(.isHeader)
                 Text(exerciseName(exerciseID)).textStyle(.body).foregroundStyle(Palette.quiet)
             }
-            Disc(value: load.number, unit: "kg", isEarned: true, size: 168).frame(maxWidth: .infinity)
+            Disc(value: load.number, unit: WeightUnit.current.label, isEarned: true, size: 168).frame(maxWidth: .infinity)
             stepper(
                 Text(definition?.label(for: load) ?? load.formatted), less: { load = ladder?.previous(before: load) ?? load },
                 more: { load = ladder?.next(after: load) ?? load }, lessLabel: Text("Lighter"), moreLabel: Text("Heavier"))

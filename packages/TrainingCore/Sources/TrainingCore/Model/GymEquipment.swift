@@ -74,12 +74,15 @@ public struct GymEquipment: Hashable, Codable, Sendable {
 
     public var dumbbells: LoadLadder {
         guard let fineStep, let fineUntil, fineUntil > lightestDumbbell, fineUntil < heaviestDumbbell else {
-            return LoadLadder(from: lightestDumbbell, through: heaviestDumbbell, step: dumbbellStep)
+            return LoadLadder(from: lightestDumbbell, through: heaviestDumbbell + slack, step: dumbbellStep).exact(in: unit)
         }
         let fine = LoadLadder(from: lightestDumbbell, through: fineUntil, step: fineStep).loads
         let start = fine.last ?? lightestDumbbell
-        return LoadLadder(fine + LoadLadder(from: start, through: heaviestDumbbell, step: dumbbellStep).loads)
+        return LoadLadder(fine + LoadLadder(from: start, through: heaviestDumbbell, step: dumbbellStep).loads).exact(in: unit)
     }
+
+    /// The last weight must not get lost to a gram of rounding.
+    private var slack: Weight { unit == .pounds ? Weight(grams: 50) : .zero }
 
     /// Everything from the empty bar up to 200 kg of plates in the smallest possible steps.
     public func barbell(_ bar: Weight) -> LoadLadder {
@@ -92,7 +95,7 @@ public struct GymEquipment: Hashable, Codable, Sendable {
     ///   - plates: How much fits on it.
     public func plateLoaded(empty: Weight, sides: Int, plates limit: Weight = .kilograms(400)) -> LoadLadder {
         let step = (plates.min() ?? .kilograms(1.25)) * sides
-        return LoadLadder(from: empty, through: empty + limit, step: step)
+        return LoadLadder(from: empty, through: empty + limit, step: step).exact(in: unit)
     }
 
     public func bar(for equipment: Equipment) -> Weight? {

@@ -18,7 +18,7 @@
             }
             var set = WatchState.NextSet(
                 slotID: UUID(), name: "Brustpresse", detail: "Sitz 4, Griff eng", number: 1,
-                loads: stride(from: 5, through: 100, by: 5).map { .init(grams: $0 * 1000, label: "\($0)") }, load: 8, reps: 7)
+                loads: stride(from: 5, through: 100, by: 5).map { .init(grams: $0 * 1000, label: "\($0)") }, load: 8, unit: "kg", reps: 7)
             var load = CardioLoad(minutes: 25, speed: 5500, incline: 30)
             let clock = CardioClock(load: load, startedAt: Date.now.timeIntervalSinceReferenceDate - 1104)
             let cardio = WatchState.Cardio(name: "Laufband", clock: clock, detail: "5,5 km/h, 3 %")

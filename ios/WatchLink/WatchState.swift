@@ -39,7 +39,11 @@ nonisolated struct WatchState: Codable, Equatable, Sendable {
         var loads: [Load]
         /// Position of the suggestion in `loads`.
         var load: Int
+        /// "kg"
+        var unit: String
         var reps: Int
+        /// The repetitions are seconds.
+        var isTimed = false
         /// The rest before this set.
         var rest: ClosedRange<Date>?
     }

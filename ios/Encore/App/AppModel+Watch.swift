@@ -69,17 +69,18 @@ extension AppModel {
         guard let record = next.record, let definition = next.exercise.slot.exercise, let gym = gym(of: log) else {
             return .needsPhone(name: name, reason: localized("This gym has no machine for it. Choose one on your iPhone."))
         }
-        let ladder = Loading(exercise: definition, machine: next.machine, equipment: gym.equipment).ladder
+        let loading = Loading(exercise: definition, machine: next.machine, equipment: gym.equipment)
+        let ladder = loading.ladder
         let lighter = steps(from: record.load, ladder.previous(before:)).reversed()
         let heavier = steps(from: record.load, ladder.next(after:))
         let loads = (lighter + [record.load] + heavier).map { load in
-            WatchState.Load(grams: load.grams, label: (definition.movesBodyWeight && load > .zero ? "+" : "") + load.number)
+            WatchState.Load(grams: load.grams, label: (definition.movesBodyWeight && load > .zero ? "+" : "") + load.number(in: loading.unit))
         }
         let rest = rest(in: log).flatMap { $0.upperBound > .now ? $0 : nil }
         return .set(
             .init(
                 slotID: next.exercise.id, name: name, detail: next.machine?.setup ?? "", number: next.number, loads: loads,
-                load: lighter.count, reps: record.reps, rest: rest))
+                load: lighter.count, unit: loading.unit.label, reps: record.reps, isTimed: definition.isTimed, rest: rest))
     }
 
     private func steps(from load: Weight, _ step: @escaping (Weight) -> Weight?) -> [Weight] {

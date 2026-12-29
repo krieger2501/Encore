@@ -12,10 +12,16 @@ public enum WeightUnit: String, CaseIterable, Codable, Sendable {
         }
     }
 
-    /// The number to show. Pounds are rounded to a tenth, so 45 lb never read as 44.99.
+    /// Adding up pounds in whole grams drifts by a gram or two. This takes the gram back, so equal weights stay equal.
+    func exact(_ weight: Weight) -> Weight {
+        self == .kilograms ? weight : self.weight(value(of: weight))
+    }
+
+    /// The number to show. Pounds are rounded to a tenth, so 45 lb never read as 44.99. What was made for pounds gets one
+    /// decimal in kilograms too.
     public func value(of weight: Weight) -> Double {
         switch self {
-        case .kilograms: Double(weight.grams / 10) / 100
+        case .kilograms: weight.grams % 10 == 0 ? Double(weight.grams) / 1000 : (Double(weight.grams) / 100).rounded() / 10
         case .pounds: (Double(weight.grams) / Self.gramsPerPound * 10).rounded() / 10
         }
     }

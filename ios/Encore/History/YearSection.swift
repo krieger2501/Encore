@@ -111,7 +111,7 @@ struct YearSection: View {
             grid {
                 ForEach(goals) { goal in
                     NavigationLink(value: ExercisePage(exerciseID: goal.exerciseID)) {
-                        plate(goal.load.number, Text("kg \(exerciseName(goal.exerciseID))"), isEarned: goal.reachedAt != nil)
+                        plate(goal.load.number, Text("\(WeightUnit.current.label) \(exerciseName(goal.exerciseID))"), isEarned: goal.reachedAt != nil)
                     }
                     .buttonStyle(.plain)
                 }

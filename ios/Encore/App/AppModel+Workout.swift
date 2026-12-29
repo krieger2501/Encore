@@ -34,6 +34,7 @@ struct NextSet {
     let number: Int
     /// `nil` while the machine is missing.
     let record: SetRecord?
+    let unit: WeightUnit
 }
 
 extension WorkoutLog {
@@ -158,12 +159,15 @@ extension AppModel {
             let reps = session.reps.indices.contains(done) ? session.reps[done] : session.reps.last
             record = SetRecord(load: exercise.sets.last?.load ?? session.load, reps: reps ?? exercise.slot.minReps)
         }
-        return NextSet(exercise: exercise, machine: machine, number: done + 1, record: record)
+        return NextSet(
+            exercise: exercise, machine: machine, number: done + 1, record: record,
+            unit: Loading(exercise: definition, machine: machine, equipment: gym.equipment).unit)
     }
 
     /// The first exercise for its muscles needs lighter sets before.
     func needsWarmUp(_ exercise: WorkoutLog.Exercise) -> Bool {
-        guard exercise.sets.isEmpty, !warmedUp.contains(exercise.id), let definition = exercise.slot.exercise else { return false }
+        guard exercise.sets.isEmpty, !warmedUp.contains(exercise.id), let definition = exercise.slot.exercise, !definition.isTimed
+        else { return false }
         let done = setup.activeWorkout?.exercises.compactMap(\.sets.first).compactMap {
             ExerciseCatalog.definition(id: $0.exerciseID)
         }
@@ -172,7 +176,7 @@ extension AppModel {
 
     /// Whether the next workout would bring such a large step that it is worth asking how this one felt.
     func isLargeStepAhead(after exercise: WorkoutLog.Exercise, in gym: Gym) -> Bool {
-        guard exercise.isDone, exercise.slot.effort == nil, let definition = exercise.slot.exercise,
+        guard exercise.isDone, exercise.slot.effort == nil, let definition = exercise.slot.exercise, !definition.isTimed,
             let load = exercise.sets.map(\.load).max()
         else { return false }
         let machine = machine(of: exercise)
@@ -181,7 +185,7 @@ extension AppModel {
         let today = SessionPlanner.PastSession(daysAgo: 0, sets: exercise.sets.map(\.record))
         let next = planner(for: definition, loading, sets: exercise.slot.sets, reps: reps)
             .session(after: [today] + pastSessions(of: definition, on: machine), firstLoad: loading.firstLoad)
-        let base = definition.movesBodyWeight ? bodyWeight : .zero
+        let base = definition.bodyLoad(of: bodyWeight)
         return next.reason == .heavier && Effort.isLargeStep(from: load, to: next.load, baseLoad: base)
     }
 
@@ -230,13 +234,13 @@ extension WorkoutAttributes.ContentState {
         let isRunning = rest.map { $0.upperBound > .now } ?? false
         self.init(
             name: next.exercise.slot.name, detail: detail.joined(separator: ", "),
-            value: next.record.map { setLabel($0, of: definition) } ?? "",
+            value: next.record.map { setLabel($0, of: definition, in: next.unit) } ?? "",
             set: next.record.map {
                 .init(
                     slotID: next.exercise.id, number: next.number, load: $0.load.grams, reps: $0.reps,
                     button: localized("Set \(next.number) done"))
             },
             rest: isRunning ? rest : nil,
-            restDetail: [localized("Up next"), next.record.map { setLabel($0, of: definition) }].compactMap(\.self).joined(separator: ", "))
+            restDetail: [localized("Up next"), next.record.map { setLabel($0, of: definition, in: next.unit) }].compactMap(\.self).joined(separator: ", "))
     }
 }

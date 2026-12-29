@@ -13,6 +13,8 @@ final class AppModel {
     /// Set when saving failed. The root view shows it.
     var failure: String?
     var isTraining = false
+    /// A held exercise whose clock runs.
+    var hold: Hold?
     /// Waits here until its summary was closed.
     var finishedWorkout: FinishedWorkout?
     /// Opens the import from anywhere, for example at the end of the setup guide.
@@ -42,6 +44,13 @@ final class AppModel {
             UserDefaults.standard.set(language.rawValue, forKey: AppLanguage.storageKey)
             // Texts that come from iOS itself follow after the next launch.
             UserDefaults.standard.set([language.rawValue], forKey: "AppleLanguages")
+        }
+    }
+    /// What free weights, body weight and everything without a machine is shown in.
+    var unit: WeightUnit {
+        didSet {
+            WeightUnit.current = unit
+            UserDefaults.standard.set(unit.rawValue, forKey: Keys.unit)
         }
     }
     /// Whether large exercises rest longer than small ones. Otherwise `restSeconds` counts for all.
@@ -156,6 +165,7 @@ final class AppModel {
     private enum Keys {
         static let gym = "currentGymID"
         static let rest = "restSeconds"
+        static let unit = "weightUnit"
         static let restFits = "restFitsExercise"
         static let restChange = "restChange"
         static let protein = "showsProtein"
@@ -184,6 +194,7 @@ final class AppModel {
         (bodyWeight, knowsBodyWeight) = (latest?.weight ?? SessionPlanner.assumedBodyWeight, latest != nil)
         currentGymID = UserDefaults.standard.string(forKey: Keys.gym).flatMap(UUID.init)
         language = .initial
+        unit = UserDefaults.standard.string(forKey: Keys.unit).flatMap(WeightUnit.init) ?? .kilograms
         restSeconds = UserDefaults.standard.object(forKey: Keys.rest) as? Int ?? 150
         restFitsExercise = UserDefaults.standard.object(forKey: Keys.restFits) as? Bool ?? true
         restChange = UserDefaults.standard.data(forKey: Keys.restChange).flatMap {
@@ -213,6 +224,7 @@ final class AppModel {
         fixedDaysSince = UserDefaults.standard.object(forKey: Keys.fixedDays) as? Date
         showsCrew = UserDefaults.standard.object(forKey: Keys.crew) as? Bool ?? true
         AppLanguage.current = language
+        WeightUnit.current = unit
         crew.ownNumbers = { [unowned self] in crewNumbers() }
         LockScreen.perform = { [weak self] in await self?.perform($0) }
         watch = WatchBridge { [unowned self] in await perform($0) }
@@ -287,6 +299,9 @@ final class AppModel {
     ) -> SessionPlanner.Session {
         let loading = Loading(exercise: exercise, machine: machine, equipment: gym.equipment)
         let past = pastSessions(of: exercise, on: machine)
+        if exercise.isTimed {
+            return HoldAdvisor.session(after: past, sets: sets, ladder: loading.ladder, isSuggesting: showsSuggestions)
+        }
         let planner = planner(for: exercise, loading, sets: sets, reps: reps)
         return showsSuggestions
             ? planner.session(after: past, firstLoad: loading.firstLoad)
@@ -303,7 +318,7 @@ final class AppModel {
         SessionPlanner(
             advisor: ProgressionAdvisor(
                 range: reps, plannedSets: sets, ladder: loading.ladder,
-                baseLoad: exercise.movesBodyWeight ? bodyWeight : .zero))
+                baseLoad: exercise.bodyLoad(of: bodyWeight)))
     }
 
     /// - Parameters:
@@ -346,15 +361,20 @@ final class AppModel {
         (try? store.history(of: exerciseID, machineID: machine?.id)) ?? []
     }
 
+    /// What the body adds to the load. Something that is held needs a base as well, or more seconds would not show.
+    private func base(of exerciseID: String) -> Weight {
+        guard let exercise = ExerciseCatalog.definition(id: exerciseID) else { return .zero }
+        return exercise.isTimed && exercise.movesBodyWeight ? bodyWeight : exercise.bodyLoad(of: bodyWeight)
+    }
+
     /// Estimated strength of a set, body weight included where it moves.
     func strength(of exerciseID: String, _ set: SetRecord) -> Double {
-        let isOwnWeight = ExerciseCatalog.definition(id: exerciseID)?.movesBodyWeight == true
-        return Strength.estimatedOneRepMax(load: isOwnWeight ? set.load + bodyWeight : set.load, reps: set.reps)
+        Strength.estimatedOneRepMax(load: set.load + base(of: exerciseID), reps: set.reps)
     }
 
     /// Best strength per session, compared across machines. The first session is 1.
     func strengthIndex(of exerciseID: String, in sessions: [ExerciseSession]) -> [Double] {
-        let body = ExerciseCatalog.definition(id: exerciseID)?.movesBodyWeight == true ? bodyWeight : .zero
+        let body = base(of: exerciseID)
         return ExerciseTrend.index(
             for: sessions.map { session in
                 ExerciseTrend.Entry(
@@ -365,15 +385,14 @@ final class AppModel {
             })
     }
 
-    /// Best set of the latest session per exercise, like "45 kg × 7".
+    /// Best set of the latest session per exercise, like "45 × 7".
     func lastResults() -> [String: String] {
         var results: [String: String] = [:]
-        for exercise in ExerciseCatalog.all {
-            guard let sets = read({ try $0.sessions(of: exercise.id) })?.last?.sets,
+        for id in read({ try $0.trainedExerciseIDs() }) ?? [] {
+            guard let exercise = ExerciseCatalog.definition(id: id), let sets = read({ try $0.sessions(of: id) })?.last?.sets,
                 let best = sets.max(by: { ($0.load, $0.reps) < ($1.load, $1.reps) })
             else { continue }
-            results[exercise.id] = exercise.movesBodyWeight && best.load == .zero
-                ? "× \(best.reps)" : "\(exercise.label(for: best.load)) × \(best.reps)"
+            results[id] = setLabel(best, of: exercise)
         }
         return results
     }
@@ -405,8 +424,9 @@ final class AppModel {
 
     /// Kilograms moved with one set, body weight included where it counts.
     func moved(_ exerciseID: String, _ load: Weight, _ reps: Int) -> Double {
-        let isOwnWeight = ExerciseCatalog.definition(id: exerciseID)?.movesBodyWeight == true
-        return (isOwnWeight ? load + bodyWeight : load).kilograms * Double(reps)
+        guard let exercise = ExerciseCatalog.definition(id: exerciseID) else { return load.kilograms * Double(reps) }
+        // Seconds are not repetitions.
+        return exercise.isTimed ? 0 : (load + exercise.bodyLoad(of: bodyWeight)).kilograms * Double(reps)
     }
 
     func moved(in log: WorkoutLog) -> Double {

@@ -24,8 +24,7 @@ struct WorkoutView: View {
                 VStack(spacing: 16) {
                     topBar(log, exercise)
                     SetView(
-                        exercise: exercise, partners: log.group(of: exercise.id).filter { $0.id != exercise.id },
-                        gym: gym, next: log.nextOpen(after: exercise.id), rest: model.rest(in: log), onSwap: { swapped = exercise },
+                        exercise: exercise, workout: log.workout, group: log.group(of: exercise.id), gym: gym, next: log.nextOpen(after: exercise.id), rest: model.rest(in: log), onSwap: { swapped = exercise },
                         onFinish: { model.finish(log) }
                     )
                     .id("\(exercise.id) \(exercise.slot.exerciseID) \(exercise.slot.machineID?.uuidString ?? "")")

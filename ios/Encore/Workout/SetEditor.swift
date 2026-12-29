@@ -26,11 +26,13 @@ struct SetEditor: View {
     private var definition: ExerciseDefinition? { ExerciseCatalog.definition(id: exerciseID) }
     private var index: Int? { drafts.firstIndex { $0.id == selectedID } }
 
-    private var ladder: LoadLadder? {
+    private var loading: Loading? {
         guard let definition else { return nil }
         let machine = model.setup.machines.first { $0.id == exercise.sets.first?.machineID }
-        return Loading(exercise: definition, machine: machine, equipment: gym?.equipment ?? .init()).ladder
+        return Loading(exercise: definition, machine: machine, equipment: gym?.equipment ?? .init())
     }
+    private var ladder: LoadLadder? { loading?.ladder }
+    private var unit: WeightUnit { loading?.unit ?? .current }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -52,7 +54,7 @@ struct SetEditor: View {
                     HStack(spacing: 8) {
                         ForEach(drafts) { draft in
                             Button { selectedID = draft.id } label: {
-                                Text(setLabel(draft.record, of: definition))
+                                Text(setLabel(draft.record, of: definition, in: unit))
                                     .textStyle(.headline)
                                     .padding(.horizontal, 12)
                                     .frame(minHeight: Metrics.Height.touch)
@@ -78,14 +80,16 @@ struct SetEditor: View {
                     let record = drafts[index].record
                     Divider()
                     stepper(
-                        record.load.number, "kg", less: Text("Lighter"), more: Text("Heavier"),
+                        record.load.number(in: unit), unit.label, less: Text("Lighter"), more: Text("Heavier"),
                         { drafts[index].record.load = ladder?.previous(before: record.load) ?? record.load },
                         { drafts[index].record.load = ladder?.next(after: record.load) ?? record.load })
                     Divider()
                     stepper(
-                        "\(record.reps)", localized("reps"), less: Text("One rep less"), more: Text("One rep more"),
-                        { drafts[index].record.reps = max(1, record.reps - 1) },
-                        { drafts[index].record.reps = min(99, record.reps + 1) })
+                        "\(record.reps)", definition?.countUnit ?? localized("reps"),
+                        less: definition?.isTimed == true ? Text("Shorter") : Text("One rep less"),
+                        more: definition?.isTimed == true ? Text("Longer") : Text("One rep more"),
+                        { drafts[index].record.reps = definition?.count(before: record.reps) ?? max(1, record.reps - 1) },
+                        { drafts[index].record.reps = definition?.count(after: record.reps) ?? min(99, record.reps + 1) })
                 }
             }
             .padding(16)

@@ -127,8 +127,8 @@ struct ExerciseList: View {
 
     private func detail(of exercise: WorkoutLog.Exercise) -> String {
         let slot = exercise.slot
-        guard !exercise.sets.isEmpty else { return targetLabel(sets: slot.sets, minReps: slot.minReps, maxReps: slot.maxReps) }
-        let sets = setList(exercise.sets.map(\.record))
+        guard !exercise.sets.isEmpty else { return slot.target }
+        let sets = setList(exercise.sets.map(\.record), of: slot.exercise)
         return exercise.sets.count > slot.sets ? localized("\(sets) with an encore") : sets
     }
 }

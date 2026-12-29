@@ -172,7 +172,7 @@ struct WorkoutDetail: View {
                 sets: exercise.sets.enumerated().map { index, set in
                     let isBetter = before.indices.contains(index)
                         && (set.load, set.reps) > (before[index].load, before[index].reps)
-                    return (isSameLoad ? "\(set.reps)" : "\(set.load.number) × \(set.reps)", isBetter)
+                    return (isSameLoad ? "\(set.reps)" : setLabel(set.record, of: definition), isBetter)
                 },
                 result: SessionResult(today: mark, before: SessionMark(before)), exercise: exercise)
         }
@@ -186,7 +186,7 @@ struct WorkoutDetail: View {
 
 /// "5.2 t", or kilograms below a tonne
 func tonnesLabel(_ kilograms: Double) -> String {
-    guard kilograms >= 1000 else { return Weight.kilograms(kilograms.rounded()).formatted }
+    guard kilograms >= 1000 else { return Weight.kilograms(kilograms.rounded()).formatted(in: .kilograms) }
     let tonnes = kilograms / 1000
     return tonnes.formatted(
         .number.precision(.fractionLength(tonnes >= 100 ? 0 : 1)).locale(AppLanguage.current.locale)) + " t"

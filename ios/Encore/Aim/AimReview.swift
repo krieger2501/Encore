@@ -27,7 +27,7 @@ struct AimReview: View {
                     }
                     HStack(alignment: .top, spacing: 8) {
                         if let change = result.weightChange {
-                            number((change > .zero ? "+" : "") + change.oneDecimal, Text("kg on average"))
+                            number((change > .zero ? "+" : "") + change.oneDecimal, Text("\(WeightUnit.current.label) on average"))
                         }
                         if result.exercises > 0 { number("\(result.held) / \(result.exercises)", Text("exercises held")) }
                         if let waist = result.waistChange {
@@ -98,9 +98,9 @@ struct AimReview: View {
         guard let change = result.weightChange, abs(change.grams) >= 500 else {
             return isStrong ? "Your strength is all there" : "You kept at it"
         }
-        let kilograms = Weight(grams: abs(change.grams)).oneDecimal
-        if change < .zero { return isStrong ? "\(kilograms) kg lighter, and the strength is still there" : "\(kilograms) kg lighter" }
-        return isStrong ? "\(kilograms) kg more, and stronger" : "\(kilograms) kg more"
+        let amount = Weight(grams: abs(change.grams)).oneDecimal + " " + WeightUnit.current.label
+        if change < .zero { return isStrong ? "\(amount) lighter, and the strength is still there" : "\(amount) lighter" }
+        return isStrong ? "\(amount) more, and stronger" : "\(amount) more"
     }
 
     private func number(_ value: String, _ title: Text) -> some View {

@@ -20,8 +20,9 @@ struct ExerciseFigure: View {
     private static let isStill = ProcessInfo.processInfo.arguments.contains("-inMemory")
 
     var body: some View {
-        if let figure = Figure.all[exerciseID] {
-            let muscles = ExerciseCatalog.definition(id: exerciseID)?.direct ?? []
+        let definition = ExerciseCatalog.definition(id: exerciseID)
+        if let figure = Figure.all[definition?.figureID ?? exerciseID] {
+            let muscles = definition?.direct ?? []
             let rests = !isMoving || isPaused || reducesMotion || Self.isStill
             TimelineView(.animation(minimumInterval: 1 / 30, paused: rests)) { context in
                 let time = context.date.timeIntervalSince(start) / Self.secondsPerRep

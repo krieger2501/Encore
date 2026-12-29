@@ -4,6 +4,7 @@ import TrainingCore
 /// The chosen dumbbell and the rack it comes from. The yellow pin marks the choice, a hollow one the last time.
 struct DumbbellPicker: View {
     let loads: [Weight]
+    var unit = WeightUnit.current
     @Binding var selection: Weight
     let last: Weight?
     /// Leaves the drawing out.
@@ -12,7 +13,7 @@ struct DumbbellPicker: View {
     var body: some View {
         VStack(spacing: 12) {
             if !isCompact {
-                DumbbellDrawing(load: selection, share: share(of: selection))
+                DumbbellDrawing(load: selection, unit: unit, share: share(of: selection))
                     .animation(.snappy(duration: 0.25), value: selection)
             }
             rack
@@ -48,7 +49,7 @@ struct DumbbellPicker: View {
             } onDecrement: {
                 selection = loads.last { $0 < selection } ?? selection
             }
-            .accessibilityValue(Text(selection.formatted))
+            .accessibilityValue(Text(selection.formatted(in: unit)))
             .accessibilityIdentifier("rack")
         }
     }
@@ -58,7 +59,7 @@ struct DumbbellPicker: View {
             selection = load
         } label: {
             VStack(spacing: 0) {
-                Text(load.number)
+                Text(load.number(in: unit))
                     .textStyle(.plate)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
@@ -89,6 +90,7 @@ struct DumbbellPicker: View {
 /// A dumbbell seen from the side. Heavier ones are larger.
 struct DumbbellDrawing: View {
     let load: Weight
+    var unit = WeightUnit.current
     /// Between 0 and 1.
     let share: Double
 
@@ -106,7 +108,7 @@ struct DumbbellDrawing: View {
     }
 
     private func head(isOuter: Bool) -> some View {
-        Text(isOuter ? "" : load.number)
+        Text(isOuter ? "" : load.number(in: unit))
             .textStyle(.plate)
             .lineLimit(1)
             .minimumScaleFactor(0.5)

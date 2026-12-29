@@ -65,7 +65,7 @@ struct StallView: View {
     private var chart: some View {
         let sessions = model.history(of: slot.exerciseID, on: machine).prefix(5).reversed().filter { !$0.sets.isEmpty }
         let marks = sessions.compactMap { SessionMark($0.sets) }
-        let body = slot.exercise?.movesBodyWeight == true ? model.bodyWeight : .zero
+        let body = slot.exercise?.bodyLoad(of: model.bodyWeight) ?? .zero
         let bestSets = sessions.map { $0.sets.max { ($0.load, $0.reps) < ($1.load, $1.reps) }! }
         let strengths = bestSets.map { Strength.estimatedOneRepMax(load: $0.load + body, reps: $0.reps) }
         let best = strengths.max() ?? 1
@@ -73,7 +73,7 @@ struct StallView: View {
             ForEach(marks.indices, id: \.self) { index in
                 let isRecord = index == 0 || marks[index] > marks[..<index].max()!
                 VStack(spacing: 4) {
-                    Text("\(bestSets[index].load.number) × \(bestSets[index].reps)")
+                    Text(setLabel(bestSets[index], of: slot.exercise))
                         .textStyle(.caption)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)

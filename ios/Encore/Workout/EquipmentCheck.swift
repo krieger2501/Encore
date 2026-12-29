@@ -50,21 +50,29 @@ struct EquipmentCheck: View {
 
     private var question: String {
         if let machine {
-            return localized("\(machine.lightest.number) to \(machine.heaviest.formatted), every \(machine.step.formatted)?")
+            if machine.usesPlates { return localized("Do you put plates on it?") }
+            let (first, last) = (machine.lightest.number(in: machine.unit), machine.heaviest.formatted(in: machine.unit))
+            return machine.loads == nil
+                ? localized("\(first) to \(last), every \(machine.step.formatted(in: machine.unit))?") : localized("\(first) to \(last)?")
         }
-        let equipment = gym.equipment
+        let (equipment, unit) = (gym.equipment, gym.equipment.unit)
         if exercise.equipment == .dumbbell {
-            return localized(
-                "\(equipment.lightestDumbbell.number) to \(equipment.heaviestDumbbell.formatted), every \(equipment.dumbbellStep.formatted)?")
+            let (first, last) = (equipment.lightestDumbbell.number(in: unit), equipment.heaviestDumbbell.formatted(in: unit))
+            return equipment.fineStep == nil
+                ? localized("\(first) to \(last), every \(equipment.dumbbellStep.formatted(in: unit))?") : localized("\(first) to \(last)?")
         }
-        return localized("Plates: \(equipment.plates.map(\.number).joined(separator: " · "))?")
+        let plates = equipment.plates.map { $0.number(in: unit) }.joined(separator: " · ")
+        guard exercise.equipment != .barbell, let bar = equipment.bar(for: exercise.equipment) else { return localized("Plates: \(plates)?") }
+        return localized("Does the bar weigh \(bar.formatted(in: unit))?")
     }
 
     private var hint: String {
         switch exercise.equipment {
+        case .machine where machine?.usesPlates == true: localized("Then only the plates count. You are only asked once.")
         case .machine, .cable: localized("Have a quick look at the stack. You are only asked once.")
         case .dumbbell: localized("Have a quick look at the shelf. You are only asked once.")
-        case .barbell, .ezBar, .bodyWeight: localized("Have a quick look at the plates. You are only asked once.")
+        case .barbell, .bodyWeight: localized("Have a quick look at the plates. You are only asked once.")
+        case .ezBar, .smith, .trapBar: localized("It is often written on it. You are only asked once.")
         }
     }
 

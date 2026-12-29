@@ -4,6 +4,7 @@ import TrainingCore
 /// A weight stack. The yellow pin marks the chosen load, a hollow one the last time.
 struct StackPicker: View {
     let loads: [Weight]
+    var unit = WeightUnit.current
     @Binding var selection: Weight
     let last: Weight?
     /// A tapped plate is visible already, so the stack stays where it is.
@@ -35,7 +36,7 @@ struct StackPicker: View {
             } onDecrement: {
                 selection = loads.last { $0 < selection } ?? selection
             }
-            .accessibilityValue(Text(selection.formatted))
+            .accessibilityValue(Text(selection.formatted(in: unit)))
             .accessibilityIdentifier("stack")
         }
     }
@@ -46,7 +47,7 @@ struct StackPicker: View {
             withAnimation(.snappy(duration: 0.2)) { selection = load }
         } label: {
             HStack(spacing: 0) {
-                Text(load.number)
+                Text(load.number(in: unit))
                     .textStyle(.plate)
                     .frame(width: Metrics.Stack.plateWidth, height: Metrics.Height.touch)
                     .background(

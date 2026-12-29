@@ -101,7 +101,8 @@ nonisolated struct FigureRig {
             case .hamstrings: along(hip, knee, 0.2, 0.85, -3.5 * kneeSide)
             case .calves: along(knee, foot, 0.12, 0.55, -2.5 * kneeSide)
             case .glutes: [CGPoint(x: hip.x - cos(lean) * 4, y: hip.y - sin(lean) * 4)]
-            case .abductors: nil
+            case .forearms: along(elbow, hand, 0.15, 0.8, 0)
+            case .abductors, .adductors: nil
             }
         }
     }
@@ -111,6 +112,7 @@ nonisolated struct FigureRig {
     private mutating func buildFront(_ figure: Figure, _ muscles: [Muscle], _ t: Double) {
         let (a, b) = (figure.a, figure.b)
         let y = mix(a.y ?? 40, b.y, t)
+        let swing = mix(a.turn ?? 0, b.turn, t)
         let (elbow, hand) = (mix(a.el, b.el, t), mix(a.hand, b.hand, t))
         let (knee, foot) = (mix(a.kn, b.kn, t), mix(a.foot, b.foot, t))
         let worksOneArm = figure.one ?? false
@@ -123,7 +125,7 @@ nonisolated struct FigureRig {
         }
         func shoulder(_ side: Double) -> CGPoint { CGPoint(x: 80 + side * 15, y: y) }
         func hip(_ side: Double) -> CGPoint { CGPoint(x: 80 + side * 7, y: y + 38) }
-        func arm(_ side: Double, _ point: CGPoint) -> CGPoint { CGPoint(x: 80 + side * point.x, y: point.y) }
+        func arm(_ side: Double, _ point: CGPoint) -> CGPoint { CGPoint(x: 80 + swing + side * point.x, y: point.y) }
         func leg(_ side: Double, _ point: CGPoint) -> CGPoint { CGPoint(x: 80 + side * point.x, y: y + 38 + point.y) }
 
         let torso = [(71.0, 3.0), (89, 3), (85, 36), (75, 36)].map { CGPoint(x: $0.0, y: y + $0.1) }
@@ -156,6 +158,10 @@ nonisolated struct FigureRig {
                     case .lats: [CGPoint(x: 80 + side * 12, y: y + 9), CGPoint(x: 80 + side * 8, y: y + 24)]
                     case .upperBack: [CGPoint(x: 80 + side * 4, y: y + 5), CGPoint(x: 80 + side * 9, y: y + 9)]
                     case .abductors: along(hip(side), leg(side, knee), 0.15, 0.7, -2.5 * side)
+                    case .adductors: along(hip(side), leg(side, knee), 0.2, 0.8, 3 * side)
+                    case .quads: along(hip(side), leg(side, knee), 0.3, 0.85, 0)
+                    case .abs: [CGPoint(x: 80, y: y + 15), CGPoint(x: 80, y: y + 29)]
+                    case .glutes: [CGPoint(x: 80 + side * 5, y: y + 36), CGPoint(x: 80 + side * 6, y: y + 37)]
                     case .biceps, .triceps: along(shoulder(side), arm(side, elbow), 0.3, 0.9, 0)
                     default: along(shoulder(side), arm(side, elbow), 0, 0.42, 0)
                     }
@@ -192,6 +198,9 @@ nonisolated struct FigureRig {
         case .back:
             let shoulder = joints["sh"] ?? .zero
             return plate(at: CGPoint(x: shoulder.x - 7, y: shoulder.y - 3), 34)
+        case .hip:
+            let hip = joints["hip"] ?? .zero
+            return plate(at: CGPoint(x: hip.x + 5, y: hip.y - 12), 34)
         case .rollFront: return roll(4 - 8 * t, -7)
         case .rollBack: return roll(-2 - 4 * t, 6 - 10 * t)
         case .rollUp: return roll(2 - 9 * t, -8 + 4 * t)

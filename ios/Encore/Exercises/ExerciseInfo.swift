@@ -52,7 +52,7 @@ struct ExerciseInfo: View {
                     if index > 0 { Divider() }
                     row(
                         Text(session.date.shortDay),
-                        session.sets.map { "\($0.load.number) × \($0.reps)" }.joined(separator: ", "))
+                        setList(session.sets, of: exercise))
                 }
             }
             .padding(.horizontal, 16)

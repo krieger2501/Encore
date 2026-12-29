@@ -181,7 +181,7 @@ private struct WeightCard: View {
                     title: Text("Weight"), detail: Text(average == nil ? "One value every few days is enough" : "Average of the last 7 days"))
                 Spacer(minLength: 0)
                 if let average {
-                    Text(average.oneDecimal + " kg").textStyle(.number)
+                    Text(average.oneDecimal + " " + WeightUnit.current.label).textStyle(.number)
                 } else {
                     Image(systemName: "plus").textStyle(.headline)
                 }

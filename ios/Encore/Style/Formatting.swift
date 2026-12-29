@@ -2,24 +2,48 @@ import SwiftUI
 import TrainingCore
 import TrainingStore
 
+extension WeightUnit {
+    /// What the user prefers. `AppModel.unit` keeps it up to date. A machine can have another one.
+    static var current = kilograms
+
+    /// "kg"
+    var label: String { rawValue }
+
+    var name: String {
+        switch self {
+        case .kilograms: localized("kilograms")
+        case .pounds: localized("pounds")
+        }
+    }
+}
+
 extension Weight {
     /// "42.5" in the notation of the user's region, with a real minus sign.
-    var number: String {
-        let text = Double(abs(grams) / 10) / 100
-        let formatted = text.formatted(
+    var number: String { number(in: .current) }
+
+    /// "42.5 kg"
+    var formatted: String { formatted(in: .current) }
+
+    func number(in unit: WeightUnit) -> String {
+        let formatted = unit.value(of: Weight(grams: abs(grams))).formatted(
             .number.precision(.fractionLength(0...2)).locale(AppLanguage.current.locale))
         return grams < 0 ? "−" + formatted : formatted
     }
 
-    /// "42.5 kg"
-    var formatted: String {
-        number + " kg"
+    /// "45 kg", only as exact as it takes to get a feeling for it
+    func rough(in unit: WeightUnit) -> String {
+        "\(Int(unit.value(of: self).rounded())) \(unit.label)"
+    }
+
+    func formatted(in unit: WeightUnit) -> String {
+        number(in: unit) + " " + unit.label
     }
 }
 
 extension ExerciseDefinition {
+    /// Own exercises have the name the user gave them.
     var localizedName: String {
-        localized(String.LocalizationValue(id), table: "Exercises")
+        ExerciseCatalog.isBuiltIn(id) ? localized(String.LocalizationValue(id), table: "Exercises") : name
     }
 
     /// "Machine, Chest"
@@ -29,24 +53,33 @@ extension ExerciseDefinition {
     }
 
     /// Extra weight on top of the body is written with a plus.
-    func label(for load: Weight) -> String {
-        movesBodyWeight && load > .zero ? "+" + load.formatted : load.formatted
+    func label(for load: Weight, in unit: WeightUnit = .current) -> String {
+        movesBodyWeight && load > .zero ? "+" + load.formatted(in: unit) : load.formatted(in: unit)
     }
+
+    /// "reps", or "s" for exercises that are held
+    var countUnit: String { isTimed ? "s" : localized("reps") }
 }
 
-/// "45 × 8", "+15 × 6", or "× 8" with the body alone
-func setLabel(_ set: SetRecord, of exercise: ExerciseDefinition?) -> String {
-    guard exercise?.movesBodyWeight == true else { return "\(set.load.number) × \(set.reps)" }
-    return set.load == .zero ? "× \(set.reps)" : "\(set.load > .zero ? "+" : "")\(set.load.number) × \(set.reps)"
+/// "45 × 8", "+15 × 6", "× 8" with the body alone, or "50 s" for something that is held
+func setLabel(_ set: SetRecord, of exercise: ExerciseDefinition?, in unit: WeightUnit = .current) -> String {
+    setLabel(set.load, counts: [set.reps], of: exercise, in: unit)
+}
+
+/// "45 × 8, 7": several sets with the same load
+func setLabel(_ load: Weight, counts: [Int], of exercise: ExerciseDefinition?, in unit: WeightUnit = .current) -> String {
+    let isOnBody = exercise?.movesBodyWeight == true
+    let isHeld = exercise?.isTimed == true
+    let counts = counts.map(String.init).joined(separator: ", ") + (isHeld ? " s" : "")
+    if isOnBody, load == .zero { return isHeld ? counts : "× " + counts }
+    return "\(isOnBody && load > .zero ? "+" : "")\(load.number(in: unit)) × \(counts)"
 }
 
 /// "40 × 10, 9", or every set on its own if the loads differ
-func setList(_ sets: [SetRecord]) -> String {
+func setList(_ sets: [SetRecord], of exercise: ExerciseDefinition?, in unit: WeightUnit = .current) -> String {
     guard let first = sets.first else { return "" }
-    if sets.allSatisfy({ $0.load == first.load }) {
-        return "\(first.load.number) × " + sets.map { "\($0.reps)" }.joined(separator: ", ")
-    }
-    return sets.map { "\($0.load.number) × \($0.reps)" }.joined(separator: ", ")
+    if sets.allSatisfy({ $0.load == first.load }) { return setLabel(first.load, counts: sets.map(\.reps), of: exercise, in: unit) }
+    return sets.map { setLabel($0, of: exercise, in: unit) }.joined(separator: ", ")
 }
 
 /// The name of an exercise from the catalog, or the old one for imported exercises.
@@ -87,7 +120,7 @@ extension PlanSlot {
     }
 
     var target: String {
-        targetLabel(sets: sets, minReps: minReps, maxReps: maxReps)
+        exercise?.isTimed == true ? localized("\(sets) × hold") : targetLabel(sets: sets, minReps: minReps, maxReps: maxReps)
     }
 }
 
@@ -98,6 +131,10 @@ extension WorkoutSlot {
 
     var name: String {
         exerciseName(exerciseID)
+    }
+
+    var target: String {
+        exercise?.isTimed == true ? localized("\(sets) × hold") : targetLabel(sets: sets, minReps: minReps, maxReps: maxReps)
     }
 }
 
@@ -117,7 +154,9 @@ extension TrainingSetup {
 extension Machine {
     /// "5 kg to 100 kg in steps of 5 kg"
     var loadSummary: String {
-        localized("\(lightest.formatted) to \(heaviest.formatted) in steps of \(step.formatted)")
+        if usesPlates { return localized("Loaded with plates") }
+        let (first, last) = (lightest.formatted(in: unit), heaviest.formatted(in: unit))
+        return loads == nil ? localized("\(first) to \(last) in steps of \(step.formatted(in: unit))") : localized("\(first) to \(last)")
     }
 }
 

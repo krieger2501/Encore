@@ -19,6 +19,11 @@ public struct LoadLadder: Hashable, Codable, Sendable {
         self.init(loads)
     }
 
+    /// Corrects what the unit loses in whole grams.
+    public func exact(in unit: WeightUnit) -> LoadLadder {
+        LoadLadder(loads.map(unit.exact))
+    }
+
     public func next(after load: Weight) -> Weight? {
         loads.first { $0 > load }
     }
