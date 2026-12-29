@@ -42,7 +42,7 @@ final class SetupTests: EncoreTestCase {
 
         // The machine is taken.
         tap(app.buttons["Besetzt?"])
-        tap(app.buttons.matching(startsWith("Fliegende nach oben")).firstMatch, on: "13-swap")
+        tap(app.buttons.matching(startsWith("Fliegende am Kabelzug von unten")).firstMatch, on: "13-swap")
         tap("Tauschen")
         XCTAssert(app.staticTexts["Kabelzug"].waitForExistence(timeout: 5))
         capture("14-cable-after-swap")

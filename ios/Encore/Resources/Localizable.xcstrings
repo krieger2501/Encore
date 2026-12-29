@@ -3214,6 +3214,12 @@
             "state": "translated",
             "value": "Noch einmal Cardio"
           }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More cardio"
+          }
         }
       },
       "extractionState": "manual"
@@ -3549,6 +3555,12 @@
             "state": "translated",
             "value": "Bring deinen Verlauf mit"
           }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bring your history"
+          }
         }
       },
       "extractionState": "manual"
@@ -3559,6 +3571,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hol deine Leute dazu"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invite your people"
           }
         }
       },
@@ -4055,6 +4073,12 @@
             "state": "translated",
             "value": "Crosstrainer"
           }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elliptical"
+          }
         }
       },
       "extractionState": "manual"
@@ -4253,6 +4277,12 @@
             "state": "translated",
             "value": "So machen"
           }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do this"
+          }
         }
       },
       "extractionState": "manual"
@@ -4263,6 +4293,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kommt alles dran?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Is every muscle covered?"
           }
         }
       },
@@ -5249,7 +5285,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Glute-Maschine"
+            "value": "Glute-Kickback-Maschine"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glute kickback machine"
           }
         }
       },
@@ -5272,6 +5314,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Weiter"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
           }
         }
       },
@@ -5470,6 +5518,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Schau kurz ins Regal. Gefragt wirst du nur einmal."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Have a quick look at the rack. You are only asked once."
           }
         }
       },
@@ -5722,7 +5776,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wochenumfang im Blick"
+            "value": "Was jeder Muskel diese Woche bekommt"
           }
         }
       },
@@ -5922,6 +5976,12 @@
             "state": "translated",
             "value": "Im Wechsel"
           }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alternating"
+          }
         }
       },
       "extractionState": "manual"
@@ -5932,6 +5992,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Im Wechsel mit %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alternating with %@"
           }
         }
       },
@@ -5944,6 +6010,12 @@
             "state": "translated",
             "value": "Im Wechsel mit der nächsten"
           }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alternate with the next one"
+          }
         }
       },
       "extractionState": "manual"
@@ -5954,6 +6026,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Im Wechsel, spart Pausen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alternating, saves rest time"
           }
         }
       },
@@ -6349,7 +6427,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lat"
+            "value": "Latissimus"
           }
         }
       },
@@ -6416,6 +6494,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Weglassen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip"
           }
         }
       },
@@ -6768,6 +6852,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nimm etwas langsamer ab"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lose weight a little slower"
           }
         }
       },
@@ -7517,6 +7607,12 @@
             "state": "translated",
             "value": "Gibt es hier nicht"
           }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not in this gym"
+          }
         }
       },
       "extractionState": "manual"
@@ -7549,6 +7645,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Keine"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
           }
         }
       },
@@ -8485,6 +8587,12 @@
             "state": "translated",
             "value": "Gym automatisch erkennen"
           }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recognise the gym automatically"
+          }
         }
       },
       "extractionState": "manual"
@@ -8803,6 +8911,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rudern mit Brustauflage"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chest-supported row"
           }
         }
       },
@@ -9431,6 +9545,12 @@
             "state": "translated",
             "value": "Treppe"
           }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stair climber"
+          }
         }
       },
       "extractionState": "manual"
@@ -9838,6 +9958,12 @@
             "state": "translated",
             "value": "Passt so"
           }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looks right"
+          }
         }
       },
       "extractionState": "manual"
@@ -9958,6 +10084,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Der Partner macht schon Pause"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The other exercise was your rest"
           }
         }
       },
@@ -10166,7 +10298,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diese Datei kommt nicht aus Alpha Progression oder ist ein anderer Export. Wähle die Dateien mit deinen Workouts, Plänen oder Messwerten."
+            "value": "Diese Datei kommt nicht aus Alpha Progression oder ist ein anderer Export. Wähle die Dateien mit deinen Trainings, Plänen oder Messwerten."
           }
         }
       },
@@ -10872,6 +11004,12 @@
             "state": "translated",
             "value": "Was stattdessen?"
           }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What would you rather do?"
+          }
         }
       },
       "extractionState": "manual"
@@ -10925,7 +11063,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Was gibt es dort?"
+            "value": "Was steht dort?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Which machines are there?"
           }
         }
       },
@@ -10981,6 +11125,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Was soll mit?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What do you want to bring?"
           }
         }
       },
@@ -11068,7 +11218,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Welche Gewichte liegen da?"
+            "value": "Welche Hanteln liegen da?"
           }
         }
       },

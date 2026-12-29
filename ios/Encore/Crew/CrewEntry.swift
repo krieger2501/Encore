@@ -231,7 +231,7 @@ struct CrewJoiner: View {
     @ViewBuilder
     private var codeEntry: some View {
         StepHeader(title: "What is the code?", text: "Somebody from the crew sees it under “Invite people”.")
-        TextField("HANTEL-482719", text: $code)
+        TextField("HANTEL 482719", text: $code)
             .textStyle(.numberTitle)
             .textInputAutocapitalization(.characters)
             .autocorrectionDisabled()

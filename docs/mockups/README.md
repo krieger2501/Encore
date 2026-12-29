@@ -17,11 +17,11 @@ mockup is newer than the app: the screen works, but the change is not built yet.
 | [time off](time-off.png), [today](time-off-today.png) | Built |
 | [set-pounds](set-pounds.png) | New, not built: kg and lb |
 | [kind of load](machine-kind.png), [plates](machine-plates.png), [another step](machine-plates-step.png), [from the history](machine-plates-history.png), [plate-loaded](machine-plate-loaded.png) | New, not built |
-| [set on a plate-loaded machine](set-plate-loaded.png), [Smith machine](set-smith.png), [time](set-time.png), [time running](set-time-running.png) | New, not built |
+| [set on a plate-loaded machine](set-plate-loaded.png), [Smith machine](set-smith.png), [time](set-time.png), [get ready](set-time-ready.png), [time running](set-time-running.png) | New, not built |
 | [mixed dumbbells](weights-mixed.png), [bars and plates](weights-bars.png) | New, not built |
 | [search](find-exercise-search.png), [nothing found](find-exercise-none.png) | New, not built |
 | [own exercise: muscles](own-exercise-muscles.png), [equipment](own-exercise.png), [picture](own-exercise-picture.png) | New, not built |
-| [44 new exercises](new-exercises.png) | New, not built |
+| [69 new exercises](new-exercises.png) | New, not built |
 | [less-time](less-time.png) | Built |
 | [plateau](plateau.png) | Built |
 | [set-stack](set-stack.png), [set-barbell](set-barbell.png), [set-dumbbells](set-dumbbells.png), [set-body-weight](set-body-weight.png) | Built |

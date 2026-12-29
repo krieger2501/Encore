@@ -52,10 +52,15 @@ Off means off: no cards, no notifications, no health queries, no influence on su
   above it. If there is a history for the machine, Encore suggests the plates from it. Dumbbell racks can change their
   step once, for example 1 kg up to 10 and 2 kg after that.
 - **Kilograms and pounds:** a machine keeps the unit printed on it. Encore converts for the history.
-- **Time:** planks and carries are held. The last time plus five seconds is the next goal.
+- **Time:** planks and carries are held. After tapping start there are five seconds
+  to get into position. The last time plus five seconds is the next goal.
 - **One side at a time:** left and right together are one set, logged once.
 - **Own exercises:** when the search finds nothing, the name is taken over. One taps the muscles on the body, picks the
   equipment and the closest figure or a photo. After that it counts like any other.
+- **Which exercises:** 135 in total, compared with public lists of what people log most. Left out on purpose: Olympic
+  lifts, jumps, sleds and bands. They can be added as an own exercise.
+- **Forearms and adductors** are shown on the body for an exercise, but do not count as open in the week. They work along
+  in many exercises anyway.
 - **Search** also knows other names (Military Press, Scott Curls) and can be limited to what the gym has.
 - **Figures:** the app draws every exercise from a start and an end pose. The working muscle is blue. No image files, no
   licences of others.

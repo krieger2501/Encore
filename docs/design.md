@@ -197,10 +197,10 @@ German first, English as the source language in code. Every text needs both.
 
 | Say | Not |
 | --- | --- |
-| Gerät | Maschine, Karte, Station |
+| Gerät (only in the name of an exercise: "an der Maschine") | Karte, Station |
 | Gym | Studio, Fitnessstudio |
 | Satz, Wiederholungen (short: Wdh.) | Set, Reps |
-| Pause (between sets and as a day in the rhythm), Ruhetag (in the plan) | Rest, Off-Day |
+| Pause (between sets), Ruhetag (a day without training) | Rest, Off-Day |
 | Leaner, Halten, Aufbauen | Diät, Cut, Bulk |
 | Zusatz | Mikrogewicht |
 | Auszeit (holidays, illness) | Pause, Urlaubsmodus |

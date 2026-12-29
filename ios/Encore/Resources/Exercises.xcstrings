@@ -149,7 +149,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fliegende nach oben"
+            "value": "Fliegende am Kabelzug von unten"
           }
         }
       }
@@ -234,7 +234,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rudern eng am Kabelzug"
+            "value": "Rudern am Kabelzug eng"
           }
         }
       }
@@ -251,7 +251,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rudern weit mit Neutralgriff"
+            "value": "Rudern am Kabelzug weit"
           }
         }
       }
@@ -268,7 +268,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Einarmiges Rudern"
+            "value": "Einarmiges Rudern mit Kurzhantel"
           }
         }
       }
@@ -285,7 +285,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rudern mit Untergriff"
+            "value": "Rudern am Kabelzug mit Untergriff"
           }
         }
       }
@@ -319,7 +319,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Latzug weit an der Maschine"
+            "value": "Latzug an der Maschine"
           }
         }
       }
@@ -455,7 +455,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seitheben zur Seite geneigt"
+            "value": "Seitheben am Kabelzug, geneigt"
           }
         }
       }
@@ -523,7 +523,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schulterdrücken im Sitzen"
+            "value": "Schulterdrücken mit Kurzhanteln"
           }
         }
       }
@@ -642,7 +642,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stirnpressen"
+            "value": "Stirndrücken"
           }
         }
       }
@@ -727,7 +727,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Curls hinter dem Rücken"
+            "value": "Curls am Kabelzug hinter dem Rücken"
           }
         }
       }
@@ -761,7 +761,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Crunches im Knien"
+            "value": "Crunches am Kabelzug"
           }
         }
       }
@@ -1050,7 +1050,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kickbacks"
+            "value": "Glute Kickbacks an der Maschine"
           }
         }
       }
