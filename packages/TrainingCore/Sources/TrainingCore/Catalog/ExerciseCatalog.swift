@@ -495,13 +495,15 @@ public enum ExerciseCatalog {
 
     /// Exercises that train the same muscles, best match first. The same part of the body always comes before others.
     /// Used when a machine is taken.
-    public static func alternatives(to exercise: ExerciseDefinition) -> [ExerciseDefinition] {
+    public static func alternatives(
+        to exercise: ExerciseDefinition, among exercises: [ExerciseDefinition] = all
+    ) -> [ExerciseDefinition] {
         func score(_ other: ExerciseDefinition) -> Int {
             4 * other.direct.intersection(exercise.direct).count
                 - 2 * other.direct.symmetricDifference(exercise.direct).count
                 - other.indirect.symmetricDifference(exercise.indirect).count
         }
-        return all
+        return exercises
             .filter { $0.id != exercise.id && !$0.direct.isDisjoint(with: exercise.direct) }
             .enumerated()
             .sorted { first, second in
@@ -515,8 +517,10 @@ public enum ExerciseCatalog {
 
     /// Exercises for other muscles in the same part of the body, for when nothing closer is there.
     /// The ones that share a muscle at least indirectly come first.
-    public static func neighbours(of exercise: ExerciseDefinition) -> [ExerciseDefinition] {
-        let all = Self.all.filter { $0.region == exercise.region && $0.direct.isDisjoint(with: exercise.direct) }
+    public static func neighbours(
+        of exercise: ExerciseDefinition, among exercises: [ExerciseDefinition] = all
+    ) -> [ExerciseDefinition] {
+        let all = exercises.filter { $0.region == exercise.region && $0.direct.isDisjoint(with: exercise.direct) }
         let trained = exercise.direct.union(exercise.indirect)
         let isRelated = { (other: ExerciseDefinition) in !trained.isDisjoint(with: other.direct.union(other.indirect)) }
         return all.filter(isRelated) + all.filter { !isRelated($0) }

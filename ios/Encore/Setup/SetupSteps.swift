@@ -166,7 +166,7 @@ struct WeightsStep: View {
     @Binding var draft: SetupDraft
 
     var body: some View {
-        StepHeader(title: "Which weights are there?")
+        StepHeader(title: "Which dumbbells are there?")
         FreeWeights(equipment: $draft.equipment)
     }
 }

@@ -2,122 +2,135 @@ import SwiftUI
 import TrainingCore
 import TrainingStore
 
-/// Dumbbells and plates of a gym, drawn as they stand there.
+/// Dumbbells of a gym as they stand in the rack, and the way to its bars and plates.
 struct FreeWeights: View {
     @Binding var equipment: GymEquipment
+    @State private var isShowingBars = false
+
+    private enum Steps: Hashable {
+        case every(Weight), mixed
+    }
+
+    private var unit: WeightUnit { equipment.unit }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Dumbbells").textStyle(.section).accessibilityAddTraits(.isHeader)
+                Text("Rack").textStyle(.section).accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
-                Text("\(equipment.lightestDumbbell.number) to \(equipment.heaviestDumbbell.formatted)").textStyle(.number)
+                Text("\(equipment.lightestDumbbell.number(in: unit)) to \(equipment.heaviestDumbbell.formatted(in: unit))").textStyle(.number)
             }
-            DumbbellShelf(loads: equipment.dumbbells.loads)
+            DumbbellShelf(loads: equipment.dumbbells.loads, unit: unit)
             SegmentBar(
-                options: [1, 2, 2.5].map(Weight.kilograms).map { ($0, $0.formatted) },
-                selection: Binding { equipment.dumbbellStep } set: { use(step: $0) }
+                options: regularSteps.map { (.every($0), $0.formatted(in: unit)) } + [(.mixed, localized("Mixed"))],
+                selection: Binding { equipment.fineStep == nil ? .every(equipment.dumbbellStep) : .mixed } set: { use($0) }
             )
             .accessibilityLabel(Text("Dumbbells go up in steps of"))
-            heaviest
+            VStack(spacing: 0) {
+                if let fineStep = equipment.fineStep, let fineUntil = equipment.fineUntil {
+                    line(Text("Up to here every \(fineStep.formatted(in: unit))"), fineUntil) { change(fineUntil: $0) }
+                    Divider()
+                    line(Text("After that every"), equipment.dumbbellStep) { change(step: $0) }
+                    Divider()
+                }
+                line(Text("Heaviest"), equipment.heaviestDumbbell) { change(heaviest: $0) }
+            }
+            .padding(.leading, 16)
+            .padding(.trailing, 8)
+            .card()
         }
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Plates").textStyle(.section).accessibilityAddTraits(.isHeader)
-            plates
-            Hint(text: Text("Tap a plate if there is none."))
-        }
-    }
-
-    private var heaviest: some View {
-        HStack(spacing: 12) {
-            Text("Heaviest").textStyle(.headline)
-            Spacer(minLength: 0)
-            step("minus", Text("Lighter")) { change(by: -1) }
-            Text(equipment.heaviestDumbbell.formatted).textStyle(.number).contentTransition(.numericText())
-                .frame(minWidth: 72)
-            step("plus", Text("Heavier")) { change(by: 1) }
-        }
-        .padding(.leading, 16)
-        .padding(6)
-        .card()
-    }
-
-    private func step(_ icon: String, _ label: Text, action: @escaping () -> Void) -> some View {
-        Button {
-            withAnimation(.snappy) { action() }
-        } label: {
-            Image(systemName: icon)
-                .textStyle(.headline)
-                .frame(width: Metrics.Height.touch, height: Metrics.Height.touch)
-                .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.control))
-                .foregroundStyle(Palette.card)
+        Button { isShowingBars = true } label: {
+            HStack(spacing: 8) {
+                Text("Bars and plates").textStyle(.headline)
+                Spacer(minLength: 0)
+                Text(equipment.bar.formatted(in: unit)).textStyle(.body).foregroundStyle(Palette.quiet)
+                Image(systemName: "chevron.right").textStyle(.caption).foregroundStyle(Palette.darkSteel)
+            }
+            .padding(.horizontal, 16)
+            .frame(minHeight: Metrics.Height.row)
+            .card()
         }
         .buttonStyle(.plain)
-        .buttonRepeatBehavior(.enabled)
-        .accessibilityLabel(label)
-    }
-
-    private var plates: some View {
-        HStack(spacing: 6) {
-            RoundedRectangle(cornerRadius: Metrics.Radius.plate).fill(Palette.darkSteel).frame(width: 10, height: 46)
-            ForEach(PlatePlanner.standardPlates, id: \.self) { plate in
-                let isOn = equipment.plates.contains(plate)
-                let share = (plate.kilograms / 25).squareRoot()
-                Button {
-                    withAnimation(.snappy) { toggle(plate) }
-                } label: {
-                    Text(plate.number)
-                        .textStyle(share > 0.5 ? .plate : .caption)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 40 + 92 * share)
-                        .background(isOn ? Palette.ink : Palette.ground, in: .rect(cornerRadius: Metrics.Radius.plate * 2))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: Metrics.Radius.plate * 2)
-                                .strokeBorder(isOn ? Palette.ink : Palette.darkSteel, style: .init(lineWidth: 2, dash: isOn ? [] : [5]))
-                        }
-                        .foregroundStyle(isOn ? Palette.card : Palette.quiet)
-                        .frame(height: 136)
-                        .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text(plate.formatted))
-                .accessibilityAddTraits(isOn ? .isSelected : [])
-            }
+        .sheet(isPresented: $isShowingBars) { BarsSheet(equipment: $equipment) }
+        HStack(spacing: 12) {
+            Text("Labelled in").textStyle(.headline)
+            Spacer(minLength: 0)
+            SegmentBar(options: WeightUnit.allCases.map { ($0, $0.label) }, selection: Binding { unit } set: { use($0) }).frame(width: 140)
         }
-        .padding(.horizontal, 20)
-        .background { Rectangle().fill(Palette.darkSteel).frame(height: 10) }
+        .padding(.leading, 16)
     }
 
-    private func use(step: Weight) {
-        let count = max(1, equipment.heaviestDumbbell.grams / step.grams)
+    private func line(_ title: Text, _ value: Weight, onChange: @escaping (Int) -> Void) -> some View {
+        HStack(spacing: 8) {
+            title.textStyle(.headline).lineLimit(2)
+            Spacer(minLength: 0)
+            ValueStepper(
+                value: value.formatted(in: unit), lessLabel: Text("Lighter"), moreLabel: Text("Heavier"), onLess: { onChange(-1) },
+                onMore: { onChange(1) })
+        }
+        .frame(minHeight: Metrics.Height.row)
+    }
+
+    private var regularSteps: [Weight] { (unit == .kilograms ? [1, 2, 2.5] : [2.5, 5]).map(unit.weight) }
+    private var largerSteps: [Weight] { (unit == .kilograms ? [2, 2.5, 4, 5] : [5, 10]).map(unit.weight) }
+    private var limit: Weight { unit.weight(unit == .kilograms ? 100 : 200) }
+
+    private func use(_ steps: Steps) {
         withAnimation(.snappy) {
-            equipment.dumbbellStep = step
-            equipment.lightestDumbbell = step
-            equipment.heaviestDumbbell = step * count
+            switch steps {
+            case .every(let step):
+                (equipment.fineStep, equipment.fineUntil) = (nil, nil)
+                (equipment.dumbbellStep, equipment.lightestDumbbell) = (step, step)
+            case .mixed:
+                let isMetric = unit == .kilograms
+                equipment.fineStep = unit.weight(isMetric ? 1 : 2.5)
+                equipment.fineUntil = unit.weight(isMetric ? 10 : 25)
+                equipment.dumbbellStep = unit.weight(isMetric ? 2 : 5)
+                equipment.lightestDumbbell = unit.weight(isMetric ? 1 : 5)
+            }
+            alignHeaviest()
         }
     }
 
-    private func change(by steps: Int) {
-        let heaviest = equipment.heaviestDumbbell + equipment.dumbbellStep * steps
-        guard heaviest >= equipment.lightestDumbbell, heaviest <= .kilograms(100) else { return }
-        equipment.heaviestDumbbell = heaviest
+    /// Another unit is another rack.
+    private func use(_ unit: WeightUnit) {
+        guard unit != self.unit else { return }
+        withAnimation(.snappy) { equipment = unit == .pounds ? .pounds : GymEquipment() }
     }
 
-    private func toggle(_ plate: Weight) {
-        if equipment.plates.contains(plate) {
-            guard equipment.plates.count > 1 else { return }
-            equipment.plates.removeAll { $0 == plate }
-        } else {
-            equipment.plates = (equipment.plates + [plate]).sorted(by: >)
-        }
+    private func change(fineUntil steps: Int) {
+        guard let fineStep = equipment.fineStep, let old = equipment.fineUntil else { return }
+        let new = unit.exact(old + fineStep * steps)
+        guard new > equipment.lightestDumbbell, new + equipment.dumbbellStep <= equipment.heaviestDumbbell else { return }
+        equipment.fineUntil = new
+        alignHeaviest()
+    }
+
+    private func change(step direction: Int) {
+        let steps = largerSteps
+        let index = (steps.firstIndex(of: equipment.dumbbellStep) ?? 0) + direction
+        guard steps.indices.contains(index) else { return }
+        equipment.dumbbellStep = steps[index]
+        alignHeaviest()
+    }
+
+    private func change(heaviest steps: Int) {
+        let new = unit.exact(equipment.heaviestDumbbell + equipment.dumbbellStep * steps)
+        let lowest = (equipment.fineUntil ?? .zero) + equipment.dumbbellStep
+        guard new >= max(lowest, equipment.lightestDumbbell), new <= limit else { return }
+        equipment.heaviestDumbbell = new
+    }
+
+    /// The heaviest one has to be part of the row.
+    private func alignHeaviest() {
+        if let last = equipment.dumbbells.loads.last { equipment.heaviestDumbbell = last }
     }
 }
 
 /// Three rows of dumbbells. Long rows leave some out, the first and last are always right.
 private struct DumbbellShelf: View {
     let loads: [Weight]
+    let unit: WeightUnit
 
     var body: some View {
         VStack(spacing: 8) {
@@ -126,7 +139,7 @@ private struct DumbbellShelf: View {
                     HStack(alignment: .bottom, spacing: 4) {
                         ForEach(row.indices, id: \.self) { index in
                             let load = row[index]
-                            Text(load.number)
+                            Text(load.number(in: unit))
                                 .textStyle(.caption)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.5)
@@ -168,9 +181,12 @@ struct FreeWeightsEditor: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) { FreeWeights(equipment: $gym.equipment) }
-                    .foregroundStyle(Palette.ink)
-                    .padding(Metrics.screenMargin)
+                VStack(alignment: .leading, spacing: 16) {
+                    StepHeader(title: "Which dumbbells are there?")
+                    FreeWeights(equipment: $gym.equipment)
+                }
+                .foregroundStyle(Palette.ink)
+                .padding(Metrics.screenMargin)
             }
             .background(Palette.ground)
             .safeAreaInset(edge: .bottom) {

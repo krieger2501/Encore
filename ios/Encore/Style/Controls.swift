@@ -111,3 +111,61 @@ struct EditToggle: View {
         }
     }
 }
+
+/// A value between a small minus and plus, for the settings of a machine or a plan.
+struct ValueStepper: View {
+    let value: String
+    var lessLabel = Text("Less")
+    var moreLabel = Text("More")
+    var width: CGFloat = 72
+    let onLess: () -> Void
+    let onMore: () -> Void
+
+    var body: some View {
+        HStack(spacing: 4) {
+            button("minus", lessLabel, onLess)
+            Text(value)
+                .textStyle(.number)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .contentTransition(.numericText())
+                .frame(minWidth: width)
+            button("plus", moreLabel, onMore)
+        }
+    }
+
+    private func button(_ icon: String, _ label: Text, _ action: @escaping () -> Void) -> some View {
+        Button {
+            withAnimation(.snappy) { action() }
+        } label: {
+            Image(systemName: icon)
+                .textStyle(.headline)
+                .frame(width: Metrics.Height.touch, height: Metrics.Height.touch)
+                .background(Palette.ground, in: .rect(cornerRadius: Metrics.Radius.control))
+                .foregroundStyle(Palette.ink)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .buttonRepeatBehavior(.enabled)
+        .accessibilityLabel(label)
+    }
+}
+
+/// One line of a card: what it is, and what is set.
+struct SettingLine<Value: View>: View {
+    let title: LocalizedStringKey
+    var isLink = false
+    @ViewBuilder let value: Value
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(title).textStyle(.body).foregroundStyle(Palette.quiet).layoutPriority(1)
+            Spacer(minLength: 8)
+            value.textStyle(.headline).lineLimit(1).minimumScaleFactor(0.7).multilineTextAlignment(.trailing)
+            if isLink { Image(systemName: "chevron.right").textStyle(.caption).foregroundStyle(Palette.darkSteel) }
+        }
+        .frame(minHeight: Metrics.Height.row)
+        .contentShape(.rect)
+    }
+}

@@ -385,6 +385,16 @@ final class AppModel {
             })
     }
 
+    /// The plates that the history of a machine speaks of, if they are not the ones it has.
+    func stackSuggestion(for machine: Machine) -> StackPattern? {
+        guard machine.checkedAt == nil, machine.loads == nil, !machine.usesPlates, machine.unit == .kilograms,
+            ExerciseCatalog.definition(id: machine.exerciseID)?.isAssisted == false,
+            let sessions = read({ try $0.sessions(of: machine.exerciseID) })
+        else { return nil }
+        let used = Set(sessions.filter { $0.machineID == machine.id }.flatMap(\.sets).map(\.load))
+        return used.isSubset(of: machine.ladder.loads) ? nil : StackPattern.suggestion(from: used)
+    }
+
     /// Best set of the latest session per exercise, like "45 × 7".
     func lastResults() -> [String: String] {
         var results: [String: String] = [:]

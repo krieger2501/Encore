@@ -38,6 +38,8 @@ struct SetView: View {
     @State private var newMachine: NewMachine?
     @State private var isShowingInfo = false
     @State private var isWritingNote = false
+    /// Plates that fit the history better than the ones the machine has.
+    @State private var stackSuggestion: StackPattern?
     /// Imported sets of this exercise that nobody assigned to a machine yet.
     @State private var openSession: PastSession?
 
@@ -162,7 +164,9 @@ struct SetView: View {
         VStack(spacing: 12) {
             if let openSession, let machine { claimCard(openSession, definition, machine) }
             if asksForCheck(definition) {
-                EquipmentCheck(exercise: definition, machine: machine, gym: gym, onMissing: onSwap) {
+                EquipmentCheck(
+                    exercise: definition, machine: machine, gym: gym, suggestion: stackSuggestion, onMissing: onSwap
+                ) {
                     plan = nil
                     prepare(definition)
                 }
@@ -513,8 +517,8 @@ struct SetView: View {
 
     /// Before the first set. Whoever has a history here knows the weights.
     private func asksForCheck(_ definition: ExerciseDefinition) -> Bool {
-        exercise.sets.isEmpty && openSession == nil && plan?.reason == .firstTime
-            && EquipmentCheck.isNeeded(for: definition, on: machine, in: gym)
+        guard exercise.sets.isEmpty, openSession == nil else { return false }
+        return stackSuggestion != nil || plan?.reason == .firstTime && EquipmentCheck.isNeeded(for: definition, on: machine, in: gym)
     }
 
     private var isFinished: Bool { exercise.isDone && !isEncore }
@@ -556,6 +560,7 @@ struct SetView: View {
             of: definition, on: machine, in: gym, sets: exercise.slot.sets,
             reps: exercise.slot.minReps...exercise.slot.maxReps)
         plan = session
+        stackSuggestion = machine.flatMap(model.stackSuggestion)
         lastSession = model.history(of: definition.id, on: machine).first
         // Coming back to a started exercise continues with the load that was used.
         let loading = Loading(exercise: definition, machine: machine, equipment: gym.equipment)

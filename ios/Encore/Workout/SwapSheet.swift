@@ -100,13 +100,13 @@ struct SwapSheet: View {
         let sameExercise = model.setup.machines(for: current.id, in: gym.id)
             .filter { $0.id != exercise.slot.machineID }
             .map { Option(exercise: current, machine: $0) }
-        return sameExercise + available(ExerciseCatalog.alternatives(to: current)).prefix(6)
+        return sameExercise + available(ExerciseCatalog.alternatives(to: current, among: model.setup.exercises)).prefix(6)
     }
 
     /// The same part of the body. Only shown if there is little else.
     private var further: [Option] {
         guard let current = exercise.slot.exercise, close.count < 3 else { return [] }
-        return Array(available(ExerciseCatalog.neighbours(of: current)).prefix(6 - close.count))
+        return Array(available(ExerciseCatalog.neighbours(of: current, among: model.setup.exercises)).prefix(6 - close.count))
     }
 
     /// What this gym has and what is not part of today anyway.
@@ -127,7 +127,8 @@ struct SwapSheet: View {
         let slot = exercise.slot
         let session = model.nextSession(
             of: option.exercise, on: option.machine, in: gym, sets: slot.sets, reps: slot.minReps...slot.maxReps)
-        return session.reason == .firstTime ? localized("New") : option.exercise.label(for: session.load)
+        return session.reason == .firstTime
+            ? localized("New") : option.exercise.label(for: session.load, in: Loading(exercise: option.exercise, machine: option.machine, equipment: gym.equipment).unit)
     }
 
     private func swap(to exerciseID: String, _ machine: Machine?) {

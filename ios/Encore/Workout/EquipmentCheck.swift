@@ -9,6 +9,8 @@ struct EquipmentCheck: View {
     /// `nil` for free weights.
     let machine: Machine?
     let gym: Gym
+    /// The plates that the history speaks of, if the machine has others.
+    var suggestion: StackPattern?
     /// Takes the user to another exercise when the machine does not exist.
     let onMissing: () -> Void
     /// The loads may be different now.
@@ -42,13 +44,23 @@ struct EquipmentCheck: View {
         .background(Palette.raised, in: .rect(cornerRadius: Metrics.Radius.card))
         .sheet(isPresented: $isEditing, onDismiss: onChange) {
             Group {
-                if let machine { MachineEditor(machine: machine) } else { FreeWeightsEditor(gym: gym) }
+                if let machine {
+                    MachineEditor(machine: machine)
+                } else if exercise.usesBar {
+                    BarsEditor(gym: gym)
+                } else {
+                    FreeWeightsEditor(gym: gym)
+                }
             }
             .preferredColorScheme(.light)
         }
     }
 
     private var question: String {
+        if let suggestion {
+            let values = suggestion.values.compactMap(\.self).map { suggestion.unit.weight($0).number(in: suggestion.unit) }
+            return localized("Is this on the plates: \(values.prefix(4).joined(separator: ", ")) … \(values.last ?? "")?")
+        }
         if let machine {
             if machine.usesPlates { return localized("Do you put plates on it?") }
             let (first, last) = (machine.lightest.number(in: machine.unit), machine.heaviest.formatted(in: machine.unit))
@@ -67,6 +79,10 @@ struct EquipmentCheck: View {
     }
 
     private var hint: String {
+        if let suggestion {
+            return suggestion.hiddenPounds.map { localized("Your workouts say so: steps of \($0) lb, rounded to kg.") }
+                ?? localized("Your workouts say so. You are only asked once.")
+        }
         switch exercise.equipment {
         case .machine where machine?.usesPlates == true: localized("Then only the plates count. You are only asked once.")
         case .machine, .cable: localized("Have a quick look at the stack. You are only asked once.")
@@ -78,17 +94,20 @@ struct EquipmentCheck: View {
 
     /// Exercises at the same station share the weights.
     private func confirm() {
-        model.save { store in
+        let isSaved = model.save { store in
             guard let machine else {
                 var gym = gym
                 gym.checkedAt = .now
                 return try store.save(gym)
             }
             for var same in model.setup.machines(in: gym.id) where same.id == machine.id || same.name == machine.name {
+                if let loads = suggestion?.loads { same.use(stack: loads) }
                 same.checkedAt = .now
                 try store.save(same)
             }
         }
+        // Other plates, other suggestion for today.
+        if isSaved, suggestion != nil { onChange() }
     }
 
     private func remove() {

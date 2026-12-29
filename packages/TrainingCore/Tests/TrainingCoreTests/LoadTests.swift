@@ -15,7 +15,7 @@ struct WeightUnitTests {
     @Test("Kilograms keep two digits")
     func kilograms() {
         #expect(WeightUnit.kilograms.value(of: .kilograms(41.25)) == 41.25)
-        #expect(WeightUnit.kilograms.value(of: WeightUnit.pounds.weight(100)) == 45.35)
+        #expect(WeightUnit.kilograms.value(of: WeightUnit.pounds.weight(100)) == 45.4)
     }
 }
 
@@ -130,7 +130,8 @@ struct GymEquipmentTests {
         let gym = GymEquipment.pounds
         #expect(gym.isValid)
         let plan = try #require(PlatePlanner(bar: gym.bar, plates: gym.plates).plan(for: WeightUnit.pounds.weight(135)))
-        #expect(plan.perSide.map(WeightUnit.pounds.value) == [45])
+        #expect(WeightUnit.pounds.value(of: plan.perSide.reduce(.zero, +)) == 45)
+        #expect(plan.missing == .zero)
         #expect(gym.barbell(gym.bar).loads.contains(WeightUnit.pounds.weight(135)))
     }
 

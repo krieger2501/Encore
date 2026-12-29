@@ -2,14 +2,17 @@ import SwiftUI
 import TrainingCore
 import TrainingStore
 
-/// Name, weight steps and personal setup of one machine.
+/// Name, weights and personal setup of one machine.
 struct MachineEditor: View {
+    enum Page: Hashable {
+        case kind, stack, plates
+    }
+
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
 
     @State private var machine: Machine
-    @State private var hasAddOn: Bool
-    @State private var addOn: Weight
+    @State private var path: [Page] = []
     @State private var isConfirmingRemoval = false
     @State private var photo: Data?
     @State private var savedPhoto: Data?
@@ -20,9 +23,12 @@ struct MachineEditor: View {
     private let stationName: String
 
     init(gym: Gym, exercise: ExerciseDefinition) {
-        let machine = Machine(
-            gymID: gym.id, exerciseID: exercise.id, name: exercise.localizedName,
-            lightest: .kilograms(5), heaviest: .kilograms(100), step: .kilograms(5))
+        let unit = WeightUnit.current
+        let isMetric = unit == .kilograms
+        var machine = Machine(
+            gymID: gym.id, exerciseID: exercise.id, name: exercise.localizedName, lightest: unit.weight(isMetric ? 5 : 10),
+            heaviest: unit.weight(isMetric ? 100 : 200), step: unit.weight(isMetric ? 5 : 10), usesPlates: exercise.usesPlates)
+        machine.unit = unit
         self.init(machine, isNew: true)
     }
 
@@ -34,61 +40,47 @@ struct MachineEditor: View {
         self.isNew = isNew
         stationName = machine.name
         _machine = State(initialValue: machine)
-        _hasAddOn = State(initialValue: machine.addOn != nil)
-        _addOn = State(initialValue: machine.addOn ?? .kilograms(2.5))
     }
 
     var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    card.listRowInsets(EdgeInsets()).listRowBackground(Palette.ink)
-                }
-                Section("Name") {
-                    TextField("Name", text: $machine.name).textStyle(.headline).focused($isTyping)
-                }
-                Section {
-                    WeightField(title: "Lightest", weight: $machine.lightest)
-                    WeightField(title: "Heaviest", weight: $machine.heaviest)
-                    WeightField(title: "Step", weight: $machine.step)
-                    Toggle(isOn: $hasAddOn) { Text("Add-on weight").textStyle(.body) }
-                    if hasAddOn { WeightField(title: "Add-on", weight: $addOn) }
-                } header: {
-                    Text("Weights")
-                } footer: {
-                    Hint(text: Text(preview))
-                }
-                .focused($isTyping)
-                if !siblings.isEmpty {
-                    Section {
+        NavigationStack(path: $path) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    StepHeader(title: isNew ? "New machine" : "Machine")
+                    card
+                    lines
+                    if !siblings.isEmpty {
                         Toggle(isOn: $appliesToStation) {
                             TwoLineLabel(
-                                title: Text("Same weights for the whole station"),
-                                detail: Text("\(siblings.count + 1) exercises use it"))
+                                title: Text("Same weights for the whole station"), detail: Text("\(siblings.count + 1) exercises use it"))
                         }
+                        .padding(16)
+                        .card()
+                    }
+                    if model.showsCrew, !model.crew.crews.isEmpty {
+                        Hint(text: Text("If you share this gym, your crew only sees the name and what is on the plates."))
+                    }
+                    if !isNew {
+                        Button("Remove machine", role: .destructive) { isConfirmingRemoval = true }
+                            .textStyle(.headline)
+                            .foregroundStyle(Palette.danger)
+                            .frame(maxWidth: .infinity, minHeight: Metrics.Height.touch)
                     }
                 }
-                Section("My setup") {
-                    TextField("Seat 4, narrow grip", text: $machine.setup).textStyle(.body).focused($isTyping)
-                }
-                if !isNew {
-                    Section {
-                        Button("Remove machine", systemImage: "archivebox", role: .destructive) {
-                            isConfirmingRemoval = true
-                        }
-                        .textStyle(.headline)
-                    }
-                }
+                .foregroundStyle(Palette.ink)
+                .padding(Metrics.screenMargin)
             }
-            .groundedList()
+            .background(Palette.ground)
             .scrollDismissesKeyboard(.interactively)
             .safeAreaInset(edge: .bottom) {
                 Button("Save machine", action: save)
                     .buttonStyle(.primary)
                     .disabled(!isValid)
-                    .padding(Metrics.screenMargin)
+                    .padding(.horizontal, Metrics.screenMargin)
+                    .padding(.vertical, 12)
+                    .background(Palette.ground)
             }
-            .navigationTitle(isNew ? "New machine" : "Machine")
+            .navigationTitle(gym?.name ?? "")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
@@ -96,6 +88,17 @@ struct MachineEditor: View {
                     Spacer()
                     Button("Done") { isTyping = false }
                 }
+            }
+            .navigationDestination(for: Page.self) { page in
+                Group {
+                    switch page {
+                    case .kind: LoadKindPage(usesPlates: machine.usesPlates, onPick: pick)
+                    case .stack: StackEditor(machine: machine, suggestion: model.stackSuggestion(for: machine)) { use($0) }
+                    case .plates: PlateLoadPage(machine: $machine, gym: gym) { path = [] }
+                    }
+                }
+                .navigationTitle(exerciseName(machine.exerciseID))
+                .navigationBarTitleDisplayMode(.inline)
             }
             .task {
                 guard !isNew else { return }
@@ -110,30 +113,68 @@ struct MachineEditor: View {
         }
     }
 
-    /// The machine as a card, like the ones the crew will share later.
+    /// The machine as a card, like the ones the crew sees.
     private var card: some View {
         VStack(alignment: .leading, spacing: 12) {
             MachinePicture(photo: photo, exerciseID: machine.exerciseID, isMoving: true)
                 .frame(maxWidth: .infinity)
                 .frame(height: photo == nil ? 168 : 220)
                 .overlay(alignment: .topTrailing) { PhotoMenu(photo: $photo).padding(photo == nil ? 0 : 8) }
-            HStack(alignment: .lastTextBaseline, spacing: 12) {
-                TwoLineLabelOnDark(
-                    title: Text(machine.name.isEmpty ? exerciseName(machine.exerciseID) : machine.name),
-                    detail: Text(exerciseName(machine.exerciseID)))
-                Spacer(minLength: 0)
-                Text("\(edited.lightest.number)–\(edited.heaviest.formatted)")
-                    .textStyle(.number).foregroundStyle(Palette.card).fixedSize()
-            }
+            TwoLineLabelOnDark(
+                title: Text(machine.name.isEmpty ? exerciseName(machine.exerciseID) : machine.name),
+                detail: Text(exerciseName(machine.exerciseID)))
         }
         .padding(16)
+        .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.card))
     }
+
+    private var lines: some View {
+        VStack(spacing: 0) {
+            SettingLine(title: "Name") { TextField("Name", text: $machine.name).focused($isTyping) }
+            Divider()
+            NavigationLink(value: Page.kind) {
+                SettingLine(title: "Weight", isLink: true) { Text(summary) }
+            }
+            .accessibilityIdentifier("machine-weight")
+            if !machine.usesPlates {
+                Divider()
+                Menu {
+                    Picker("Extra weight", selection: $machine.addOn) {
+                        Text("None").tag(Weight?.none)
+                        ForEach(addOns, id: \.self) { Text($0.formatted(in: machine.unit)).tag(Weight?.some($0)) }
+                    }
+                } label: {
+                    SettingLine(title: "Extra weight", isLink: true) {
+                        Text(machine.addOn?.formatted(in: machine.unit) ?? localized("None"))
+                    }
+                }
+            }
+            Divider()
+            SettingLine(title: "My setup") { TextField("Seat 4, narrow grip", text: $machine.setup).focused($isTyping) }
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, 16)
+        .card()
+    }
+
+    /// "Stack, 5 to 100 kg"
+    private var summary: String {
+        if machine.usesPlates { return localized("Plates") }
+        return localized("Stack, \(machine.lightest.number(in: machine.unit)) to \(machine.heaviest.formatted(in: machine.unit))")
+    }
+
+    /// Small weights that fit between two plates.
+    private var addOns: [Weight] {
+        let usual = (machine.unit == .kilograms ? [1, 1.25, 2, 2.5, 3, 5] : [2.5, 5, 7.5]).map(machine.unit.weight)
+        return Set(usual + [machine.addOn].compactMap(\.self)).sorted()
+    }
+
+    private var gym: Gym? { model.setup.gyms.first { $0.id == machine.gymID } }
 
     private var edited: Machine {
         var edited = machine
         edited.name = machine.name.trimmingCharacters(in: .whitespacesAndNewlines)
         edited.setup = machine.setup.trimmingCharacters(in: .whitespacesAndNewlines)
-        edited.addOn = hasAddOn ? addOn : nil
         edited.checkedAt = .now
         return edited
     }
@@ -142,18 +183,23 @@ struct MachineEditor: View {
         !edited.name.isEmpty && edited.hasValidLoads
     }
 
-    /// Shows the first loads, so a typo is easy to spot.
-    private var preview: String {
-        guard edited.hasValidLoads else { return localized("These numbers do not fit together yet.") }
-        let loads = edited.ladder.loads.map(\.formatted)
-        guard loads.count > 5, let last = loads.last else { return loads.joined(separator: ", ") }
-        return loads.prefix(4).joined(separator: ", ") + " … " + last
-    }
-
     /// Other exercises at the same cable tower or bench.
     private var siblings: [Machine] {
         guard !isNew else { return [] }
         return model.setup.machines(in: machine.gymID).filter { $0.id != machine.id && $0.name == stationName }
+    }
+
+    private func pick(usesPlates: Bool) {
+        machine.usesPlates = usesPlates
+        path.append(usesPlates ? .plates : .stack)
+    }
+
+    private func use(_ pattern: StackPattern) {
+        guard let loads = pattern.loads else { return }
+        if pattern.unit != machine.unit { machine.addOn = nil }
+        machine.unit = pattern.unit
+        machine.use(stack: loads)
+        path = []
     }
 
     private func save() {
@@ -163,9 +209,8 @@ struct MachineEditor: View {
             try store.save(changed)
             if photo != savedPhoto { try store.setPhoto(photo, of: changed.id) }
             for var other in others {
-                (other.lightest, other.heaviest) = (changed.lightest, changed.heaviest)
-                (other.step, other.addOn, other.name) = (changed.step, changed.addOn, changed.name)
-                other.checkedAt = changed.checkedAt
+                other.useWeights(of: changed)
+                other.name = changed.name
                 try store.save(other)
             }
         }
@@ -173,26 +218,163 @@ struct MachineEditor: View {
     }
 }
 
-private struct WeightField: View {
-    let title: LocalizedStringKey
-    @Binding var weight: Weight
+/// A pin in a stack, or plates. Everything on a bar has its own exercises.
+private struct LoadKindPage: View {
+    let usesPlates: Bool
+    let onPick: (Bool) -> Void
 
     var body: some View {
-        LabeledContent {
-            HStack(spacing: 4) {
-                TextField(
-                    title,
-                    value: Binding(get: { weight.kilograms }, set: { weight = .kilograms(min(max($0, 0), 1000)) }),
-                    format: .number.precision(.fractionLength(0...2)).locale(AppLanguage.current.locale)
-                )
-                .keyboardType(.decimalPad)
-                .multilineTextAlignment(.trailing)
-                .textStyle(.number)
-                .foregroundStyle(Palette.ink)
-                Text(verbatim: "kg").textStyle(.body)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                StepHeader(title: "How does the weight get on it?")
+                choice(localized("Stack"), localized("A pin in a pile of plates"), usesPlates: false) {
+                    StackMark().frame(width: 72, height: 66)
+                }
+                choice(localized("Plates"), localized("You put them on yourself, like on a barbell"), usesPlates: true) { PlatesMark() }
+                Hint(text: Text("A bar on rails? The Smith machine has its own exercises, look for “Smith”."))
             }
-        } label: {
-            Text(title).textStyle(.body)
+            .padding(Metrics.screenMargin)
+        }
+        .background(Palette.ground)
+    }
+
+    private func choice(
+        _ title: String, _ detail: String, usesPlates: Bool, @ViewBuilder picture: () -> some View
+    ) -> some View {
+        let isOn = usesPlates == self.usesPlates
+        return Button { onPick(usesPlates) } label: {
+            HStack(spacing: 16) {
+                picture().frame(width: 88, height: 88)
+                TwoLineLabel(title: Text(title), detail: Text(detail)).multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").textStyle(.caption).foregroundStyle(Palette.darkSteel)
+            }
+            .padding(16)
+            .card()
+            .overlay {
+                RoundedRectangle(cornerRadius: Metrics.Radius.card)
+                    .strokeBorder(isOn ? Palette.ink : .clear, lineWidth: Metrics.selectionLine)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+        .accessibilityIdentifier(usesPlates ? "kind-plates" : "kind-stack")
+    }
+}
+
+/// Plates on a sleeve.
+private struct PlatesMark: View {
+    var body: some View {
+        HStack(spacing: 3) {
+            bar(6, 56, Palette.darkSteel)
+            bar(14, 80, Palette.ink)
+            bar(12, 68, Palette.ink)
+            bar(10, 48, Palette.ink)
+            Rectangle().fill(Palette.darkSteel).frame(width: 20, height: 10)
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func bar(_ width: CGFloat, _ height: CGFloat, _ color: Color) -> some View {
+        RoundedRectangle(cornerRadius: Metrics.Radius.plate).fill(color).frame(width: width, height: height)
+    }
+}
+
+/// Where the plates go, and whether the machine itself counts.
+private struct PlateLoadPage: View {
+    @Binding var machine: Machine
+    let gym: Gym?
+    let onDone: () -> Void
+    @State private var isShowingBars = false
+
+    private var equipment: GymEquipment { gym?.equipment ?? .init() }
+    private var unit: WeightUnit { equipment.unit }
+    private var step: Weight { unit.weight(unit == .kilograms ? 2.5 : 5) }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                StepHeader(title: "Where do the plates go?")
+                SegmentBar(options: [(1, localized("One side")), (2, localized("Two sides"))], selection: $machine.sides)
+                example
+                VStack(alignment: .leading, spacing: 12) {
+                    TwoLineLabel(
+                        title: Text("Weight without plates"), detail: Text("Does not count as long as this is 0. It is often written on the machine."))
+                    ValueStepper(
+                        value: machine.emptyWeight.formatted(in: unit), lessLabel: Text("Lighter"), moreLabel: Text("Heavier"), width: 160,
+                        onLess: { machine.emptyWeight = max(.zero, machine.emptyWeight - step) },
+                        onMore: { machine.emptyWeight = min(.kilograms(200), unit.exact(machine.emptyWeight + step)) }
+                    )
+                    .frame(maxWidth: .infinity)
+                }
+                .padding(16)
+                .card()
+                if let gym {
+                    Button { isShowingBars = true } label: {
+                        HStack {
+                            TwoLineLabel(
+                                title: Text("Plates in \(gym.name)"),
+                                detail: Text(
+                                    "\(equipment.plates.min()?.number(in: unit) ?? "") to \(equipment.plates.max()?.formatted(in: unit) ?? "")"))
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right").textStyle(.caption).foregroundStyle(Palette.darkSteel)
+                        }
+                        .padding(16)
+                        .card()
+                    }
+                    .buttonStyle(.plain)
+                    .sheet(isPresented: $isShowingBars) { BarsEditor(gym: gym) }
+                }
+            }
+            .foregroundStyle(Palette.ink)
+            .padding(Metrics.screenMargin)
+        }
+        .background(Palette.ground)
+        .safeAreaInset(edge: .bottom) {
+            Button("That's right", action: onDone)
+                .buttonStyle(.primary)
+                .padding(.horizontal, Metrics.screenMargin)
+                .padding(.vertical, 12)
+                .background(Palette.ground)
+        }
+    }
+
+    /// What a set will look like, so nobody has to wonder whether one side or both count.
+    private var example: some View {
+        let sizes = equipment.plates.filter { $0 <= unit.weight(unit == .kilograms ? 20 : 45) }
+        let plates = Array(sizes.prefix(3).enumerated().filter { $0.offset != 1 || sizes.count < 3 }.map(\.element).prefix(2))
+        let total = machine.emptyWeight + plates.reduce(.zero, +) * machine.sides
+        let sum = plates.map { $0.number(in: unit) }.joined(separator: " + ")
+        return VStack(spacing: 8) {
+            HStack(spacing: 4) {
+                if machine.sides == 2 { side(plates.reversed()) }
+                Rectangle().fill(Palette.quiet).frame(width: machine.sides == 2 ? 88 : 48, height: 18)
+                side(plates)
+            }
+            .frame(height: 124)
+            .accessibilityHidden(true)
+            Text(
+                machine.sides == 2
+                    ? "\(sum) each side = \(unit.exact(total).formatted(in: unit))" : "\(sum) = \(unit.exact(total).formatted(in: unit))"
+            )
+            .textStyle(.numberTitle)
+            .foregroundStyle(Palette.pin)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            Text("That's how it is written on your sets").textStyle(.caption).foregroundStyle(Palette.steel)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity)
+        .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.card))
+    }
+
+    private func side(_ plates: some Sequence<Weight>) -> some View {
+        HStack(spacing: 3) {
+            ForEach(Array(plates.enumerated()), id: \.offset) { _, plate in
+                RoundedRectangle(cornerRadius: Metrics.Radius.plate)
+                    .fill(Palette.card)
+                    .frame(width: 20, height: 56 + 64 * plate.kilograms / (equipment.plates.max()?.kilograms ?? 25))
+            }
         }
     }
 }

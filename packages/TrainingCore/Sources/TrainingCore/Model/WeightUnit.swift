@@ -13,7 +13,7 @@ public enum WeightUnit: String, CaseIterable, Codable, Sendable {
     }
 
     /// Adding up pounds in whole grams drifts by a gram or two. This takes the gram back, so equal weights stay equal.
-    func exact(_ weight: Weight) -> Weight {
+    public func exact(_ weight: Weight) -> Weight {
         self == .kilograms ? weight : self.weight(value(of: weight))
     }
 
