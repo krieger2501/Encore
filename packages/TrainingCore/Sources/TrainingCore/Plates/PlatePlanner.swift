@@ -1,4 +1,4 @@
-/// Plans which plates go on each side of a barbell, including the way there from the warm-up.
+/// Plans which plates go on each side of a barbell or a machine, including the way there from the warm-up.
 public struct PlatePlanner: Sendable {
     public struct Stage: Equatable, Sendable {
         public var total: Weight
@@ -25,9 +25,12 @@ public struct PlatePlanner: Sendable {
     public var bar: Weight
     /// Plate sizes of this gym. Enough pairs of each size are assumed.
     public var plates: [Weight]
+    /// Some machines have only one place for plates.
+    public var sides: Int
 
-    public init(bar: Weight = .kilograms(20), plates: [Weight] = PlatePlanner.standardPlates) {
+    public init(bar: Weight = .kilograms(20), plates: [Weight] = PlatePlanner.standardPlates, sides: Int = 2) {
         self.bar = bar
+        self.sides = max(1, sides)
         self.plates = Set(plates).filter { $0 > .zero }.sorted(by: >)
     }
 
@@ -45,12 +48,12 @@ public struct PlatePlanner: Sendable {
         return Plan(
             perSide: perSide,
             stages: stages(for: perSide, target: target, shares: warmUpShares),
-            missing: target - bar - loaded * 2
+            missing: target - bar - loaded * sides
         )
     }
 
     private func heaviestFirst(for target: Weight) -> [Weight] {
-        var remaining = Weight(grams: (target - bar).grams / 2)
+        var remaining = Weight(grams: (target - bar).grams / sides)
         var result: [Weight] = []
         for plate in plates {
             while plate <= remaining {
@@ -79,7 +82,7 @@ public struct PlatePlanner: Sendable {
         let totals = prefixTotals(of: perSide)
         let distance = shares.reduce(0.0) { sum, share in
             let wanted = target.kilograms * share
-            return sum + (totals.map { abs($0.kilograms - wanted) }.min() ?? 0) / target.kilograms
+            return sum + (totals.map { abs($0.kilograms - wanted) }.min() ?? 0) / max(target.kilograms, 1)
         }
         return distance + 0.02 * Double(perSide.count)
     }
@@ -87,7 +90,7 @@ public struct PlatePlanner: Sendable {
     private func prefixTotals(of perSide: [Weight]) -> [Weight] {
         var total = bar
         return [bar] + perSide.map { plate in
-            total = total + plate * 2
+            total = total + plate * sides
             return total
         }
     }

@@ -32,7 +32,22 @@ public struct TrainingSetup: Equatable, Sendable {
     /// Newest first.
     public var timeOffs: [TimeOff] = []
 
+    /// Exercises of the user, by name. The definitions are in `ExerciseCatalog`, too.
+    public var ownExercises: [OwnExercise] = []
+    /// One per exercise at most.
+    public var notes: [String: ExerciseNote] = [:]
+
     public init() {}
+
+    /// Everything that can be chosen: built-in exercises and own ones that are not hidden.
+    public var exercises: [ExerciseDefinition] {
+        ownExercises.filter { $0.archivedAt == nil }.map(\.definition) + ExerciseCatalog.all
+    }
+
+    /// The note to show in a workout. One that was just written waits for the next time.
+    public func note(for exerciseID: String, in workout: Workout) -> ExerciseNote? {
+        notes[exerciseID].flatMap { !$0.isOnce || $0.writtenAt < workout.startedAt ? $0 : nil }
+    }
 
     public var aim: Aim? { aims.first.flatMap { $0.endedAt == nil ? $0 : nil } }
 
@@ -63,6 +78,10 @@ public struct TrainingSetup: Equatable, Sendable {
 
     static func fetch(_ db: Database) throws -> TrainingSetup {
         var setup = TrainingSetup()
+        // First of all, because everything else may refer to them.
+        setup.ownExercises = try OwnExercise.order(Column("name").collating(.localizedCaseInsensitiveCompare)).fetchAll(db)
+        ExerciseCatalog.register(setup.ownExercises.map(\.definition))
+        setup.notes = Dictionary(uniqueKeysWithValues: try ExerciseNote.fetchAll(db).map { ($0.exerciseID, $0) })
         setup.gyms = try Gym.filter(Column("archivedAt") == nil).order(Column("createdAt")).fetchAll(db)
         let gymIDs = Set(setup.gyms.map(\.id))
         setup.machines = try Machine.filter(Column("archivedAt") == nil)

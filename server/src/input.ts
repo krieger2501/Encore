@@ -63,6 +63,8 @@ export const newEvent = z.discriminatedUnion("kind", [
   }),
 ]);
 
+const unit = z.enum(["kg", "lb"]);
+
 const machine = z.strictObject({
   exerciseID: z.string().regex(/^[a-z0-9-]{1,60}$/),
   name: name(60),
@@ -70,6 +72,11 @@ const machine = z.strictObject({
   heaviest: z.int(),
   step: z.int().positive(),
   addOn: z.int().positive().optional(),
+  loads: z.array(z.int().min(0)).min(1).max(200).optional(),
+  unit: unit.optional(),
+  /** Only for machines that are loaded with plates. */
+  sides: z.int().min(1).max(2).optional(),
+  emptyWeight: z.int().min(0).optional(),
 });
 
 export const sharedGym = z.strictObject({
@@ -77,10 +84,15 @@ export const sharedGym = z.strictObject({
   equipment: z.strictObject({
     bar: z.int(),
     ezBar: z.int(),
+    smithBar: z.int().optional(),
+    trapBar: z.int().optional(),
     plates: z.array(z.int().positive()).max(20),
     lightestDumbbell: z.int(),
     heaviestDumbbell: z.int(),
     dumbbellStep: z.int().positive(),
+    fineStep: z.int().positive().optional(),
+    fineUntil: z.int().positive().optional(),
+    unit: unit.optional(),
   }),
   machines: z.array(machine).max(200),
 });

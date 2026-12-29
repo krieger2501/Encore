@@ -42,12 +42,23 @@ public struct Machine: Codable, Hashable, Identifiable, Sendable {
     public var archivedAt: Date?
     /// When somebody said that the weights are right. Until then they are a guess.
     public var checkedAt: Date?
+    /// Every plate of the stack, if they do not go up in equal steps. The range above still holds the first and the last.
+    public var loads: [Weight]?
+    /// What is printed on the machine.
+    public var unit = WeightUnit.kilograms
+    /// Loaded with plates of the gym instead of a pin.
+    public var usesPlates = false
+    /// Places for plates, 1 or 2.
+    public var sides = 2
+    /// What the machine weighs without plates, if it should count.
+    public var emptyWeight = Weight.zero
 
     public init(
         id: UUID = UUID(), gymID: UUID, exerciseID: String, name: String,
         lightest: Weight, heaviest: Weight, step: Weight, addOn: Weight? = nil,
-        setup: String = "", createdAt: Date = .now, checkedAt: Date? = nil
+        setup: String = "", createdAt: Date = .now, checkedAt: Date? = nil, usesPlates: Bool = false
     ) {
+        self.usesPlates = usesPlates
         self.checkedAt = checkedAt
         self.id = id
         self.gymID = gymID
@@ -65,10 +76,35 @@ public struct Machine: Codable, Hashable, Identifiable, Sendable {
         lightest >= .zero && heaviest >= lightest && step > .zero
             && (heaviest - lightest).grams / step.grams <= 200
             && addOn.map { $0 > .zero } ?? true
+            && (1...2).contains(sides) && emptyWeight >= .zero
+            && loads.map { !$0.isEmpty && $0.count <= 200 && zip($0, $0.dropFirst()).allSatisfy { $0 < $1 } } ?? true
     }
 
+    /// The plates of the stack, without the add-on.
+    public var stack: LoadLadder {
+        loads.map { LoadLadder($0) } ?? LoadLadder(from: lightest, through: heaviest, step: step)
+    }
+
+    /// Every load that is possible with a pin.
     public var ladder: LoadLadder {
-        LoadLadder(from: lightest, through: heaviest, step: step, addOn: addOn)
+        guard let addOn else { return stack }
+        return LoadLadder(stack.loads + stack.loads.map { $0 + addOn })
+    }
+
+    /// Takes over a list of plates. Equal steps are saved as steps, everything else as it is.
+    public mutating func use(stack plates: [Weight]) {
+        guard let first = plates.first, let last = plates.last else { return }
+        let steps = zip(plates, plates.dropFirst()).map { $1 - $0 }
+        (lightest, heaviest) = (first, last)
+        if let step = steps.min() { self.step = step }
+        loads = Set(steps).count > 1 ? plates : nil
+    }
+
+    /// Copies everything about the weights, for other exercises at the same station.
+    public mutating func useWeights(of other: Machine) {
+        (lightest, heaviest, step, addOn, loads) = (other.lightest, other.heaviest, other.step, other.addOn, other.loads)
+        (unit, usesPlates, sides, emptyWeight) = (other.unit, other.usesPlates, other.sides, other.emptyWeight)
+        checkedAt = other.checkedAt
     }
 }
 
@@ -387,3 +423,63 @@ public struct Goal: Codable, Hashable, Identifiable, Sendable {
 }
 
 extension Goal: FetchableRecord, PersistableRecord {}
+
+/// An exercise that Encore did not know.
+public struct OwnExercise: Codable, Hashable, Identifiable, Sendable {
+    public var id: String
+    public var name: String
+    public var equipment: Equipment
+    public var direct: [Muscle]
+    public var indirect: [Muscle]
+    public var isTimed: Bool
+    public var isOneSided: Bool
+    /// A built-in exercise whose figure comes close.
+    public var figure: String
+    public var createdAt: Date
+    /// Hidden from the search. The history keeps it.
+    public var archivedAt: Date?
+
+    public init(
+        id: String = "own-" + UUID().uuidString.lowercased(), name: String, equipment: Equipment, direct: [Muscle],
+        indirect: [Muscle], isTimed: Bool = false, isOneSided: Bool = false, figure: String, createdAt: Date = .now
+    ) {
+        self.id = id
+        self.name = name
+        self.equipment = equipment
+        self.direct = direct
+        self.indirect = indirect
+        self.isTimed = isTimed
+        self.isOneSided = isOneSided
+        self.figure = figure
+        self.createdAt = createdAt
+    }
+
+    public var definition: ExerciseDefinition {
+        ExerciseDefinition(
+            ownID: id, name: name, equipment: equipment, direct: Set(direct), indirect: Set(indirect), isTimed: isTimed,
+            isOneSided: isOneSided, figure: figure)
+    }
+}
+
+extension OwnExercise: FetchableRecord, PersistableRecord {}
+extension Equipment: @retroactive DatabaseValueConvertible {}
+extension WeightUnit: @retroactive DatabaseValueConvertible {}
+
+/// Something to remember about an exercise. The setup of a machine is not part of it, that belongs to the machine.
+public struct ExerciseNote: Codable, Hashable, Identifiable, Sendable {
+    public var exerciseID: String
+    public var text: String
+    /// Gone after it was shown in one more workout.
+    public var isOnce: Bool
+    public var writtenAt: Date
+    public var id: String { exerciseID }
+
+    public init(exerciseID: String, text: String, isOnce: Bool, writtenAt: Date = .now) {
+        self.exerciseID = exerciseID
+        self.text = text
+        self.isOnce = isOnce
+        self.writtenAt = writtenAt
+    }
+}
+
+extension ExerciseNote: FetchableRecord, PersistableRecord {}

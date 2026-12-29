@@ -58,6 +58,45 @@ public final class TrainingStore: Sendable {
         try writer.write { [machine] db in try machine.save(db) }
     }
 
+    /// Exercises at one station share the machine. After an update there can be new ones, so they get a copy of it.
+    /// Machines that somebody removed stay away.
+    public func completeStations() throws {
+        try writer.write { db in
+            let machines = try Machine.fetchAll(db)
+            for station in Station.all where station.exerciseIDs.count > 1 {
+                for (_, own) in Dictionary(grouping: machines.filter { station.exerciseIDs.contains($0.exerciseID) }, by: \.gymID) {
+                    guard let model = own.first(where: { $0.archivedAt == nil }) else { continue }
+                    for exerciseID in station.exerciseIDs where !own.contains(where: { $0.exerciseID == exerciseID }) {
+                        var copy = model
+                        (copy.id, copy.exerciseID, copy.setup) = (UUID(), exerciseID, "")
+                        try copy.insert(db)
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: - Own exercises and notes
+
+    public func save(_ exercise: OwnExercise) throws {
+        guard !exercise.name.isEmpty, !exercise.direct.isEmpty else { throw TrainingStoreError.incompleteExercise }
+        try writer.write { db in try exercise.save(db) }
+    }
+
+    /// Hides it. Sets of the past keep it.
+    public func archive(_ exercise: OwnExercise) throws {
+        var exercise = exercise
+        exercise.archivedAt = .now
+        try save(exercise)
+    }
+
+    /// An empty text removes the note.
+    public func save(_ note: ExerciseNote) throws {
+        try writer.write { db in
+            if note.text.isEmpty { try note.delete(db) } else { try note.save(db) }
+        }
+    }
+
     /// Saves everything from the setup guide at once, or nothing.
     public func setUp(plan: PlanTemplate?, gym: Gym, machines: [Machine]) throws {
         guard gym.equipment.isValid, machines.allSatisfy(\.hasValidLoads) else { throw TrainingStoreError.invalidLoads }
@@ -197,6 +236,8 @@ public enum TrainingStoreError: Error {
     case invalidRange
     case workoutIsRunning
     case nothingToTrain
+    /// It has no name, or nobody knows what it trains.
+    case incompleteExercise
     /// Not from Encore, damaged, or from a newer version.
     case notABackup
 }

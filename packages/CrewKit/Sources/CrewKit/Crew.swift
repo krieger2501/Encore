@@ -247,6 +247,15 @@ public struct SharedGym: Codable, Hashable, Sendable {
         public var heaviest: Weight
         public var step: Weight
         public var addOn: Weight?
+        /// Every plate, if they do not go up in equal steps.
+        public var loads: [Weight]?
+        /// The rest is only there if it is not the usual: kilograms and a stack with a pin.
+        public var unit: WeightUnit?
+        public var sides: Int?
+        public var emptyWeight: Weight?
+
+        /// Loaded with plates instead of a pin.
+        public var usesPlates: Bool { sides != nil }
 
         public init(exerciseID: String, name: String, lightest: Weight, heaviest: Weight, step: Weight, addOn: Weight? = nil) {
             self.exerciseID = exerciseID

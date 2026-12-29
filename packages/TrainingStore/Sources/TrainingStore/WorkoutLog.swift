@@ -113,6 +113,19 @@ extension TrainingStore {
         }
     }
 
+    /// Starts a workout without a plan. Exercises follow one by one.
+    @discardableResult
+    public func startFreeWorkout(named name: String, in gym: Gym, at date: Date = .now) throws -> Workout {
+        try writer.write { db in
+            guard try Workout.filter(Column("finishedAt") == nil).isEmpty(db) else {
+                throw TrainingStoreError.workoutIsRunning
+            }
+            let workout = Workout(id: UUID(), gymID: gym.id, planDayID: nil, name: name, startedAt: date, finishedAt: nil)
+            try workout.insert(db)
+            return workout
+        }
+    }
+
     public func logSet(_ record: SetRecord, in slot: WorkoutSlot, at date: Date = .now) throws {
         try writer.write { db in
             try SetEntry(
@@ -177,16 +190,16 @@ extension TrainingStore {
         }
     }
 
-    /// Adds an exercise behind the given one, only for this workout.
+    /// Adds an exercise behind the given one, or at the end. Only for this workout.
     @discardableResult
     public func add(
         _ exerciseID: String, machineID: UUID?, sets: Int = 2, reps: ClosedRange<Int> = 8...12, to workout: Workout,
-        after slot: WorkoutSlot
+        after slot: WorkoutSlot? = nil
     ) throws -> WorkoutSlot {
         try writer.write { db in
             // Never between two exercises that are done in turns.
             let slots = try WorkoutSlot.filter(Column("workoutID") == workout.id).order(Column("position")).fetchAll(db)
-            var index = slots.firstIndex { $0.id == slot.id } ?? slots.count - 1
+            var index = slots.firstIndex { $0.id == slot?.id } ?? slots.count - 1
             while slots.indices.contains(index), slots[index].pairsWithNext, index + 1 < slots.count { index += 1 }
             let position = slots.isEmpty ? 0 : slots[index].position + 1
             try db.execute(
@@ -250,6 +263,12 @@ extension TrainingStore {
             var workout = workout
             workout.finishedAt = date
             try workout.update(db)
+            // Notes for the next time have been seen now.
+            let seen = Set(log.exercises.filter { !$0.sets.isEmpty }.map(\.slot.exerciseID))
+            for note in try ExerciseNote.filter(Column("isOnce") == true).fetchAll(db)
+            where seen.contains(note.exerciseID) && note.writtenAt < workout.startedAt {
+                try note.delete(db)
+            }
             var reached: [Goal] = []
             for var goal in try Goal.filter(Column("reachedAt") == nil).fetchAll(db) {
                 let sets = log.exercises.flatMap(\.sets)

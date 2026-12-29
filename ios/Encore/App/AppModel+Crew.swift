@@ -32,9 +32,9 @@ extension AppModel {
             return CrewProgress.Month(starting: start, kilograms: Int(kilograms))
         }
         let medals = Medals.earned(medalValues()).compactMap(CrewNews.medal)
-        // Imported exercises can have any name, so they stay here.
+        // Imported and own exercises can have any name, so they stay here.
         let goals = (read { try $0.goals() } ?? [])
-            .filter { $0.reachedAt != nil && ExerciseCatalog.definition(id: $0.exerciseID) != nil }
+            .filter { $0.reachedAt != nil && ExerciseCatalog.isBuiltIn($0.exerciseID) }
             .map { CrewNews.goal(id: $0.id, exerciseID: $0.exerciseID) }
         return (CrewProgress(weeks: weeks, months: months), medals + goals)
     }
@@ -65,13 +65,17 @@ extension AppModel {
 
     /// A gym as the crew gets it: machines and weights, without photos, seat positions and notes.
     func shared(_ gym: Gym) -> SharedGym {
-        let machines = setup.machines(in: gym.id).filter { ExerciseCatalog.definition(id: $0.exerciseID) != nil }
+        let machines = setup.machines(in: gym.id).filter { ExerciseCatalog.isBuiltIn($0.exerciseID) }
         return SharedGym(
             name: String(gym.name.prefix(40)), equipment: gym.equipment,
-            machines: machines.prefix(200).map {
-                .init(
-                    exerciseID: $0.exerciseID, name: String($0.name.prefix(60)), lightest: $0.lightest, heaviest: $0.heaviest,
-                    step: $0.step, addOn: $0.addOn)
+            machines: machines.prefix(200).map { machine in
+                var shared = SharedGym.Machine(
+                    exerciseID: machine.exerciseID, name: String(machine.name.prefix(60)), lightest: machine.lightest,
+                    heaviest: machine.heaviest, step: machine.step, addOn: machine.addOn)
+                shared.loads = machine.loads
+                if machine.unit != .kilograms { shared.unit = machine.unit }
+                if machine.usesPlates { (shared.sides, shared.emptyWeight) = (machine.sides, machine.emptyWeight) }
+                return shared
             })
     }
 
@@ -80,10 +84,13 @@ extension AppModel {
         // Somebody has looked at it already.
         let gym = Gym(name: shared.name, equipment: shared.equipment, checkedAt: .now)
         // A newer version of the app may know exercises that this one does not.
-        let machines = shared.machines.filter { ExerciseCatalog.definition(id: $0.exerciseID) != nil }.map {
-            Machine(
-                gymID: gym.id, exerciseID: $0.exerciseID, name: $0.name, lightest: $0.lightest, heaviest: $0.heaviest, step: $0.step,
-                addOn: $0.addOn, checkedAt: .now)
+        let machines = shared.machines.filter { ExerciseCatalog.isBuiltIn($0.exerciseID) }.map { shared in
+            var machine = Machine(
+                gymID: gym.id, exerciseID: shared.exerciseID, name: shared.name, lightest: shared.lightest, heaviest: shared.heaviest,
+                step: shared.step, addOn: shared.addOn, checkedAt: .now, usesPlates: shared.usesPlates)
+            (machine.loads, machine.unit) = (shared.loads, shared.unit ?? .kilograms)
+            (machine.sides, machine.emptyWeight) = (shared.sides ?? 2, shared.emptyWeight ?? .zero)
+            return machine
         }
         return save { try $0.setUp(plan: nil, gym: gym, machines: machines) }
     }

@@ -16,7 +16,12 @@ public enum WeekBalance {
     static let enoughInPlan = 4.0
     static let littleInPlan = 1.0
     /// Muscles that hardly anybody trains on their own. They work along in the large exercises.
-    static let helpers: Set<Muscle> = [.lowerBack, .abductors, .frontDelts]
+    static let helpers: Set<Muscle> = [.lowerBack, .abductors, .adductors, .forearms, .frontDelts]
+
+    /// Whether a week without this muscle is worth a word.
+    public static func isWorthNaming(_ muscle: Muscle) -> Bool {
+        ![.adductors, .forearms].contains(muscle)
+    }
 
     static let upper: Set<Muscle> = [.chest, .frontDelts, .sideDelts, .rearDelts, .lats, .upperBack, .biceps, .triceps]
     static let lower: Set<Muscle> = [.quads, .hamstrings, .glutes, .calves]

@@ -208,6 +208,34 @@ enum Schema {
             }
         }
 
+        migrator.registerMigration("13-loads-own-exercises-notes") { db in
+            try db.alter(table: "machine") { table in
+                table.add(column: "loads", .text)
+                table.add(column: "unit", .text).notNull().defaults(to: "kg")
+                table.add(column: "usesPlates", .boolean).notNull().defaults(to: false)
+                table.add(column: "sides", .integer).notNull().defaults(to: 2)
+                table.add(column: "emptyWeight", .integer).notNull().defaults(to: 0)
+            }
+            try db.create(table: "ownExercise") { table in
+                table.primaryKey("id", .text)
+                table.column("name", .text).notNull()
+                table.column("equipment", .text).notNull()
+                table.column("direct", .text).notNull()
+                table.column("indirect", .text).notNull()
+                table.column("isTimed", .boolean).notNull()
+                table.column("isOneSided", .boolean).notNull()
+                table.column("figure", .text).notNull()
+                table.column("createdAt", .datetime).notNull()
+                table.column("archivedAt", .datetime)
+            }
+            try db.create(table: "exerciseNote") { table in
+                table.primaryKey("exerciseID", .text)
+                table.column("text", .text).notNull()
+                table.column("isOnce", .boolean).notNull()
+                table.column("writtenAt", .datetime).notNull()
+            }
+        }
+
         return migrator
     }
 }

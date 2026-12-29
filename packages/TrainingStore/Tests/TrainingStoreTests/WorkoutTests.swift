@@ -248,3 +248,124 @@ struct WorkoutTests {
         #expect(gyms.first?.checkedAt == gyms.first?.createdAt)
     }
 }
+
+/// Plates of a stack, plate-loaded machines, own exercises, notes and workouts without a plan.
+struct FreedomTests {
+    private let store: TrainingStore
+    private let gym = Gym(name: "North")
+
+    init() throws {
+        store = try .inMemory()
+        try store.setUp(plan: .torsoLimbs, gym: gym, machines: [])
+    }
+
+    private func machine(_ exerciseID: String = "pec-deck") -> Machine {
+        Machine(
+            gymID: gym.id, exerciseID: exerciseID, name: "Tower", lightest: .kilograms(5), heaviest: .kilograms(100),
+            step: .kilograms(5), addOn: .kilograms(2.5))
+    }
+
+    @Test func keepsUnevenPlates() throws {
+        var machine = machine()
+        let plates = [23, 27, 32, 36, 41].map(Weight.kilograms)
+        machine.use(stack: plates)
+        (machine.unit, machine.usesPlates, machine.sides) = (.pounds, true, 1)
+        machine.emptyWeight = .kilograms(12)
+        try store.save(machine)
+        let saved = try #require(store.setup().machines.first)
+        #expect(saved == machine)
+        #expect(saved.stack.loads == plates)
+        #expect(saved.ladder.loads.contains(.kilograms(29.5)))
+        #expect((saved.lightest, saved.heaviest) == (.kilograms(23), .kilograms(41)))
+
+        machine.use(stack: [5, 10, 15].map(Weight.kilograms))
+        #expect(machine.loads == nil && machine.step == .kilograms(5) && machine.heaviest == .kilograms(15))
+        machine.loads = [.kilograms(10), .kilograms(5)]
+        #expect(throws: TrainingStoreError.invalidLoads) { try store.save(machine) }
+    }
+
+    @Test func newExercisesJoinTheirStation() throws {
+        var tower = machine("triceps-pushdown")
+        tower.setup = "Pulley up"
+        try store.save(tower)
+        var gone = machine("cable-fly")
+        gone.archivedAt = .now
+        try store.save(gone)
+        try store.completeStations()
+        try store.completeStations()
+        let machines = try store.setup().machines
+        #expect(machines.count(where: { $0.exerciseID == "cable-curl" }) == 1)
+        #expect(machines.first { $0.exerciseID == "cable-curl" }?.setup == "")
+        #expect(machines.first { $0.exerciseID == "cable-curl" }?.name == "Tower")
+        #expect(!machines.contains { $0.exerciseID == "cable-fly" })
+        #expect(!machines.contains { $0.exerciseID == "leg-press" })
+    }
+
+    @Test func ownExercisesAreKnownEverywhere() throws {
+        let own = OwnExercise(name: "Zercher Squat", equipment: .barbell, direct: [.quads, .glutes], indirect: [.abs], figure: "front-squat")
+        try store.save(own)
+        #expect(ExerciseCatalog.definition(id: own.id)?.name == "Zercher Squat")
+        #expect(try store.setup().exercises.first?.id == own.id)
+        try store.archive(own)
+        #expect(try !store.setup().exercises.contains { $0.id == own.id })
+        #expect(ExerciseCatalog.definition(id: own.id) != nil)
+        #expect(throws: TrainingStoreError.incompleteExercise) {
+            try store.save(OwnExercise(name: "", equipment: .barbell, direct: [.quads], indirect: [], figure: "plank"))
+        }
+    }
+
+    @Test func freeWorkoutsGrowOneByOne() throws {
+        let workout = try store.startFreeWorkout(named: "Free", in: gym)
+        #expect(try store.setup().activeWorkout?.exercises.isEmpty == true)
+        let first = try store.add("barbell-squat", machineID: nil, to: workout)
+        try store.add("plank", machineID: nil, to: workout)
+        try store.logSet(SetRecord(load: .kilograms(60), reps: 8), in: first)
+        #expect(try store.setup().activeWorkout?.exercises.map(\.slot.exerciseID) == ["barbell-squat", "plank"])
+        try store.finish(workout)
+        // It does not count as a day of the plan.
+        #expect(try store.setup().recentWorkouts.isEmpty)
+        #expect(try store.setup().lastWorkout?.id == workout.id)
+    }
+
+    @Test func notesForNextTimeShowOnce() throws {
+        let start = Date.now
+        func train(at date: Date) throws -> Workout {
+            let workout = try store.startFreeWorkout(named: "Free", in: gym, at: date)
+            let slot = try store.add("barbell-squat", machineID: nil, to: workout)
+            try store.logSet(SetRecord(load: .kilograms(60), reps: 8), in: slot, at: date)
+            return workout
+        }
+        let first = try train(at: start)
+        try store.save(ExerciseNote(exerciseID: "barbell-squat", text: "Heels down", isOnce: true, writtenAt: start.addingTimeInterval(60)))
+        try store.save(ExerciseNote(exerciseID: "plank", text: "Breathe", isOnce: false, writtenAt: start.addingTimeInterval(60)))
+        #expect(try store.setup().note(for: "barbell-squat", in: first) == nil)
+        #expect(try store.setup().note(for: "plank", in: first)?.text == "Breathe")
+        try store.finish(first, at: start.addingTimeInterval(120))
+        #expect(try store.setup().notes.count == 2)
+
+        let second = try train(at: start.addingTimeInterval(3600))
+        #expect(try store.setup().note(for: "barbell-squat", in: second)?.text == "Heels down")
+        try store.finish(second, at: start.addingTimeInterval(3700))
+        #expect(try store.setup().notes.keys.sorted() == ["plank"])
+        try store.save(ExerciseNote(exerciseID: "plank", text: "", isOnce: false))
+        #expect(try store.setup().notes.isEmpty)
+    }
+
+    @Test func machinesFromBeforeKeepTheirSteps() throws {
+        let queue = try DatabaseQueue()
+        try Schema.migrator.migrate(queue, upTo: "12-days-time-off-checks")
+        let gymID = UUID()
+        try queue.write { db in
+            try db.execute(sql: "INSERT INTO gym (id, name, createdAt) VALUES (?, 'Old gym', ?)", arguments: [gymID, Date.now])
+            try db.execute(
+                sql: """
+                    INSERT INTO machine (id, gymID, exerciseID, name, lightest, heaviest, step, setup, createdAt)
+                    VALUES (?, ?, 'pec-deck', 'Old', 5000, 100000, 5000, '', ?)
+                    """, arguments: [UUID(), gymID, Date.now])
+        }
+        try Schema.migrator.migrate(queue)
+        let machine = try #require(try queue.read { db in try TrainingSetup.fetch(db).machines.first })
+        #expect(machine.unit == .kilograms && !machine.usesPlates && machine.sides == 2 && machine.loads == nil)
+        #expect(machine.ladder.loads.count == 20)
+    }
+}
