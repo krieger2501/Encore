@@ -107,6 +107,8 @@ Use these before inventing something new.
 | --- | --- |
 | **Plate** | A rectangle with radius 4 stands for one unit of something real: a load step, a point, a session, a day. Full is `ink`, `steel` on dark screens. Free is `steel`, `raised` on dark screens. Never a plate as pure decoration |
 | **Stack** | Plates on top of each other, 44 high while training so each can be tapped. The pin marks the chosen load, a hollow steel pin the last one |
+| **Set controls** | On training screens weight, repetitions and the main button keep their place at the bottom, whatever happens above. Plus and minus are 72 wide |
+| **Set strip** | One field per set, 56 high: finished is `steel`, the current one has a white line, the rest is `raised` |
 | **Pair** (`PairDivider`, `PairLabel`) | Exercises in turns: the line between two rows carries a repeat sign and “Im Wechsel” |
 | **Days** (`DayStrip`, `DayPlate`) | Seven real days with their weekday. Yellow is today, `ink` with a tick is done, an outline comes next, dashed was missed. A day without training is only a line, never a plate. In lists of the plan 14 high and without ticks |
 | **Primary button** (`.buttonStyle(.primary)`) | One per screen, at the bottom, full width. Says what happens: "Satz 1 fertig", not "OK" |
@@ -114,7 +116,7 @@ Use these before inventing something new.
 | **Quiet main button** (`.buttonStyle(.quiet)`) | `ink` with white text, for body data. The app never pushes anyone to enter their weight |
 | **Chip** (`.chip()`, `ChipButton`) | 44 high. White, selected `ink` with white text. On dark screens `raised`, selected white |
 | **Segments** | Two to four fixed views or modes in one bar, `steel` with an `ink` marker. More options become scrolling chips |
-| **Choice card** | A card that can be selected gets a 3 pt line, `ink` on light and white on dark. The first, recommended one is selected already |
+| **Choice card** | A card that can be selected gets a 3 pt line, `ink` on light and white on dark. The first, recommended one is selected already. For the goal of the body that is always "Just train" |
 | **Hint** (`Hint`) | One or two sentences below a group of settings, never inside the card |
 | **Row** (`TwoLineLabel`) | Name, second line, value on the right. A chevron only if it opens another screen |
 | **Dumbbell** (`DumbbellPicker`) | One large dumbbell that grows with its load, below it the rack to scroll. The pin hangs under the choice |

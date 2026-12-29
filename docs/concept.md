@@ -16,17 +16,18 @@ Four decisions carry everything else:
 
 ## Modules
 
-A mode is only a preset. Every module can be changed on its own afterwards, and nothing is deleted by switching it off.
+Every part is one switch in the settings, and nothing is deleted by switching it off. There are no modes on top of that:
+seven switches in three groups are easier to understand than presets that change them.
 
-| Module | Logbook | Standard | Everything |
-| --- | --- | --- | --- |
-| Sets, rest timer, gyms and machines, swapping | on | on | on |
-| Suggestion for the next weight | off | on | on |
-| Cardio | off | on | on |
-| Sets per muscle | off | off | on |
-| Crew | own switch | own switch | own switch |
-| Goal for the body and weight | off | off | on |
-| Protein, energy, waist | own switch | own switch | own switch |
+| Module | At the start |
+| --- | --- |
+| Sets, rest timer, gyms and machines, swapping | always on |
+| Suggestion for the next weight | on |
+| Cardio | on |
+| Sets per muscle | on |
+| Crew | off |
+| Goal for the body and weight | off, on as soon as a goal is chosen |
+| Protein, energy, waist | off |
 
 Off means off: no cards, no notifications, no health queries, no influence on suggestions.
 
@@ -68,6 +69,12 @@ Expected repetitions come from the Epley formula: load × (1 + reps ÷ 30). The 
 
 ## During a workout
 
+- **One hand, little attention.** Everything to tap during a set sits at the bottom in the same place, for every exercise
+  and in every state: weight, repetitions, then the button. Nothing moves when a set is done or the rest begins. The picture
+  above shows what to set up.
+- **One strip for all sets:** warm-up, planned sets and encore side by side. A tap on a finished one corrects it.
+- **One line for now:** below the strip stands why this weight is suggested and what it was last time. During the rest the
+  same place shows the time.
 - **Rest fits the exercise:** 3:00 for large leg exercises, 2:30 for pressing and pulling, 1:30 for small ones and after a
   round of exercises in turns. One tap adds 30 seconds. An exercise in the plan can have its own time, and the settings can
   make it the same for all.
@@ -97,7 +104,8 @@ Expected repetitions come from the Epley formula: load × (1 + reps ÷ 30). The 
 
 ## The first minutes
 
-Goal, plan and gym, then the first training can start. Nobody has to know in front of the couch how heavy the stack in the gym is:
+Goal, plan and gym, then the first training can start. "Just train" is selected at first, so nobody is pushed towards changing
+their body. Nobody has to know in front of the couch how heavy the stack in the gym is:
 standing at a machine for the first time, Encore asks once whether its weights are right, and whether the machine exists at all.
 Whoever likes can look at machines and weights right away. An import is one tap away.
 
@@ -153,7 +161,8 @@ Whoever likes can look at machines and weights right away. An import is one tap 
 Small groups with an invitation code, not a public network. One person can be in several, each with its own rules and its
 own view of that person. [Crew](crew.md) has all rules and what the server knows.
 
-- **Shared gyms:** if one person sets up a machine, everyone has it. Personal setups and what somebody lifts stay private.
+- **Shared gyms:** if one person sets up a machine, everyone has it. Photos, personal setups and what somebody lifts stay
+  private.
 - **Weekly duel:** points for beating your own last time, so beginners can win. Extra sessions give no extra points.
 - **Shared goal, cheering.** No streaks: a rest day counts as done.
 - Body weight, goal, protein and notes never leave the iPhone.
@@ -173,7 +182,7 @@ own view of that person. [Crew](crew.md) has all rules and what the server knows
 1. **Daily use:** logbook, gyms and machines, plans, import, swap, suggestions, plates, cardio, Apple Health, weekly
    balance, body weight, history.
 2. **Watch and crew test:** Watch app, shared gyms, duel, badges.
-3. **App Store 1.0:** onboarding, modes, polish, a note that suggestions are not medical advice, deleting an account
+3. **App Store 1.0:** onboarding, polish, a note that suggestions are not medical advice, deleting an account
    inside the app as soon as there are accounts.
 
 Later maybe: more exercises, Android.
