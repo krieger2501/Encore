@@ -42,6 +42,21 @@ Off means off: no cards, no notifications, no health queries, no influence on su
 - **Gym by location:** optional. The app learns the place at a workout and later chooses the gym when it is opened.
 - **Plates:** for barbells the app draws one side of the bar. Yellow is what goes on next. From warm-up to work, plates
   are only added where possible.
+- **Kinds of load:** a stack with a pin, dumbbells, a bar with plates, a Smith machine with a bar of its own weight, a
+  machine loaded with plates, body weight with more or less, and time. Kettlebells count as dumbbells, bars with a fixed
+  weight as a stack. Bands are left out, their load can't be compared.
+- **Plate-loaded machines** show the sum of all plates, like "20 + 10 each side = 60 kg". The machine itself only counts if
+  its weight was entered.
+- **Uneven stacks:** one types what is printed on the first plates, the rest follows. If the numbers are pounds rounded to
+  kilograms, Encore finds the pounds behind them (23, 27, 32 is 50, 60, 70 lb). Any plate can be changed, alone or with all
+  above it. If there is a history for the machine, Encore suggests the plates from it. Dumbbell racks can change their
+  step once, for example 1 kg up to 10 and 2 kg after that.
+- **Kilograms and pounds:** a machine keeps the unit printed on it. Encore converts for the history.
+- **Time:** planks and carries are held. The last time plus five seconds is the next goal.
+- **One side at a time:** left and right together are one set, logged once.
+- **Own exercises:** when the search finds nothing, the name is taken over. One taps the muscles on the body, picks the
+  equipment and the closest figure or a photo. After that it counts like any other.
+- **Search** also knows other names (Military Press, Scott Curls) and can be limited to what the gym has.
 - **Figures:** the app draws every exercise from a start and an end pose. The working muscle is blue. No image files, no
   licences of others.
 

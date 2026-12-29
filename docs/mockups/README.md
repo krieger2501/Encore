@@ -9,13 +9,19 @@ mockup is newer than the app: the screen works, but the change is not built yet.
 | Mockup | State in the app |
 | --- | --- |
 | [setup-1-welcome](setup-1-welcome.png), [2](aim-choose.png), [3](setup-2-plan.png), [4](setup-3-gym.png) | Built |
-| [weights](setup-4-weights.png) and [machines](setup-5-machines.png) in the setup | Built, only for those who want to look |
-| [check a machine](machine-check.png) at the first set | Built, also for dumbbells and plates |
+| [weights](setup-4-weights.png) and [machines](setup-5-machines.png) in the setup | Redrawn: a page of its own for bars, more machines |
+| [check a machine](machine-check.png) at the first set | Redrawn: on the new set screen |
 | [today](today.png) | Built. Cardio is a card of its own |
 | [another day](day-choice.png) | Built |
 | [today-done](today-done.png) | Built |
 | [time off](time-off.png), [today](time-off-today.png) | Built |
-| [set-pounds](set-pounds.png), [machine-plates](machine-plates.png) | New, not built: odd steps, kg and lb |
+| [set-pounds](set-pounds.png) | New, not built: kg and lb |
+| [kind of load](machine-kind.png), [plates](machine-plates.png), [another step](machine-plates-step.png), [from the history](machine-plates-history.png), [plate-loaded](machine-plate-loaded.png) | New, not built |
+| [set on a plate-loaded machine](set-plate-loaded.png), [Smith machine](set-smith.png), [time](set-time.png), [time running](set-time-running.png) | New, not built |
+| [mixed dumbbells](weights-mixed.png), [bars and plates](weights-bars.png) | New, not built |
+| [search](find-exercise-search.png), [nothing found](find-exercise-none.png) | New, not built |
+| [own exercise: muscles](own-exercise-muscles.png), [equipment](own-exercise.png), [picture](own-exercise-picture.png) | New, not built |
+| [44 new exercises](new-exercises.png) | New, not built |
 | [less-time](less-time.png) | Built |
 | [plateau](plateau.png) | Built |
 | [set-stack](set-stack.png), [set-barbell](set-barbell.png), [set-dumbbells](set-dumbbells.png), [set-body-weight](set-body-weight.png) | Built |
@@ -29,8 +35,8 @@ mockup is newer than the app: the screen works, but the change is not built yet.
 | [summary](summary.png), [summary-first-time](summary-first-time.png) | Built. Goals and plates reach the crew by themselves, if shared |
 | [plan in order](plan.png), [with fixed days](plan-days.png) | Built |
 | [rest](rest.png) | Built |
-| [find-exercise](find-exercise.png) | Built |
-| [machine](machine.png) | Built. The number follows with the collection of the crew |
+| [find-exercise](find-exercise.png) | Redrawn: search on top, all six areas, only this gym |
+| [machine](machine.png) | Redrawn: the kind of load. The number follows with the collection of the crew |
 | [choose-gym](choose-gym.png) | Built |
 | [modules](modules.png) | Built, except kg and lb |
 | [history-week](history-week.png) | Built. Steps and pulse need Apple Health |
