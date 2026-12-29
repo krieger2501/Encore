@@ -93,10 +93,11 @@ struct StackPatternTests {
     @Test("Suggests the stack from weights of the past")
     func suggestion() {
         let pounds = StackPattern.suggestion(from: [32, 41, 50, 59, 64].map(Weight.kilograms))
-        #expect(pounds?.loads?.map(\.kilograms).prefix(4) == [5, 9, 14, 18])
-        #expect(Set(pounds?.loads ?? []).isSuperset(of: [32, 41, 50, 59, 64].map(Weight.kilograms)))
+        #expect((pounds?.loads ?? []).prefix(4).map(\.kilograms) == [5, 9, 14, 18])
+        let plates = pounds?.loads ?? []
+        #expect([32, 41, 50, 59, 64].map(Weight.kilograms).allSatisfy(plates.contains))
         let sevens = StackPattern.suggestion(from: [26, 33, 40, 54].map(Weight.kilograms))
-        #expect(sevens?.loads?.map(\.kilograms).prefix(3) == [5, 12, 19])
+        #expect((sevens?.loads ?? []).prefix(3).map(\.kilograms) == [5, 12, 19])
         #expect(StackPattern.suggestion(from: [20, 40].map(Weight.kilograms)) == nil)
         #expect(StackPattern.suggestion(from: [11, 23.5, 31, 47].map(Weight.kilograms)) == nil)
     }

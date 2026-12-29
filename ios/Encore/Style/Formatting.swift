@@ -163,11 +163,13 @@ extension Muscle {
         case .lowerBack: localized("Lower back")
         case .biceps: localized("Biceps")
         case .triceps: localized("Triceps")
+        case .forearms: localized("Forearms")
         case .abs: localized("Abs")
         case .glutes: localized("Glutes")
         case .quads: localized("Quads")
         case .hamstrings: localized("Hamstrings")
         case .abductors: localized("Abductors")
+        case .adductors: localized("Adductors")
         case .calves: localized("Calves")
         }
     }
@@ -194,6 +196,8 @@ extension Equipment {
         case .dumbbell: localized("Dumbbells")
         case .barbell: localized("Barbell")
         case .ezBar: localized("EZ bar")
+        case .smith: localized("Smith machine")
+        case .trapBar: localized("Trap bar")
         case .bodyWeight: localized("Body weight")
         }
     }
