@@ -40,6 +40,15 @@ func setLabel(_ set: SetRecord, of exercise: ExerciseDefinition?) -> String {
     return set.load == .zero ? "× \(set.reps)" : "\(set.load > .zero ? "+" : "")\(set.load.number) × \(set.reps)"
 }
 
+/// "40 × 10, 9", or every set on its own if the loads differ
+func setList(_ sets: [SetRecord]) -> String {
+    guard let first = sets.first else { return "" }
+    if sets.allSatisfy({ $0.load == first.load }) {
+        return "\(first.load.number) × " + sets.map { "\($0.reps)" }.joined(separator: ", ")
+    }
+    return sets.map { "\($0.load.number) × \($0.reps)" }.joined(separator: ", ")
+}
+
 /// The name of an exercise from the catalog, or the old one for imported exercises.
 func exerciseName(_ id: String) -> String {
     ExerciseCatalog.definition(id: id)?.localizedName ?? ImportedExerciseID.name(of: id) ?? id
@@ -123,6 +132,20 @@ extension SessionPlanner.Reason {
         case .onceMore: localized("Once more, then the next step")
         case .lighter: localized("One step back")
         case .afterBreak: localized("Lighter after the break")
+        case .lastTime: localized("Like last time")
+        }
+    }
+
+    /// The same in one or two words, next to what changed.
+    var brief: String {
+        switch self {
+        case .firstTime: localized("First time")
+        case .heavier: localized("New step")
+        case .moreReps: localized("More reps")
+        case .allSets: localized("Every set")
+        case .onceMore: localized("Once more")
+        case .lighter: localized("One step back")
+        case .afterBreak: localized("After the break")
         case .lastTime: localized("Like last time")
         }
     }

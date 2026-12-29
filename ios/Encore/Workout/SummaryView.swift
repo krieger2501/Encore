@@ -190,12 +190,13 @@ struct SummaryView: View {
 
     private var caption: String {
         guard let aim = model.aim else { return summary.name }
+        if summary.lighterBy != nil, !summary.wins.isEmpty { return summary.name + ", " + localized("\(summary.wins.count) wins") }
         return localized("\(summary.name), \(aim.phase.name) week \(min(model.week(of: aim), aim.weeks))")
     }
 
     private var headline: LocalizedStringKey {
         if summary.lighterBy != nil, summary.wins.contains(where: { $0.result == .held }) {
-            return "\(summary.wins.count) wins, lighter at the same strength"
+            return "Lighter at the same strength"
         }
         if !summary.wins.isEmpty { return "\(summary.wins.count) wins today" }
         return summary.isFirstTime ? "Strong start" : "Good work"

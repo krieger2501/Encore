@@ -83,13 +83,14 @@ struct RoundStepButton: View {
     let systemImage: String
     let label: Text
     var isOnDark = true
+    var width = Metrics.Height.stepper
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             Image(systemName: systemImage)
                 .textStyle(.section)
-                .frame(width: Metrics.Height.stepper, height: Metrics.Height.stepper)
+                .frame(width: width, height: Metrics.Height.stepper)
                 .background(isOnDark ? Palette.raised : Palette.ground, in: .rect(cornerRadius: Metrics.Radius.group))
                 .foregroundStyle(isOnDark ? Palette.card : Palette.ink)
         }

@@ -20,18 +20,6 @@ struct WorkoutView: View {
                     summary: finished.summary, goals: finished.goals, upNext: model.tomorrow,
                     planDayID: finished.planDayID, onCardio: model.showsCardio ? { isLoggingCardio = true } : nil, onClose: { dismiss() })
                     .preferredColorScheme(.light)
-            } else if !model.showsSuggestions, let log = model.setup.activeWorkout, let exercise = current(in: log),
-                let gym = model.gym(of: log) {
-                LogbookView(
-                    log: log, current: exercise, gym: gym, onSwap: { swapped = exercise }, onList: { isShowingList = true },
-                    onLeave: { dismiss() }, onFinish: { model.finish(log) }
-                )
-                .preferredColorScheme(.light)
-                .onAppear { model.focusID = exercise.id }
-                .sheet(isPresented: $isShowingList) { list(log, exercise, gym) }
-                .fullScreenCover(item: $swapped) {
-                    SwapSheet(exercise: $0, gym: gym, planDayID: log.workout.planDayID, onSwap: showSwapped)
-                }
             } else if let log = model.setup.activeWorkout, let exercise = current(in: log), let gym = model.gym(of: log) {
                 VStack(spacing: 16) {
                     topBar(log, exercise)

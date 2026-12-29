@@ -81,7 +81,7 @@ struct CardioSetup: View {
                     model.cardioPlan = CardioPlan(kind: kind, load: load, day: .now)
                     onClose()
                 } label: {
-                    Text("For later").darkChip()
+                    Text("Do it later").darkChip()
                 }
                 .accessibilityHint(Text("Keeps it on the Today tab"))
             }

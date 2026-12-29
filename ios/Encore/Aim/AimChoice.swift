@@ -7,12 +7,12 @@ struct AimStep: View {
     @Binding var phase: Phase?
 
     var body: some View {
-        StepHeader(title: "What should change?")
+        StepHeader(title: "What is your goal?")
         VStack(spacing: 8) {
+            card(nil, localized("Without a goal for your body"))
             card(.leaner, localized("Lose fat, keep the strength"))
             card(.hold, localized("Stay strong without much effort"))
             card(.build, localized("More muscle, set by set"))
-            card(nil, localized("Just train"))
         }
         Text("What this means for your training").textStyle(.section).accessibilityAddTraits(.isHeader).padding(.top, 8)
         VStack(spacing: 0) {
@@ -33,7 +33,7 @@ struct AimStep: View {
     }
 
     private func card(_ phase: Phase?, _ detail: String) -> some View {
-        AimCard(phase: phase, title: phase?.name ?? localized("No goal"), detail: detail, isOn: phase == self.phase) {
+        AimCard(phase: phase, title: phase?.name ?? localized("Just train"), detail: detail, isOn: phase == self.phase) {
             withAnimation(.snappy) { self.phase = phase }
         }
     }
@@ -58,7 +58,7 @@ struct AimChoice: View {
     @State private var phase: Phase?
 
     init(current: Phase?) {
-        _phase = State(initialValue: current ?? .leaner)
+        _phase = State(initialValue: current)
     }
 
     var body: some View {

@@ -150,7 +150,7 @@ extension AppModel {
     }
 
     private static func label(_ day: TrainingSetup.Day) -> String {
-        day.day.isRest ? localized("Rest") : day.day.displayName
+        day.day.isRest ? localized("Rest day") : day.day.displayName
     }
 
     // MARK: - The two ways to plan

@@ -99,7 +99,7 @@ struct AimReview: View {
             return isStrong ? "Your strength is all there" : "You kept at it"
         }
         let kilograms = Weight(grams: abs(change.grams)).oneDecimal
-        if change < .zero { return isStrong ? "\(kilograms) kg lighter and not a bit weaker" : "\(kilograms) kg lighter" }
+        if change < .zero { return isStrong ? "\(kilograms) kg lighter, and the strength is still there" : "\(kilograms) kg lighter" }
         return isStrong ? "\(kilograms) kg more, and stronger" : "\(kilograms) kg more"
     }
 

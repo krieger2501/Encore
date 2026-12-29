@@ -18,7 +18,7 @@ struct TodayView: View {
                 HStack {
                     GymChip(isManagingGyms: $isManagingGyms)
                     Spacer()
-                    if let aim = model.aim { AimChip(aim: aim) }
+                    if let aim = model.aim, model.timeOff == nil { AimChip(aim: aim) }
                     Button { isShowingSettings = true } label: {
                         Image(systemName: "gearshape").chip()
                     }
@@ -67,7 +67,7 @@ struct TodayView: View {
             Text(caption).textStyle(.headline)
             Button { isChoosingDay = true } label: {
                 HStack(spacing: 12) {
-                    Text(day.day.isRest ? localized("Rest") : day.day.displayName)
+                    Text(day.day.isRest ? localized("Rest day") : day.day.displayName)
                         .textStyle(.display)
                         .multilineTextAlignment(.leading)
                         .lineLimit(2)
@@ -145,7 +145,7 @@ struct TodayView: View {
             if model.setup.activeWorkout != nil {
                 Button("Continue workout") { model.isTraining = true }.buttonStyle(.primary)
             } else if model.timeOff != nil {
-                Button("I am back", action: model.endTimeOff).buttonStyle(.primary)
+                Button("I am back", action: model.endTimeOff).buttonStyle(.outlined)
             } else if let gym = model.currentGym {
                 if model.isDoneForToday {
                     Button("Train again today") { isChoosingDay = true }.buttonStyle(.outlined)

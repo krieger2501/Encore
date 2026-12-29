@@ -55,7 +55,7 @@ extension AppModel {
         }
         guard !day.slots.isEmpty else {
             return .init(
-                caption: localized("Up today"), name: localized("Rest"), detail: localized("Your muscles grow today."), canStart: false,
+                caption: localized("Up today"), name: localized("Rest day"), detail: localized("Your muscles grow today."), canStart: false,
                 cardio: cardio)
         }
         return .init(

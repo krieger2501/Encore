@@ -25,7 +25,7 @@ final class SetupTests: EncoreTestCase {
         tap("Satz 2 fertig")
         tap(app.buttons.matching(startsWith("Weiter: Dips")).firstMatch, on: "09-exercise-done")
         tap("Satz 1 starten")
-        app.buttons["Mehr Zusatzgewicht"].tap()
+        app.buttons["Schwerer"].tap()
         tap("Satz 1 fertig", on: "10-body-weight")
 
         // A machine with a stack.
@@ -35,8 +35,9 @@ final class SetupTests: EncoreTestCase {
         tap("Stimmt", on: "11b-check")
         app.steppers["stack"].coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.8)).tap()
         tap("Satz 1 fertig", on: "12-stack")
-        tap(app.buttons["set-1"], on: "12b-first-weight")
-        tap("Satz löschen", on: "12c-change-set")
+        tap(app.buttons.matching(startsWith("2 bis 3")).firstMatch, on: "12b-first-weight")
+        tap(app.buttons["set-1"])
+        tap("Löschen", on: "12c-change-set")
         XCTAssert(app.buttons["Satz 1 fertig"].waitForExistence(timeout: 5))
 
         // The machine is taken.

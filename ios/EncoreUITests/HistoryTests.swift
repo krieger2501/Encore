@@ -89,7 +89,7 @@ final class HistoryTests: EncoreTestCase {
         tap("Intervalle")
         tap("Starten", on: "52a-intervals")
         XCTAssert(app.staticTexts["Aufwärmen"].waitForExistence(timeout: 5))
-        tap("Nächster Teil")
+        tap("Überspringen")
         XCTAssert(app.staticTexts.matching(startsWith("Schnell, Runde 1")).firstMatch.waitForExistence(timeout: 5))
         tap("Pause", on: "52b-running")
         tap("Weiter")

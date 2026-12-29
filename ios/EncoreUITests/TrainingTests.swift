@@ -23,6 +23,8 @@ final class TrainingTests: EncoreTestCase {
         XCTAssert(heavier.waitForExistence(timeout: 5))
         for _ in 0..<32 { heavier.tap() }
         XCTAssert(app.staticTexts["100"].waitForExistence(timeout: 5))
+        // The first time nobody has to, but the light sets are there.
+        tap(app.buttons["warm-1"], on: "19-all-plates")
         tap("Aufgewärmt, weiter", on: "20-warm-up")
         tap("Aufgewärmt, weiter", on: "21-warm-up-2")
         tap("Satz 1 fertig", on: "22-barbell")
@@ -94,27 +96,27 @@ final class TrainingTests: EncoreTestCase {
         capture("103-back-in-app")
     }
 
-    func testLogbookAndWaist() {
+    func testSwitchesAndWaist() {
         tap("Einstellungen")
         tap("Pause zwischen den Sätzen")
         tap("Immer gleich", on: "79-rest")
         tap("Passend", on: "79b-rest-fixed")
         tap("Fertig")
-        tap("Logbuch", on: "80-modules")
-        app.swipeUp()
+        let suggestions = app.switches.matching(startsWith("Nächstes Gewicht")).firstMatch
+        XCTAssert(suggestions.waitForExistence(timeout: 5))
+        capture("80-settings")
+        flip(suggestions)
         let waist = app.switches.matching(startsWith("Taille")).firstMatch
-        XCTAssert(waist.waitForExistence(timeout: 5))
+        if !waist.isHittable { app.swipeUp() }
         flip(waist)
+        capture("80b-settings-end")
         tap("Fertig")
 
+        // Without suggestions the same screen just starts with the numbers from last time.
         tap("Training starten")
         app.buttons["Schwerer"].tap()
-        tap("Satz 1 fertig", on: "81-logbook")
-        tap(app.buttons.matching(startsWith("Pause")).firstMatch, on: "82-logbook-rest")
-        tap("Satz 2 fertig")
-        XCTAssert(app.buttons.matching(startsWith("Schrägbankdrücken")).firstMatch.waitForExistence(timeout: 5))
-        capture("83-logbook-next")
-        tap(app.buttons.matching(startsWith("Pause")).firstMatch)
+        tap("Satz 1 fertig", on: "81-no-suggestion")
+        tap(app.buttons["exercise-list"])
         tap("Training beenden")
         XCTAssert(app.staticTexts["Starker Anfang"].waitForExistence(timeout: 5))
         tap("Fertig")

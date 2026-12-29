@@ -15,8 +15,8 @@ struct TimeOffToday: View {
             }
             DayStrip(days: model.strip())
             VStack(alignment: .leading, spacing: 4) {
-                Text("Afterwards it starts easier").textStyle(.headline)
-                Text("From ten days on, the weights start one step lighter. All sets stay, your strength comes back fast.").textStyle(.caption).foregroundStyle(Palette.quiet)
+                Text(afterwards).textStyle(.headline)
+                Text("With every set. Only from ten days on you start one step lighter.").textStyle(.caption).foregroundStyle(Palette.quiet)
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -32,6 +32,11 @@ struct TimeOffToday: View {
         }
         let left = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: .now), to: end).day ?? 0
         return left <= 1 ? localized("Until tomorrow") : localized("\(left) days left")
+    }
+
+    private var afterwards: String {
+        guard let day = model.dueTrainingDay else { return localized("Afterwards you just go on") }
+        return localized("Afterwards \(day.day.displayName) is up")
     }
 
     private var detail: String {

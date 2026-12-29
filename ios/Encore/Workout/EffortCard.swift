@@ -6,7 +6,7 @@ struct EffortCard: View {
     let onAnswer: (Effort) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 8) {
             Text("How many more could you have done?").textStyle(.headline).padding(.horizontal, 4)
             HStack(spacing: 8) {
                 answer(.easy, "Many", "too light")
@@ -14,8 +14,8 @@ struct EffortCard: View {
                 answer(.hard, "Not one", "too heavy")
             }
         }
-        .padding(12)
-        .background(Palette.raised, in: .rect(cornerRadius: Metrics.Radius.card))
+        .padding(8)
+        .background(Palette.raised, in: .rect(cornerRadius: Metrics.Radius.group))
     }
 
     private func answer(_ effort: Effort, _ title: LocalizedStringKey, _ detail: LocalizedStringKey) -> some View {
@@ -26,7 +26,7 @@ struct EffortCard: View {
             }
             .lineLimit(1)
             .minimumScaleFactor(0.7)
-            .frame(maxWidth: .infinity, minHeight: Metrics.Height.training)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.group))
         }
         .buttonStyle(.plain)

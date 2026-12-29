@@ -154,7 +154,7 @@ private struct CrewPage: View {
                     Button("Invite people") { isInviting = true }.buttonStyle(.primary)
                 } else if crew.hasDuel {
                     CrewDuel(crew: crew)
-                    Text("Everybody can fill twelve plates, with two or five workouts in the plan. \(timeLeft)")
+                    Text(verbatim: [timeLeft, platesLeft].compactMap(\.self).joined(separator: " "))
                         .textStyle(.body)
                         .foregroundStyle(Palette.quiet)
                 } else {
@@ -217,6 +217,13 @@ private struct CrewPage: View {
         let calendar = Calendar.crew
         let passed = calendar.dateComponents([.day], from: calendar.monday(of: .now), to: calendar.startOfDay(for: .now)).day ?? 0
         return passed >= 6 ? localized("Today is the last day.") : localized("\(6 - passed) days left.")
+    }
+
+    /// What I can still get this week, whatever the plan looks like.
+    private var platesLeft: String? {
+        guard let me = crew.members.first(where: { $0.id == crew.me }), !me.isAway else { return nil }
+        let left = CrewScore.plates - (me.plates ?? 0)
+        return left > 0 ? localized("\(left) plates are still open for you.") : localized("You have all of yours.")
     }
 
     // MARK: - News

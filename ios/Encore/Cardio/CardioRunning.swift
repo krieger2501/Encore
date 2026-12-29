@@ -132,6 +132,12 @@ struct CardioRunning: View {
 
     private func buttons(_ clock: CardioClock, isLast: Bool) -> some View {
         HStack(spacing: 8) {
+            // Small, so that nobody skips a part by accident.
+            if !isLast {
+                Button { model.changeCardio { $0.skipPhase(at: $1) } } label: { Text("Skip").lineLimit(1).minimumScaleFactor(0.7) }
+                    .buttonStyle(.outlinedOnDark)
+                    .frame(width: Metrics.menuWidth)
+            }
             Button {
                 model.changeCardio { clock.isPaused ? $0.resume(at: $1) : $0.pause(at: $1) }
             } label: {
@@ -141,14 +147,6 @@ struct CardioRunning: View {
                     .background(Palette.raised, in: .rect(cornerRadius: Metrics.Radius.card))
             }
             .buttonStyle(.plain)
-            if isLast {
-                Button("Done") { onFinish(running) }.buttonStyle(.training)
-            } else {
-                Button { model.changeCardio { $0.skipPhase(at: $1) } } label: {
-                    Text("Next part").lineLimit(1).minimumScaleFactor(0.7)
-                }
-                .buttonStyle(.training)
-            }
         }
     }
 

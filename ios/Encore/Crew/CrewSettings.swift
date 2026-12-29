@@ -22,8 +22,8 @@ struct CrewSettings: View {
                 VStack(alignment: .leading, spacing: 24) {
                     Text(crew.name).textStyle(.title).accessibilityAddTraits(.isHeader)
                     if let failure = model.crew.failure { Hint(text: Text(failure)) }
-                    group("What I share here") {
-                        toggle("Weekly duel", "Plates, without weights", share(\.plates, me, shares, crew))
+                    group("What others see of you") {
+                        toggle("Your plates", "In the weekly duel, without weights", share(\.plates, me, shares, crew))
                         Divider()
                         toggle("Moved tonnes", "Only as a sum of the whole crew", share(\.weight, me, shares, crew))
                         Divider()
@@ -32,7 +32,7 @@ struct CrewSettings: View {
                         toggle("Training days", "On which days you were there", share(\.days, me, shares, crew))
                     }
                     if me.isOwner {
-                        group("What we do together") {
+                        group("Counts for the whole crew") {
                             toggle("Weekly duel", nil, Binding { crew.hasDuel } set: { change(crew, hasDuel: $0) })
                             Divider()
                             toggle("Common goal", nil, Binding { crew.hasGoal } set: { change(crew, hasGoal: $0) })

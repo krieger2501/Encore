@@ -8,6 +8,8 @@ public enum WarmUp {
     /// Share of the working load and the repetitions with it.
     static let shares = [(0.55, 8), (0.75, 4)]
 
+    public static let reps = shares.map(\.1)
+
     /// Below this, the first set is a warm-up by itself.
     static let lightest = Weight.kilograms(15)
 

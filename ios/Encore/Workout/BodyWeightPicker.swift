@@ -4,8 +4,6 @@ import TrainingCore
 /// The exercise itself in large, with quick choices for extra weight.
 struct BodyWeightPicker: View {
     let exerciseID: String
-    let ladder: LoadLadder
-    let explanation: String
     @Binding var load: Weight
     /// A smaller picture and no quick choices.
     var isCompact = false
@@ -16,12 +14,6 @@ struct BodyWeightPicker: View {
         VStack(spacing: 12) {
             ExerciseFigure(exerciseID: exerciseID, isOnDark: true, isMoving: true).frame(height: isCompact ? 120 : 200)
             if !isCompact { quickChoices }
-            Text(explanation).textStyle(.body).foregroundStyle(Palette.steel)
-            LoadStepper(
-                label: load == .zero ? "0" : "+" + load.number, unit: "kg",
-                onLess: { load = ladder.previous(before: load) ?? load },
-                onMore: { load = ladder.next(after: load) ?? load },
-                lessLabel: Text("Less extra weight"), moreLabel: Text("More extra weight"))
         }
         .frame(maxWidth: .infinity)
     }

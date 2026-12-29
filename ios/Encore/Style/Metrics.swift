@@ -14,6 +14,8 @@ enum Metrics {
         static let touch: CGFloat = 44
         /// Plus and minus while training.
         static let stepper: CGFloat = 56
+        /// The line below the sets with the goal or the rest.
+        static let note: CGFloat = 64
         static let row: CGFloat = 60
         static let primary: CGFloat = 60
         /// Primary button on training screens, for tired hands.
@@ -27,6 +29,8 @@ enum Metrics {
 
     static let screenMargin: CGFloat = 20
     static let selectionLine: CGFloat = 3
+    /// Plus and minus while training are wider than high, for tired hands.
+    static let stepperWidth: CGFloat = 72
     static let iconWidth: CGFloat = 28
     static let menuWidth: CGFloat = 150
     static let chartHeight: CGFloat = 190

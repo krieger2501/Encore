@@ -42,7 +42,7 @@ final class GoalTests: EncoreTestCase {
         tap("Satz 2 fertig")
         tap(app.buttons["exercise-list"])
         tap("Training beenden")
-        XCTAssert(app.staticTexts["Ein Sieg, leichter bei gleicher Kraft"].waitForExistence(timeout: 5))
+        XCTAssert(app.staticTexts["Leichter bei gleicher Kraft"].waitForExistence(timeout: 5))
         tap("Fertig", on: "117-summary")
     }
 
