@@ -47,7 +47,7 @@ The duel has to be fair between two and five workouts a week, and between beginn
 | That you are on a break this week, if plates or days are shared | Why, since when, or until when |
 | Kilograms per month as one sum, if shared. Others only see the sum of the whole crew | Notes and personal machine settings |
 | Reached goals as the name of the exercise, plates for workouts, weeks and tonnes | How much was lifted for it |
-| Machines of a gym that you share yourself | |
+| Machines of a gym that you share yourself: name, exercise and what is on the plates, with unit, places for plates and empty weight. Also dumbbells, bars and plates of that gym | Exercises you added yourself, and machines for them |
 
 Switching something off deletes what was already sent. Leaving a crew deletes everything of you in it, and "Delete account" does
 that for all crews at once. The two memberships of one person have different identifiers, so crews cannot find out about each other.

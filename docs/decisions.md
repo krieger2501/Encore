@@ -17,7 +17,7 @@
 - **Without `CREW_SERVER` there is no crew in the app.** Everybody can build Encore without running a server.
 - **`CrewService` has two versions:** the client for the server and one in memory for UI tests. The client is also tested against the real server, see `server.yml`.
 - **No analytics.**
-- **Exercises are drawn from poses.** Joints in `Figures.json`, limbs calculated with fixed lengths. All 66 figures together are smaller than one photo, and they can move.
+- **Exercises are drawn from poses.** Joints in `Figures.json`, limbs calculated with fixed lengths. All 135 figures together are smaller than one photo, and they can move.
 - **Two languages inside the app.** Texts go through `localized(_:)` or `Text`, so the language can change without a restart.
 - **Backups are the whole database in one file.** An older backup is updated while it is read, a newer one is refused.
 - **Apple Health is a mirror, not the storage.** Everything is saved in the app first. With the switch on, workouts, cardio, weight and waist are also written there, steps, pulse and values from the scale are read. Only `Health.swift` talks to it, and every call may fail without consequences. Body data never goes to the server.
@@ -39,3 +39,8 @@
 - **The Watch is a second screen, not a second app.** The iPhone sends one `WatchState` with everything to show, the Watch sends back what was tapped (`WatchAction`) and gets the new state as the answer. No data lives there, so nothing has to be merged. Each tap says which set it means, so one that arrives twice counts once.
 - **The Watch measures the pulse in a workout session but does not save it.** The iPhone writes the workout into Apple Health as before, otherwise it would be there twice.
 - **Pulse zones come from an average for the age** (208 minus 0.7 per year, limits at 64 and 77 percent). People differ by ten beats, so the zone is a word and a bar, never advice.
+- **Everything is stored in grams, the unit is only for reading.** A gym and a machine remember what is printed on them, and `WeightUnit.exact` takes back the gram that adding up pounds loses. The history converts, a set on a pound machine is still shown as it is written there.
+- **A stack is a range with a step, or a list.** `StackPattern` turns a few typed numbers into the whole stack, `Machine.use(stack:)` only keeps the list if the steps differ. If the history has weights the machine cannot have, `EquipmentCheck` asks once whether other plates are right.
+- **Seconds live where repetitions live.** `isTimed` on the exercise says how to read them. So sets, goals, the Lock Screen, the Watch and the import needed no second path, and nothing timed counts as moved weight.
+- **Own exercises are a table, the catalog is code.** `ExerciseCatalog.definition(id:)` finds both, so nothing else has to know the difference. They borrow a figure and never reach the server.
+- **A free workout is a workout without a plan day.** It does not move the plan forward.

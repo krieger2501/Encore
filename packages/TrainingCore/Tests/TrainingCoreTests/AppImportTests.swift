@@ -141,7 +141,7 @@ struct StrongTests {
             """
         for unit in WeightUnit.allCases {
             let history = try #require(HistoryConnectors.matching(text, unit: unit)).read(text)
-            #expect(history.workouts.first?.exercises.first?.sets.first?.load == unit.weight(135))
+            #expect(history.workouts.first?.exercises.first?.sets.first?.record?.load == unit.weight(135))
         }
     }
 

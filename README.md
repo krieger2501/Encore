@@ -20,6 +20,8 @@ raises.
 - **Machine taken?** Encore offers what this gym has for the same muscle.
 - **Little time?** Tell it 30, 45 or 60 minutes and it keeps what matters most.
 - **Your days, or whichever day it is.** Trainings follow each other or have fixed weekdays. Miss one and nothing is lost.
+- **No plan today?** Start with any exercise, and Encore suggests what your week still needs.
+- **A note for next time,** like “elbows closer”. It shows up at the next set of that exercise.
 - **Made a mistake?** Tap the set and correct it, today or next month.
 
 ## The phone stays locked
@@ -35,6 +37,9 @@ shows whether the exercise as a whole gets stronger.
 
 <img src="docs/images/history.webp" width="100%" alt="The week with trained muscles, the progress on one machine, and a year with 742 tonnes">
 
+- **Even the weird machines.** Uneven stacks, plates you put on yourself, the Smith machine, kilograms or pounds. Type what is on the
+  first plates, the rest follows.
+- **135 exercises, and your own.** Search by name or muscle. What is missing takes two questions to add.
 - **Plain rules instead of a black box.** First more repetitions, then more weight, and only if the jump makes sense. Every
   suggestion says why in one line.
 - **Plates to earn.** Set a goal for an exercise and see about when you get there.
@@ -94,13 +99,12 @@ The next set, the rest and your pulse on the wrist. Brand new, and still to be p
 
 ## What comes next
 
-Encore works, but it is not in the App Store yet. These are drawn already and get built next:
+Encore works, but it is not in the App Store yet. Before that, it has to prove itself on real iPhones in real gyms.
 
-- **Every kind of machine:** plate-loaded machines, the Smith machine, uneven stacks, kilograms and pounds.
-- **135 exercises** instead of 66, sets on time, and your own exercises.
-- **Free workouts** without a plan, and notes for the next time.
+- **For advanced lifters:** repetitions in reserve, drop sets and a planned light week, all off at first.
+- **App Store,** with invitations to a crew that open the app by themselves.
 
-The [mockups](docs/mockups/README.md) show all of it and say what is built.
+The [mockups](docs/mockups/README.md) show every screen and say what is built.
 
 ## Behind the scenes
 
