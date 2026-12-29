@@ -10,7 +10,7 @@ iOS 27 · Swift and SwiftUI · English and German · Works offline, without an a
 
 ## One tap per set
 
-Load and repetitions are filled in already. Do the set, tap once, rest. The clock knows that squats need longer than lateral
+Load and repetitions are filled in already, next to what you did last time. Do the set, tap once, rest. The clock knows that squats need longer than lateral
 raises.
 
 <img src="docs/images/workout.webp" width="100%" alt="Warming up, one more set after the last one, and finding another exercise when the machine is taken">
@@ -38,8 +38,6 @@ shows whether the exercise as a whole gets stronger.
 - **Plain rules instead of a black box.** First more repetitions, then more weight, and only if the jump makes sense. Every
   suggestion says why in one line.
 - **Plates to earn.** Set a goal for an exercise and see about when you get there.
-- **Leaner, hold or build.** Encore looks at your average weight and your strength, and proposes a change when something
-  drifts. You decide.
 - **Your old workouts come along.** Import them from Alpha Progression.
 
 ## Not only lifting, and not only you
@@ -65,6 +63,26 @@ A weekly duel against your own last time, so beginners can win too. One person s
 
 </td>
 </tr>
+<tr>
+<td width="50%"><img src="docs/images/goal.webp" width="100%" alt="Week 6 of 12 with the goal to get leaner: strength held in 9 of 10 exercises, 0.4 kg less per week"></td>
+<td width="50%"><img src="docs/images/watch.webp" width="100%" alt="A set and the rest after it on the Apple Watch"></td>
+</tr>
+<tr>
+<td valign="top">
+
+**Leaner, hold or build**
+
+Encore looks at your average weight and your strength, and proposes a change when something drifts. You decide.
+
+</td>
+<td valign="top">
+
+**On the Apple Watch, too**
+
+The next set, the rest and your pulse on the wrist. Brand new, and still to be proven in a real gym.
+
+</td>
+</tr>
 </table>
 
 ## Your data stays yours
@@ -76,7 +94,13 @@ A weekly duel against your own last time, so beginners can win too. One person s
 
 ## What comes next
 
-Encore works, but it is not in the App Store yet. The Apple Watch app is new and still has to prove itself in a real gym.
+Encore works, but it is not in the App Store yet. These are drawn already and get built next:
+
+- **Every kind of machine:** plate-loaded machines, the Smith machine, uneven stacks, kilograms and pounds.
+- **135 exercises** instead of 66, sets on time, and your own exercises.
+- **Free workouts** without a plan, notes for the next time, and import from Hevy and Strong.
+
+The [mockups](docs/mockups/README.md) show all of it and say what is built.
 
 ## Behind the scenes
 
