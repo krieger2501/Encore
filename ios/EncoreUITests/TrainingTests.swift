@@ -84,7 +84,11 @@ final class TrainingTests: EncoreTestCase {
         let isShown = springboard.buttons["Satz 1 fertig"].firstMatch.waitForExistence(timeout: 60)
         capture("100-lock-screen")
         try XCTSkipUnless(isShown, "The simulator did not draw the card")
-        if springboard.buttons["Allow"].exists { springboard.buttons["Allow"].tap() }
+        if springboard.buttons["Allow"].exists {
+            springboard.buttons["Allow"].tap()
+            // The card slides down when the question is gone.
+            Thread.sleep(forTimeInterval: 3)
+        }
         tap(springboard.buttons["Satz 1 fertig"].firstMatch)
         // In the cloud, the simulator does not always draw the card again. What counts is that the app got the set.
         _ = springboard.buttons["Pause beenden"].firstMatch.waitForExistence(timeout: 20)
