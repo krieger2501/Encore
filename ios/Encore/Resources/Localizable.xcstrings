@@ -1516,7 +1516,7 @@
         }
       }
     },
-    "%lld more reps in total until then" : {
+    "%lld more reps in the first set until then" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -1525,13 +1525,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Bis dahin noch eine Wiederholung"
+                  "value" : "Bis dahin noch eine Wiederholung im ersten Satz"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Bis dahin noch %lld Wiederholungen insgesamt"
+                  "value" : "Bis dahin noch %lld Wiederholungen im ersten Satz"
                 }
               }
             }
@@ -1543,13 +1543,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "One more rep until then"
+                  "value" : "One more rep in the first set until then"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld more reps in total until then"
+                  "value" : "%lld more reps in the first set until then"
                 }
               }
             }
