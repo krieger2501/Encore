@@ -7,8 +7,8 @@ struct CardioActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: CardioAttributes.self) { context in
             CardioBanner(context: context)
-                .activityBackgroundTint(Palette.ink)
-                .activitySystemActionForegroundColor(Palette.card)
+                .activityBackgroundTint(Palette.ground)
+                .activitySystemActionForegroundColor(Palette.ink)
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
@@ -43,7 +43,7 @@ private struct CardioBanner: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(context.isStale ? context.attributes.overTitle : context.attributes.title)
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(context.isStale ? Palette.pin : Palette.steel)
+                .foregroundStyle(context.isStale ? Palette.pin : Palette.quiet)
             HStack(alignment: .center) {
                 NameAndDetail(name: context.state.name, detail: context.state.detail)
                 Spacer(minLength: 12)
@@ -52,7 +52,7 @@ private struct CardioBanner: View {
             TimeBar(time: context.state.time)
         }
         .padding(16)
-        .foregroundStyle(Palette.card)
+        .foregroundStyle(Palette.ink)
     }
 }
 

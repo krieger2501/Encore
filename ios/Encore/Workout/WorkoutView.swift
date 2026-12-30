@@ -22,7 +22,6 @@ struct WorkoutView: View {
                     upNext: finished.planDayID == nil ? model.nextTrainingDay : model.tomorrow,
                     planDayID: finished.planDayID, freeWorkout: finished.planDayID == nil ? finished.log : nil,
                     onCardio: model.settings.showsCardio ? { isLoggingCardio = true } : nil, onClose: { dismiss() })
-                    .preferredColorScheme(.light)
             } else if let log = model.setup.activeWorkout, let exercise = current(in: log), let gym = model.gym(of: log) {
                 VStack(spacing: 16) {
                     topBar(log, exercise)
@@ -47,7 +46,7 @@ struct WorkoutView: View {
                 FreeNext(log: log, gym: gym) { model.finish(log) }
                     .id(log.exercises.count)
             } else {
-                Palette.ink.ignoresSafeArea().onAppear { if model.isLoaded { dismiss() } }
+                Palette.ground.ignoresSafeArea().onAppear { if model.isLoaded { dismiss() } }
             }
         }
         .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
@@ -71,10 +70,10 @@ struct WorkoutView: View {
                     Text("\(number) of \(log.exercises.count)")
                     Image(systemName: "list.bullet").imageScale(.small)
                 }
-                .darkChip()
+                .chip()
             }
             .accessibilityIdentifier("exercise-list")
-            Button { swapped = exercise } label: { Text("Taken?").darkChip() }
+            Button { swapped = exercise } label: { Text("Taken?").chip() }
         }
         .buttonStyle(.plain)
     }
@@ -86,7 +85,6 @@ struct WorkoutView: View {
         } onFinish: {
             model.finish(log)
         }
-        .preferredColorScheme(.light)
     }
 
     private func current(in log: WorkoutLog) -> WorkoutLog.Exercise? {

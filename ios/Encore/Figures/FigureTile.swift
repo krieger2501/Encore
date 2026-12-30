@@ -59,7 +59,7 @@ struct ChipGrid<Value: Hashable>: View {
                         .padding(.horizontal, 4)
                         .frame(maxWidth: .infinity, minHeight: Metrics.Height.touch)
                         .background(isOn ? Palette.ink : Palette.card, in: .rect(cornerRadius: Metrics.Radius.control))
-                        .foregroundStyle(isOn ? Palette.card : Palette.ink)
+                        .foregroundStyle(isOn ? Palette.onInk : Palette.ink)
                         .contentShape(.rect)
                 }
                 .buttonStyle(.plain)

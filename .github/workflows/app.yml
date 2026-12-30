@@ -43,7 +43,7 @@ jobs:
         run: |
           all='["SetupTests","TrainingTests","HistoryTests","GoalTests","PlanTests","CrewTests","FreedomTests","SystemTests"]'
           case "${{ github.event_name }}" in
-            workflow_dispatch) [ "$CHOICE" = looks ] && CHOICE='LookTests","LargeTextTests","SmallPhoneTests'
+            workflow_dispatch) [ "$CHOICE" = looks ] && CHOICE='LookTests","DarkTests","LargeTextTests","SmallPhoneTests'
                                [ "$CHOICE" = all ] && tests=$all || tests="[\"$CHOICE\"]" ;;
             schedule) [ -n "$(git log --since='25 hours ago' --format=%h -- ios packages)" ] && tests=$all || tests='[]' ;;
             *) tests='[]' ;;

@@ -35,7 +35,7 @@ struct SettingsLabel: View {
             Spacer(minLength: 0)
             if let value { Text(value).textStyle(.body).foregroundStyle(Palette.quiet).lineLimit(1).minimumScaleFactor(0.8) }
             if isMenu {
-                Image(systemName: "chevron.up.chevron.down").textStyle(.caption).foregroundStyle(Palette.darkSteel).accessibilityHidden(true)
+                Image(systemName: "chevron.up.chevron.down").textStyle(.caption).foregroundStyle(Palette.line).accessibilityHidden(true)
             } else {
                 Chevron()
             }

@@ -97,7 +97,7 @@ struct WeekSection: View {
             VStack(alignment: .leading, spacing: 12) {
                 legend(Palette.work, "Enough")
                 legend(Palette.workLight, "Started")
-                legend(Palette.steel, "Still open")
+                legend(Palette.track, "Still open")
             }
             .fixedSize()
         }
@@ -153,14 +153,14 @@ struct WeekSection: View {
             Text(offset == 0 ? "New this week" : "New in this week").textStyle(.section).accessibilityAddTraits(.isHeader)
             VStack(spacing: 0) {
                 ForEach(wins) { win in
-                    if win.id != wins.first?.id { Palette.raised.frame(height: 1) }
+                    if win.id != wins.first?.id { Palette.card.frame(height: 1) }
                     NavigationLink(value: ExerciseLink(exerciseID: win.id)) {
                         HStack(spacing: 12) {
-                            ExerciseFigure(exerciseID: win.id, isOnDark: true).frame(width: 64, height: 55)
-                            TwoLineLabelOnDark(title: .hyphenated(exerciseName(win.id)), detail: Text(detail(of: win)))
+                            ExerciseFigure(exerciseID: win.id).frame(width: 64, height: 55)
+                            TwoLineLabel(title: .hyphenated(exerciseName(win.id)), detail: Text(detail(of: win)))
                                 .multilineTextAlignment(.leading)
                             Spacer(minLength: 0)
-                            Text(win.result.gain).textStyle(.numberMedium).foregroundStyle(Palette.card).fixedSize()
+                            Text(win.result.gain).textStyle(.numberMedium).fixedSize()
                         }
                         .padding(.vertical, 8)
                     }
@@ -168,7 +168,7 @@ struct WeekSection: View {
                 }
             }
             .padding(.horizontal, 16)
-            .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.card))
+            .featureCard()
         }
     }
 

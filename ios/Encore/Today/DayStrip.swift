@@ -63,15 +63,15 @@ private struct StripPlate: View {
             case .done: plate.fill(Palette.ink)
             case .today, .doneToday: plate.fill(Palette.pin)
             case .open: plate.strokeBorder(Palette.ink, lineWidth: 2)
-            case .missed: plate.strokeBorder(Palette.darkSteel, style: .init(lineWidth: 2, dash: [4]))
-            case .rest: plate.fill(Palette.darkSteel).frame(height: 4)
-            case .off: plate.fill(Palette.steel).frame(height: 4)
+            case .missed: plate.strokeBorder(Palette.line, style: .init(lineWidth: 2, dash: [4]))
+            case .rest: plate.fill(Palette.line).frame(height: 4)
+            case .off: plate.fill(Palette.track).frame(height: 4)
             }
             if state == .done || state == .doneToday {
                 Image(systemName: "checkmark")
                     .textStyle(.caption)
                     .imageScale(.small)
-                    .foregroundStyle(state == .done ? Palette.card : Palette.ink)
+                    .foregroundStyle(state == .done ? Palette.onInk : Palette.onPin)
             }
         }
         .frame(height: 20)

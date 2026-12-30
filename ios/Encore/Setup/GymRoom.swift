@@ -9,7 +9,7 @@ struct GymRoom: View {
             let scale = size.width / 350
             context.scaleBy(x: scale, y: scale)
             var room = Room(context: context)
-            room.line([(0, 164), (350, 164)], Palette.raised, 4)
+            room.line([(0, 164), (350, 164)], Palette.card, 4)
             if isLarge {
                 room.dumbbells(x: 16, width: 92, rows: 3)
                 room.rack(x: 134)
@@ -23,7 +23,7 @@ struct GymRoom: View {
             }
         }
         .aspectRatio(350 / 190, contentMode: .fit)
-        .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.card))
+        .featureCard()
         .accessibilityHidden(true)
     }
 }
@@ -50,31 +50,31 @@ private struct Room {
     mutating func dumbbells(x: Double, width: Double, rows: Int) {
         for row in 0..<rows {
             let y = floor - 14 - Double(row) * 30
-            line([(x, y), (x + width, y)], Palette.darkSteel, 4)
+            line([(x, y), (x + width, y)], Palette.line, 4)
             let height = 12 - Double(row) * 2
             for index in 0..<Int(width / 17) {
-                box(x + 4 + Double(index) * 17, y - 2 - height, 12, height, 3, Palette.steel)
+                box(x + 4 + Double(index) * 17, y - 2 - height, 12, height, 3, Palette.quiet)
             }
         }
         let top = floor - 14 - Double(rows - 1) * 30
-        line([(x, floor), (x, top)], Palette.darkSteel, 4)
-        line([(x + width, floor), (x + width, top)], Palette.darkSteel, 4)
+        line([(x, floor), (x, top)], Palette.line, 4)
+        line([(x + width, floor), (x + width, top)], Palette.line, 4)
     }
 
     mutating func rack(x: Double) {
-        line([(x, floor), (x, 46), (x + 58, 46), (x + 58, floor)], Palette.darkSteel, 5)
-        line([(x - 12, 86), (x + 70, 86)], Palette.steel, 4)
-        box(x - 8, 66, 7, 40, 3, Palette.steel)
-        box(x + 59, 66, 7, 40, 3, Palette.steel)
+        line([(x, floor), (x, 46), (x + 58, 46), (x + 58, floor)], Palette.line, 5)
+        line([(x - 12, 86), (x + 70, 86)], Palette.quiet, 4)
+        box(x - 8, 66, 7, 40, 3, Palette.quiet)
+        box(x + 59, 66, 7, 40, 3, Palette.quiet)
     }
 
     mutating func stack(x: Double, height: Double, pin: Int) {
         let top = floor - height
-        box(x, top, 30, height, 4, Palette.raised)
+        box(x, top, 30, height, 4, Palette.card)
         for index in 0..<Int((height - 22) / 9) {
-            box(x + 4, top + 18 + Double(index) * 9, 22, 6, 2, index < pin ? Palette.steel : Palette.darkSteel)
+            box(x + 4, top + 18 + Double(index) * 9, 22, 6, 2, index < pin ? Palette.quiet : Palette.line)
         }
-        line([(x + 15, top + 4), (x + 15, top + 18)], Palette.steel, 3)
+        line([(x + 15, top + 4), (x + 15, top + 18)], Palette.quiet, 3)
         let y = top + 9 + Double(pin) * 9
         box(x + 22, y, 14, 5, 0, Palette.pin)
         box(x + 33, y - 2.5, 10, 10, 5, Palette.pin)

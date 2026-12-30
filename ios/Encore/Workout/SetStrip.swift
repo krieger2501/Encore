@@ -64,14 +64,14 @@ struct SetStrip: View {
         .minimumScaleFactor(0.7)
         .padding(.horizontal, fields.count < Self.shownAtOnce ? 12 : 8)
         .frame(maxWidth: .infinity, minHeight: Metrics.Height.stepper, alignment: .leading)
-        .background(field.state == .done ? Palette.steel : Palette.raised, in: .rect(cornerRadius: Metrics.Radius.control))
+        .background(field.state == .done ? Palette.plate : Palette.card, in: .rect(cornerRadius: Metrics.Radius.control))
         .overlay {
             if field.state == .current {
                 RoundedRectangle(cornerRadius: Metrics.Radius.control)
-                    .strokeBorder(Palette.card, lineWidth: Metrics.selectionLine)
+                    .strokeBorder(Palette.ink, lineWidth: Metrics.selectionLine)
             }
         }
-        .foregroundStyle(field.state == .done ? Palette.ink : field.state == .current ? Palette.card : Palette.steel)
+        .foregroundStyle(field.state == .done ? Palette.onPlate : field.state == .current ? Palette.ink : Palette.quiet)
         .contentShape(.rect)
     }
 }

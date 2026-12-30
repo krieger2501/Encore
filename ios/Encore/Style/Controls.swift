@@ -4,7 +4,6 @@ import SwiftUI
 struct SegmentBar<Value: Hashable>: View {
     let options: [(value: Value, title: String)]
     @Binding var selection: Value
-    var isOnDark = false
 
     var body: some View {
         HStack(spacing: 4) {
@@ -18,19 +17,16 @@ struct SegmentBar<Value: Hashable>: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         .frame(maxWidth: .infinity, minHeight: Metrics.Height.touch)
-                        .background(
-                            isOn ? (isOnDark ? Palette.card : Palette.ink) : .clear,
-                            in: .rect(cornerRadius: Metrics.Radius.control))
-                        .foregroundStyle(isOn == isOnDark ? Palette.ink : Palette.card)
+                        .background(isOn ? Palette.ink : .clear, in: .rect(cornerRadius: Metrics.Radius.control))
+                        .foregroundStyle(isOn ? Palette.onInk : Palette.ink)
                         .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(isOnDark ? Palette.card : Palette.ink)
                 .accessibilityAddTraits(isOn ? .isSelected : [])
             }
         }
         .padding(4)
-        .background(isOnDark ? Palette.raised : Palette.steel, in: .rect(cornerRadius: Metrics.Radius.group))
+        .background(Palette.track, in: .rect(cornerRadius: Metrics.Radius.group))
     }
 }
 
@@ -67,7 +63,7 @@ struct StepBar: View {
     var body: some View {
         HStack(spacing: 4) {
             ForEach(0..<count, id: \.self) { step in
-                Capsule().fill(step <= current ? Palette.ink : Palette.steel).frame(height: 8)
+                Capsule().fill(step <= current ? Palette.ink : Palette.track).frame(height: 8)
             }
         }
         .accessibilityElement()
@@ -79,7 +75,8 @@ struct StepBar: View {
 struct RoundStepButton: View {
     let systemImage: String
     let label: Text
-    var isOnDark = true
+    /// The same button needs another color on a card than on the background.
+    var isOnCard = false
     var width = Metrics.Height.stepper
     let action: () -> Void
 
@@ -88,8 +85,8 @@ struct RoundStepButton: View {
             Image(systemName: systemImage)
                 .textStyle(.section)
                 .frame(width: width, height: Metrics.Height.stepper)
-                .background(isOnDark ? Palette.raised : Palette.ground, in: .rect(cornerRadius: Metrics.Radius.group))
-                .foregroundStyle(isOnDark ? Palette.card : Palette.ink)
+                .background(isOnCard ? Palette.ground : Palette.card, in: .rect(cornerRadius: Metrics.Radius.group))
+                .foregroundStyle(Palette.ink)
         }
         .buttonStyle(.plain)
         .buttonRepeatBehavior(.enabled)

@@ -21,12 +21,13 @@ struct RootView: View {
                 }
                 .fullScreenCover(isPresented: $model.isTraining) { WorkoutView() }
                 .fullScreenCover(isPresented: $model.isImporting) { ImportGuide() }
-                .preferredColorScheme(.light)
             }
         }
         .sheet(item: $model.receivedPlan) { ReceivedPlanView(plan: $0.plan) }
         .onOpenURL { model.openPlan(at: $0) }
         .tint(Palette.ink)
+        // The knob is white, so a white switch would hide it in the dark.
+        .toggleStyle(SwitchToggleStyle(tint: Palette.switchOn))
         .alert("That was not saved", isPresented: $model.failure.isPresent) {
             Button("OK", role: .cancel) {}
         } message: {

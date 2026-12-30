@@ -21,7 +21,8 @@ FORBIDDEN = {
     r"cornerRadius:\s*\d": "use Metrics.Radius",
     r"(minHeight|height):\s*(44|48|56|60|72)\b": "use Metrics.Height",
     r"\.shadow\(|Gradient\(|Material\b": "no shadows, gradients or materials of our own",
-    r"\.preferredColorScheme\(\.dark": "dark is for training screens, see the guide",
+    r"colorScheme|preferredColorScheme": "the iPhone decides between light and dark, a color from Palette fits both",
+    r"(?<!GridLine\(\))\.foregroundStyle\((?:[^()]*[?:] )?Palette\.(ground|card|feature|celebration|plate)\b": "a surface is not a color for words",
 }
 SPACES = re.compile(r"(?:spacing:\s*|\.padding\((?:[^()]*,\s*)?)(\d+)\b")
 
@@ -41,6 +42,47 @@ def code_problems():
                 # The Watch scales its few spaces with the case, see WatchMetrics.
                 if WATCH not in file.parents and int(value) not in SPACING:
                     yield f"{place}: {value} is not a spacing step {sorted(SPACING)}"
+
+
+# Every pair of words and what they lie on, and every thing that has to stand out from its surface.
+SURFACES = ("ground", "card", "feature")
+READABLE = [
+    *((text, surface) for text in ("ink", "quiet") for surface in SURFACES),
+    *((text, surface) for text in ("workText", "danger", "pinText") for surface in ("ground", "card")),
+    ("onInk", "ink"), ("onPin", "pin"), ("onPlate", "plate"), ("ink", "track"), ("ink", "celebration"), ("pinText", "celebration"),
+    ("onInk", "pinText"),
+]
+VISIBLE = [*((thing, surface) for thing in ("ink", "plate", "work", "line") for surface in ("ground", "card"))]
+
+
+def palette():
+    """The two values of every color: {"ink": (0x15181C, 0xFFFFFF)}"""
+    source = (IOS / "SharedStyle/Palette.swift").read_text()
+    paint = {name: int(value, 16) for name, value in re.findall(r"let (\w+): UInt32 = 0x(\w{6})", source)}
+    roles = re.findall(r"let (\w+) = Color\(light: Swatch\.(\w+), dark: Swatch\.(\w+)\)", source)
+    return {name: (paint[light], paint[dark]) for name, light, dark in roles}
+
+
+def contrast(one, other):
+    def brightness(color):
+        parts = [(color >> shift & 0xFF) / 255 for shift in (16, 8, 0)]
+        red, green, blue = (part / 12.92 if part <= 0.03928 else ((part + 0.055) / 1.055) ** 2.4 for part in parts)
+        return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+    dark, light = sorted((brightness(one), brightness(other)))
+    return (light + 0.05) / (dark + 0.05)
+
+
+def color_problems():
+    """Words need a contrast of 4.5 and things one of 2.6, in light and in dark."""
+    colors = palette()
+    for pairs, needed in ((READABLE, 4.5), (VISIBLE, 2.6)):
+        for front, back in pairs:
+            for index, look in enumerate(("light", "dark")):
+                # A feature card is dark in both looks, and so is everything on it.
+                words = colors[front][1 if back == "feature" else index]
+                if (value := contrast(words, colors[back][index])) < needed:
+                    yield f"Palette.swift: '{front}' on '{back}' has a contrast of {value:.1f} in {look}, {needed} is needed"
 
 
 def text_problems():
@@ -79,6 +121,6 @@ def technique_problems():
                 yield f"Technique.json: '{exercise}' needs two short sentences in '{language}'"
 
 
-problems = [*code_problems(), *text_problems(), *figure_problems(), *technique_problems()]
+problems = [*code_problems(), *color_problems(), *text_problems(), *figure_problems(), *technique_problems()]
 print("\n".join(problems) or "Design check passed.")
 sys.exit(bool(problems))

@@ -28,19 +28,19 @@ struct EffortCard: View {
             }
         }
         .padding(8)
-        .background(Palette.raised, in: .rect(cornerRadius: Metrics.Radius.group))
+        .background(Palette.card, in: .rect(cornerRadius: Metrics.Radius.group))
     }
 
     private func answer(_ effort: Effort, _ title: LocalizedStringKey, _ detail: LocalizedStringKey) -> some View {
         Button { onAnswer(effort) } label: {
             VStack(spacing: 2) {
                 Text(title).textStyle(.headline)
-                Text(detail).textStyle(.caption).foregroundStyle(Palette.steel)
+                Text(detail).textStyle(.caption).foregroundStyle(Palette.quiet)
             }
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.group))
+            .background(Palette.ground, in: .rect(cornerRadius: Metrics.Radius.group))
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)

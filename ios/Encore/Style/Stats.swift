@@ -28,8 +28,8 @@ struct StatRow: View {
     enum Look {
         /// Large and free on the background.
         case plain
-        /// Smaller, on a dark card.
-        case onDark
+        /// Smaller, on a card with other things.
+        case small
         /// Each on a card of its own.
         case cards
     }
@@ -49,7 +49,7 @@ struct StatRow: View {
                     .minimumScaleFactor(0.5)
                     stat.title
                         .textStyle(.caption)
-                        .foregroundStyle(look == .onDark ? Palette.steel : look == .cards ? Palette.quiet : Palette.ink)
+                        .foregroundStyle(look == .plain ? Palette.ink : Palette.quiet)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(look == .cards ? 12 : 0)

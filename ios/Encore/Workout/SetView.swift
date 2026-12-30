@@ -64,11 +64,11 @@ struct SetView: View {
         .onChange(of: session.currentLoad) { session.loadChanged() }
         .onChange(of: session.draft) { model.draft = session.draft }
         .sheet(isPresented: $isShowingPage) {
-            ExerciseSheet(exerciseID: definition.id, machineID: session.machine?.id).preferredColorScheme(.light)
+            ExerciseSheet(exerciseID: definition.id, machineID: session.machine?.id)
         }
         .sheet(isPresented: $isWritingNote) { NoteSheet(exercise: definition, machine: session.machine) }
         .sheet(item: $newMachine, onDismiss: session.useNewMachine) {
-            MachineEditor(gym: $0.gym, exercise: $0.exercise).preferredColorScheme(.light)
+            MachineEditor(gym: $0.gym, exercise: $0.exercise)
         }
         .sensoryFeedback(.selection, trigger: session.plate)
         .sensoryFeedback(.impact(weight: .light), trigger: session.exercise.sets.count)
@@ -86,7 +86,7 @@ struct SetView: View {
                     .minimumScaleFactor(0.55)
                     .accessibilityAddTraits(.isHeader)
                 if isEditing {
-                    Text(session.place(in: group)).textStyle(.body).foregroundStyle(Palette.steel)
+                    Text(session.place(in: group)).textStyle(.body).foregroundStyle(Palette.quiet)
                 } else {
                     placeButton
                 }
@@ -106,7 +106,7 @@ struct SetView: View {
                 Image(systemName: "pencil").imageScale(.small)
             }
             .textStyle(.body)
-            .foregroundStyle(Palette.steel)
+            .foregroundStyle(Palette.quiet)
             // Easy to hit without moving anything apart.
             .padding(.vertical, 12)
             .contentShape(.rect)
@@ -124,9 +124,9 @@ struct SetView: View {
             title: localized("Was it this machine?"),
             detail: localized("\(session.summary(of: past.sets)) on \(past.date.shortDay)")
         ) {
-            ExerciseFigure(exerciseID: definition.id, isOnDark: true, isMoving: true)
+            ExerciseFigure(exerciseID: definition.id, isMoving: true)
         } answers: {
-            Button("No") { session.claimHistory(false) }.buttonStyle(.outlinedOnDark).frame(width: Metrics.menuWidth)
+            Button("No") { session.claimHistory(false) }.buttonStyle(.trainingOutlined).frame(width: Metrics.menuWidth)
             Button("Yes") { session.claimHistory(true) }.buttonStyle(.training)
         }
     }
@@ -136,10 +136,10 @@ struct SetView: View {
             title: localized("No machine for it yet"),
             detail: localized("Add it once for \(session.gym.name), then Encore remembers it. Or tap “Taken?” and do something else.")
         ) {
-            ExerciseFigure(exerciseID: definition.id, isOnDark: true, isMoving: true)
+            ExerciseFigure(exerciseID: definition.id, isMoving: true)
         } answers: {
             if let next {
-                Button("Skip") { model.focusID = next.id }.buttonStyle(.outlinedOnDark).frame(width: Metrics.menuWidth)
+                Button("Skip") { model.focusID = next.id }.buttonStyle(.trainingOutlined).frame(width: Metrics.menuWidth)
             }
             Button("Add machine") { newMachine = NewMachine(gym: session.gym, exercise: definition) }.buttonStyle(.training)
         }

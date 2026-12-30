@@ -33,7 +33,7 @@ struct StairsChart: View {
                     RoundedRectangle(cornerRadius: Metrics.Radius.plate)
                         .strokeBorder(Palette.ink, style: StrokeStyle(lineWidth: 2, dash: [4, 4]))
                         .frame(height: Self.plateHeight)
-                    ForEach(0..<max(0, (counts.last ?? 1) - 1), id: \.self) { _ in bar(Palette.steel) }
+                    ForEach(0..<max(0, (counts.last ?? 1) - 1), id: \.self) { _ in bar(Palette.track) }
                 }
             }
             HStack {

@@ -10,7 +10,7 @@ struct SetNote<Content: View>: View {
             .padding(.leading, 16)
             .padding(.trailing, 8)
             .frame(maxWidth: .infinity, minHeight: Metrics.Height.note)
-            .background(Palette.raised, in: .rect(cornerRadius: Metrics.Radius.group))
+            .background(Palette.card, in: .rect(cornerRadius: Metrics.Radius.group))
     }
 }
 
@@ -34,13 +34,13 @@ struct GoalNote: View {
         SetNote {
             Button { onReset?() } label: {
                 HStack(spacing: 12) {
-                    value(Text("Last time"), goal.last).foregroundStyle(Palette.steel)
-                    Image(systemName: "chevron.right").textStyle(.caption).foregroundStyle(Palette.steel).accessibilityHidden(true)
+                    value(Text("Last time"), goal.last).foregroundStyle(Palette.quiet)
+                    Image(systemName: "chevron.right").textStyle(.caption).foregroundStyle(Palette.quiet).accessibilityHidden(true)
                     value(Text("Today"), goal.today)
                     Spacer(minLength: 0)
                     VStack(alignment: .trailing, spacing: 0) {
                         Text(goal.gain).textStyle(.headline)
-                        Text(goal.reason).textStyle(.caption).foregroundStyle(Palette.steel)
+                        Text(goal.reason).textStyle(.caption).foregroundStyle(Palette.quiet)
                     }
                 }
                 .minimumScaleFactor(0.7)
@@ -74,7 +74,7 @@ struct TextNote: View {
         SetNote {
             VStack(alignment: .leading, spacing: 0) {
                 Text(title).textStyle(.headline)
-                Text(detail).textStyle(.caption).foregroundStyle(Palette.steel)
+                Text(detail).textStyle(.caption).foregroundStyle(Palette.quiet)
             }
             .minimumScaleFactor(0.7)
             .accessibilityElement(children: .combine)
@@ -95,7 +95,7 @@ struct RestNote: View {
         SetNote {
             VStack(alignment: .leading, spacing: 0) {
                 Text(title).textStyle(.headline)
-                Text(next).textStyle(.caption).foregroundStyle(Palette.steel).lineLimit(1)
+                Text(next).textStyle(.caption).foregroundStyle(Palette.quiet).lineLimit(1)
             }
             .minimumScaleFactor(0.8)
             .accessibilityElement(children: .combine)
@@ -117,7 +117,7 @@ private struct NoteButton: View {
                 .textStyle(.headline)
                 .padding(.horizontal, 12)
                 .frame(minHeight: Metrics.Height.touch)
-                .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.control))
+                .background(Palette.ground, in: .rect(cornerRadius: Metrics.Radius.control))
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)

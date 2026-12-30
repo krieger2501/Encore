@@ -94,14 +94,14 @@ struct SetControls: View {
         switch session.phase {
         case .edits(let set):
             HStack(spacing: 8) {
-                Button("Cancel", action: session.stopEditing).buttonStyle(.outlinedOnDark).frame(width: Metrics.menuWidth)
+                Button("Cancel", action: session.stopEditing).buttonStyle(.trainingOutlined).frame(width: Metrics.menuWidth)
                 Button("Save set \(session.number(of: set))") { session.save(set) }.buttonStyle(.training)
             }
         case .warmsUp(let stage):
             Button("Warmed up, go on") { session.finishWarmUp(stage) }.buttonStyle(.training)
         case .finished:
             HStack(spacing: 8) {
-                Button("Encore", action: session.startEncore).buttonStyle(.outlinedOnDark).frame(width: Metrics.menuWidth)
+                Button("Encore", action: session.startEncore).buttonStyle(.trainingOutlined).frame(width: Metrics.menuWidth)
                 if let next {
                     Button("Go on") { model.focusID = next.id }.buttonStyle(.training).accessibilityIdentifier("go-on")
                 } else if isFree {
@@ -141,7 +141,7 @@ struct LoadStepper: View {
             Spacer(minLength: 0)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(label).textStyle(.numberLarge).contentTransition(.numericText())
-                Text(unit).textStyle(.number).foregroundStyle(Palette.steel)
+                Text(unit).textStyle(.number).foregroundStyle(Palette.quiet)
             }
             .lineLimit(1)
             .minimumScaleFactor(0.6)

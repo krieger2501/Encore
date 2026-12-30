@@ -136,20 +136,18 @@ struct OwnExerciseEditor: View {
             options: [Equipment.barbell, .dumbbell, .ezBar, .machine, .cable, .bodyWeight].map { ($0, $0.name) },
             selection: $draft.equipment)
         HStack(spacing: 12) {
-            ExerciseFigure(exerciseID: draft.shownFigure, isOnDark: true).frame(width: 140, height: 116)
+            ExerciseFigure(exerciseID: draft.shownFigure).frame(width: 140, height: 116)
             VStack(alignment: .leading, spacing: 8) {
                 TextField(text: $draft.name, prompt: Text("Name").foregroundStyle(Palette.quiet), axis: .vertical) { Text("Name") }
                     .textStyle(.headline)
                     .lineLimit(1...3)
                     .accessibilityIdentifier("own-name")
-                Text("This is how it looks in the app").textStyle(.caption).foregroundStyle(Palette.steel)
-                Button { path.append(.picture) } label: { Text("Change picture").frame(maxWidth: .infinity).darkChip() }.buttonStyle(.plain)
+                Text("This is how it looks in the app").textStyle(.caption).foregroundStyle(Palette.quiet)
+                Button { path.append(.picture) } label: { Text("Change picture").frame(maxWidth: .infinity).chip() }.buttonStyle(.plain)
             }
         }
-        .foregroundStyle(Palette.card)
         .padding(16)
-        .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.card))
-        .environment(\.colorScheme, .dark)
+        .featureCard()
         Text("What counts").textStyle(.section).accessibilityAddTraits(.isHeader)
         SegmentBar(options: [(false, localized("Repetitions")), (true, localized("Seconds"))], selection: $draft.isTimed)
         Toggle(isOn: $draft.isOneSided) {

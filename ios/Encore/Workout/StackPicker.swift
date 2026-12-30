@@ -51,9 +51,9 @@ struct StackPicker: View {
                     .textStyle(.plate)
                     .frame(width: Metrics.Stack.plateWidth, height: Metrics.Height.touch)
                     .background(
-                        load <= selection ? Palette.steel : Palette.raised,
+                        load <= selection ? Palette.plate : Palette.card,
                         in: .rect(cornerRadius: Metrics.Radius.plate))
-                    .foregroundStyle(load <= selection ? Palette.ink : Palette.steel)
+                    .foregroundStyle(load <= selection ? Palette.onPlate : Palette.quiet)
                 if load == selection {
                     Pin(isFilled: true)
                 } else if load == last {

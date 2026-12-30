@@ -24,7 +24,7 @@ struct SetView: View {
     var body: some View {
         WatchScreen {
             Text(next.name).watchText(.headline).lineLimit(1).minimumScaleFactor(0.7).fixedSize(horizontal: false, vertical: true)
-            if !next.detail.isEmpty { Text(next.detail).watchText(.body).foregroundStyle(Palette.steel).lineLimit(1) }
+            if !next.detail.isEmpty { Text(next.detail).watchText(.body).foregroundStyle(Palette.quiet).lineLimit(1) }
             HStack(spacing: WatchMetrics.gap) {
                 card(.load, next.loads[index].label, unit: next.unit, $load, upTo: next.loads.count - 1)
                 card(.reps, "\(Int(reps.rounded()))", unit: next.isTimed ? "s" : localized("reps"), $reps, from: 1, upTo: next.isTimed ? 300 : 60)
@@ -46,13 +46,13 @@ struct SetView: View {
     {
         VStack(spacing: 0) {
             Text(text).watchText(.value).lineLimit(1).minimumScaleFactor(0.5)
-            Text(unit).watchText(.body).foregroundStyle(Palette.steel)
+            Text(unit).watchText(.body).foregroundStyle(Palette.quiet)
         }
         .padding(.horizontal, WatchMetrics.gap)
         .frame(maxWidth: .infinity, minHeight: WatchMetrics.card)
-        .background(Palette.raised, in: .rect(cornerRadius: WatchMetrics.cardRadius))
+        .background(Palette.card, in: .rect(cornerRadius: WatchMetrics.cardRadius))
         .overlay {
-            RoundedRectangle(cornerRadius: WatchMetrics.cardRadius).strokeBorder(picked == value ? Palette.card : .clear, lineWidth: 2)
+            RoundedRectangle(cornerRadius: WatchMetrics.cardRadius).strokeBorder(picked == value ? Palette.ink : .clear, lineWidth: 2)
         }
         .focusable()
         .focused($focused, equals: value)
@@ -100,18 +100,18 @@ struct RestView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     .frame(maxWidth: .infinity)
-                    .foregroundStyle(left > 0 ? Palette.card : Palette.pin)
+                    .foregroundStyle(left > 0 ? Palette.ink : Palette.pin)
                 HStack(spacing: 3) {
                     ForEach(0..<10, id: \.self) { index in
                         RoundedRectangle(cornerRadius: WatchMetrics.plateRadius)
-                            .fill(Double(index) < left / total * 10 ? Palette.steel : Palette.raised)
+                            .fill(Double(index) < left / total * 10 ? Palette.plate : Palette.card)
                             .frame(height: WatchMetrics.bar)
                     }
                 }
                 .accessibilityHidden(true)
                 Text(localized("Next: \(next.loads[min(next.load, next.loads.count - 1)].label) × \(next.reps)"))
                     .watchText(.body)
-                    .foregroundStyle(Palette.steel)
+                    .foregroundStyle(Palette.quiet)
                     .frame(maxWidth: .infinity)
                     .padding(.top, WatchMetrics.gap)
                 Spacer(minLength: WatchMetrics.gap)

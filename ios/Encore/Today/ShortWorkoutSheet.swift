@@ -47,21 +47,20 @@ struct ShortWorkoutSheet: View {
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(slots) { slot in
                     HStack(spacing: 12) {
-                        ExerciseFigure(exerciseID: slot.exerciseID, isOnDark: true).frame(width: 60, height: 52)
-                        TwoLineLabelOnDark(title: .hyphenated(slot.name), detail: Text("\(slot.sets) sets"))
+                        ExerciseFigure(exerciseID: slot.exerciseID).frame(width: 60, height: 52)
+                        TwoLineLabel(title: .hyphenated(slot.name), detail: Text("\(slot.sets) sets"))
                     }
                 }
                 if slots.count > 1 {
-                    PairLabel(text: Text("In turns, saves a rest")).foregroundStyle(Palette.steel)
+                    PairLabel(text: Text("In turns, saves a rest")).foregroundStyle(Palette.quiet)
                 }
             }
             Spacer(minLength: 0)
             Text("\(block.minutes) min").textStyle(.number).fixedSize()
         }
-        .foregroundStyle(Palette.card)
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.control))
+        .featureCard(radius: Metrics.Radius.control)
         .accessibilityElement(children: .combine)
     }
 

@@ -80,7 +80,7 @@ struct ImportSourceStep: View {
                 .textStyle(.headline)
                 .frame(width: 30, height: 30)
                 .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.control))
-                .foregroundStyle(Palette.card)
+                .foregroundStyle(Palette.onInk)
             Text(text).textStyle(.body)
         }
     }
@@ -218,7 +218,7 @@ struct ImportGymsStep: View {
                 .padding(.horizontal, 12)
                 .frame(minHeight: Metrics.Height.touch)
                 .background(isOn ? Palette.ink : Palette.ground, in: .rect(cornerRadius: Metrics.Radius.control))
-                .foregroundStyle(isOn ? Palette.card : Palette.ink)
+                .foregroundStyle(isOn ? Palette.onInk : Palette.ink)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? .isSelected : [])
@@ -240,7 +240,7 @@ struct ImportExercisesStep: View {
                 Text("\(Int((draft.matchedShare * 100).rounded())) %").textStyle(.numberMedium)
             }
             GeometryReader { area in
-                RoundedRectangle(cornerRadius: Metrics.Radius.plate).fill(Palette.steel)
+                RoundedRectangle(cornerRadius: Metrics.Radius.plate).fill(Palette.track)
                 RoundedRectangle(cornerRadius: Metrics.Radius.plate).fill(Palette.ink)
                     .frame(width: area.size.width * draft.matchedShare)
             }
@@ -390,7 +390,7 @@ struct ImportResult: View {
 
     private var moved: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Moved so far, about").textStyle(.body).foregroundStyle(Palette.steel)
+            Text("Moved so far, about").textStyle(.body).foregroundStyle(Palette.quiet)
             Text("\(Int(tonnes.rounded())) t")
                 .textStyle(.numberHeroSmall)
                 .lineLimit(1)
@@ -399,8 +399,7 @@ struct ImportResult: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.card))
-        .foregroundStyle(Palette.card)
+        .featureCard()
     }
 }
 

@@ -37,8 +37,8 @@ struct IntervalBars: View {
     private func color(_ index: Int, _ phase: CardioPhase) -> Color {
         if let current {
             if index == current { return Palette.pin }
-            if index > current { return Palette.raised }
+            if index > current { return Palette.track }
         }
-        return phase.kind == .fast ? Palette.work : Palette.darkSteel
+        return phase.kind == .fast ? Palette.work : Palette.line
     }
 }

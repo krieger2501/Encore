@@ -136,7 +136,7 @@ struct CrewSettings: View {
                 HStack(spacing: 12) {
                     TwoLineLabel(title: Text(member.name), detail: nil)
                     Spacer(minLength: 0)
-                    Image(systemName: "ellipsis").textStyle(.caption).foregroundStyle(Palette.darkSteel)
+                    Image(systemName: "ellipsis").textStyle(.caption).foregroundStyle(Palette.line)
                 }
                 .padding(.vertical, 8)
                 .frame(minHeight: Metrics.Height.row)

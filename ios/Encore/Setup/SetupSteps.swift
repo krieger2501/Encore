@@ -24,9 +24,9 @@ struct WelcomeStep: View {
                 .accessibilityAddTraits(.isHeader)
             Text("Encore remembers every machine in every gym and tells you what comes next.")
                 .textStyle(.body)
-                .foregroundStyle(Palette.steel)
+                .foregroundStyle(Palette.quiet)
             SegmentBar(
-                options: AppLanguage.allCases.map { ($0, $0.name) }, selection: $settings.language, isOnDark: true
+                options: AppLanguage.allCases.map { ($0, $0.name) }, selection: $settings.language
             )
             .padding(.top, 4)
         }
@@ -44,8 +44,8 @@ private struct BigStack: View {
                     .textStyle(.number)
                     .frame(maxWidth: .infinity, minHeight: 20, maxHeight: 42)
                     .background(
-                        index <= level ? Palette.steel : Palette.raised, in: .rect(cornerRadius: Metrics.Radius.plate))
-                    .foregroundStyle(index <= level ? Palette.ink : Palette.darkSteel)
+                        index <= level ? Palette.plate : Palette.card, in: .rect(cornerRadius: Metrics.Radius.plate))
+                    .foregroundStyle(index <= level ? Palette.onPlate : Palette.quiet)
                     .overlay(alignment: .trailing) {
                         if index == level {
                             HStack(spacing: -2) {
@@ -103,7 +103,7 @@ struct PlanStep: View {
                 }
                 ForEach(fits ? [] : Array(rhythm.indices), id: \.self) { index in
                     RoundedRectangle(cornerRadius: Metrics.Radius.plate)
-                        .fill(rhythm[index] ? Palette.ink : Palette.steel)
+                        .fill(rhythm[index] ? Palette.ink : Palette.track)
                         .frame(width: 14, height: 14)
                 }
             }

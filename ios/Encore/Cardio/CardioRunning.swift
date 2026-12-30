@@ -30,7 +30,7 @@ struct CardioRunning: View {
                     if let speed = phases[position.index].speed {
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
                             Text(speedNumber(speed)).textStyle(.numberTitle)
-                            Text(verbatim: "km/h").textStyle(.headline).foregroundStyle(Palette.steel)
+                            Text(verbatim: "km/h").textStyle(.headline).foregroundStyle(Palette.quiet)
                         }
                     }
                     Spacer(minLength: 0)
@@ -70,10 +70,10 @@ struct CardioRunning: View {
             .accessibilityLabel(Text("Back to Today"))
             Text(running.clock.load.intervals == nil ? running.kind.name : localized("\(running.kind.name), intervals"))
                 .textStyle(.body)
-                .foregroundStyle(Palette.steel)
+                .foregroundStyle(Palette.quiet)
                 .lineLimit(1)
             Spacer(minLength: 0)
-            Button { onFinish(running) } label: { Text("Finish").darkChip() }
+            Button { onFinish(running) } label: { Text("Finish").chip() }
         }
         .buttonStyle(.plain)
         .padding(.leading, -12)
@@ -90,7 +90,7 @@ struct CardioRunning: View {
                 HStack(spacing: 4) {
                     ForEach(0..<plates, id: \.self) { index in
                         RoundedRectangle(cornerRadius: Metrics.Radius.plate)
-                            .fill(index < Int(done) ? Palette.work : index == Int(done) ? Palette.pin : Palette.raised)
+                            .fill(index < Int(done) ? Palette.work : index == Int(done) ? Palette.pin : Palette.track)
                             .frame(height: Metrics.Height.touch)
                     }
                 }
@@ -100,7 +100,7 @@ struct CardioRunning: View {
                     Text(verbatim: "\(clock.load.minutes) min")
                 }
                 .textStyle(.caption)
-                .foregroundStyle(Palette.steel)
+                .foregroundStyle(Palette.quiet)
             }
             .accessibilityElement(children: .combine)
         }
@@ -113,19 +113,19 @@ struct CardioRunning: View {
                 if position.index + 1 < phases.count {
                     let next = phases[position.index + 1]
                     HStack {
-                        TwoLineLabelOnDark(title: Text("\(durationLabel(next.seconds)) \(name(of: next).lowercasedFirst)"), detail: Text("After that"))
+                        TwoLineLabel(title: Text("\(durationLabel(next.seconds)) \(name(of: next).lowercasedFirst)"), detail: Text("After that"))
                         Spacer(minLength: 0)
                         if let speed = next.speed {
                             Text(verbatim: "\(speedNumber(speed)) km/h").textStyle(.number).fixedSize()
                         }
                     }
                     .padding(16)
-                    .background(Palette.raised, in: .rect(cornerRadius: Metrics.Radius.card))
+                    .background(Palette.card, in: .rect(cornerRadius: Metrics.Radius.card))
                     .accessibilityElement(children: .combine)
                 }
                 Text("A sound tells you when to change, also with the iPhone locked.")
                     .textStyle(.body)
-                    .foregroundStyle(Palette.steel)
+                    .foregroundStyle(Palette.quiet)
             }
         }
     }
@@ -135,7 +135,7 @@ struct CardioRunning: View {
             // Small, so that nobody skips a part by accident.
             if !isLast {
                 Button { model.changeCardio { $0.skipPhase(at: $1) } } label: { Text("Skip").lineLimit(1).minimumScaleFactor(0.7) }
-                    .buttonStyle(.outlinedOnDark)
+                    .buttonStyle(.trainingOutlined)
                     .frame(width: Metrics.menuWidth)
             }
             Button {
@@ -144,7 +144,7 @@ struct CardioRunning: View {
                 Text(clock.isPaused ? "Go on" : "Pause")
                     .textStyle(.training)
                     .frame(maxWidth: .infinity, minHeight: Metrics.Height.training)
-                    .background(Palette.raised, in: .rect(cornerRadius: Metrics.Radius.card))
+                    .background(Palette.card, in: .rect(cornerRadius: Metrics.Radius.card))
             }
             .buttonStyle(.plain)
         }
@@ -173,7 +173,7 @@ struct PulseLabel: View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             Image(systemName: "heart.fill").foregroundStyle(Palette.heart)
             Text(pulse, format: .number).textStyle(.numberMedium)
-            Text("Pulse").textStyle(.body).foregroundStyle(Palette.steel)
+            Text("Pulse").textStyle(.body).foregroundStyle(Palette.quiet)
         }
         .accessibilityElement(children: .combine)
     }

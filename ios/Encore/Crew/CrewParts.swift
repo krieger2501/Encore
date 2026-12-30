@@ -8,7 +8,7 @@ struct CrewDuel: View {
 
     var body: some View {
         CrewColumns(crew: crew, height: 13, numberStyle: .numberMedium) { member in
-            member.id == crew.me ? Palette.ink : Palette.darkSteel
+            member.id == crew.me ? Palette.ink : Palette.line
         }
     }
 }
@@ -45,7 +45,7 @@ struct CrewColumns: View {
                             Text(plates, format: .number).textStyle(numberStyle)
                         }
                         VStack(spacing: 4) {
-                            ForEach(0..<plates, id: \.self) { _ in plate(isAway ? Palette.steel : color(member)) }
+                            ForEach(0..<plates, id: \.self) { _ in plate(isAway ? Palette.track : color(member)) }
                             // Keeps the names on one line.
                             if plates == 0 { RoundedRectangle(cornerRadius: Metrics.Radius.plate).fill(.clear).frame(height: 1) }
                         }
@@ -128,7 +128,7 @@ struct CrewGoalCard: View {
         let moved = crew.kilograms / 1000
         VStack(spacing: 12) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
-                TwoLineLabelOnDark(
+                TwoLineLabel(
                     title: Text(title(goal.yardstick, goal.count)),
                     detail: moved >= goal.tonnes ? Text("Done together") : Text("Moved together"))
                 Spacer(minLength: 0)
@@ -137,15 +137,14 @@ struct CrewGoalCard: View {
             HStack(spacing: 4) {
                 ForEach(0..<20, id: \.self) { index in
                     RoundedRectangle(cornerRadius: Metrics.Radius.plate)
-                        .fill(index < moved * 20 / goal.tonnes ? Palette.card : Palette.quiet)
+                        .fill(index < moved * 20 / goal.tonnes ? Palette.ink : Palette.track)
                         .frame(height: 16)
                 }
             }
             .accessibilityHidden(true)
         }
         .padding(16)
-        .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.card))
-        .foregroundStyle(Palette.card)
+        .featureCard()
         .accessibilityElement(children: .combine)
     }
 
@@ -172,8 +171,8 @@ struct Avatar: View {
         Text(name.prefix(1).uppercased())
             .textStyle(.headline)
             .frame(width: Metrics.Height.touch, height: Metrics.Height.touch)
-            .background(isMe ? Palette.ink : Palette.darkSteel, in: .rect(cornerRadius: Metrics.Radius.control))
-            .foregroundStyle(Palette.card)
+            .background(isMe ? Palette.ink : Palette.line, in: .rect(cornerRadius: Metrics.Radius.control))
+            .foregroundStyle(Palette.onInk)
             .accessibilityHidden(true)
     }
 }
@@ -185,7 +184,7 @@ struct DoneDisc: View {
             .textStyle(.headline)
             .frame(width: Metrics.Height.touch, height: Metrics.Height.touch)
             .background(Palette.ink, in: .circle)
-            .foregroundStyle(Palette.card)
+            .foregroundStyle(Palette.onInk)
             .accessibilityHidden(true)
     }
 }
@@ -262,7 +261,7 @@ extension View {
             .padding(.horizontal, 12)
             .frame(minHeight: Metrics.Height.touch)
             .background(isOn ? Palette.ink : Palette.ground, in: .rect(cornerRadius: Metrics.Radius.control))
-            .foregroundStyle(isOn ? Palette.card : Palette.ink)
+            .foregroundStyle(isOn ? Palette.onInk : Palette.ink)
     }
 }
 

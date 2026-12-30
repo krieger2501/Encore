@@ -60,12 +60,12 @@ struct CardioDone: View {
             }
             Text(load.intervals == nil ? kind.name : localized("\(kind.name), intervals"))
                 .textStyle(.body)
-                .foregroundStyle(Palette.steel)
+                .foregroundStyle(Palette.quiet)
             Spacer(minLength: 0)
             if let onBack {
-                Button(action: onBack) { Text("Edit").darkChip() }
+                Button(action: onBack) { Text("Edit").chip() }
             } else {
-                Button { isConfirmingDiscard = true } label: { Text("Discard").darkChip() }
+                Button { isConfirmingDiscard = true } label: { Text("Discard").chip() }
             }
         }
         .buttonStyle(.plain)
@@ -92,7 +92,7 @@ struct CardioDone: View {
     private func stat(_ value: String, _ name: LocalizedStringKey) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(value).textStyle(.numberTitle).lineLimit(1).minimumScaleFactor(0.6)
-            Text(name).textStyle(.caption).foregroundStyle(Palette.steel)
+            Text(name).textStyle(.caption).foregroundStyle(Palette.quiet)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
@@ -105,18 +105,18 @@ struct CardioDone: View {
                 ForEach(CardioFeeling.allCases, id: \.self) { option in
                     Button { feeling = option } label: {
                         Text(option.name).lineLimit(1).minimumScaleFactor(0.7)
-                            .frame(maxWidth: .infinity).darkChip(isOn: option == feeling)
+                            .frame(maxWidth: .infinity).chip(isOn: option == feeling)
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(option == feeling ? .isSelected : [])
                 }
             }
-            TwoLineLabelOnDark(
+            TwoLineLabel(
                 title: Text("Next time"), detail: Text(CardioAdvisor.next(after: load, feeling: feeling).summary)
             )
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Palette.raised, in: .rect(cornerRadius: Metrics.Radius.card))
+            .background(Palette.card, in: .rect(cornerRadius: Metrics.Radius.card))
         }
     }
 }

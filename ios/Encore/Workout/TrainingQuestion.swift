@@ -25,7 +25,7 @@ struct TrainingQuestion<Picture: View, Link: View, Answers: View>: View {
             picture.frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 12)
             VStack(alignment: .leading, spacing: 4) {
                 Text(title).textStyle(.section).accessibilityAddTraits(.isHeader)
-                Text(detail).textStyle(.body).foregroundStyle(Palette.steel)
+                Text(detail).textStyle(.body).foregroundStyle(Palette.quiet)
                 link
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -41,13 +41,13 @@ struct InfoFigure: View {
 
     var body: some View {
         Button(action: action) {
-            ExerciseFigure(exerciseID: exerciseID, isOnDark: true, isMoving: true)
+            ExerciseFigure(exerciseID: exerciseID, isMoving: true)
                 .overlay(alignment: .bottomTrailing) {
                     Image(systemName: "info")
                         .textStyle(.caption)
-                        .foregroundStyle(Palette.card)
+                        .foregroundStyle(Palette.ink)
                         .frame(width: Metrics.iconWidth, height: Metrics.iconWidth)
-                        .background(Palette.raised, in: .circle)
+                        .background(Palette.card, in: .circle)
                 }
                 .contentShape(.rect)
         }

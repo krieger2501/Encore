@@ -18,6 +18,8 @@ What changed for people who use Encore, and what changed underneath. Newest on t
 
 ### New
 
+- **Light or dark, like the iPhone.** The whole app follows its setting, also while training. Before, training was always dark
+  and everything else always light, so the app changed back and forth during a workout.
 - **How to do it:** two sentences for each of the 135 exercises, in German and English.
 - **All workouts** by month with a filter, and a search in the exercises.
 - **Share a plan** as a file. Whoever opens it sees it first and then decides.
@@ -36,6 +38,8 @@ What changed for people who use Encore, and what changed underneath. Newest on t
 
 ### Underneath
 
+- Every color is a role with a value for light and one for dark. No screen knows which of the two it is in, and
+  `check_design.py` measures the contrast of every pair.
 - The set screen was one view with 18 pieces of state. It is a model with one phase (`SetSession`) and four small views now.
 - `AppSettings` and `AppModel+Progress` took half of `AppModel` over. Lists no longer read the database again for every line.
 - `ExerciseInfo` and `ExerciseDetail` became `ExercisePage`, and the settings share one set of parts.

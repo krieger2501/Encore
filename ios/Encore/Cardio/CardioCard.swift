@@ -118,14 +118,14 @@ struct PulseCard: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            TwoLineLabelOnDark(
+            TwoLineLabel(
                 title: Text("Same speed, calmer pulse"),
                 detail: Text("\(change.now) instead of \(change.before). A good sign for your endurance."))
             Spacer(minLength: 0)
-            Text(verbatim: "−\(change.before - change.now)").textStyle(.numberMedium).foregroundStyle(Palette.card)
+            Text(verbatim: "−\(change.before - change.now)").textStyle(.numberMedium)
         }
         .padding(16)
-        .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.card))
+        .featureCard()
         .accessibilityElement(children: .combine)
     }
 }

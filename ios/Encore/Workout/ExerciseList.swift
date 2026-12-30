@@ -45,7 +45,7 @@ struct ExerciseList: View {
                         .frame(maxWidth: .infinity, minHeight: Metrics.Height.row)
                         .overlay {
                             RoundedRectangle(cornerRadius: Metrics.Radius.card)
-                                .strokeBorder(Palette.darkSteel, style: StrokeStyle(lineWidth: 2, dash: [6, 6]))
+                                .strokeBorder(Palette.line, style: StrokeStyle(lineWidth: 2, dash: [6, 6]))
                         }
                         .contentShape(.rect)
                     }
@@ -121,7 +121,7 @@ struct ExerciseList: View {
 
     private func plate(of exercise: WorkoutLog.Exercise) -> some View {
         RoundedRectangle(cornerRadius: Metrics.Radius.plate)
-            .fill(exercise.id == currentID ? Palette.pin : exercise.isDone ? Palette.ink : Palette.steel)
+            .fill(exercise.id == currentID ? Palette.pin : exercise.isDone ? Palette.ink : Palette.track)
             .frame(height: 14)
     }
 

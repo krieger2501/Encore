@@ -31,7 +31,7 @@ struct CardioView: View {
                     Spacer(minLength: 0)
                     Text(phases.count > 1 ? "\(position.index + 1) / \(phases.count)" : localized("of \(cardio.clock.load.minutes) min"))
                         .watchText(.body)
-                        .foregroundStyle(Palette.steel)
+                        .foregroundStyle(Palette.quiet)
                 }
                 // Intervals count down to the next part, everything else counts up.
                 Text(clockLabel(Int(phases.count > 1 ? position.left.rounded(.up) : cardio.clock.elapsed(at: time))))
@@ -39,12 +39,12 @@ struct CardioView: View {
                     .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                    .foregroundStyle(cardio.clock.isPaused ? Palette.steel : Palette.card)
+                    .foregroundStyle(cardio.clock.isPaused ? Palette.quiet : Palette.ink)
                 if let pulse = model.pulse.pulse { PulseCourse(pulse: pulse, age: model.pulse.age) }
                 Spacer(minLength: WatchMetrics.gap)
                 Text(cardio.clock.isPaused ? localized("Paused") : detail(of: phases[position.index]))
                     .watchText(.body)
-                    .foregroundStyle(Palette.steel)
+                    .foregroundStyle(Palette.quiet)
                     .lineLimit(1)
             }
             .onChange(of: position.index) { old, new in
@@ -59,7 +59,7 @@ struct CardioView: View {
     private var controls: some View {
         WatchScreen {
             Text(cardio.name).watchText(.headline).lineLimit(1)
-            Text(localized("A short break, or enough for today?")).watchText(.body).foregroundStyle(Palette.steel)
+            Text(localized("A short break, or enough for today?")).watchText(.body).foregroundStyle(Palette.quiet)
                 .padding(.top, WatchMetrics.gap)
             Spacer(minLength: WatchMetrics.gap)
             VStack(spacing: WatchMetrics.gap) {
@@ -115,13 +115,13 @@ private struct PulseCourse: View {
                 let zone = PulseZone(pulse: pulse, age: age)
                 HStack(spacing: 3) {
                     ForEach([PulseZone.easy, .moderate, .hard], id: \.self) { part in
-                        RoundedRectangle(cornerRadius: WatchMetrics.plateRadius).fill(part == zone ? Palette.work : Palette.raised).frame(height: 10)
+                        RoundedRectangle(cornerRadius: WatchMetrics.plateRadius).fill(part == zone ? Palette.work : Palette.card).frame(height: 10)
                     }
                 }
                 .overlay {
                     GeometryReader { space in
                         Capsule()
-                            .fill(Palette.card)
+                            .fill(Palette.ink)
                             .frame(width: 7, height: 20)
                             .position(
                                 x: 4 + (space.size.width - 8) * PulseZone.position(pulse: pulse, age: age), y: space.size.height / 2)

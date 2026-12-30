@@ -128,7 +128,7 @@ struct WorkoutDetail: View {
                             .frame(minWidth: 36, minHeight: 32)
                             .background(
                                 set.isBetter ? Palette.ink : Palette.ground, in: .rect(cornerRadius: Metrics.Radius.plate * 2))
-                            .foregroundStyle(set.isBetter ? Palette.card : Palette.ink)
+                            .foregroundStyle(set.isBetter ? Palette.onInk : Palette.ink)
                     }
                 }
                 .frame(minHeight: Metrics.Height.touch)

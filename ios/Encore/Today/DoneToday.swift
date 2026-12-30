@@ -38,12 +38,11 @@ struct DoneToday: View {
         if let minutes = log.minutes { stats.append(Stat("\(minutes)", minutes == 1 ? "minute" : "minutes")) }
         return VStack(alignment: .leading, spacing: 12) {
             Text(wins > 0 ? "\(wins) wins" : "Good work").textStyle(.section)
-            StatRow(stats: stats, look: .onDark)
+            StatRow(stats: stats, look: .small)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
-        .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.card))
-        .foregroundStyle(Palette.card)
+        .featureCard()
         .accessibilityElement(children: .combine)
     }
 

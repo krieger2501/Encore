@@ -90,7 +90,7 @@ private struct MuscleFigure: View {
 
     private nonisolated static func color(_ work: MuscleWork) -> Color {
         switch work {
-        case .open: Palette.steel
+        case .open: Palette.track
         case .started: Palette.workLight
         case .enough: Palette.work
         }

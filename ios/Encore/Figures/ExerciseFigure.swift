@@ -5,9 +5,6 @@ import TrainingCore
 struct ExerciseFigure: View {
     @Environment(\.accessibilityReduceMotion) private var reducesMotion
     let exerciseID: String
-    var isOnDark = false
-    /// The outline of the arms has to match the background.
-    var isOnYellow = false
     /// Shows a few repetitions, then stops. A tap starts them again.
     var isMoving = false
 
@@ -27,7 +24,7 @@ struct ExerciseFigure: View {
             TimelineView(.animation(minimumInterval: 1 / 30, paused: rests)) { context in
                 let time = context.date.timeIntervalSince(start) / Self.secondsPerRep
                 let t = rests ? 0.35 * (isMoving ? 0 : 1) : (1 - cos(time * 2 * .pi)) / 2
-                FigureCanvas(figure: figure, muscles: muscles, t: t, isOnDark: isOnDark, isOnYellow: isOnYellow)
+                FigureCanvas(figure: figure, muscles: muscles, t: t)
             }
             .aspectRatio(figure.bounds.width / figure.bounds.height, contentMode: .fit)
             .contentShape(.rect)
@@ -46,8 +43,7 @@ private struct FigureCanvas: View {
     let figure: Figure
     let muscles: Set<Muscle>
     let t: Double
-    let isOnDark: Bool
-    let isOnYellow: Bool
+    @Environment(\.surface) private var surface
 
     var body: some View {
         Canvas { context, size in
@@ -69,7 +65,7 @@ private struct FigureCanvas: View {
             let circle = CGRect(x: center.x - radius, y: center.y - radius, width: 2 * radius, height: 2 * radius)
             context.fill(Path(ellipseIn: circle), with: .color(color))
             if stroke.role == .plate {
-                context.stroke(Path(ellipseIn: circle.insetBy(dx: 2, dy: 2)), with: .color(Palette.darkSteel), lineWidth: 4)
+                context.stroke(Path(ellipseIn: circle.insetBy(dx: 2, dy: 2)), with: .color(Palette.line), lineWidth: 4)
             }
             return
         }
@@ -84,17 +80,19 @@ private struct FigureCanvas: View {
     }
 
     private func color(for role: FigureRig.Role) -> Color {
-        switch role {
-        case .frame: isOnDark || isOnYellow ? Palette.quiet : Palette.steel
-        case .pad: isOnYellow ? Palette.quiet : Palette.darkSteel
-        case .move: isOnDark ? Palette.steel : isOnYellow ? Palette.quiet : Palette.darkSteel
-        case .farLimb: isOnDark ? Palette.quiet : Palette.darkSteel
-        case .body: isOnDark ? Palette.card : Palette.ink
-        case .outline: isOnDark ? Palette.ink : isOnYellow ? Palette.pin : Palette.card
+        // Grey equipment would drown in yellow.
+        let isOnYellow = surface == .celebration
+        return switch role {
+        case .frame: isOnYellow ? Palette.quiet : Palette.track
+        case .pad: isOnYellow ? Palette.quiet : Palette.line
+        case .move, .load: isOnYellow ? Palette.quiet : Palette.equipment
+        case .farLimb: Palette.line
+        case .body: Palette.ink
+        // The arms stand out from the body by a gap.
+        case .outline: surface.color
         case .muscle: Palette.work
-        case .load: isOnDark ? Palette.steel : Palette.darkSteel
-        case .plate: Palette.steel
-        case .hub: Palette.ink
+        case .plate: Palette.track
+        case .hub: Palette.onPin
         }
     }
 }

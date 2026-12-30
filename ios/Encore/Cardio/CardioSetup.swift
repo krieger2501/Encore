@@ -23,7 +23,7 @@ struct CardioSetup: View {
                     topBar
                     SegmentBar(
                         options: [(false, localized("Steady")), (true, localized("Intervals"))],
-                        selection: Binding { load.intervals != nil } set: { change(toIntervals: $0) }, isOnDark: true)
+                        selection: Binding { load.intervals != nil } set: { change(toIntervals: $0) })
                     header
                     if load.intervals != nil {
                         IntervalBars(load: load).frame(height: 118)
@@ -67,18 +67,18 @@ struct CardioSetup: View {
             .accessibilityLabel(Text(context == nil ? "Cancel" : "Skip"))
             Text(entry?.endedAt.shortDay ?? context.map { localized("After \($0)") } ?? localized("Cardio for today"))
                 .textStyle(.body)
-                .foregroundStyle(Palette.steel)
+                .foregroundStyle(Palette.quiet)
                 .lineLimit(1)
             Spacer(minLength: 0)
             if entry != nil {
-                Button { isConfirmingRemoval = true } label: { Image(systemName: "trash").darkChip() }
+                Button { isConfirmingRemoval = true } label: { Image(systemName: "trash").chip() }
                     .accessibilityLabel(Text("Delete"))
             } else if context == nil {
                 Button {
                     model.cardioPlan = CardioPlan(kind: kind, load: load, day: .now)
                     onClose()
                 } label: {
-                    Text("Do it later").darkChip()
+                    Text("Do it later").chip()
                 }
                 .accessibilityHint(Text("Keeps it on the Today tab"))
             }
@@ -101,11 +101,11 @@ struct CardioSetup: View {
                         Text("Other kind")
                         Image(systemName: "chevron.down").imageScale(.small)
                     }
-                    .darkChip()
+                    .chip()
                 }
                 .buttonStyle(.plain)
             }
-            Text(subtitle).textStyle(.body).foregroundStyle(Palette.steel)
+            Text(subtitle).textStyle(.body).foregroundStyle(Palette.quiet)
         }
     }
 
@@ -127,7 +127,7 @@ struct CardioSetup: View {
                     new.easySpeed = kind.hasSpeed ? load.intervals?.easySpeed ?? shape.easySpeed : nil
                     animate { load.intervals = new }
                 } label: {
-                    Text(shape.label).frame(maxWidth: .infinity).darkChip(isOn: isOn)
+                    Text(shape.label).frame(maxWidth: .infinity).chip(isOn: isOn)
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(isOn ? .isSelected : [])
@@ -204,10 +204,10 @@ private struct Dial: View {
     var body: some View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(name).textStyle(.body).foregroundStyle(Palette.steel)
+                Text(name).textStyle(.body).foregroundStyle(Palette.quiet)
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(value).textStyle(.numberMedium).contentTransition(.numericText())
-                    Text(unit).textStyle(.headline).foregroundStyle(Palette.steel)
+                    Text(unit).textStyle(.headline).foregroundStyle(Palette.quiet)
                 }
             }
             .accessibilityElement(children: .combine)
@@ -216,7 +216,7 @@ private struct Dial: View {
             RoundStepButton(systemImage: "plus", label: Text("More"), action: more)
         }
         .padding(.vertical, 8)
-        .overlay(alignment: .bottom) { Palette.raised.frame(height: 1) }
+        .overlay(alignment: .bottom) { Palette.card.frame(height: 1) }
     }
 }
 
@@ -235,13 +235,13 @@ private struct TreadmillFigure: View {
                 let style = StrokeStyle(lineWidth: width * scale, lineCap: .round, lineJoin: .round)
                 context.stroke(path, with: .color(color), style: style)
             }
-            line([(0, 142), (350, 142)], Palette.quiet, 3)
-            line([(52, 130), (52, 140)], Palette.darkSteel, 7)
-            line([(262, front), (262, 140)], Palette.darkSteel, 7)
-            line([(262, front), (286, front - 76)], Palette.steel, 8)
-            line([(276, front - 44), (214, front - 44)], Palette.steel, 8)
+            line([(0, 142), (350, 142)], Palette.track, 3)
+            line([(52, 130), (52, 140)], Palette.line, 7)
+            line([(262, front), (262, 140)], Palette.line, 7)
+            line([(262, front), (286, front - 76)], Palette.quiet, 8)
+            line([(276, front - 44), (214, front - 44)], Palette.quiet, 8)
             line([(40, 126), (262, front)], Palette.work, 20)
-            line([(280, front - 84), (292, front - 66)], Palette.card, 14)
+            line([(280, front - 84), (292, front - 66)], Palette.ink, 14)
         }
         .aspectRatio(350 / 146, contentMode: .fit)
         .accessibilityHidden(true)

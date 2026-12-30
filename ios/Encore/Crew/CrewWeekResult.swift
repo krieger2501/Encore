@@ -17,12 +17,13 @@ struct CrewWeekResult: View {
                     Text("\(crew.name), last week").textStyle(.headline)
                     Text(headline)
                         .textStyle(.display)
+                        .foregroundStyle(Palette.pinText)
                         .lineLimit(3)
                         .minimumScaleFactor(0.5)
                         .accessibilityAddTraits(.isHeader)
                 }
                 CrewColumns(crew: crew, isLastWeek: true, height: 20, numberStyle: .numberTitle) { member in
-                    member.platesLastWeek == best ? Palette.ink : nil
+                    member.platesLastWeek == best ? Palette.pinText : nil
                 }
                 VStack(spacing: 8) {
                     if let mine = crew.myself?.platesLastWeek {
@@ -41,10 +42,9 @@ struct CrewWeekResult: View {
                 .buttonStyle(.quiet)
                 .padding(.horizontal, Metrics.screenMargin)
                 .padding(.vertical, 12)
-                .background(Palette.pin)
+                .background(Palette.celebration)
         }
-        .background(Palette.pin)
-        .foregroundStyle(Palette.ink)
+        .celebration()
         .sensoryFeedback(.success, trigger: true) { _, _ in winners.contains { $0.id == crew.me } }
     }
 
@@ -64,8 +64,7 @@ struct CrewWeekResult: View {
         }
         .padding(.horizontal, 16)
         .frame(minHeight: Metrics.Height.row)
-        .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.card))
-        .foregroundStyle(Palette.card)
+        .featureCard()
         .accessibilityElement(children: .combine)
     }
 }

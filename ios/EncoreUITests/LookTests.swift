@@ -140,6 +140,11 @@ class LookTests: EncoreTestCase {
     }
 }
 
+/// The same on an iPhone that is set to dark.
+final class DarkTests: LookTests {
+    override var appearance: XCUIDevice.Appearance { .dark }
+}
+
 /// The same with the largest text that is not one of the accessibility sizes.
 final class LargeTextTests: LookTests {
     override var extraArguments: [String] { ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryXXXL"] }

@@ -117,12 +117,12 @@ struct MachineEditor: View {
             MachinePicture(photo: photo, exerciseID: machine.exerciseID, isMoving: true)
                 .frame(maxWidth: .infinity)
                 .frame(height: photo == nil ? 168 : 220)
-            TwoLineLabelOnDark(
+            TwoLineLabel(
                 title: Text(machine.name.isEmpty ? exerciseName(machine.exerciseID) : machine.name),
                 detail: .hyphenated(exerciseName(machine.exerciseID)))
         }
         .padding(16)
-        .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.card))
+        .featureCard()
     }
 
     private var lines: some View {
@@ -266,11 +266,11 @@ private struct LoadKindPage: View {
 private struct PlatesMark: View {
     var body: some View {
         HStack(spacing: 4) {
-            bar(6, 56, Palette.darkSteel)
+            bar(6, 56, Palette.line)
             bar(14, 80, Palette.ink)
             bar(12, 68, Palette.ink)
             bar(10, 48, Palette.ink)
-            Rectangle().fill(Palette.darkSteel).frame(width: 20, height: 10)
+            Rectangle().fill(Palette.line).frame(width: 20, height: 10)
         }
         .accessibilityHidden(true)
     }
@@ -348,7 +348,7 @@ private struct PlateLoadPage: View {
         return VStack(spacing: 8) {
             HStack(spacing: 4) {
                 if machine.sides == 2 { side(plates.reversed()) }
-                Rectangle().fill(Palette.quiet).frame(width: machine.sides == 2 ? 88 : 48, height: 18)
+                Rectangle().fill(Palette.track).frame(width: machine.sides == 2 ? 88 : 48, height: 18)
                 side(plates)
             }
             .frame(height: 124)
@@ -358,21 +358,20 @@ private struct PlateLoadPage: View {
                     ? "\(sum) each side = \(unit.exact(total).formatted(in: unit))" : "\(sum) = \(unit.exact(total).formatted(in: unit))"
             )
             .textStyle(.numberTitle)
-            .foregroundStyle(Palette.card)
             .lineLimit(1)
             .minimumScaleFactor(0.6)
-            Text("That's how it is written on your sets").textStyle(.caption).foregroundStyle(Palette.steel)
+            Text("That's how it is written on your sets").textStyle(.caption).foregroundStyle(Palette.quiet)
         }
         .padding(16)
         .frame(maxWidth: .infinity)
-        .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.card))
+        .featureCard()
     }
 
     private func side(_ plates: some Sequence<Weight>) -> some View {
         HStack(spacing: 4) {
             ForEach(Array(plates.enumerated()), id: \.offset) { _, plate in
                 RoundedRectangle(cornerRadius: Metrics.Radius.plate)
-                    .fill(Palette.card)
+                    .fill(Palette.plate)
                     .frame(width: 20, height: 57 + 63 * plate.kilograms / (equipment.plates.max()?.kilograms ?? 25))
             }
         }

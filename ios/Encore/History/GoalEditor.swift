@@ -74,9 +74,9 @@ struct GoalEditor: View {
         _ value: Text, less: @escaping () -> Void, more: @escaping () -> Void, lessLabel: Text, moreLabel: Text
     ) -> some View {
         HStack {
-            RoundStepButton(systemImage: "minus", label: lessLabel, isOnDark: false, action: less)
+            RoundStepButton(systemImage: "minus", label: lessLabel, isOnCard: true, action: less)
             value.textStyle(.numberMedium).contentTransition(.numericText()).frame(maxWidth: .infinity)
-            RoundStepButton(systemImage: "plus", label: moreLabel, isOnDark: false, action: more)
+            RoundStepButton(systemImage: "plus", label: moreLabel, isOnCard: true, action: more)
         }
     }
 

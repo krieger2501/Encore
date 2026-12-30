@@ -33,7 +33,7 @@ private struct StartView: View {
         WatchScreen {
             if !start.caption.isEmpty { Text(start.caption).watchText(.headline) }
             Text(start.name).watchText(.display).lineLimit(2).minimumScaleFactor(0.6)
-            Text(start.detail).watchText(.body).foregroundStyle(Palette.steel).lineLimit(2)
+            Text(start.detail).watchText(.body).foregroundStyle(Palette.quiet).lineLimit(2)
             Spacer(minLength: WatchMetrics.gap)
             VStack(spacing: WatchMetrics.gap) {
                 if start.canStart {
@@ -57,7 +57,7 @@ private struct AllDoneView: View {
         WatchScreen {
             Text(name).watchText(.headline).lineLimit(1)
             Text(localized("All sets done")).watchText(.title).padding(.top, WatchMetrics.gap)
-            Text(localized("Your iPhone shows what you achieved.")).watchText(.body).foregroundStyle(Palette.steel)
+            Text(localized("Your iPhone shows what you achieved.")).watchText(.body).foregroundStyle(Palette.quiet)
                 .padding(.top, WatchMetrics.gap)
             Spacer(minLength: WatchMetrics.gap)
             Button(localized("Finish")) { Task { await model.perform(.finishWorkout) } }
@@ -73,7 +73,7 @@ private struct OfflineView: View {
     var body: some View {
         WatchScreen {
             Text(localized("iPhone out of reach")).watchText(.title).minimumScaleFactor(0.7)
-            Text(localized("Keep it with you. Everything you finished is saved.")).watchText(.body).foregroundStyle(Palette.steel)
+            Text(localized("Keep it with you. Everything you finished is saved.")).watchText(.body).foregroundStyle(Palette.quiet)
                 .padding(.top, WatchMetrics.gap)
             Spacer(minLength: WatchMetrics.gap)
             Button(localized("Try again")) { model.refresh() }
@@ -91,7 +91,7 @@ private struct MessageView: View {
     var body: some View {
         WatchScreen {
             Text(title).watchText(.title).lineLimit(3).minimumScaleFactor(0.6)
-            Text(text).watchText(.body).foregroundStyle(Palette.steel).padding(.top, WatchMetrics.gap)
+            Text(text).watchText(.body).foregroundStyle(Palette.quiet).padding(.top, WatchMetrics.gap)
         }
     }
 }

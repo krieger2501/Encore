@@ -147,7 +147,7 @@ struct ExercisePicker: View {
             .frame(maxWidth: .infinity)
             .overlay {
                 RoundedRectangle(cornerRadius: Metrics.Radius.card)
-                    .strokeBorder(Palette.darkSteel, style: .init(lineWidth: 2, dash: [6]))
+                    .strokeBorder(Palette.line, style: .init(lineWidth: 2, dash: [6]))
             }
             if !similar.isEmpty {
                 Text("Or do you mean").textStyle(.section).padding(.top, 8).accessibilityAddTraits(.isHeader)

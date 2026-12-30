@@ -7,10 +7,10 @@ struct Pin: View {
     var body: some View {
         HStack(spacing: 0) {
             Rectangle()
-                .fill(isFilled ? Palette.pin : Palette.darkSteel)
+                .fill(isFilled ? Palette.pin : Palette.line)
                 .frame(width: 16, height: isFilled ? 8 : 2)
             Circle()
-                .strokeBorder(isFilled ? Palette.pin : Palette.darkSteel, lineWidth: isFilled ? 11 : 2)
+                .strokeBorder(isFilled ? Palette.pin : Palette.line, lineWidth: isFilled ? 11 : 2)
                 .frame(width: isFilled ? 22 : 18, height: isFilled ? 22 : 18)
         }
     }
@@ -29,7 +29,7 @@ struct BarPlate: View {
             .lineLimit(1)
             .minimumScaleFactor(0.5)
             .frame(width: 32, height: 64 + 88 * share)
-            .background(isNew ? Palette.pin : Palette.steel, in: .rect(cornerRadius: Metrics.Radius.plate))
-            .foregroundStyle(Palette.ink)
+            .background(isNew ? Palette.pin : Palette.plate, in: .rect(cornerRadius: Metrics.Radius.plate))
+            .foregroundStyle(isNew ? Palette.onPin : Palette.onPlate)
     }
 }

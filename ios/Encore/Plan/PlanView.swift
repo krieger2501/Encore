@@ -175,7 +175,7 @@ private struct WeekdayRow: View {
                     title: Text(day?.day.displayName ?? localized("Free")),
                     detail: day.map { Text(isToday ? "\($0.slots.count) exercises, today" : "\($0.slots.count) exercises") })
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.up.chevron.down").textStyle(.caption).foregroundStyle(Palette.darkSteel)
+                Image(systemName: "chevron.up.chevron.down").textStyle(.caption).foregroundStyle(Palette.line)
             }
             .foregroundStyle(Palette.ink)
             .contentShape(.rect)

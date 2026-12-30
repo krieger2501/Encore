@@ -19,8 +19,8 @@ struct PrimaryButtonStyle: ButtonStyle {
             .multilineTextAlignment(.center)
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, minHeight: Metrics.Height.primary)
-            .background(isEnabled ? Palette.pin : Palette.steel, in: .rect(cornerRadius: Metrics.Radius.card))
-            .foregroundStyle(Palette.ink)
+            .background(isEnabled ? Palette.pin : Palette.track, in: .rect(cornerRadius: Metrics.Radius.card))
+            .foregroundStyle(isEnabled ? Palette.onPin : Palette.ink)
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
@@ -36,7 +36,7 @@ struct TrainingButtonStyle: ButtonStyle {
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, minHeight: Metrics.Height.training)
             .background(Palette.pin, in: .rect(cornerRadius: Metrics.Radius.card))
-            .foregroundStyle(Palette.ink)
+            .foregroundStyle(Palette.onPin)
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
@@ -49,33 +49,34 @@ struct QuietButtonStyle: ButtonStyle {
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, minHeight: Metrics.Height.primary)
             .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.card))
-            .foregroundStyle(Palette.card)
+            .foregroundStyle(Palette.onInk)
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
 
 /// A second choice next to the main action.
 struct OutlinedButtonStyle: ButtonStyle {
-    var isOnDark = false
+    var height = Metrics.Height.primary
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .textStyle(.action)
             .padding(.horizontal, 12)
-            .frame(maxWidth: .infinity, minHeight: isOnDark ? Metrics.Height.training : Metrics.Height.primary)
+            .frame(maxWidth: .infinity, minHeight: height)
             .overlay {
                 RoundedRectangle(cornerRadius: Metrics.Radius.card)
-                    .strokeBorder(isOnDark ? Palette.card : Palette.ink, lineWidth: Metrics.selectionLine)
+                    .strokeBorder(Palette.ink, lineWidth: Metrics.selectionLine)
             }
             .contentShape(.rect)
-            .foregroundStyle(isOnDark ? Palette.card : Palette.ink)
+            .foregroundStyle(Palette.ink)
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
 
 extension ButtonStyle where Self == OutlinedButtonStyle {
     static var outlined: OutlinedButtonStyle { .init() }
-    static var outlinedOnDark: OutlinedButtonStyle { .init(isOnDark: true) }
+    /// As high as the main action while training.
+    static var trainingOutlined: OutlinedButtonStyle { .init(height: Metrics.Height.training) }
 }
 
 extension ButtonStyle where Self == PrimaryButtonStyle {
@@ -129,14 +130,12 @@ struct CloseButton: View {
     }
 
     var kind = Kind.done
-    var isOnDark = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            let title = kind == .cancel ? Text("Cancel") : Text("Done")
             // A navigation bar would squeeze it otherwise.
-            if isOnDark { title.fixedSize().darkChip() } else { title.fixedSize().chip() }
+            (kind == .cancel ? Text("Cancel") : Text("Done")).fixedSize().chip()
         }
         .buttonStyle(.plain)
     }
@@ -200,7 +199,7 @@ struct Badge: View {
 /// The arrow of a row that opens something.
 struct Chevron: View {
     var body: some View {
-        Image(systemName: "chevron.right").textStyle(.caption).foregroundStyle(Palette.darkSteel).accessibilityHidden(true)
+        Image(systemName: "chevron.right").textStyle(.caption).foregroundStyle(Palette.line).accessibilityHidden(true)
     }
 }
 
@@ -219,7 +218,7 @@ struct ChipButton: View {
     }
 }
 
-/// One day of the plan as a plate. Yellow is today, black is training, and a day without training is only a line.
+/// One day of the plan as a plate. Yellow is today, `ink` is training, and a day without training is only a line.
 struct DayPlate: View {
     enum Look {
         case training, rest, today
@@ -229,7 +228,7 @@ struct DayPlate: View {
 
     var body: some View {
         RoundedRectangle(cornerRadius: Metrics.Radius.plate)
-            .fill(look == .today ? Palette.pin : look == .training ? Palette.ink : Palette.darkSteel)
+            .fill(look == .today ? Palette.pin : look == .training ? Palette.ink : Palette.line)
             .frame(height: look == .rest ? 4 : 14)
             .frame(height: 14)
     }
@@ -276,16 +275,16 @@ struct PairDivider: View {
     private var line: some View { VStack { Divider() } }
 }
 
-/// The same on training screens.
-struct TwoLineLabelOnDark: View {
-    let title: Text
-    let detail: Text
+private struct FeatureCard: ViewModifier {
+    let radius: CGFloat
+    @Environment(\.colorScheme) private var colorScheme
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            title.textStyle(.headline).foregroundStyle(Palette.card)
-            detail.textStyle(.caption).foregroundStyle(Palette.steel)
-        }
+    func body(content: Content) -> some View {
+        content
+            .foregroundStyle(Palette.ink)
+            .environment(\.surface, colorScheme == .dark ? .featureInTheDark : .feature)
+            .environment(\.colorScheme, .dark)
+            .background(Palette.feature, in: .rect(cornerRadius: radius))
     }
 }
 
@@ -298,7 +297,17 @@ extension View {
     }
 
     func card() -> some View {
-        background(Palette.card, in: .rect(cornerRadius: Metrics.Radius.card))
+        environment(\.surface, .card).background(Palette.card, in: .rect(cornerRadius: Metrics.Radius.card))
+    }
+
+    /// The one card that counts. It is dark in both looks, so everything on it takes its dark value. Nothing on it has to know.
+    func featureCard(radius: CGFloat = Metrics.Radius.card) -> some View {
+        modifier(FeatureCard(radius: radius))
+    }
+
+    /// A page to be proud of: yellow in the light, yellow words in the dark, where a yellow page would only dazzle.
+    func celebration() -> some View {
+        environment(\.surface, .celebration).foregroundStyle(Palette.ink).background(Palette.celebration)
     }
 
     /// The look of small buttons and menus.
@@ -307,29 +316,15 @@ extension View {
             .padding(.horizontal, 14)
             .frame(minHeight: Metrics.Height.touch)
             .background(isOn ? Palette.ink : Palette.card, in: .rect(cornerRadius: Metrics.Radius.control))
-            .foregroundStyle(isOn ? Palette.card : Palette.ink)
+            .foregroundStyle(isOn ? Palette.onInk : Palette.ink)
     }
 
-    /// The same on training screens.
-    func darkChip(isOn: Bool = false) -> some View {
-        textStyle(.headline)
-            .padding(.horizontal, 14)
-            .frame(minHeight: Metrics.Height.touch)
-            .background(isOn ? Palette.card : Palette.raised, in: .rect(cornerRadius: Metrics.Radius.control))
-            .foregroundStyle(isOn ? Palette.ink : Palette.card)
-    }
-
-    /// Dark screens for lifting and cardio, with a readable status bar.
+    /// Lifting and cardio take the whole screen.
     func trainingScreen() -> some View {
-        frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Palette.ink)
-            .foregroundStyle(Palette.card)
-            .preferredColorScheme(.dark)
-    }
-
-    /// Keeps the status bar readable when only one step of a light screen is dark.
-    func statusBarOnDark(_ isDark: Bool) -> some View {
-        preferredColorScheme(isDark ? .dark : .light)
+        environment(\.surface, .ground)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Palette.ground)
+            .foregroundStyle(Palette.ink)
     }
 
     /// The heading of a list or of one of its groups, in line with every other page.
