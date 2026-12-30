@@ -1,10 +1,10 @@
 name: App
 
 # Every push only compiles the app and its UI tests, which takes about two minutes. The UI tests need a simulator that
-# is slow to start, so they run at night if something changed, or on demand: Actions > App > Run workflow.
+# is slow to start, so they run at night if something changed, or on demand: pnpm encore ci test Goal
 on:
   push:
-    paths: ["ios/**", "packages/**", ".github/workflows/app.yml"]
+    paths: ["ios/**", "packages/**", "cli/**", "package.json", "pnpm-lock.yaml", ".github/workflows/app.yml"]
   schedule:
     - cron: "17 2 * * *"
   workflow_dispatch:
@@ -22,10 +22,6 @@ concurrency:
   group: app-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
-env:
-  # Compiler results by content. Unlike build products they still fit after a fresh checkout.
-  COMPILATION_CACHE: ~/Library/Developer/Xcode/DerivedData/CompilationCache.noindex
-
 jobs:
   build:
     runs-on: xcode-27
@@ -35,127 +31,45 @@ jobs:
       watch: ${{ steps.plan.outputs.watch }}
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 50
-      # A new class of UI tests needs a line here and in the options above.
-      - name: Decide which UI tests run
-        id: plan
-        run: |
-          all='["SetupTests","TrainingTests","HistoryTests","GoalTests","PlanTests","CrewTests","FreedomTests","SystemTests"]'
-          case "${{ github.event_name }}" in
-            workflow_dispatch) [ "$CHOICE" = looks ] && CHOICE='LookTests","LargeTextTests","SmallPhoneTests'
-                               [ "$CHOICE" = all ] && tests=$all || tests="[\"$CHOICE\"]" ;;
-            schedule) [ -n "$(git log --since='25 hours ago' --format=%h -- ios packages)" ] && tests=$all || tests='[]' ;;
-            *) tests='[]' ;;
-          esac
-          watch=false
-          case "$tests" in *Watch*) tests='[]'; watch=true ;; *SetupTests*SystemTests*) watch=true ;; esac
-          printf 'tests=%s\nwatch=%s\n' "$tests" "$watch" | tee -a "$GITHUB_OUTPUT"
+        with: { fetch-depth: 50 }
+      - uses: pnpm/setup@v3
+      - id: plan
+        run: pnpm encore ci plan
         env:
           CHOICE: ${{ inputs.tests }}
-      # The same generation of Xcode as on the developer's Mac. Newer compilers check more.
-      - name: Choose the newest Xcode
-        id: xcode
-        run: |
-          sudo xcode-select -s "$(ls -d /Applications/Xcode_27*.app | grep -vi beta | sort -V | tail -1)"
-          echo "version=$(xcodebuild -version | tr '\n' ' ' | tr -d ' ')" | tee -a "$GITHUB_OUTPUT"
       - uses: actions/cache@v6
         with:
-          path: ${{ env.COMPILATION_CACHE }}
-          key: compiled-${{ steps.xcode.outputs.version }}-${{ hashFiles('ios/**/*.swift', 'ios/**/project.pbxproj', 'packages/**/*.swift') }}
-          restore-keys: compiled-${{ steps.xcode.outputs.version }}-
-      # No simulator runs meanwhile. One that just started would keep the machine busy for minutes.
-      - name: Build
-        working-directory: ios
-        run: |
-          xcodebuild build-for-testing -project Encore.xcodeproj -scheme Encore -derivedDataPath "$RUNNER_TEMP/build" \
-            -destination 'generic/platform=iOS Simulator' ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGN_IDENTITY=- \
-            COMPILATION_CACHE_ENABLE_CACHING=YES COMPILATION_CACHE_CAS_PATH="${COMPILATION_CACHE/#\~/$HOME}" \
-            COMPILER_INDEX_STORE_ENABLE=NO -quiet
-      # A text that is missing here is added by every Xcode that builds the app, and then gets in the way of git pull.
-      - name: Check that no text is missing in the String Catalogs
-        run: |
-          find "$RUNNER_TEMP/build/Build/Intermediates.noindex" -path '*/Encore.build/Objects-normal/*' -name '*.stringsdata' > "$RUNNER_TEMP/texts"
-          wc -l "$RUNNER_TEMP/texts"
-          tr '\n' '\0' < "$RUNNER_TEMP/texts" | xargs -0 -n 1 printf -- '--stringsdata\0%s\0' |
-            xargs -0 xcrun xcstringstool sync ios/Encore/Resources/Localizable.xcstrings
-          git diff --exit-code -- ios
-      - name: Pack the app and its tests
-        if: steps.plan.outputs.tests != '[]' || steps.plan.outputs.watch == 'true'
-        run: |
-          cd "$RUNNER_TEMP/build/Build/Products"
-          tar -czf "$RUNNER_TEMP/products.tgz" *.xctestrun */Encore.app */EncoreUITests-Runner.app
+          path: .build/cache
+          key: compiled-${{ steps.plan.outputs.xcode }}-${{ hashFiles('ios/**/*.swift', 'ios/**/project.pbxproj', 'packages/**/*.swift') }}
+          restore-keys: compiled-${{ steps.plan.outputs.xcode }}-
+      - run: pnpm encore ios build
       - uses: actions/upload-artifact@v7
-        if: steps.plan.outputs.tests != '[]' || steps.plan.outputs.watch == 'true'
-        with:
-          name: products
-          path: ${{ runner.temp }}/products.tgz
-          compression-level: 0
-          retention-days: 1
+        if: steps.plan.outputs.needed == 'true'
+        with: { name: products, path: .build/products.tgz, include-hidden-files: true, compression-level: 0, retention-days: 1 }
 
+  # One machine per class. Every one of them has to start a simulator, so more machines would not be faster.
   test:
     needs: build
     if: needs.build.outputs.tests != '[]'
     name: ${{ matrix.tests }}
     runs-on: xcode-27
     timeout-minutes: 20
-    # One machine per class. Every one of them has to start a simulator, so more machines would not be faster.
     strategy:
       fail-fast: false
       matrix:
         tests: ${{ fromJSON(needs.build.outputs.tests) }}
     steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/setup@v3
       - uses: actions/download-artifact@v8
-        with:
-          name: products
-          path: ${{ runner.temp }}
-      - name: Start the simulator
-        run: |
-          sudo xcode-select -s "$(ls -d /Applications/Xcode_27*.app | grep -vi beta | sort -V | tail -1)"
-          # The one test that wants the smallest iPhone gets it.
-          if [ "${{ matrix.tests }}" = SmallPhoneTests ]; then
-            xcrun simctl create Small "iPhone SE (3rd generation)" || xcrun simctl create Small "iPhone 13 mini"
-            phone=Small
-          fi
-          echo "PHONE=${phone:=iPhone 17}" >> "$GITHUB_ENV"
-          xcrun simctl boot "$phone"
-          xcrun simctl bootstatus "$phone" -b > /dev/null
-      - name: Test
-        run: |
-          cd "$RUNNER_TEMP" && mkdir products && tar -C products -xzf products.tgz
-          # Without the last option xcodebuild collects simulator logs for up to ten minutes when it is done.
-          xcodebuild test-without-building -xctestrun products/*.xctestrun \
-            -destination "platform=iOS Simulator,name=$PHONE" \
-            -only-testing:EncoreUITests/${{ matrix.tests }} \
-            -resultBundlePath "$RUNNER_TEMP/Encore.xcresult" -collect-test-diagnostics never > test.log 2>&1 || failed=1
-          grep -E "^Test [Cc]ase .*(passed|failed)|error:|^AUDIT" test.log || tail -40 test.log
-          exit ${failed:-0}
-      - name: Show what happened on the Lock Screen
-        if: always() && matrix.tests == 'TrainingTests'
-        run: |
-          xcrun simctl spawn booted log show --last 20m --style compact \
-            --predicate 'subsystem == "com.krieger2501.encore"' | cut -c1-200 | tail -60
-      - name: Collect screenshots
-        if: always()
-        run: xcrun xcresulttool export attachments --path "$RUNNER_TEMP/Encore.xcresult" --output-path "$RUNNER_TEMP/screens"
-      # Coding agents can read logs but not the artifact storage.
-      - name: Print small screenshots
-        if: always()
-        run: |
-          cd "$RUNNER_TEMP/screens"
-          python3 -c "import json; [print(a['exportedFileName'], a['suggestedHumanReadableName'].replace(' ', '-')) for t in json.load(open('manifest.json')) for a in t['attachments']]" | while read -r file name; do
-            sips -Z 900 -s format jpeg -s formatOptions 50 "$file" --out small.jpg > /dev/null 2>&1 || continue
-            echo "SCREEN $name $(base64 -i small.jpg | tr -d '\n')"
-          done
+        with: { name: products, path: .build }
+      - run: pnpm encore ios test ${{ matrix.tests }} --built
       - uses: actions/upload-artifact@v7
         if: always()
-        with:
-          name: screens-${{ matrix.tests }}
-          path: ${{ runner.temp }}/screens
-          retention-days: 7
+        with: { name: "screens-${{ matrix.tests }}", path: .build/screens, include-hidden-files: true, retention-days: 7 }
 
-  # The Watch app has no UI tests, so this looks at every screen. An iPhone next to it is too much for these machines: they
-  # freeze. Training together has to be tried on a Mac, see CONTRIBUTING.md.
+  # The Watch app alone. An iPhone next to it is too much for these machines: they freeze. Training together has to be
+  # tried on a Mac, see CONTRIBUTING.md.
   watch:
     needs: build
     if: needs.build.outputs.watch == 'true'
@@ -164,15 +78,10 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+      - uses: pnpm/setup@v3
       - uses: actions/download-artifact@v8
-        with:
-          name: products
-          path: ${{ runner.temp }}
-      - run: scripts/try_watch.sh "$RUNNER_TEMP/products.tgz" "$RUNNER_TEMP/screens"
-        timeout-minutes: 25
+        with: { name: products, path: .build }
+      - run: pnpm encore ios watch --built
       - uses: actions/upload-artifact@v7
         if: always()
-        with:
-          name: screens-Watch
-          path: ${{ runner.temp }}/screens
-          retention-days: 7
+        with: { name: screens-Watch, path: .build/screens, include-hidden-files: true, retention-days: 7 }

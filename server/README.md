@@ -5,7 +5,7 @@ How it gets online is in [infra](../infra/README.md).
 
 ## Work on it
 
-Needs Node 26, pnpm 12 and Docker for the database.
+Needs pnpm 12, which brings Node 26, and Docker for the database.
 
 ```sh
 docker compose -f infra/compose.yaml up -d postgres    # in the main folder

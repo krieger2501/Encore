@@ -1,0 +1,2 @@
+# Installs what changed before a command runs, for example after git pull.
+verifyDepsBeforeRun: install

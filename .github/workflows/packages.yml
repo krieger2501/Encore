@@ -2,23 +2,24 @@ name: Packages
 
 on:
   push:
-    paths: ["packages/**", "ios/**", "scripts/**", ".github/workflows/packages.yml"]
+    paths: ["packages/**", "ios/**", "cli/**", "*.json", "*.yaml", ".github/**"]
   pull_request:
-    paths: ["packages/**", "ios/**", "scripts/**"]
+    paths: ["packages/**", "ios/**", "cli/**", "*.json", "*.yaml", ".github/**"]
 
 permissions:
   contents: read
 
 jobs:
-  design:
+  # Colors, fonts, translations, and the commands themselves.
+  check:
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
-      - name: Check colors, fonts and translations
-        run: python3 scripts/check_design.py
-      - name: Check that the String Catalogs look the way Xcode writes them
-        run: node scripts/format_strings.mjs --check
+      - uses: pnpm/setup@v3
+      - run: pnpm encore check
+      - run: pnpm check
+      - run: pnpm test
 
   test:
     runs-on: ubuntu-26.04
