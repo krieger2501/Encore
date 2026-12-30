@@ -35,6 +35,7 @@ struct GymView: View {
                             Text("\(model.setup.stationCount(in: gymID))").textStyle(.number)
                         }
                     }
+                    .accessibilityIdentifier("all-machines")
                     Button("Dumbbells and plates", systemImage: "scalemass") { isEditingWeights = true }.textStyle(.headline)
                 }
             }

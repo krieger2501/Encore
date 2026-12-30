@@ -117,7 +117,7 @@ class LookTests: EncoreTestCase {
         tap("Kurzhanteln und Scheiben")
         look("dumbbells")
         tap("Abbrechen")
-        tap("Alle Geräte")
+        tap(app.buttons["all-machines"])
         look("all-machines")
         tap(app.buttons["kind-of-chest-press"])
         look("kind")
