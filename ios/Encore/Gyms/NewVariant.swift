@@ -69,7 +69,7 @@ struct NewVariant: View {
         return Button { self.usesPlates = usesPlates } label: {
             VStack(spacing: 12) {
                 picture().frame(height: 80)
-                Text(title).textStyle(.headline)
+                Text(title).textStyle(.headline).lineLimit(1).minimumScaleFactor(0.7)
             }
             .padding(16)
             .frame(maxWidth: .infinity)
