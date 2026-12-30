@@ -5,6 +5,8 @@ public enum Rest {
     public static let small = 90
     /// After a round of exercises in turns. The partner was a rest already.
     public static let inTurns = 90
+    /// After the last light set, until the first real one.
+    public static let afterWarmUp = 60
     /// What one tap adds.
     public static let extra = 30
 

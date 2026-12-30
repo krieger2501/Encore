@@ -152,10 +152,10 @@ struct GymEquipmentTests {
 struct HoldTests {
     private let ladder = LoadLadder(from: .zero, through: .kilograms(20), step: .kilograms(2.5))
 
-    private func session(_ seconds: [Int], daysAgo: Int = 3, isSuggesting: Bool = true) -> SessionPlanner.Session {
+    private func session(_ seconds: [Int], isRestarting: Bool = false, isSuggesting: Bool = true) -> SessionPlanner.Session {
         HoldAdvisor.session(
-            after: [.init(daysAgo: daysAgo, sets: seconds.map { SetRecord(load: .zero, reps: $0) })], sets: 2, ladder: ladder,
-            isSuggesting: isSuggesting)
+            after: [.init(sets: seconds.map { SetRecord(load: .zero, reps: $0) })], sets: 2, ladder: ladder,
+            isRestarting: isRestarting, isSuggesting: isSuggesting)
     }
 
     @Test("Five seconds more than the shortest set")
@@ -168,7 +168,7 @@ struct HoldTests {
     @Test("Starts with half a minute, and shorter after a long break")
     func start() {
         #expect(HoldAdvisor.session(after: [], sets: 3, ladder: ladder).reps == [30, 30, 30])
-        #expect(session([60, 60], daysAgo: 14) == .init(load: .zero, reps: [50, 50], reason: .afterBreak))
+        #expect(session([60, 60], isRestarting: true) == .init(load: .zero, reps: [50, 50], reason: .afterBreak))
         #expect(session([60, 60], isSuggesting: false) == .init(load: .zero, reps: [60, 60], reason: .lastTime))
     }
 }
