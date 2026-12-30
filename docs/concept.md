@@ -42,6 +42,7 @@ Off means off: no cards, no notifications, no health queries, no influence on su
 - **Gym by location:** optional. The app learns the place at a workout and later chooses the gym when it is opened.
 - **Plates:** for barbells the app draws one side of the bar. Yellow is what goes on next. It takes as few
   plates as possible, rather four of 20 than a mix. The warm-ups follow from that, so plates are only ever added.
+  Plates of one size are counted: "4 × 20 + 2.5 + 1.25".
 - **Kinds of load:** a stack with a pin, dumbbells, a bar with plates, a Smith machine with a bar of its own weight, a
   machine loaded with plates, body weight with more or less, and time. Kettlebells count as dumbbells, bars with a fixed
   weight as a stack. Bands are left out, their load can't be compared.

@@ -20,6 +20,26 @@ public struct PlatePlanner: Sendable {
         public var missing: Weight
     }
 
+    /// Plates of one size next to each other, like 4 × 20.
+    public struct Group: Equatable, Sendable {
+        public var plate: Weight
+        public var count: Int
+
+        public init(_ count: Int, of plate: Weight) {
+            (self.count, self.plate) = (count, plate)
+        }
+    }
+
+    public static func groups(of plates: [Weight]) -> [Group] {
+        plates.reduce(into: []) { groups, plate in
+            if groups.last?.plate == plate {
+                groups[groups.count - 1].count += 1
+            } else {
+                groups.append(Group(1, of: plate))
+            }
+        }
+    }
+
     public static let standardPlates = [25, 20, 15, 10, 5, 2.5, 1.25].map(Weight.kilograms)
 
     /// Pounds in whole grams never add up exactly.
