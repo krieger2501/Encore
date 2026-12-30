@@ -21,7 +21,7 @@ mockup is newer than the app: the screen works, but the change is not built yet.
 | [mixed dumbbells](weights-mixed.png), [bars and plates](weights-bars.png) | Built |
 | [search](find-exercise-search.png), [nothing found](find-exercise-none.png) | Built |
 | [own exercise: muscles](own-exercise-muscles.png), [equipment](own-exercise.png), [picture](own-exercise-picture.png) | Built, without a photo of one's own |
-| [a day in the plan](plan-day.png), [an exercise in it](plan-exercise.png) | Built. A menu pairs two neighbours |
+| [a day in the plan](plan-day.png), [an exercise in it](plan-exercise.png) | Built. A menu pairs two neighbours. Sets and one of three levels, no rest of its own |
 | [a plan from a friend](plan-share.png) | Built |
 | [set in turns](set-pair.png), [the second exercise](set-pair-second.png) | Built |
 | [set with a note](set-note.png), [write a note](note.png) | Built |

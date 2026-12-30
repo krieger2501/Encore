@@ -210,7 +210,7 @@ extension AppModel {
         let machine = machine(of: exercise)
         let loading = Loading(exercise: definition, machine: machine, equipment: gym.equipment)
         let reps = exercise.slot.minReps...exercise.slot.maxReps
-        let today = SessionPlanner.PastSession(daysAgo: 0, sets: exercise.sets.map(\.record))
+        let today = SessionPlanner.PastSession(sets: exercise.sets.map(\.record))
         let next = planner(for: definition, loading, sets: exercise.slot.sets, reps: reps)
             .session(after: [today] + pastSessions(of: definition, on: machine), firstLoad: loading.firstLoad)
         let base = definition.bodyLoad(of: bodyWeight)
