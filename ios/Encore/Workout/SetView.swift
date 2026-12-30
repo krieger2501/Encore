@@ -94,7 +94,7 @@ struct SetView: View {
             // Stack and body weight show the figure further down, where there is more room.
             if definition.usesBar || definition.equipment == .dumbbell {
                 Spacer(minLength: 0)
-                InfoFigure(exerciseID: definition.id) { isShowingPage = true }.frame(width: 108)
+                InfoFigure(exerciseID: definition.id, scale: 0.66) { isShowingPage = true }.frame(width: 108)
             }
         }
     }

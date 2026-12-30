@@ -14,11 +14,11 @@ struct BarbellPicture<Figure: View>: View {
     @ViewBuilder let figure: Figure
 
     var body: some View {
-        VStack(alignment: .leading, spacing: isCompact ? 8 : 12) {
+        let figureSize = isCompact ? InfoFigure.compactSize : InfoFigure.size
+        return VStack(alignment: .leading, spacing: isCompact ? 8 : 12) {
             HStack(spacing: 12) {
                 drawing.scaleEffect(y: isCompact ? 0.7 : 1).frame(height: isCompact ? 106 : 152)
-                // The same size for every load and every exercise.
-                if load.isMachine { figure.frame(width: 160, height: isCompact ? 106 : 152) }
+                if load.isMachine { figure.frame(width: figureSize.width, height: figureSize.height) }
             }
             instruction
         }

@@ -36,12 +36,17 @@ struct TrainingQuestion<Picture: View, Link: View, Answers: View>: View {
 
 /// A figure that opens the page of its exercise. The small "i" says so.
 struct InfoFigure: View {
+    /// Room for the figure next to a stack or plates. In it, the person has the same size on every machine.
+    static let size = CGSize(width: 176, height: 152)
+    static let compactSize = CGSize(width: 124, height: 106)
+
     let exerciseID: String
+    var scale: CGFloat = 1.075
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            ExerciseFigure(exerciseID: exerciseID, isOnDark: true, isMoving: true)
+            ExerciseFigure(exerciseID: exerciseID, isOnDark: true, isMoving: true, scale: scale)
                 .overlay(alignment: .bottomTrailing) {
                     Image(systemName: "info")
                         .textStyle(.caption)
