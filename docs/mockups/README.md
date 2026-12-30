@@ -23,6 +23,11 @@ mockup is newer than the app: the screen works, but the change is not built yet.
 | [own exercise: muscles](own-exercise-muscles.png), [equipment](own-exercise.png), [picture](own-exercise-picture.png) | Built, without a photo of one's own |
 | [a day in the plan](plan-day.png), [an exercise in it](plan-exercise.png) | Built. A menu pairs two neighbours. Sets and one of three levels, no rest of its own |
 | [a plan from a friend](plan-share.png) | Built |
+| [rest after the warm-up](set-warm-rest.png), [rest, the next set is named](set-rest.png), [the rest is over](set-rest-over.png) | Built |
+| [another weight than suggested](set-own-weight.png) | Built. The repetitions follow |
+| [many plates](set-many-plates.png) | Built. More than five share a block per size |
+| [the first workout after ten days](set-after-break.png) | Built. Asked once per workout |
+| [an exercise pulled out of a pair](workout-list-pair.png), [giving up a workout](workout-discard.png) | Built |
 | [set in turns](set-pair.png), [the second exercise](set-pair-second.png) | Built |
 | [set with a note](set-note.png), [write a note](note.png) | Built |
 | [free workout](free-start.png), [what comes next](free-next.png) | Built |
@@ -34,9 +39,9 @@ mockup is newer than the app: the screen works, but the change is not built yet.
 | [set-stack](set-stack.png), [set-barbell](set-barbell.png), [set-dumbbells](set-dumbbells.png), [set-body-weight](set-body-weight.png) | Built |
 | [warm-up](set-warm-up.png), [first weight](set-first-weight.png), [encore](set-encore.png), [correct a set](set-correct.png) | Built |
 | [after the last set](set-finished.png), [a new best](set-best.png) | Built |
-| [all exercises of today](workout-list.png) | Built |
+| [all exercises of today](workout-list.png) | Built. Sets, order, delete and add, all just for today |
 | [Lock Screen](lock-screen.png) | Built |
-| [swap](swap.png) | Built |
+| [swap](swap.png) | Built. Only for today |
 | [cardio](cardio.png), [running](cardio-running.png), [done](cardio-done.png) | Built. Sounds and the Lock Screen need a real iPhone to judge |
 | [cardio of today, looked at again](cardio-today.png) | Built |
 | [cardio-intervals](cardio-intervals.png), [running](cardio-intervals-running.png) | Built |
