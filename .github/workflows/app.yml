@@ -120,6 +120,8 @@ jobs:
           echo "PHONE=${phone:=iPhone 17}" >> "$GITHUB_ENV"
           xcrun simctl boot "$phone"
           xcrun simctl bootstatus "$phone" -b > /dev/null
+          # Setting it from the test alone left the simulator light.
+          if [ "${{ matrix.tests }}" = DarkTests ]; then xcrun simctl ui "$phone" appearance dark; fi
       - name: Test
         run: |
           cd "$RUNNER_TEMP" && mkdir products && tar -C products -xzf products.tgz
