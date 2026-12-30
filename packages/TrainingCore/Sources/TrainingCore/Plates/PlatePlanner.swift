@@ -20,10 +20,33 @@ public struct PlatePlanner: Sendable {
         public var missing: Weight
     }
 
+    /// Plates of one size next to each other, like 4 × 20.
+    public struct Group: Equatable, Sendable {
+        public var plate: Weight
+        public var count: Int
+
+        public init(_ count: Int, of plate: Weight) {
+            (self.count, self.plate) = (count, plate)
+        }
+    }
+
+    public static func groups(of plates: [Weight]) -> [Group] {
+        plates.reduce(into: []) { groups, plate in
+            if groups.last?.plate == plate {
+                groups[groups.count - 1].count += 1
+            } else {
+                groups.append(Group(1, of: plate))
+            }
+        }
+    }
+
     public static let standardPlates = [25, 20, 15, 10, 5, 2.5, 1.25].map(Weight.kilograms)
 
     /// Pounds in whole grams never add up exactly.
     private static let tolerance = Weight(grams: 10)
+
+    /// A second warm-up lighter than this share of the working load is not worth the time.
+    private static let leastWarmUpShare = 0.4
 
     public var bar: Weight
     /// Plate sizes of this gym. Enough pairs of each size are assumed.
@@ -45,8 +68,8 @@ public struct PlatePlanner: Sendable {
         let simplest = heaviestFirst(for: target)
         let loaded = simplest.reduce(Weight.zero, +)
         let missing = target - bar - loaded * sides
-        let perSide = combinations(of: loaded, maximumCount: simplest.count + 1)
-            .min { cost($0, target: target, shares: warmUpShares) < cost($1, target: target, shares: warmUpShares) }
+        let perSide = combinations(of: loaded, maximumCount: simplest.count)
+            .min { effort($0, target: target, shares: warmUpShares) < effort($1, target: target, shares: warmUpShares) }
             ?? simplest
 
         return Plan(
@@ -81,14 +104,14 @@ public struct PlatePlanner: Sendable {
         return build(load, from: 0, current: [])
     }
 
-    /// Lower is better: warm-up loads close to the wanted ones, then few plates.
-    private func cost(_ perSide: [Weight], target: Weight, shares: [Double]) -> Double {
+    /// Lower is better: few plates, then few different ones to look for, then warm-up loads close to the wanted ones.
+    private func effort(_ perSide: [Weight], target: Weight, shares: [Double]) -> (Int, Int, Double) {
         let totals = prefixTotals(of: perSide)
         let distance = shares.reduce(0.0) { sum, share in
             let wanted = target.kilograms * share
-            return sum + (totals.map { abs($0.kilograms - wanted) }.min() ?? 0) / max(target.kilograms, 1)
+            return sum + (totals.map { abs($0.kilograms - wanted) }.min() ?? 0)
         }
-        return distance + 0.02 * Double(perSide.count)
+        return (perSide.count, Set(perSide).count, distance)
     }
 
     private func prefixTotals(of perSide: [Weight]) -> [Weight] {
@@ -101,11 +124,18 @@ public struct PlatePlanner: Sendable {
 
     private func stages(for perSide: [Weight], target: Weight, shares: [Double]) -> [Stage] {
         let totals = prefixTotals(of: perSide)
-        var counts = shares.compactMap { share -> Int? in
+        var counts = [perSide.count]
+        // From heavy to light. If two warm-ups want the same plates, the lighter one gets a plate less.
+        for share in shares.reversed() {
             let wanted = target.kilograms * share
-            return totals.indices.min { abs(totals[$0].kilograms - wanted) < abs(totals[$1].kilograms - wanted) }
+            guard let closest = totals.indices.min(by: { abs(totals[$0].kilograms - wanted) < abs(totals[$1].kilograms - wanted) })
+            else { continue }
+            if closest < counts[0] {
+                counts.insert(closest, at: 0)
+            } else if counts[0] > 0, totals[counts[0] - 1].kilograms >= target.kilograms * Self.leastWarmUpShare {
+                counts.insert(counts[0] - 1, at: 0)
+            }
         }
-        counts.append(perSide.count)
 
         var done = -1
         return counts.compactMap { count in

@@ -16,6 +16,23 @@ What changed for people who use Encore, and what changed underneath. Newest on t
 - **Settings** fit on one screen and say what is set. Switches and data have pages of their own.
 - **A day of the plan** has its name as the headline, a tap changes it.
 
+### Today can be different
+
+- **The list of exercises changes today:** more or fewer sets for the exercise that is up, swipe to delete, hold to move. Pulled out of
+  a pair an exercise is on its own. The plan stays as it is, and nobody asks about it afterwards.
+- **Giving up a workout** asks what should happen to its sets, and can save them.
+- **Warm-up:** the strip shows what the light sets lead to, then they shrink to a tick. After the last one there is a minute of rest.
+- **The rest says what comes next**, and its line drains. When it is over the line turns white: "Go, set 2".
+- **After ten days without training** Encore asks once if it should start lighter. Before, every machine decided by itself.
+- **Your own weight** gets repetitions that fit it.
+- **The plan asks less:** heavy, medium or light in place of two numbers, and no rest per exercise.
+
+### Suggestions that fit sets to failure
+
+- **The first set leads.** It gets the extra repetition and alone unlocks the next weight. Before, the weakest set had to catch up first.
+- **The line below the sets speaks of the set that is up.** It no longer says "More reps" next to a set that stays the same.
+- **An encore** never holds the next suggestion back. Fewer sets than planned do not either.
+
 ### New
 
 - **Light or dark, like the iPhone.** The whole app follows its setting, also while training. Before, training was always dark

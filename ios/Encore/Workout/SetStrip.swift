@@ -13,6 +13,8 @@ struct SetStrip: View {
         /// "45 × 8", what was done or what comes
         let value: String
         let state: State
+        /// Only a word and a tick, much narrower than a set.
+        var isMark = false
         /// Goes to a warm-up or corrects a finished set.
         var hint: String?
         var onTap: (() -> Void)?
@@ -21,14 +23,16 @@ struct SetStrip: View {
     let fields: [Field]
 
     private static let shownAtOnce = 4
+    private static let markWidth: CGFloat = 60
+    private static let space: CGFloat = 4
 
     var body: some View {
         ScrollViewReader { reader in
             ScrollView(.horizontal) {
-                HStack(spacing: 4) {
+                HStack(spacing: Self.space) {
                     ForEach(fields) { field in
                         view(of: field)
-                            .containerRelativeFrame(.horizontal, count: min(fields.count, Self.shownAtOnce), spacing: 4)
+                            .containerRelativeFrame(.horizontal) { length, _ in width(of: field, in: length) }
                             .id(field.id)
                     }
                 }
@@ -39,6 +43,14 @@ struct SetStrip: View {
                 if let current { animate { reader.scrollTo(current, anchor: .trailing) } }
             }
         }
+    }
+
+    /// All sets are equally wide. Whatever does not fit is scrolled.
+    private func width(of field: Field, in length: CGFloat) -> CGFloat {
+        if field.isMark { return Self.markWidth }
+        let marks = CGFloat(fields.count(where: \.isMark))
+        let shown = CGFloat(max(1, min(fields.count, Self.shownAtOnce)) - Int(marks))
+        return (length - marks * (Self.markWidth + Self.space) - (shown - 1) * Self.space) / max(1, shown)
     }
 
     private var current: String? { fields.first { $0.state == .current }?.id ?? fields.last?.id }
@@ -56,14 +68,18 @@ struct SetStrip: View {
     }
 
     private func label(of field: Field) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: field.isMark ? .center : .leading, spacing: field.isMark ? 4 : 0) {
             Text(field.title).textStyle(.caption)
-            Text(field.value).textStyle(.plate).contentTransition(.numericText())
+            if field.isMark {
+                Image(systemName: field.state == .done ? "checkmark" : "arrow.right").textStyle(.caption)
+            } else {
+                Text(field.value).textStyle(.plate).contentTransition(.numericText())
+            }
         }
         .lineLimit(1)
         .minimumScaleFactor(0.7)
         .padding(.horizontal, fields.count < Self.shownAtOnce ? 12 : 8)
-        .frame(maxWidth: .infinity, minHeight: Metrics.Height.stepper, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: Metrics.Height.stepper, alignment: field.isMark ? .center : .leading)
         .background(field.state == .done ? Palette.plate : Palette.card, in: .rect(cornerRadius: Metrics.Radius.control))
         .overlay {
             if field.state == .current {

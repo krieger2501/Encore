@@ -20,7 +20,7 @@ struct WorkoutView: View {
                     summary: finished.summary, goals: finished.goals,
                     // Without a plan nothing moved on, so today's training is still up.
                     upNext: finished.planDayID == nil ? model.nextTrainingDay : model.tomorrow,
-                    planDayID: finished.planDayID, freeWorkout: finished.planDayID == nil ? finished.log : nil,
+                    freeWorkout: finished.planDayID == nil ? finished.log : nil,
                     onCardio: model.settings.showsCardio ? { isLoggingCardio = true } : nil, onClose: { dismiss() })
             } else if let log = model.setup.activeWorkout, let exercise = current(in: log), let gym = model.gym(of: log) {
                 VStack(spacing: 16) {
@@ -40,7 +40,7 @@ struct WorkoutView: View {
                 .onAppear { model.focusID = exercise.id }
                 .sheet(isPresented: $isShowingList) { list(log, exercise, gym) }
                 .fullScreenCover(item: $swapped) {
-                    SwapSheet(exercise: $0, gym: gym, planDayID: log.workout.planDayID, onSwap: showSwapped)
+                    SwapSheet(exercise: $0, gym: gym, onSwap: showSwapped)
                 }
             } else if let log = model.setup.activeWorkout, let gym = model.gym(of: log) {
                 FreeNext(log: log, gym: gym) { model.finish(log) }

@@ -25,11 +25,11 @@ extension AppModel {
             let workout = try running?.workout ?? store.startFreeWorkout(named: localized("Free workout"), in: gym)
             slot = try store.add(
                 exercise.id, machineID: setup.machines(for: exercise.id, in: gym.id).first?.id, sets: planned?.sets ?? 2,
-                reps: (planned?.minReps ?? 8)...(planned?.maxReps ?? 12), to: workout, after: running?.exercises.last?.slot)
+                reps: planned.map { $0.minReps...$0.maxReps } ?? RepLevel.usual(for: exercise).range, to: workout, after: running?.exercises.last?.slot)
         }
         guard isSaved, let slot else { return }
         if running == nil {
-            (draft, restChange, firstEfforts, warmedUp) = (nil, nil, [:], [])
+            (draft, restChange, warmUpRest, firstEfforts, warmedUp) = (nil, nil, nil, [:], [])
             learnPlace(of: gym)
             watch?.openOnWatch(isCardio: false)
         }
@@ -56,7 +56,7 @@ extension AppModel {
 
         func suggestion(_ exercise: ExerciseDefinition, _ detail: String) -> FreeSuggestion {
             let machine = setup.machines(for: exercise.id, in: gym.id).first
-            let session = nextSession(of: exercise, on: machine, in: gym, sets: 2, reps: 8...12)
+            let session = nextSession(of: exercise, on: machine, in: gym, sets: 2, reps: RepLevel.usual(for: exercise).range)
             let unit = Loading(exercise: exercise, machine: machine, equipment: gym.equipment).unit
             let hasLoad = session.reason != .firstTime && session.load != .zero
             return FreeSuggestion(exercise: exercise, detail: detail, load: hasLoad ? exercise.label(for: session.load, in: unit) : "")

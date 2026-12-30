@@ -49,7 +49,7 @@ SURFACES = ("ground", "card", "feature")
 READABLE = [
     *((text, surface) for text in ("ink", "quiet") for surface in SURFACES),
     *((text, surface) for text in ("workText", "danger", "pinText") for surface in ("ground", "card")),
-    ("onInk", "ink"), ("onPin", "pin"), ("onPlate", "plate"), ("ink", "track"), ("ink", "celebration"), ("pinText", "celebration"),
+    ("onInk", "ink"), ("onInkQuiet", "ink"), ("ink", "rest"), ("quiet", "rest"), ("onPin", "pin"), ("onPlate", "plate"), ("ink", "track"), ("ink", "celebration"), ("pinText", "celebration"),
     ("onInk", "pinText"),
 ]
 VISIBLE = [*((thing, surface) for thing in ("ink", "plate", "work", "line") for surface in ("ground", "card"))]

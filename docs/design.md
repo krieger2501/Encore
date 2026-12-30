@@ -42,6 +42,7 @@ and is right in both.
 | `ink` | `#15181C` | `#FFFFFF` | Text. As a fill: whatever is full or selected |
 | `quiet` | `#4A525B` | `#C3CBD3` | Second line |
 | `onInk` | `#FFFFFF` | `#15181C` | On a fill of `ink` |
+| `onInkQuiet` | `#C3CBD3` | `#4A525B` | Second line on a fill of `ink` |
 | `onPin` | `#15181C` | `#15181C` | On yellow |
 | `pinText` | `#15181C` | `#FFC81F` | Words that belong to something yellow |
 | `workText` | `#2340E0` | `#A9B6FF` | Words about cardio |
@@ -53,6 +54,7 @@ and is right in both.
 | --- | --- | --- | --- |
 | `plate`, with `onPlate` | `#15181C` | `#C3CBD3` | A weight plate that is loaded, a finished set |
 | `track` | `#C3CBD3` | `#5A646F` | Free plates, tracks, rest days. Words on it are `ink` |
+| `rest` | `#C3CBD3` | `#4A525B` | What is left of the rest, with words on it |
 | `line` | `#7F8B97` | `#7F8B97` | Outlines, older or other people's bars, arrows. **Never text** |
 | `equipment` | `#7F8B97` | `#C3CBD3` | What moves in the picture of an exercise |
 | `switchOn` | `#15181C` | `#7F8B97` | A switch that is on |
@@ -153,8 +155,11 @@ Use these before inventing something new.
 | **Plate** | A rectangle with radius 4 stands for one unit of something real: a load step, a point, a session, a day. Full is `ink`, or `plate` where it is a real weight. Free is `track`, or `card` with its number on it. Never a plate as pure decoration |
 | **Stack** | Plates on top of each other, 44 high while training so each can be tapped. The pin marks the chosen load, a hollow grey pin the last one |
 | **Set controls** | On training screens weight, repetitions and the main button keep their place at the bottom, whatever happens above. Plus and minus are 72 wide |
-| **Set strip** | One field per set, 56 high: finished is `plate`, the current one has a line in `ink`, the rest is `card` |
-| **Pair** (`PairDivider`, `PairLabel`) | Exercises in turns: the line between two rows carries a repeat sign and “Im Wechsel” |
+| **Set strip** | One field per set, 56 high: finished is `plate`, the current one has a line in `ink`, the rest is `card`. Warm-up sets come with one field for what follows, and shrink to a narrow "Warm" with a tick |
+| **Line for now** (`SetNote`) | 64 high below the strip. During the rest it is filled with `rest` from the left and drains. When the rest is over it is a fill of `ink` until the set is done. The only one of that size on a training screen |
+| **Pair** (`PairDivider`, `PairLabel`) | Exercises in turns: the line between two rows carries a repeat sign and “Im Wechsel”. In the list of a running workout, where rows can be moved, their plates hang on one line |
+| **List of today** (`ExerciseList`) | The place for everything that only counts for today. Swipe deletes, holding moves, and only the exercise that is up has plus and minus for its sets |
+| **Three levels** (`LevelBar`) | Heavy, medium, light with their repetitions below, 60 high, like segments |
 | **Days** (`DayStrip`, `DayPlate`) | Seven real days with their weekday. Yellow is today, `ink` with a tick is done, an outline comes next, dashed was missed. A day without training is only a line, never a plate. In lists of the plan 14 high and without ticks |
 | **Primary button** (`.buttonStyle(.primary)`) | One per screen, at the bottom, full width. Says what happens: "Satz 1 fertig", not "OK" |
 | **Secondary button** (`.buttonStyle(.outlined)`) | 3 pt line in `ink`, no fill. At most one next to a primary button |
@@ -173,7 +178,7 @@ Use these before inventing something new.
 | **Hint** (`Hint`) | One or two sentences below a group of settings, never inside the card |
 | **Row** (`TwoLineLabel`) | Name, second line, value on the right. A chevron only if it opens another screen |
 | **Dumbbell** (`DumbbellPicker`) | One large dumbbell that grows with its load, below it the rack to scroll. The pin hangs under the choice |
-| **Loaded bar** (`BarbellPicture`, summary) | Plates in their real order and size. In the summary every exercise is a plate, wins are large and full |
+| **Loaded bar** (`BarbellPicture`, summary) | Plates in their real order and size. More than five are drawn as one block per size with its count, like “8 × 25”. The row never gets wider than the screen, and the figure next to it always has the same size: the person is as large on every machine. In the summary every exercise is a plate, wins are large and full |
 | **Figure tile** (`FigureTile`) | An exercise with its picture, two per row. For choosing exercises and machines |
 | **Weekly stack** | One stack per kind of training that fills up from below. Strength `ink`, cardio `work` |
 | **Disc** (`Disc`) | A round plate with a number: something to earn. Full when reached, a dashed outline before |

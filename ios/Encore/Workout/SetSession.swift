@@ -15,6 +15,8 @@ final class SetSession {
         case claimsHistory(PastSession)
         /// Nobody has confirmed the weights of the machine.
         case checksEquipment
+        /// The first training after a long break. Asked once, for all exercises.
+        case returns(Comeback)
         /// A light set, counted from 0.
         case warmsUp(Int)
         case lifts
@@ -39,6 +41,8 @@ final class SetSession {
     private(set) var plate = Weight.zero
     private(set) var hasAddOn = false
     private(set) var reps = 8
+    /// The load that the repetitions belong to.
+    private var matchedLoad = Weight.zero
 
     // What was read when the exercise came up.
     private(set) var plan: SessionPlanner.Session?
@@ -57,8 +61,7 @@ final class SetSession {
 
     private var edited: SetEntry?
     private var beforeEdit = SetRecord(load: .zero, reps: 8)
-    /// One more set than planned.
-    private(set) var isEncore = false
+    private var startedEncore = false
     private var asksAboutLargeStep = false
     /// The last set was stronger than everything before it on this machine.
     private(set) var isBest = false
@@ -83,11 +86,15 @@ final class SetSession {
         if exercise.sets.isEmpty {
             if let openHistory, machine != nil { return .claimsHistory(openHistory) }
             if needsCheck { return .checksEquipment }
+            if let comeback { return .returns(comeback) }
         }
         if let hold = model.hold, hold.slotID == id { return .holds(hold) }
         if let warmUpStage, warmUps.indices.contains(warmUpStage) { return .warmsUp(warmUpStage) }
         return exercise.isDone && !isEncore ? .finished : .lifts
     }
+
+    /// One more set than planned. If the plan of today grew in the meantime, it is just the next one.
+    var isEncore: Bool { startedEncore && exercise.isDone }
 
     var effortQuestion: EffortQuestion? {
         guard edited == nil else { return nil }
@@ -102,6 +109,19 @@ final class SetSession {
     /// Before the first set. Whoever has a history here knows the weights.
     private var needsCheck: Bool {
         stackSuggestion != nil || plan?.reason == .firstTime && EquipmentCheck.isNeeded(for: definition, on: machine, in: gym)
+    }
+
+    /// Only where it makes a difference and suggestions are on.
+    private var comeback: Comeback? {
+        guard plan?.reason == .afterBreak, let last = model.openBreak else { return nil }
+        return Comeback(lastTrainedAt: last, startsLighter: true)
+    }
+
+    /// What this exercise would be like without the break.
+    var sessionAsBefore: SessionPlanner.Session {
+        let slot = exercise.slot
+        return model.nextSession(
+            of: definition, on: machine, in: gym, sets: slot.sets, reps: slot.minReps...slot.maxReps, ignoresBreak: true)
     }
 
     var currentLoad: Weight {
@@ -127,8 +147,12 @@ final class SetSession {
     }
 
     func target(for index: Int) -> Int {
-        guard let targets = plan?.reps, !targets.isEmpty else { return exercise.slot.minReps }
-        return targets[min(index, targets.count - 1)]
+        guard let plan, !plan.reps.isEmpty else { return exercise.slot.minReps }
+        let planned = plan.reps[min(index, plan.reps.count - 1)]
+        // Whoever picks another load gets the repetitions that fit it.
+        guard !definition.isTimed, plan.reason != .firstTime, plan.reason != .lastTime else { return planned }
+        return Strength.equalReps(
+            at: plannedLoad, as: planned, with: plan.load, baseLoad: definition.bodyLoad(of: model.bodyWeight))
     }
 
     func number(of set: SetEntry) -> Int { (exercise.sets.firstIndex { $0.id == set.id } ?? 0) + 1 }
@@ -203,20 +227,24 @@ final class SetSession {
         }
     }
 
-    /// Another load needs other plates, also for the light sets.
+    /// Another load needs other repetitions and other plates, also for the light sets.
     func loadChanged() {
+        if edited == nil, plan != nil, currentLoad != matchedLoad { nextSet() }
         guard definition.usesBar || machine?.usesPlates == true, exercise.sets.isEmpty, warmUpStage == nil else { return }
         isWarm = false
         planWarmUp()
     }
 
-    private func nextSet() { reps = target(for: exercise.sets.count) }
+    private func nextSet() {
+        reps = target(for: exercise.sets.count)
+        matchedLoad = currentLoad
+    }
 
     // MARK: - Doing sets
 
     func log() {
         animate {
-            if model.logSet(record, in: exercise.slot) { isEncore = false }
+            if model.logSet(record, in: exercise.slot) { startedEncore = false }
         }
     }
 
@@ -234,7 +262,7 @@ final class SetSession {
     }
 
     func startEncore() {
-        isEncore = true
+        startedEncore = true
         nextSet()
     }
 
@@ -255,6 +283,16 @@ final class SetSession {
     func startNextSet() {
         if effortQuestion == .firstSet { answer(.right) }
         model.endRest()
+    }
+
+    // MARK: - After a break
+
+    /// One answer for all exercises, also for the ones that are up in the next days.
+    func comeBack(_ comeback: Comeback, lighter: Bool) {
+        animate {
+            model.comeback = Comeback(lastTrainedAt: comeback.lastTrainedAt, startsLighter: lighter)
+            prepareAgain()
+        }
     }
 
     // MARK: - Warming up
@@ -278,7 +316,14 @@ final class SetSession {
     func warmUp(with stage: Int) { (warmUpStage, isWarm) = (stage, false) }
 
     func finishWarmUp(_ stage: Int) {
-        if stage + 1 < warmUps.count { warmUpStage = stage + 1 } else { endWarmUp(isWarm: true) }
+        animate {
+            if stage + 1 < warmUps.count {
+                warmUpStage = stage + 1
+            } else {
+                endWarmUp(isWarm: true)
+                model.startWarmUpRest(of: id)
+            }
+        }
     }
 
     func endWarmUp(isWarm: Bool) {

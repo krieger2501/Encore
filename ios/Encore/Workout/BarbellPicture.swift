@@ -14,10 +14,11 @@ struct BarbellPicture<Figure: View>: View {
     @ViewBuilder let figure: Figure
 
     var body: some View {
-        VStack(alignment: .leading, spacing: isCompact ? 8 : 12) {
-            HStack(spacing: 20) {
+        let figureSize = isCompact ? InfoFigure.compactSize : InfoFigure.size
+        return VStack(alignment: .leading, spacing: isCompact ? 8 : 12) {
+            HStack(spacing: 12) {
                 drawing.scaleEffect(y: isCompact ? 0.7 : 1).frame(height: isCompact ? 106 : 152)
-                if load.isMachine { figure.frame(width: 132) }
+                if load.isMachine { figure.frame(width: figureSize.width, height: figureSize.height) }
             }
             instruction
         }
@@ -31,17 +32,27 @@ struct BarbellPicture<Figure: View>: View {
                 Capsule().fill(Palette.line).frame(width: 64, height: 12)
             }
             RoundedRectangle(cornerRadius: Metrics.Radius.plate).fill(Palette.plate).frame(width: 10, height: 34)
-            ForEach(Array(stages[...shown].enumerated()), id: \.offset) { index, stage in
-                ForEach(Array(stage.added.enumerated()), id: \.offset) { _, plate in
-                    BarPlate(
-                        share: plate.kilograms / (load.plates.max()?.kilograms ?? 25), label: plate.number(in: load.unit),
-                        isNew: index >= firstNew ?? stages.count)
-                }
-            }
+            plates(stages[..<firstToAdd], isNew: false)
+            plates(stages[firstToAdd..<shown + 1], isNew: true)
             Rectangle().fill(Palette.line).frame(height: 18)
         }
         .frame(height: 152)
         .accessibilityHidden(true)
+    }
+
+    /// Everything before this stage is on already.
+    private var firstToAdd: Int { min(firstNew ?? shown + 1, shown + 1) }
+
+    /// A few plates are drawn one by one. More would get too narrow to read, so those of one size share a block.
+    private func plates(_ stages: ArraySlice<PlatePlanner.Stage>, isNew: Bool) -> some View {
+        let plates = stages.flatMap(\.added)
+        let areGrouped = self.stages[...shown].flatMap(\.added).count > 5
+        let groups = areGrouped ? PlatePlanner.groups(of: plates) : plates.map { PlatePlanner.Group(1, of: $0) }
+        return ForEach(Array(groups.enumerated()), id: \.offset) { _, group in
+            BarPlate(
+                share: group.plate.kilograms / (load.plates.max()?.kilograms ?? 25), label: group.plate.number(in: load.unit),
+                isNew: isNew, count: group.count)
+        }
     }
 
     private var instruction: some View {
@@ -77,6 +88,8 @@ struct BarbellPicture<Figure: View>: View {
     }
 
     private func list(_ plates: [Weight]) -> String {
-        plates.map { $0.number(in: load.unit) }.joined(separator: " + ") + " " + load.unit.label
+        PlatePlanner.groups(of: plates)
+            .map { ($0.count > 1 ? "\($0.count) × " : "") + $0.plate.number(in: load.unit) }
+            .joined(separator: " + ") + " " + load.unit.label
     }
 }

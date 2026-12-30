@@ -33,7 +33,7 @@ struct StallView: View {
             ScrollView {
                 VStack(spacing: 8) {
                     choice(
-                        .heavier, slot.minReps > 5 ? localized("Heavier and shorter") : localized("Lighter and longer"),
+                        .heavier, level != .heavy ? localized("Heavier and shorter") : localized("Lighter and longer"),
                         localized("Now \(newTarget) instead of \(slot.target)"))
                     choice(.other, localized("Another exercise"), localized("Same muscles, new movement"))
                     choice(.light, localized("One light session"), localized("Same weight, only one set next time"))
@@ -87,11 +87,8 @@ struct StallView: View {
         .accessibilityHidden(true)
     }
 
-    /// Three to four repetitions lower, but never below five.
-    private var newRange: ClosedRange<Int> {
-        let low = max(5, slot.minReps - 4)
-        return slot.minReps > 5 ? low...max(low + 3, slot.maxReps - 4) : 8...12
-    }
+    private var level: RepLevel { RepLevel(closestTo: slot.reps) }
+    private var newRange: ClosedRange<Int> { level.other.range }
 
     private var newTarget: String {
         targetLabel(sets: slot.sets, minReps: newRange.lowerBound, maxReps: newRange.upperBound)
@@ -101,7 +98,7 @@ struct StallView: View {
         switch way {
         case .heavier:
             var changed = slot
-            (changed.minReps, changed.maxReps) = (newRange.lowerBound, newRange.upperBound)
+            changed.reps = newRange
             model.save { try $0.update(changed) }
             model.snoozeStall(of: slot.exerciseID, on: machine)
         case .other:

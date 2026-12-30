@@ -22,14 +22,27 @@ struct BarPlate: View {
     let share: Double
     let label: String
     let isNew: Bool
+    /// More than one stands for a pile of the same plates. The others only show their edge.
+    var count = 1
 
     var body: some View {
-        Text(label)
-            .textStyle(.plate)
+        HStack(spacing: 2) {
+            ForEach(1..<max(min(count, 3), 1), id: \.self) { _ in
+                shape.fill(color).frame(width: 4)
+            }
+            VStack(spacing: 0) {
+                if count > 1 { Text(verbatim: "\(count) ×").textStyle(.caption) }
+                Text(label).textStyle(.plate)
+            }
             .lineLimit(1)
             .minimumScaleFactor(0.5)
-            .frame(width: 32, height: 64 + 88 * share)
-            .background(isNew ? Palette.pin : Palette.plate, in: .rect(cornerRadius: Metrics.Radius.plate))
+            .frame(minWidth: 0, maxWidth: 32, maxHeight: .infinity)
+            .background(color, in: shape)
             .foregroundStyle(isNew ? Palette.onPin : Palette.onPlate)
+        }
+        .frame(height: 64 + 88 * share)
     }
+
+    private var color: Color { isNew ? Palette.pin : Palette.plate }
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: Metrics.Radius.plate) }
 }

@@ -131,6 +131,11 @@ extension PlanSlot {
     var target: String {
         exercise?.isTimed == true ? localized("\(sets) × hold") : targetLabel(sets: sets, minReps: minReps, maxReps: maxReps)
     }
+
+    var reps: ClosedRange<Int> {
+        get { minReps...maxReps }
+        set { (minReps, maxReps) = (newValue.lowerBound, newValue.upperBound) }
+    }
 }
 
 extension WorkoutSlot {

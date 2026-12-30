@@ -24,6 +24,8 @@ nonisolated enum Palette {
     static let quiet = Color(light: Swatch.iron, dark: Swatch.silver)
     /// On `ink`.
     static let onInk = Color(light: Swatch.white, dark: Swatch.coal)
+    /// The second line on `ink`.
+    static let onInkQuiet = Color(light: Swatch.silver, dark: Swatch.iron)
     /// On `pin`, which is as bright in the dark.
     static let onPin = Color(light: Swatch.coal, dark: Swatch.coal)
     /// Words that belong to something yellow. Yellow itself cannot be read on a light surface.
@@ -40,6 +42,8 @@ nonisolated enum Palette {
     static let onPlate = Color(light: Swatch.white, dark: Swatch.coal)
     /// What is still free: open plates, tracks, bars without a value.
     static let track = Color(light: Swatch.silver, dark: Swatch.zinc)
+    /// What is left of the rest, behind words.
+    static let rest = Color(light: Swatch.silver, dark: Swatch.iron)
     /// Outlines, bars of others, arrows. Never text.
     static let line = Color(light: Swatch.steel, dark: Swatch.steel)
     /// What moves in the picture of an exercise.

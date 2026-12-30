@@ -1,13 +1,11 @@
 /// Turns the history on one machine into the starting point of today's session.
 public struct SessionPlanner: Sendable {
     public struct PastSession: Sendable {
-        public var daysAgo: Int
         public var sets: [SetRecord]
         /// How it felt at the end, if somebody was asked.
         public var effort: Effort?
 
-        public init(daysAgo: Int, sets: [SetRecord], effort: Effort? = nil) {
-            self.daysAgo = daysAgo
+        public init(sets: [SetRecord], effort: Effort? = nil) {
             self.sets = sets
             self.effort = effort
         }
@@ -49,15 +47,16 @@ public struct SessionPlanner: Sendable {
     /// - Parameters:
     ///   - history: Past sessions on this machine, newest first.
     ///   - firstLoad: Where to begin without any history.
-    public func session(after history: [PastSession], firstLoad: Weight) -> Session {
+    ///   - isRestarting: The first time after a long break, and the user wants to start lighter.
+    public func session(after history: [PastSession], firstLoad: Weight, isRestarting: Bool = false) -> Session {
         let history = history.filter { !$0.sets.isEmpty }
         let low = advisor.range.lowerBound
 
-        guard let last = history.first, let lastLoad = last.sets.map(\.load).max() else {
+        guard let last = history.first, let lastLoad = advisor.topLoad(of: last.sets) else {
             return Session(load: available(firstLoad), reps: targets([], fill: low), reason: .firstTime)
         }
-        if last.daysAgo >= StallDetector.longBreakInDays {
-            let load = StallDetector.restartLoad(after: last.daysAgo, lastLoad: lastLoad, ladder: advisor.ladder)
+        if isRestarting {
+            let load = TrainingBreak.restartLoad(after: lastLoad, on: advisor.ladder)
             return Session(load: available(load), reps: targets([], fill: low), reason: .afterBreak)
         }
 

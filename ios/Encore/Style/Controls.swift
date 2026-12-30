@@ -112,19 +112,21 @@ struct ValueStepper: View {
     var lessLabel = Text("Less")
     var moreLabel = Text("More")
     var width: CGFloat = 72
+    /// What the number counts, if nothing else says so.
+    var caption: Text?
     let onLess: () -> Void
     let onMore: () -> Void
 
     var body: some View {
         HStack(spacing: 4) {
             button("minus", lessLabel, onLess)
-            Text(value)
-                .textStyle(.number)
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .contentTransition(.numericText())
-                .frame(minWidth: width)
+            VStack(spacing: 0) {
+                Text(value).textStyle(.number).monospacedDigit().contentTransition(.numericText())
+                if let caption { caption.textStyle(.caption).foregroundStyle(Palette.quiet) }
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .frame(minWidth: width)
             button("plus", moreLabel, onMore)
         }
     }

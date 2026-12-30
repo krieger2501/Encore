@@ -90,7 +90,7 @@ extension AppModel {
             slot.exercise.map {
                 .init(
                     definition: $0, sets: slot.sets, pairsWithNext: slot.pairsWithNext,
-                    rest: rest(of: slot.exerciseID, own: slot.restSeconds))
+                    rest: rest(of: slot.exerciseID))
             }
         }
     }

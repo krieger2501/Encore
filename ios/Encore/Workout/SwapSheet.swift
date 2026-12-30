@@ -8,7 +8,6 @@ struct SwapSheet: View {
     @Environment(\.dismiss) private var dismiss
     let exercise: WorkoutLog.Exercise
     let gym: Gym
-    let planDayID: UUID?
     let onSwap: (WorkoutLog.Exercise) -> Void
 
     private struct Option: Identifiable {
@@ -18,7 +17,6 @@ struct SwapSheet: View {
     }
 
     @State private var pickedID: String?
-    @State private var changesPlan = false
     @State private var isSearching = false
 
     var body: some View {
@@ -35,7 +33,10 @@ struct SwapSheet: View {
                 }
             }
             .buttonStyle(.plain)
-            Text("What instead?").textStyle(.title).accessibilityAddTraits(.isHeader)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("What instead?").textStyle(.title).accessibilityAddTraits(.isHeader)
+                Text("Only for today").textStyle(.body).foregroundStyle(Palette.quiet)
+            }
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(close) { card($0) }
@@ -49,9 +50,6 @@ struct SwapSheet: View {
                 }
             }
             .scrollIndicators(.hidden)
-            SegmentBar(
-                options: [(false, localized("Only today")), (true, localized("Also in the plan"))],
-                selection: $changesPlan)
             Button("Swap") {
                 if let picked = options.first(where: { $0.id == pickedID }) ?? options.first {
                     swap(to: picked.exercise.id, picked.machine)
@@ -132,16 +130,7 @@ struct SwapSheet: View {
     }
 
     private func swap(to exerciseID: String, _ machine: Machine?) {
-        let old = exercise.slot
-        let planned = model.setup.days.first { $0.id == planDayID }?.slots.first { $0.exerciseID == old.exerciseID }
-        let isSaved = model.save { store in
-            try store.swap(old, to: exerciseID, machineID: machine?.id)
-            if changesPlan, var planned {
-                planned.exerciseID = exerciseID
-                try store.update(planned)
-            }
-        }
-        guard isSaved else { return }
+        guard model.save({ try $0.swap(exercise.slot, to: exerciseID, machineID: machine?.id) }) else { return }
         onSwap(exercise)
         dismiss()
     }

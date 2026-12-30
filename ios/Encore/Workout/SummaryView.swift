@@ -23,8 +23,6 @@ struct WorkoutSummary {
     let moved: Weight
     /// Wins first, otherwise in training order.
     let items: [Item]
-    /// Exercises that are not part of the plan.
-    let extras: [WorkoutSlot]
     /// While getting leaner, the same again counts too.
     let countsHeld: Bool
     /// Lighter than at the start of the goal, if that is worth a word.
@@ -61,7 +59,6 @@ struct WorkoutSummary {
                 exercise: ExerciseCatalog.definition(id: exercise.sets[0].exerciseID), mark: mark,
                 performance: Self.performance(of: exercise.sets, mark), result: SessionResult(today: mark, before: history[exercise.id]), next: next(exercise))
         }
-        extras = done.map(\.slot).filter(\.isExtra)
         self.items = items.filter { $0.result.isWin(countsHeld: countsHeld) }
             + items.filter { !$0.result.isWin(countsHeld: countsHeld) }
     }
@@ -79,8 +76,6 @@ struct SummaryView: View {
     var goals: [Goal] = []
     /// What the rhythm brings after this workout.
     let upNext: TrainingSetup.Day?
-    /// The day of the plan that was trained.
-    var planDayID: UUID?
     /// Done without a plan. It can become a day of it.
     var freeWorkout: WorkoutLog?
     /// Offers cardio right after lifting.
@@ -88,8 +83,6 @@ struct SummaryView: View {
     let onClose: () -> Void
 
     @Environment(AppModel.self) private var model
-    /// Extra exercises the user has decided about.
-    @State private var answered: Set<WorkoutSlot.ID> = []
     @State private var hasDecidedDay = false
 
     var body: some View {
@@ -125,7 +118,6 @@ struct SummaryView: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 4)
                 .featureCard()
-                ForEach(planDayID == nil ? [] : summary.extras.filter { !answered.contains($0.id) }) { extra($0) }
                 if let freeWorkout, !hasDecidedDay { newDay(freeWorkout) }
                 if let upNext { nextDay(upNext) }
             }
@@ -146,10 +138,6 @@ struct SummaryView: View {
         }
         .celebration()
         .sensoryFeedback(.success, trigger: summary.wins.count, condition: { _, new in new > 0 })
-    }
-
-    private func extra(_ slot: WorkoutSlot) -> some View {
-        planQuestion(Text("\(slot.name) was new today. Every time from now on?")) { answered.insert(slot.id) } onKeep: { keep(slot) }
     }
 
     private func newDay(_ log: WorkoutLog) -> some View {
@@ -179,13 +167,6 @@ struct SummaryView: View {
         }
         .padding(16)
         .featureCard()
-    }
-
-    private func keep(_ slot: WorkoutSlot) {
-        guard let planDayID else { return }
-        let planned = PlanSlot(
-            planDayID: planDayID, exerciseID: slot.exerciseID, sets: slot.sets, reps: slot.minReps...slot.maxReps)
-        if model.save({ try $0.add(planned) }) { answered.insert(slot.id) }
     }
 
     private func nextDay(_ day: TrainingSetup.Day) -> some View {

@@ -48,13 +48,17 @@ struct SetControls: View {
                 session.delete(set)
             }
         } else if secondsLeft > 0 {
-            RestNote(title: session.isBest ? localized("New best") : localized("Rest"), seconds: secondsLeft, next: after, onMore: model.extendRest)
+            RestNote(
+                title: session.isBest ? localized("New best") : localized("Rest"), seconds: secondsLeft, share: share(of: secondsLeft),
+                next: after, onMore: model.extendRest)
         } else if session.phase == .finished {
             TextNote(title: session.isBest ? localized("New best") : localized("\(session.exercise.sets.count) sets done"), detail: after)
         } else if session.warmUp != nil {
-            TextNote(title: localized("Take it easy"), detail: localized("No rest after it"), action: localized("I am warm already")) {
+            TextNote(title: localized("Take it easy"), detail: session.afterWarmUp, action: localized("I am warm already")) {
                 session.endWarmUp(isWarm: false)
             }
+        } else if rest != nil, session.phase == .lifts {
+            GoNote(title: localized("Go, \(session.nextTitle)"), goal: session.goal, detail: session.explanation, onReset: resetLoad)
         } else if session.isEncore {
             TextNote(title: localized("One more on top"), detail: localized("Counts like the others"))
         } else if let goal = session.goal {
@@ -64,6 +68,17 @@ struct SetControls: View {
         } else {
             TextNote(title: session.explanation, detail: session.firstHint)
         }
+    }
+
+    /// How much of the rest is left, between 0 and 1.
+    private func share(of seconds: Int) -> Double {
+        rest.map { Double(seconds) / max(1, $0.upperBound.timeIntervalSince($0.lowerBound)) } ?? 0
+    }
+
+    /// The button changes its meaning when the rest is over. A tap that was meant for the rest must not count as a set.
+    private func log() {
+        if let rest, (0..<2).contains(Date.now.timeIntervalSince(rest.upperBound)) { return }
+        session.log()
     }
 
     /// Only after another weight was chosen.
@@ -98,7 +113,7 @@ struct SetControls: View {
                 Button("Save set \(session.number(of: set))") { session.save(set) }.buttonStyle(.training)
             }
         case .warmsUp(let stage):
-            Button("Warmed up, go on") { session.finishWarmUp(stage) }.buttonStyle(.training)
+            Button("Warm \(stage + 1) done") { session.finishWarmUp(stage) }.buttonStyle(.training)
         case .finished:
             HStack(spacing: 8) {
                 Button("Encore", action: session.startEncore).buttonStyle(.trainingOutlined).frame(width: Metrics.menuWidth)
@@ -118,7 +133,7 @@ struct SetControls: View {
             } else if session.definition.isTimed {
                 Button("Go", action: session.startHold).buttonStyle(.training)
             } else {
-                Button(session.isEncore ? "Encore done" : "Set \(number) done", action: session.log).buttonStyle(.training)
+                Button(session.isEncore ? "Encore done" : "Set \(number) done", action: log).buttonStyle(.training)
             }
         }
     }

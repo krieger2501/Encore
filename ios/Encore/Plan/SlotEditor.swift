@@ -2,15 +2,14 @@ import SwiftUI
 import TrainingCore
 import TrainingStore
 
-/// Sets, repetitions, rest and partner of one exercise in the plan.
+/// Sets, repetitions and partner of one exercise in the plan. Rest and weight follow from the exercise.
 struct SlotEditor: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State var slot: PlanSlot
     let dayName: String
-    /// The exercises around it, if there are any.
+    /// The exercise behind it, if there is one.
     let next: PlanSlot?
-    let previous: PlanSlot?
     @State private var isSwapping = false
     @State private var isWritingNote = false
 
@@ -29,26 +28,23 @@ struct SlotEditor: View {
                     Spacer(minLength: 0)
                     ExerciseFigure(exerciseID: slot.exerciseID).frame(width: 120, height: 100)
                 }
-                VStack(spacing: 0) {
-                    line(localized("Sets"), nil, "\(slot.sets)", id: "sets") { slot.sets = min(10, max(1, slot.sets + $0)) }
-                    if !isTimed {
-                        Divider()
-                        line(localized("Repetitions"), Text("From"), "\(slot.minReps)", id: "from") {
-                            slot.minReps = min(slot.maxReps, max(1, slot.minReps + $0))
-                        }
-                        Divider()
-                        line(localized("Repetitions"), Text("Up to, then more weight"), "\(slot.maxReps)", id: "to") {
-                            slot.maxReps = min(50, max(slot.minReps, slot.maxReps + $0))
-                        }
-                    }
-                    Divider()
-                    line(localized("Rest"), restDetail, clockLabel(rest), id: "rest") { slot.restSeconds = min(600, max(15, rest + 15 * $0)) }
+                HStack(spacing: 8) {
+                    Text("Sets").textStyle(.headline)
+                    Spacer(minLength: 0)
+                    ValueStepper(value: "\(slot.sets)") { slot.sets = max(1, slot.sets - 1) } onMore: { slot.sets = min(10, slot.sets + 1) }
                 }
+                .padding(.vertical, 12)
                 .padding(.leading, 16)
                 .padding(.trailing, 8)
                 .card()
-                if slot.restSeconds != nil {
-                    Button("Back to the usual rest of \(clockLabel(usualRest))") { slot.restSeconds = nil }.buttonStyle(.textLink)
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("sets")
+                if !isTimed {
+                    VStack(alignment: .leading, spacing: 8) {
+                        SectionTitle("Repetitions")
+                        LevelBar(range: $slot.reps)
+                        Hint(text: Text("Encore picks one, you can change it. It takes care of the weight by itself."))
+                    }
                 }
                 VStack(spacing: 0) {
                     if let next {
@@ -102,28 +98,52 @@ struct SlotEditor: View {
         .presentationBackground(Palette.ground)
     }
 
-    private var isInTurns: Bool { slot.pairsWithNext || previous?.pairsWithNext == true }
-    private var usualRest: Int { model.rest(of: slot.exerciseID, own: nil, isInTurns: isInTurns) }
-    private var rest: Int { slot.restSeconds ?? usualRest }
-
-    private var restDetail: Text {
-        isInTurns ? Text("After both exercises") : slot.restSeconds == nil ? Text("Fits the exercise") : Text("Your own")
-    }
-
-    private func line(
-        _ title: String, _ detail: Text?, _ value: String, id: String, onChange: @escaping (Int) -> Void
-    ) -> some View {
-        HStack(spacing: 8) {
-            TwoLineLabel(title: .hyphenated(title), detail: detail)
-            Spacer(minLength: 0)
-            ValueStepper(value: value, onLess: { onChange(-1) }, onMore: { onChange(1) })
-        }
-        .padding(.vertical, 12)
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier(id)
-    }
-
     private func remove() {
         if model.save({ try $0.delete(slot) }) { dismiss() }
     }
+}
+
+/// Heavy, medium or light: one choice instead of two numbers.
+private struct LevelBar: View {
+    @Binding var range: ClosedRange<Int>
+
+    var body: some View {
+        let chosen = RepLevel(closestTo: range)
+        HStack(spacing: 4) {
+            ForEach(RepLevel.allCases, id: \.self) { level in
+                let isOn = level == chosen
+                Button { range = level.range } label: {
+                    VStack(spacing: 0) {
+                        Text(level.name).textStyle(.headline)
+                        Text(level.label).textStyle(.plate).foregroundStyle(isOn ? Palette.onInkQuiet : Palette.ink)
+                    }
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(maxWidth: .infinity, minHeight: Metrics.Height.row)
+                    .background(isOn ? Palette.ink : .clear, in: .rect(cornerRadius: Metrics.Radius.control))
+                    .foregroundStyle(isOn ? Palette.onInk : Palette.ink)
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
+                .accessibilityIdentifier("level-\(level.rawValue)")
+            }
+        }
+        .padding(4)
+        .background(Palette.track, in: .rect(cornerRadius: Metrics.Radius.group))
+    }
+}
+
+extension RepLevel {
+    var name: String {
+        switch self {
+        case .heavy: localized("Heavy")
+        case .medium: localized("Medium")
+        case .light: localized("Light")
+        }
+    }
+
+    /// "5–8"
+    var label: String { "\(range.lowerBound)–\(range.upperBound)" }
 }

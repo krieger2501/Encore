@@ -69,7 +69,7 @@ final class ExerciseProgress {
     /// The plan knows the repetitions. Without a plan, common ones do.
     private var range: (sets: Int, reps: ClosedRange<Int>) {
         let slot = model.setup.days.flatMap(\.slots).first { $0.exerciseID == exerciseID }
-        return slot.map { ($0.sets, $0.minReps...$0.maxReps) } ?? (2, 8...12)
+        return slot.map { ($0.sets, $0.minReps...$0.maxReps) } ?? (2, definition.map { RepLevel.usual(for: $0).range } ?? 8...12)
     }
 
     var ladder: LoadLadder? {
@@ -92,11 +92,14 @@ final class ExerciseProgress {
     }
 
     var stepAfter: Weight? { stairs.last.flatMap { ladder?.next(after: $0.load) } }
-    var target: Int { range.sets * range.reps.upperBound }
 
-    var repsNow: Int {
-        guard let sets = here.last?.sets, let load = sets.map(\.load).max() else { return 0 }
-        return sets.filter { $0.load == load }.reduce(0) { $0 + $1.reps }
+    /// The first set unlocks the next load. How far it is, and how far it has to go.
+    func firstSet(at load: Weight) -> (reps: Int, goal: Int) {
+        let reps = here.last?.sets.first { $0.load == load }?.reps ?? 0
+        guard let definition, let gym else { return (reps, range.reps.upperBound) }
+        let loading = Loading(exercise: definition, machine: machine, equipment: gym.equipment)
+        let advisor = model.planner(for: definition, loading, sets: range.sets, reps: range.reps).advisor
+        return (reps, advisor.goal(at: load) ?? range.reps.upperBound)
     }
 
     func label(_ load: Weight) -> String { definition?.label(for: load) ?? load.formatted }
