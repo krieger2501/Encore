@@ -2,7 +2,7 @@ import SwiftUI
 import TrainingCore
 import TrainingStore
 
-/// One gym: the machines of the plan first, everything else one tap away.
+/// One gym: the way to everything in it, then the machines of the plan, which can be many.
 struct GymView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -24,13 +24,6 @@ struct GymView: View {
         let planned = model.plannedMachines
         List {
             Section {} header: { PageTitle(title: Text(gym?.name ?? "")).listHeader() }
-            if !planned.isEmpty {
-                Section {
-                    ForEach(planned) { row($0) }
-                } header: {
-                    SectionTitle("For your plan").listHeader()
-                }
-            }
             if let gym {
                 Section {
                     NavigationLink {
@@ -43,6 +36,13 @@ struct GymView: View {
                         }
                     }
                     Button("Dumbbells and plates", systemImage: "scalemass") { isEditingWeights = true }.textStyle(.headline)
+                }
+            }
+            if !planned.isEmpty {
+                Section {
+                    ForEach(planned) { row($0) }
+                } header: {
+                    SectionTitle("For your plan").listHeader()
                 }
             }
             if model.settings.showsCrew, !model.crew.crews.isEmpty, let gym {
