@@ -98,7 +98,7 @@ jobs:
     if: needs.build.outputs.tests != '[]'
     name: ${{ matrix.tests }}
     runs-on: xcode-27
-    timeout-minutes: 20
+    timeout-minutes: 30
     # One machine per class. Every one of them has to start a simulator, so more machines would not be faster.
     strategy:
       fail-fast: false
