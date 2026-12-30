@@ -143,7 +143,7 @@ Use these before inventing something new.
 | **Hint** (`Hint`) | One or two sentences below a group of settings, never inside the card |
 | **Row** (`TwoLineLabel`) | Name, second line, value on the right. A chevron only if it opens another screen |
 | **Dumbbell** (`DumbbellPicker`) | One large dumbbell that grows with its load, below it the rack to scroll. The pin hangs under the choice |
-| **Loaded bar** (`BarbellPicture`, summary) | Plates in their real order and size. In the summary every exercise is a plate, wins are large and black |
+| **Loaded bar** (`BarbellPicture`, summary) | Plates in their real order and size. Many plates get narrower, the row never gets wider than the screen. In the summary every exercise is a plate, wins are large and black |
 | **Figure tile** (`FigureTile`) | An exercise with its picture, two per row. For choosing exercises and machines |
 | **Weekly stack** | One stack per kind of training that fills up from below. Strength `ink`, cardio `work` |
 | **Disc** (`Disc`) | A round plate with a number: something to earn. Full when reached, a dashed outline before |

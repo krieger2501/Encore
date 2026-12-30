@@ -40,8 +40,8 @@ Off means off: no cards, no notifications, no health queries, no influence on su
 - **Swap:** "Taken?" shows other machines for the same exercise first, then the closest exercises this gym has.
   Then: only today, or also in the plan.
 - **Gym by location:** optional. The app learns the place at a workout and later chooses the gym when it is opened.
-- **Plates:** for barbells the app draws one side of the bar. Yellow is what goes on next. From warm-up to work, plates
-  are only added where possible.
+- **Plates:** for barbells the app draws one side of the bar. Yellow is what goes on next. It takes as few
+  plates as possible, rather four of 20 than a mix. The warm-ups follow from that, so plates are only ever added.
 - **Kinds of load:** a stack with a pin, dumbbells, a bar with plates, a Smith machine with a bar of its own weight, a
   machine loaded with plates, body weight with more or less, and time. Kettlebells count as dumbbells, bars with a fixed
   weight as a stack. Bands are left out, their load can't be compared.
