@@ -1,0 +1,17 @@
+name: Lock files
+on: { push: { branches: [xcode-format] } }
+permissions: { contents: read }
+jobs:
+  lock:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/setup@v3
+        with: { install: false }
+      - run: |
+          pnpm install --no-frozen-lockfile; pnpm exec node -v; pnpm fix || true; pnpm check || true; pnpm test || true; pnpm encore check || true
+          (cd server && pnpm install --no-frozen-lockfile && pnpm exec node -v && pnpm check) || true
+          docker build -t x server || true
+          git diff
+          for f in pnpm-lock.yaml server/pnpm-lock.yaml; do echo "BEGIN $f"; gzip -c $f | base64 -w 4000; echo "END"; done
