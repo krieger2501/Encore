@@ -154,9 +154,9 @@ extension PlanDay {
 }
 
 extension TrainingSetup {
-    /// Exercises at the same cable tower share its name. The user sees one machine there.
+    /// Exercises at the same cable tower share it. The user sees one machine there.
     func stationCount(in gymID: UUID) -> Int {
-        Set(machines(in: gymID).map(\.name)).count
+        devices(in: gymID).count
     }
 }
 

@@ -378,6 +378,17 @@
         }
       }
     },
+    "%@ with a stack" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mit Steckgewicht"
+          }
+        }
+      }
+    },
     "%@ with an encore" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -385,6 +396,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ mit Zugabe"
+          }
+        }
+      }
+    },
+    "%@ with plates" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mit Scheiben"
           }
         }
       }
@@ -1200,6 +1222,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld bekommen wenig."
+          }
+        }
+      }
+    },
+    "%lld here" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld hier"
+          }
+        }
+      }
+    },
+    "%lld here, %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld hier, %2$@"
           }
         }
       }
@@ -3449,6 +3493,17 @@
         }
       }
     },
+    "All machines" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Geräte"
+          }
+        }
+      }
+    },
     "All plates" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3887,6 +3942,17 @@
         }
       }
     },
+    "Back extension" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rückenstrecker"
+          }
+        }
+      }
+    },
     "Back extension machine" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4030,6 +4096,17 @@
         }
       }
     },
+    "Biceps curls" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bizepscurls"
+          }
+        }
+      }
+    },
     "Bike" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4059,6 +4136,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Erst beide, dann Pause"
+          }
+        }
+      }
+    },
+    "Both legs" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beide Beine"
           }
         }
       }
@@ -4664,6 +4752,17 @@
         }
       }
     },
+    "Crunches" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crunches"
+          }
+        }
+      }
+    },
     "CSV file" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4736,6 +4835,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tage mit allen Portionen"
+          }
+        }
+      }
+    },
+    "Decline" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Negativ"
           }
         }
       }
@@ -4813,6 +4923,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verschiedene Gewichte"
+          }
+        }
+      }
+    },
+    "Dips and pull-ups" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dips und Klimmzüge"
           }
         }
       }
@@ -5291,6 +5412,17 @@
         }
       }
     },
+    "Encore asks at the first set" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragt Encore beim ersten Satz"
+          }
+        }
+      }
+    },
     "Encore can show it here. It is only read, never changed." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5511,6 +5643,17 @@
         }
       }
     },
+    "Every machine gets its own weights." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jedes bekommt sein eigenes Gewicht."
+          }
+        }
+      }
+    },
     "Every muscle gets enough" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5573,6 +5716,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alles geschafft"
+          }
+        }
+      }
+    },
+    "Everything is here" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles da"
           }
         }
       }
@@ -5928,6 +6082,17 @@
         }
       }
     },
+    "Flat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flach"
+          }
+        }
+      }
+    },
     "For %lld days" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6009,6 +6174,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Für dieses Ziel darfst du etwas mehr essen."
+          }
+        }
+      }
+    },
+    "For your plan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für deinen Plan"
           }
         }
       }
@@ -6673,6 +6849,17 @@
         }
       }
     },
+    "Hip thrust" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hip Thrust"
+          }
+        }
+      }
+    },
     "Hip thrust machine" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6680,6 +6867,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hip Thrust"
+          }
+        }
+      }
+    },
+    "Hips" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hüfte"
           }
         }
       }
@@ -7186,6 +7384,17 @@
         }
       }
     },
+    "Inclined" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schräg"
+          }
+        }
+      }
+    },
     "Instead of %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7193,6 +7402,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Statt %@"
+          }
+        }
+      }
+    },
+    "Instead of %@, which is not here" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statt %@, das fehlt hier"
+          }
+        }
+      }
+    },
+    "Instead: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stattdessen: %@"
           }
         }
       }
@@ -7226,6 +7457,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leute einladen"
+          }
+        }
+      }
+    },
+    "Is something missing here?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fehlt hier etwas?"
           }
         }
       }
@@ -7281,6 +7523,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Es verschwindet mit seinen Geräten aus deinen Listen."
+          }
+        }
+      }
+    },
+    "It is here" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steht hier"
           }
         }
       }
@@ -7483,6 +7736,17 @@
         }
       }
     },
+    "Kickback" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kickback"
+          }
+        }
+      }
+    },
     "kilograms" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7680,6 +7944,17 @@
         }
       }
     },
+    "Lateral raise" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seitheben"
+          }
+        }
+      }
+    },
     "Lateral raise machine" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7858,6 +8133,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Heute nicht dabei: %@"
+          }
+        }
+      }
+    },
+    "Leg curl" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beinbeuger"
           }
         }
       }
@@ -8219,6 +8505,17 @@
         }
       }
     },
+    "Lying" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liegend"
+          }
+        }
+      }
+    },
     "Lying leg curl" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8248,6 +8545,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gerät nicht zugeordnet"
+          }
+        }
+      }
+    },
+    "Machine with handles" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maschine mit Griffen"
           }
         }
       }
@@ -8611,6 +8919,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Name"
+          }
+        }
+      }
+    },
+    "Name and photo can wait. They help to tell the two apart." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name und Foto können warten. Damit hältst du die beiden auseinander."
           }
         }
       }
@@ -9132,6 +9451,28 @@
         }
       }
     },
+    "Not here" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gibt es hier nicht"
+          }
+        }
+      }
+    },
+    "Not here, instead: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fehlt hier, dafür: %@"
+          }
+        }
+      }
+    },
     "not in %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9457,6 +9798,17 @@
         }
       }
     },
+    "On the cable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Am Kabelzug"
+          }
+        }
+      }
+    },
     "On which days you trained" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9534,6 +9886,17 @@
         }
       }
     },
+    "One leg each" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beine einzeln"
+          }
+        }
+      }
+    },
     "One light session" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9541,6 +9904,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ein leichtes Training"
+          }
+        }
+      }
+    },
+    "One more machine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch ein Gerät"
+          }
+        }
+      }
+    },
+    "One more of this kind" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch ein Gerät dieser Art"
           }
         }
       }
@@ -10194,6 +10579,17 @@
         }
       }
     },
+    "Preacher curls" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curls am Pult"
+          }
+        }
+      }
+    },
     "Press and hold an exercise to move it." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10245,6 +10641,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pull"
+          }
+        }
+      }
+    },
+    "Pull-up assist" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klimmzughilfe"
           }
         }
       }
@@ -10803,6 +11210,17 @@
         }
       }
     },
+    "Rotary torso" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rumpfdrehen"
+          }
+        }
+      }
+    },
     "Rotary torso machine" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10860,6 +11278,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rudergerät"
+          }
+        }
+      }
+    },
+    "Rows" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rudern"
           }
         }
       }
@@ -11080,6 +11509,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sitz 4, Griff eng"
+          }
+        }
+      }
+    },
+    "Seated" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sitzend"
           }
         }
       }
@@ -11535,6 +11975,17 @@
         }
       }
     },
+    "Something else" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etwas anderes"
+          }
+        }
+      }
+    },
     "Speed" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11542,6 +11993,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tempo"
+          }
+        }
+      }
+    },
+    "Squat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kniebeuge"
           }
         }
       }
@@ -11603,6 +12065,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stell dich locker hin und taste an der Seite nach der letzten Rippe."
+          }
+        }
+      }
+    },
+    "Standing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stehend"
           }
         }
       }
@@ -11893,6 +12366,17 @@
         }
       }
     },
+    "T-bar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "T-Bar"
+          }
+        }
+      }
+    },
     "T-bar row" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12047,6 +12531,17 @@
         }
       }
     },
+    "Tap what is different here." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe an, was hier anders ist."
+          }
+        }
+      }
+    },
     "Tap what is missing" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12054,17 +12549,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Antippen, was fehlt"
-          }
-        }
-      }
-    },
-    "Tap what is missing." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tippe an, was fehlt."
           }
         }
       }
@@ -12917,6 +13401,17 @@
         }
       }
     },
+    "Triceps press" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trizepsdrücken"
+          }
+        }
+      }
+    },
     "Triceps press machine" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13528,23 +14023,6 @@
         }
       }
     },
-    "What is there?" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Was steht dort?"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Which machines are there?"
-          }
-        }
-      }
-    },
     "What is your goal?" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13745,6 +14223,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mit Gym"
+          }
+        }
+      }
+    },
+    "With chest pad" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit Brustauflage"
           }
         }
       }
@@ -14479,6 +14968,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Selbst eingestellt"
+          }
+        }
+      }
+    },
+    "Your plan needs these. Tap what this gym does not have." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das brauchst du für deinen Plan. Tippe an, was es in diesem Gym nicht gibt."
           }
         }
       }

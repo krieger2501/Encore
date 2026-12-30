@@ -188,6 +188,34 @@ struct GymPresetTests {
     }
 }
 
+struct MachineKindTests {
+    @Test func everyStationBelongsToExactlyOneKind() {
+        let stations = MachineKind.all.flatMap(\.variants).map(\.station.id)
+        #expect(Set(stations).count == stations.count)
+        #expect(Set(stations) == Set(Station.all.map(\.id)))
+        #expect(Set(MachineKind.all.map(\.id)).count == MachineKind.all.count)
+    }
+
+    @Test func allKindsFitOnOneScreen() {
+        // Five rows of four, with one tile left to add something else.
+        #expect(MachineKind.all.count <= 19)
+    }
+
+    @Test func knowsTheStationOfAnExercise() {
+        #expect(Station.station(for: "one-arm-lat-pulldown")?.id == "lat-pulldown")
+        #expect(Station.station(for: "hammer-curl") == nil)
+    }
+
+    @Test func substituteTrainsTheSameWithWhatIsThere() throws {
+        let butterfly = try #require(ExerciseCatalog.definition(id: "pec-deck"))
+        let first = try #require(ExerciseCatalog.substitute(for: butterfly) { !$0.needsMachine })
+        #expect(first.region == .chest && !first.needsMachine)
+        let second = try #require(ExerciseCatalog.substitute(for: butterfly, excluding: [first.id]) { !$0.needsMachine })
+        #expect(second.id != first.id)
+        #expect(ExerciseCatalog.substitute(for: butterfly) { _ in false } == nil)
+    }
+}
+
 struct MuscleVolumeTests {
     @Test func findsTheGapsOfAPlan() {
         var planned = Dictionary(uniqueKeysWithValues: Muscle.allCases.map { ($0, 6.0) })

@@ -145,6 +145,8 @@ Use these before inventing something new.
 | **Dumbbell** (`DumbbellPicker`) | One large dumbbell that grows with its load, below it the rack to scroll. The pin hangs under the choice |
 | **Loaded bar** (`BarbellPicture`, summary) | Plates in their real order and size. In the summary every exercise is a plate, wins are large and black |
 | **Figure tile** (`FigureTile`) | An exercise with its picture, two per row. For choosing exercises and machines |
+| **Kind tile** (`KindTile`) | A kind of machine, four per row, so a whole gym is one page. Solid with a line if it is here, faded if not, a number if there are several. A tap opens its versions in a sheet with one switch each |
+| **Dashed field** | Adds one more of what stands above it. Always last, never the main action of a screen |
 | **Weekly stack** | One stack per kind of training that fills up from below. Strength `ink`, cardio `work` |
 | **Disc** (`Disc`) | A round plate with a number: something to earn. Full when reached, a dashed outline before |
 | **Staircase** (`StairsChart`) | Loads of an exercise over time, one plate per step of the machine. The next step is dashed |

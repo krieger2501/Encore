@@ -19,6 +19,10 @@ public struct TrainingSetup: Equatable, Sendable {
     public var gyms: [Gym] = []
     /// Visible machines of all gyms, by name.
     public var machines: [Machine] = []
+    /// What somebody said a gym does not have: exercises whose machines were all removed.
+    public var absent: [UUID: Set<String>] = [:]
+    /// The last set on each machine.
+    var lastUses: [UUID: Date] = [:]
     public var days: [Day] = []
     /// The workout that was started and not finished yet.
     public var activeWorkout: WorkoutLog?
@@ -61,8 +65,14 @@ public struct TrainingSetup: Equatable, Sendable {
         machines.filter { $0.gymID == gymID }
     }
 
+    /// The one that was used last comes first.
     public func machines(for exerciseID: String, in gymID: UUID) -> [Machine] {
-        machines.filter { $0.gymID == gymID && $0.exerciseID == exerciseID }
+        let all = machines.filter { $0.gymID == gymID && $0.exerciseID == exerciseID }
+        guard all.count > 1 else { return all }
+        return all.enumerated().sorted { first, second in
+            let uses = (lastUses[first.element.id] ?? .distantPast, lastUses[second.element.id] ?? .distantPast)
+            return uses.0 == uses.1 ? first.offset < second.offset : uses.0 > uses.1
+        }.map(\.element)
     }
 
     /// Exercises of a day that still need a machine in this gym, each once and in training order.
@@ -87,6 +97,13 @@ public struct TrainingSetup: Equatable, Sendable {
         setup.machines = try Machine.filter(Column("archivedAt") == nil)
             .order(Column("name").collating(.localizedCaseInsensitiveCompare)).fetchAll(db)
             .filter { gymIDs.contains($0.gymID) }
+        let removed = Dictionary(grouping: try Machine.filter(Column("archivedAt") != nil).fetchAll(db), by: \.gymID)
+        for (gymID, machines) in removed where gymIDs.contains(gymID) {
+            setup.absent[gymID] = Set(machines.map(\.exerciseID)).subtracting(setup.machines(in: gymID).map(\.exerciseID))
+        }
+        let uses = try Row.fetchAll(
+            db, sql: "SELECT machineID, MAX(completedAt) AS last FROM setEntry WHERE machineID IS NOT NULL GROUP BY machineID")
+        setup.lastUses = Dictionary(uniqueKeysWithValues: uses.map { ($0["machineID"], $0["last"]) })
         let slots = Dictionary(grouping: try PlanSlot.order(Column("position")).fetchAll(db), by: \.planDayID)
         setup.days = try PlanDay.order(Column("position")).fetchAll(db)
             .map { Day(day: $0, slots: slots[$0.id] ?? []) }

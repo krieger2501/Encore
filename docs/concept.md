@@ -37,6 +37,10 @@ Off means off: no cards, no notifications, no health queries, no influence on su
   setup ("Seat 4, narrow grip"), a photo and its own history.
 - Dumbbells, barbells and body weight are the same everywhere and have one history.
 - **Shared trend:** a new machine joins at the current level of the exercise. After that only its own change counts.
+- **A gym has kinds of machines**, not one entry per exercise. A cable tower is one machine, no matter how many exercises
+  are done on it. Flat and incline are versions of the same kind, and a gym can have two of the same.
+- **Missing in this gym:** the workout takes the closest exercise that works here. The plan stays as it is.
+- **Several machines for one exercise:** Encore takes the one that was used last.
 - **Swap:** "Taken?" shows other machines for the same exercise first, then the closest exercises this gym has.
   Then: only today, or also in the plan.
 - **Gym by location:** optional. The app learns the place at a workout and later chooses the gym when it is opened.
@@ -152,6 +156,7 @@ settings, so nobody else has to understand them.
 Goal, plan and gym, then the first training can start. "Just train" is selected at first, so nobody is pushed towards changing
 their body. Nobody has to know in front of the couch how heavy the stack in the gym is:
 standing at a machine for the first time, Encore asks once whether its weights are right, and whether the machine exists at all.
+A new gym only asks for the machines that the plan needs. Encore says right away what it will do instead of a missing one.
 Whoever likes can look at machines and weights right away. An import is one tap away.
 
 ## History and goals

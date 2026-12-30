@@ -37,7 +37,7 @@ final class FreedomTests: EncoreTestCase {
         capture("156-machine-done")
         tap("Gerät sichern")
 
-        let press = app.cells.staticTexts["Hackenschmidt-Kniebeugen"].firstMatch
+        let press = app.cells.staticTexts["Hackenschmidt"].firstMatch
         for _ in 0..<12 where !press.exists || !press.isHittable { app.swipeUp(velocity: .slow) }
         Thread.sleep(forTimeInterval: 1)
         tap(press)
@@ -59,6 +59,39 @@ final class FreedomTests: EncoreTestCase {
         tap(app.buttons["today-hack-squat"])
         tap("Schwerer", on: "161-set-plates")
         capture("162-set-plates-heavier")
+    }
+
+    func testANewGymOnlyAsksForThePlan() {
+        tap(app.buttons["Gym: Mein Gym"])
+        tap("Neues Gym")
+        tap(app.textFields["Name des Gyms"].firstMatch)
+        app.typeText("Gym Nord\n")
+        tap("Weiter", on: "185-new-gym")
+        tap(app.buttons["planned-pec-deck"], on: "186-what-is-missing")
+        XCTAssert(app.buttons["planned-pec-deck"].label.contains("Stattdessen"))
+        tap("So trainieren", on: "187-instead")
+        tap("Hier trainieren")
+        XCTAssert(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Statt Butterfly'")).firstMatch.waitForExistence(timeout: 5))
+        capture("188-today-instead")
+
+        tap(app.buttons["Gym: Gym Nord"])
+        tap("Gyms und Geräte")
+        tap(app.cells.staticTexts["Gym Nord"].firstMatch)
+        tap("Alle Geräte", on: "189-gym")
+        tap(app.buttons["kind-of-chest-press"], on: "190-all-machines")
+        tap(app.buttons["one-more"], on: "191-kind")
+        tap(app.buttons["variant-plates"])
+        tap("Gerät hinzufügen", on: "192-one-more")
+        XCTAssert(app.staticTexts["Brustpresse mit Scheiben"].waitForExistence(timeout: 5))
+        capture("193-two-of-a-kind")
+        // Off and on again is no loss.
+        let incline = app.switches["has-incline-chest-press"].firstMatch
+        flip(incline)
+        XCTAssertEqual(incline.value as? String, "0")
+        flip(incline)
+        XCTAssertEqual(incline.value as? String, "1")
+        tap("Fertig")
+        XCTAssertEqual(app.buttons["kind-of-chest-press"].value as? String, "3 hier")
     }
 
     func testMixedRackAndPounds() {
