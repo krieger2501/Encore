@@ -16,6 +16,12 @@ What changed for people who use Encore, and what changed underneath. Newest on t
 - **Settings** fit on one screen and say what is set. Switches and data have pages of their own.
 - **A day of the plan** has its name as the headline, a tap changes it.
 
+### Suggestions that fit sets to failure
+
+- **The first set leads.** It gets the extra repetition and alone unlocks the next weight. Before, the weakest set had to catch up first.
+- **The line below the sets speaks of the set that is up.** It no longer says "More reps" next to a set that stays the same.
+- **An encore** never holds the next suggestion back.
+
 ### New
 
 - **How to do it:** two sentences for each of the 135 exercises, in German and English.

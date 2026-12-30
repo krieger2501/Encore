@@ -53,7 +53,7 @@ public struct SessionPlanner: Sendable {
         let history = history.filter { !$0.sets.isEmpty }
         let low = advisor.range.lowerBound
 
-        guard let last = history.first, let lastLoad = last.sets.map(\.load).max() else {
+        guard let last = history.first, let lastLoad = advisor.topLoad(of: last.sets) else {
             return Session(load: available(firstLoad), reps: targets([], fill: low), reason: .firstTime)
         }
         if last.daysAgo >= StallDetector.longBreakInDays {

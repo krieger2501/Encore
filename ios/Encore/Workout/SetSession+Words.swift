@@ -82,7 +82,14 @@ extension SetSession {
             gain: isOwn ? localized("Your weight today") : gain(from: last, to: today) + (definition.isTimed ? " s" : ""),
             reason: isOwn
                 ? localized("Tap for \(plan.load.formatted(in: unit))")
-                : definition.isTimed && plan.reason == .moreReps ? localized("Hold longer") : plan.reason.brief)
+                : reason(of: plan, isSame: today == last))
+    }
+
+    /// Why this set. The first one gets the extra repetition, the ones after it stay as they were.
+    private func reason(of plan: SessionPlanner.Session, isSame: Bool) -> String {
+        guard plan.reason == .moreReps else { return plan.reason.brief }
+        if isSame { return SessionPlanner.Reason.lastTime.brief }
+        return definition.isTimed ? localized("Hold longer") : plan.reason.brief
     }
 
     private func gain(from last: SetRecord, to today: SetRecord) -> String {
