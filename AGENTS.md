@@ -10,11 +10,13 @@
 - Never commit a real export or any personal training or body data. Fixtures are made up.
 - Saved data belongs in `packages/TrainingStore`. Never change a released migration, add a new one with a test.
 - Every visible text needs a German translation in `Localizable.xcstrings`, exercise names in `Exercises.xcstrings`.
+- Every exercise needs a figure in `Figures.json` and two sentences in `Technique.json`, in both languages.
 - Strings outside of `Text` go through `localized(_:)`, never `String(localized:)`. The app language can differ from the iPhone.
 - `docs/concept.md` and `docs/mockups` say what to build. Change them first if the plan changes, and keep the state table in `docs/mockups/README.md` current.
 - This repository is public. No names, places, numbers or files from real people, also not in tests, comments or commit messages.
 - What a crew may know is listed in `docs/crew.md`. Never send anything else to the server, and nothing at all before the user is in a crew.
 - App and server share a contract: `packages/CrewKit` and `server/src/input.ts` change together. `LiveServerTests` checks it.
+- Views draw, models decide. What a screen has to do now belongs in an observable type like `SetSession`, not in a pile of `@State`.
 - Drawing code and shapes run outside of the main actor. Mark such types `nonisolated`.
 - **Read `docs/design.md` before touching anything visible.** It is binding. Colors, fonts, radii and heights only come from `ios/Encore/Style`,
   `ios/SharedStyle` and `ios/EncoreWatch/Style`.

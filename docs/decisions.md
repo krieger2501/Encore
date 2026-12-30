@@ -44,3 +44,13 @@
 - **Seconds live where repetitions live.** `isTimed` on the exercise says how to read them. So sets, goals, the Lock Screen, the Watch and the import needed no second path, and nothing timed counts as moved weight.
 - **Own exercises are a table, the catalog is code.** `ExerciseCatalog.definition(id:)` finds both, so nothing else has to know the difference. They borrow a figure and never reach the server.
 - **A free workout is a workout without a plan day.** It does not move the plan forward.
+- **The set screen has one state.** `SetSession.phase` says what the user has to do: answer a question, warm up, lift, hold, correct, or go on.
+  The views only draw it, so two things can never be asked at once.
+- **Settings are an object of their own** (`AppSettings`), and what the history says is an extension (`AppModel+Progress`). `AppModel`
+  keeps the database, the running workout and what is up today. Sessions are read once per change and remembered until the next one.
+- **A shared plan is a small JSON file** (`SharedPlan`), checked line by line when it is opened, because it comes from somebody else. It holds
+  exercises, sets and rests, never loads, notes, gyms or a name.
+- **How to do an exercise is written, not filmed.** Two sentences per exercise in `Technique.json`, in both languages. The design check
+  fails if one is missing.
+- **Siri starts the app instead of a copy of it.** The shortcut runs inside the app like the buttons on the Lock Screen, so it needs no
+  shared storage and no paid team.

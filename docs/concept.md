@@ -59,12 +59,14 @@ Off means off: no cards, no notifications, no health queries, no influence on su
 - **Notes:** a machine keeps its setup, an exercise can have a note. A note shows up only the next time, or always.
 - **One side at a time:** left and right together are one set, logged once.
 - **Own exercises:** when the search finds nothing, the name is taken over. One taps the muscles on the body, picks the
-  equipment and the closest figure or a photo. After that it counts like any other.
+  equipment and the closest figure. After that it counts like any other.
 - **Which exercises:** 135 in total, compared with public lists of what people log most. Left out on purpose: Olympic
   lifts, jumps, sleds and bands. They can be added as an own exercise.
 - **Forearms and adductors** are shown on the body for an exercise, but do not count as open in the week. They work along
   in many exercises anyway.
 - **Search** also knows other names (Military Press, Scott Curls) and can be limited to what the gym has.
+- **Two sentences per exercise** say how to do it: how to get into position, and what to look for while moving. No videos, no
+  long lists, nothing that needs a trainer to understand. They stand on the page of the exercise, next to its history.
 - **Figures:** the app draws every exercise from a start and an end pose. The working muscle is blue. No image files, no
   licences of others.
 
@@ -98,6 +100,10 @@ Expected repetitions come from the Epley formula: load × (1 + reps ÷ 30). The 
 - **One strip for all sets:** warm-up, planned sets and encore side by side. A tap on a finished one corrects it.
 - **One line for now:** below the strip stands why this weight is suggested and what it was last time. During the rest the
   same place shows the time.
+- **One question at a time:** a question (does the stack fit, was it this machine) comes alone, before the exercise is shown.
+- **After the last set** the lower half shows the next exercise with its machine, setup and load, because the walk there
+  and the setting up happen during the rest.
+- **A best set** is named right away, in the line with the rest. Best means the strongest set on this machine so far.
 - **Rest fits the exercise:** 3:00 for large leg exercises, 2:30 for pressing and pulling, 1:30 for small ones and after a
   round of exercises in turns. One tap adds 30 seconds. An exercise in the plan can have its own time, and the settings can
   make it the same for all.
@@ -109,14 +115,17 @@ Expected repetitions come from the Epley formula: load × (1 + reps ÷ 30). The 
   Otherwise nobody is asked for effort.
 - **Encore:** one more set after the planned ones, as often as wanted. It counts like every other set.
 - **Every set can be corrected**, today and long after the workout. Suggestions, records and goals follow.
-- **An extra exercise** counts for today. Afterwards Encore asks once if it should join the plan. There is no workout
-  without a plan.
+- **An extra exercise** counts for today. Afterwards Encore asks once if it should join the plan. After a free workout
+  it asks the same about the whole day.
 - **Lock Screen:** the next set with one button to finish it, then the rest. Changes to load or repetitions happen in the app.
 
 ## Without a plan
 
 - **Free workout:** under "What do you train today?". It starts with what is still open this week and what one does often.
   After each exercise Encore suggests what fits next. Sets count like any others.
+- **Share a plan** as a file, over any app: days, exercises, sets and rests, own exercises included. No loads, no names, no
+  gyms, and no server. Whoever opens it sees the plan first and then decides. It replaces the plan, never the history.
+- **Start from anywhere:** Siri, Spotlight and the Action button can start the training that is up.
 - **How often:** the setup asks for the days per week first and marks the plan that fits: 2 or 3 full body, 4 Torso/Limbs,
   5 Push/Pull/Legs.
 
@@ -133,7 +142,8 @@ settings, so nobody else has to understand them.
   behind it moves along.
 - **Fixed days** give every training a weekday. A missed one stays open until the end of the week and can be caught up on any day.
 - **Something else today:** a tap on the name of the day shows all trainings. In order, one question decides about the day that
-  was up: it comes afterwards, or it is left out. The strip shows what that means before anything is chosen.
+  was up: it comes afterwards, or it is left out. The strip shows what that means before anything is chosen. After a finished
+  training the next one is selected, not the one that was just done.
 - **Does everything get its turn?** The plan shows the body with the sets of a week. Four sets are enough, less than one is a gap,
   and a tap on a missing muscle leads to exercises for it.
 
@@ -148,6 +158,7 @@ Whoever likes can look at machines and weights right away. An import is one tap 
 
 - **Week:** which muscles had enough, what happened on which day, what got better.
 - **Exercises:** the staircase of an exercise, one plate per step of its machine, with the next one already drawn.
+- **All workouts** by month, with a filter for each day of the plan.
 - **Year:** everything moved, compared with something heavy, one plate per workout.
 - **Goals** are plates to earn: a load and repetitions for one exercise. The app says how far it is and, from the pace so
   far, about when. No date to miss. Reached goals and round numbers (100 workouts, 50 tonnes) stay as plates.

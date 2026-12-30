@@ -45,7 +45,8 @@ heart next to a pulse, `Palette.workLight` (`#A9B6FF`) for a muscle that got som
 - the pin in a stack, the plate to add next, today in the strip of days, the latest point of a trend
 - the background of the summary after a workout and of the crew's week, where the primary button turns `ink`
 
-Yellow is never text on a light surface (contrast 1.6), never a selection, a badge, a warning or decoration. A list of
+Yellow is never text on a light surface (contrast 1.6), never a selection, a badge, a connection between two things, a
+warning or decoration. A badge wants nothing from the user, so it is grey. A list of
 choices without a primary button, like the exercise questions in the import, has no yellow at all.
 
 **Blue means cardio or a working muscle.** It is not a link color, not an accent and not "you" in a comparison.
@@ -86,6 +87,8 @@ size set on the iPhone.
 
 - Wide is for words, narrow is for numbers. Never the other way round.
 - Units are smaller than their number and `quiet` or `steel`: **45** kg.
+- German has long words. Names of exercises go through `Text.hyphenated(_:)`, so a word that does not fit breaks at a
+  syllable with a hyphen and never just anywhere. VoiceOver and the search still get the plain name.
 - Left-aligned. Only buttons, plates and values under a bar are centered.
 - No italics, no capitals for emphasis, no letter spacing of your own.
 
@@ -94,10 +97,22 @@ size set on the iPhone.
 - Spacing steps: **2, 4, 6, 8, 12, 16, 20, 24**. Nothing in between.
 - Screen margin 20. Cards have 16 inside. 12 between cards, 8 between choices of one group, 4 between plates.
 - Radii: plates 4, chips and small buttons 12, groups of controls 16, cards and primary buttons 20.
+- Lines: 1 separates rows, 3 marks the choice (`Metrics.selectionLine`). Nothing in between.
+- Depth comes from three layers and nothing else: `ground` below, `card` on it, `ink` for the one card that counts.
 - Heights: 44 for anything you can touch, 56 for plus and minus while training, 60 for rows and primary buttons, 72 for
   the primary button on training screens.
 - Flat. No shadows, gradients, glass or blur of our own. The tab bar, sheets and menus bring their own from iOS.
 - Rows inside a card are separated by a 1 pt line in `ground` that starts at the text. No line after the last row.
+
+### Motion
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `Motion.quick` | 0.2 s, snappy | A selection, a number that changes |
+| `Motion.move` | 0.3 s, snappy | A pin that slides, a plate that lands, a card that comes or goes |
+| `Motion.pose` | 1.4 s, ease in and out | The figure of an exercise |
+
+Everything goes through `Motion`, and it is off with Reduce Motion. Nothing bounces, nothing moves to get attention.
 
 ## Building blocks
 
@@ -114,6 +129,14 @@ Use these before inventing something new.
 | **Primary button** (`.buttonStyle(.primary)`) | One per screen, at the bottom, full width. Says what happens: "Satz 1 fertig", not "OK" |
 | **Secondary button** (`.buttonStyle(.outlined)`) | 3 pt line in `ink`, no fill. At most one next to a primary button |
 | **Quiet main button** (`.buttonStyle(.quiet)`) | `ink` with white text, for body data. The app never pushes anyone to enter their weight |
+| **Text button** (`.buttonStyle(.textLink)`) | Underlined words for the way around: "Weniger Zeit?". 44 high like everything else, although only the words are visible |
+| **Delete button** (`.buttonStyle(.danger)`) | Red words over the whole width, 44 high, at the end of a page. Asks first if there is history behind it |
+| **Close button** (`CloseButton`) | A chip at the top left of everything that opens on top: "Abbrechen" if something would be lost, otherwise "Fertig". The same in sheets with and without a navigation bar |
+| **Badge** (`Badge`) | One or two words behind a name: "Heute dran", "3 Siege". Radius 4, `ground` on cards, `steel` on `ground`, `raised` on dark. Not to tap |
+| **Totals** (`StatRow`) | Two or three numbers in columns of the same width, so long ones never touch |
+| **Search field** (`SearchField`) | 52 high, magnifier on the left, one tap clears it. Appears from ten entries on |
+| **Next card** (`NextExerciseCard`) | After the last set of an exercise: figure, name, setup, load. It takes the place of the steppers, because there is nothing left to set |
+| **Question** (`TrainingQuestion`) | One question during a workout takes the whole screen below the name: picture, question, one sentence, two answers at the bottom. Never a second primary button next to it |
 | **Chip** (`.chip()`, `ChipButton`) | 44 high. White, selected `ink` with white text. On dark screens `raised`, selected white |
 | **Segments** | Two to four fixed views or modes in one bar, `steel` with an `ink` marker. More options become scrolling chips |
 | **Choice card** | A card that can be selected gets a 3 pt line, `ink` on light and white on dark. The first, recommended one is selected already. For the goal of the body that is always "Just train" |
@@ -157,6 +180,10 @@ Use these before inventing something new.
 - Verlauf has four segments: Woche, Übungen, Jahr, Körper. Körper only with that module.
 - Settings open from the gear at the top right of Heute, later from the profile.
 - Use the navigation of iOS: `TabView`, `NavigationStack`, sheets with "Abbrechen" on the left. No custom versions.
+- One page per thing: an exercise has the same page wherever it is opened, with "Ausführung" and "Verlauf". It starts with
+  the half that fits the place it was opened from.
+- A page of settings shows what is set, without opening anything. More than seven switches move to a page of their own.
+- The headline of a page is part of its content, never the large title of iOS. It keeps its size and margin that way.
 - Short edits are sheets, places you come back to are pushed screens. Never a sheet for the current set.
 
 Order of a screen, from top to bottom:
@@ -167,13 +194,17 @@ Order of a screen, from top to bottom:
 4. The one picture or number the screen is about
 5. Details as cards
 
-A screen has to look finished. If there is room left, make its picture larger or say what comes next, but never add filler.
-
 6. Primary button
+
+A screen has to look finished. If there is room left, make its picture larger or say what comes next, but never add filler.
 
 ## Behavior
 
 - **While training, everything takes one tap.** Loads and repetitions are filled in. No confirmation, no keyboard.
+- One decision at a time. A question replaces what it interrupts, it never sits next to another primary button. The
+  running rest stays visible in it.
+- What cannot be changed right now is not shown greyed out, its space shows what comes next.
+- A figure that opens something carries a small "i".
 - Mistakes can be undone, a finished set opens with a tap. Ask before removing something with history, not before saving.
 - Saved immediately, offline included. No loading indicators for local data.
 - Suggestions explain themselves in one line and can always be ignored. The user's choice is never commented on.
@@ -213,6 +244,10 @@ Numbers: `45 kg`, `2,5 kg`, `+15 kg` for extra weight, `45 kg × 7` for a set, `
 
 ## Accessibility
 
+- `LookTests` walks through the main screens with the accessibility audit of Xcode, also with large text and on the
+  smallest iPhone. Look at its pictures after changing a layout.
+- The whole height of 44 reacts to a tap, not only the letters: `.contentShape(.rect)` on everything with room around it.
+- Placeholders in text fields are `quiet`, not the light grey of iOS.
 - Text contrast is at least 4.5. Allowed pairs: `ink` or `quiet` on `ground` and `card`, `ink` on `pin`, white or
   `steel` on `ink` and `raised`, `workText` on `card`.
 - Meaning never depends on color alone: today is also called "Heute", a selected card also has a line.

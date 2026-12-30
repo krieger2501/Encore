@@ -13,7 +13,7 @@ iOS 27 · Swift and SwiftUI · English and German · Works offline, without an a
 Load and repetitions are filled in already, next to what you did last time. Do the set, tap once, rest. The clock knows that squats need longer than lateral
 raises.
 
-<img src="docs/images/workout.webp" width="100%" alt="Warming up, one more set after the last one, and finding another exercise when the machine is taken">
+<img src="docs/images/workout.webp" width="100%" alt="Warming up, the rest with the next exercise, and finding another one when the machine is taken">
 
 - **Warm up without thinking.** Light sets before the first exercise for a muscle, one tap to skip them.
 - **Feeling strong? Add an encore.** One more set, as often as you like.
@@ -21,6 +21,7 @@ raises.
 - **Little time?** Tell it 30, 45 or 60 minutes and it keeps what matters most.
 - **Your days, or whichever day it is.** Trainings follow each other or have fixed weekdays. Miss one and nothing is lost.
 - **No plan today?** Start with any exercise, and Encore suggests what your week still needs.
+- **How does it go again?** Two sentences and a moving figure for every exercise, one tap away.
 - **A note for next time,** like “elbows closer”. It shows up at the next set of that exercise.
 - **Made a mistake?** Tap the set and correct it, today or next month.
 
@@ -42,6 +43,7 @@ shows whether the exercise as a whole gets stronger.
 - **135 exercises, and your own.** Search by name or muscle. What is missing takes two questions to add.
 - **Plain rules instead of a black box.** First more repetitions, then more weight, and only if the jump makes sense. Every
   suggestion says why in one line.
+- **Every workout, easy to find.** All of them by month, and each exercise with its whole story.
 - **Plates to earn.** Set a goal for an exercise and see about when you get there.
 - **Your old workouts come along.** Import them from Alpha Progression, Hevy or Strong.
 
@@ -64,7 +66,8 @@ Steady or in intervals. A sound tells you when to change, and the next session a
 
 **A crew, not a network**
 
-A weekly duel against your own last time, so beginners can win too. One person sets up the gym, everybody has it.
+A weekly duel against your own last time, so beginners can win too. One person sets up the gym, everybody has it. And a plan
+travels as a file, even without a crew.
 
 </td>
 </tr>
