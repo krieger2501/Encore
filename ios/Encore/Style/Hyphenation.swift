@@ -17,7 +17,7 @@ enum Hyphenation {
     private static let parts = [
         "drücken", "beugen", "kniebeugen", "strecken", "strecker", "heben", "maschine", "roller", "presse", "auflage", "bank", "hantel",
         "rudern", "griff", "rotation", "curls", "hacker", "schritte", "stütze", "stützung", "duktoren", "nisches", "armige", "beinige",
-        "zentrations", "holungen", "gebeugtes", "rechtes", "schmidt", "züge", "zug",
+        "zentrations", "holungen", "gebeugtes", "rechtes", "schmidt", "züge", "zug", "hilfe", "beuger",
     ]
     /// The same names come again with every update of a list.
     private static var known: [String: String] = [:]
@@ -27,6 +27,13 @@ enum Hyphenation {
         let result = text.split(separator: " ", omittingEmptySubsequences: false).map { softened(word: String($0)) }.joined(separator: " ")
         known[text] = result
         return result
+    }
+
+    /// For narrow tiles: the last part of a long word on a line of its own. iOS would fill the first line and divide inside a part.
+    static func divided(_ text: String) -> String {
+        let softened = softened(text)
+        guard let last = softened.lastIndex(of: softHyphen) else { return text }
+        return (softened[..<last] + "-\n" + softened[softened.index(after: last)...]).filter { $0 != softHyphen }
     }
 
     private static func softened(word: String) -> String {
