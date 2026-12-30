@@ -45,6 +45,21 @@ struct PlatePlannerTests {
         #expect(plan.perSide == plan.perSide.sorted(by: >))
     }
 
+    @Test func groupsPlatesOfOneSize() {
+        #expect(PlatePlanner.groups(of: [20, 20, 20, 20, 2.5, 1.25].map(kg)) == [
+            .init(4, of: kg(20)), .init(1, of: kg(2.5)), .init(1, of: kg(1.25)),
+        ])
+        #expect(PlatePlanner.groups(of: []).isEmpty)
+    }
+
+    @Test("Even a very heavy load stays readable", arguments: [PlatePlanner.standardPlates, [20, 15, 10, 5, 2.5, 1.25].map(Weight.kilograms)])
+    func heavyLoadsHaveFewGroups(plates: [Weight]) throws {
+        for target in stride(from: 1.25, through: 250, by: 1.25) {
+            let plan = try #require(PlatePlanner(bar: .zero, plates: plates, sides: 1).plan(for: kg(target)))
+            #expect(PlatePlanner.groups(of: plan.perSide).count <= 4)
+        }
+    }
+
     @Test func reportsWhatCannotBeLoaded() throws {
         let plan = try #require(PlatePlanner(plates: [20, 10, 5].map(kg)).plan(for: kg(72.5)))
         #expect(plan.missing == kg(2.5))

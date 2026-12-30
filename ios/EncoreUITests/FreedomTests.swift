@@ -65,7 +65,11 @@ final class FreedomTests: EncoreTestCase {
         for _ in 0..<66 { heavier.tap() }
         XCTAssert(app.staticTexts["190"].waitForExistence(timeout: 5))
         capture("163-many-plates")
+        XCTAssert(app.staticTexts["Drauf: 3 × 25 + 15 + 2,5 + 1,25 kg"].exists)
         XCTAssertLessThanOrEqual(heavier.frame.maxX, app.windows.firstMatch.frame.maxX)
+        tap(app.buttons["warm-2"])
+        tap("Aufgewärmt, weiter", on: "163b-many-plates-warm-up")
+        capture("163c-many-plates-to-add")
     }
 
     func testMixedRackAndPounds() {
