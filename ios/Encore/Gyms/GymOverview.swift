@@ -91,12 +91,17 @@ private struct KindTile: View {
         let isHere = count > 0
         VStack(spacing: 4) {
             ExerciseFigure(exerciseID: exerciseID).frame(maxWidth: .infinity).frame(height: 54).opacity(isHere ? 1 : 0.4)
-            Text.hyphenated(title)
-                .textStyle(.dayStrong)
-                .lineLimit(2, reservesSpace: true)
-                .minimumScaleFactor(0.7)
-                .multilineTextAlignment(.center)
-                .foregroundStyle(isHere ? Palette.ink : Palette.quiet)
+            ZStack(alignment: .top) {
+                // Every tile has room for two lines, so a row stays even.
+                Text(verbatim: " \n ").hidden()
+                ViewThatFits(in: .horizontal) {
+                    Text(title).lineLimit(1)
+                    Text(verbatim: Hyphenation.divided(title)).lineLimit(2).minimumScaleFactor(0.7)
+                }
+            }
+            .textStyle(.dayStrong)
+            .multilineTextAlignment(.center)
+            .foregroundStyle(isHere ? Palette.ink : Palette.quiet)
         }
         .padding(6)
         .frame(maxWidth: .infinity)
