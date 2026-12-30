@@ -17,15 +17,34 @@ struct ProgressionTests {
         #expect(advisor(30, 32, 34).suggestion(for: [sets(32, 8, 8)]) == .increaseLoad(to: kg(34)))
     }
 
-    @Test func addsOneRepToTheWeakestSet() {
-        let expected = ProgressionAdvisor.Suggestion.addReps(load: kg(32), targets: [8, 7], goal: 8)
-        #expect(advisor(30, 32, 34).suggestion(for: [sets(32, 8, 6)]) == expected)
+    @Test func addsOneRepToTheFirstSet() {
+        let expected = ProgressionAdvisor.Suggestion.addReps(load: kg(32), targets: [8, 6], goal: 8)
+        #expect(advisor(30, 32, 34).suggestion(for: [sets(32, 7, 6)]) == expected)
+    }
+
+    @Test func theFirstSetAloneUnlocksTheNextLoad() {
+        #expect(advisor(30, 32, 34).suggestion(for: [sets(32, 8, 6)]) == .increaseLoad(to: kg(34)))
+        #expect(advisor(30, 32, 34).suggestion(for: [sets(32, 6, 8)]) != .increaseLoad(to: kg(34)))
+    }
+
+    @Test func aWeakSecondSetIsNoStepBack() {
+        #expect(advisor(35, 40, 45).suggestion(for: [sets(40, 5, 4), sets(40, 5, 4)])
+            == .addReps(load: kg(40), targets: [6, 4], goal: 10))
+    }
+
+    @Test func extraSetsHoldNothingBack() {
+        let advisor = advisor(35, 40, 45)
+        #expect(advisor.suggestion(for: [sets(40, 10, 9, 4)]) == .increaseLoad(to: kg(45)))
+        #expect(advisor.suggestion(for: [sets(40, 8, 7, 4)]) == .addReps(load: kg(40), targets: [9, 7], goal: 10))
+        // Neither a heavier nor a lighter one changes what the planned sets say.
+        #expect(advisor.suggestion(for: [sets(40, 8, 7) + sets(45, 2)]) == .addReps(load: kg(40), targets: [9, 7], goal: 10))
+        #expect(advisor.suggestion(for: [sets(45, 4, 3) + sets(35, 9), sets(45, 4, 4)]) == .stepBack(to: kg(40)))
     }
 
     @Test func staysLongerBeforeABigJump() {
         let expected = ProgressionAdvisor.Suggestion.addReps(load: kg(40), targets: [9, 8], goal: 10)
         #expect(advisor(35, 40, 45).suggestion(for: [sets(40, 8, 8)]) == expected)
-        #expect(advisor(35, 40, 45).suggestion(for: [sets(40, 10, 10)]) == .increaseLoad(to: kg(45)))
+        #expect(advisor(35, 40, 45).suggestion(for: [sets(40, 10, 8)]) == .increaseLoad(to: kg(45)))
     }
 
     @Test func stepsBackAfterTwoSessionsBelowTheRange() {

@@ -72,15 +72,18 @@ Off means off: no cards, no notifications, no health queries, no influence on su
 
 ## Progression
 
-First more repetitions, then more weight. A heavier load is only suggested if the lower end of the range is still likely.
+First more repetitions, then more weight. **The first set leads:** it gets the extra repetition, and it alone decides about the
+next load. Whoever trains to failure is tired afterwards and does one or two fewer, so equal sets would only slow them down.
+The sets after it show what they were last time, as a guide. A heavier load is only suggested if the first set is still
+likely to reach the lower end of the range. The second one may fall below it for a while.
 Examples for 2 sets of 5 to 8:
 
 | Last time | Next step | Suggestion | Why |
 | --- | --- | --- | --- |
-| 32 kg × 8, 8 | 34 kg | 34 kg × 5–8 | 5 to 6 repetitions expected, that fits |
-| 32 kg × 8, 6 | 34 kg | 32 kg, second set × 7 | The range is not full yet |
-| 40 kg × 8, 8 | 45 kg | 40 kg until 10, 10 works | The jump is too large |
-| 40 kg × 10, 10 | 45 kg | 45 kg × 5–8 | Now the jump fits |
+| 32 kg × 7, 6 | 34 kg | 32 kg × 8, 6 | The first set is not at the top of the range yet |
+| 32 kg × 8, 6 | 34 kg | 34 kg × 5–8 | 5 to 6 repetitions expected in the first set, that fits |
+| 40 kg × 8, 7 | 45 kg | 40 kg until the first set has 10 | The jump is too large |
+| 40 kg × 10, 8 | 45 kg | 45 kg × 5–8 | Now the jump fits |
 | Twice below 5 | – | One step back | Too heavy right now |
 | New machine | – | A light start, then one question | Nothing to compare with yet |
 
@@ -113,7 +116,8 @@ Expected repetitions come from the Epley formula: load × (1 + reps ÷ 30). The 
   second set follows: many means clearly heavier, two or three the same, none lighter.
 - **Before a large step** (more than 10 %) the same question comes after the last set. "None" repeats the load once more.
   Otherwise nobody is asked for effort.
-- **Encore:** one more set after the planned ones, as often as wanted. It counts like every other set.
+- **Encore:** one more set after the planned ones, as often as wanted. It counts like every other set, but never
+  holds the next suggestion back.
 - **Every set can be corrected**, today and long after the workout. Suggestions, records and goals follow.
 - **An extra exercise** counts for today. Afterwards Encore asks once if it should join the plan. After a free workout
   it asks the same about the whole day.

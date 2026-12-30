@@ -19,7 +19,7 @@ struct SessionPlannerTests {
 
     @Test func followsTheAdvisor() {
         #expect(planner.session(after: [past(3, 32, 8, 8)], firstLoad: kg(20)) == .init(load: kg(34), reps: [5, 5], reason: .heavier))
-        #expect(planner.session(after: [past(3, 32, 8, 6)], firstLoad: kg(20)) == .init(load: kg(32), reps: [8, 7], reason: .moreReps))
+        #expect(planner.session(after: [past(3, 32, 7, 6)], firstLoad: kg(20)) == .init(load: kg(32), reps: [8, 6], reason: .moreReps))
     }
 
     @Test func startsLighterAfterABreak() {
