@@ -367,17 +367,6 @@
         }
       }
     },
-    "%@ was new today. Every time from now on?" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ war heute neu dabei. Ab jetzt immer?"
-          }
-        }
-      }
-    },
     "%@ with a stack" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5716,6 +5705,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alles geschafft"
+          }
+        }
+      }
+    },
+    "Everything here only counts for today. Swipe to delete, hold to move." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles hier zählt nur für heute. Wische zum Löschen, halte zum Verschieben."
           }
         }
       }
@@ -14367,7 +14367,7 @@
         }
       }
     },
-    "With every set. Only from ten days on you start one step lighter." : {
+    "With every set. After ten days Encore asks if you want to start lighter." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -15097,17 +15097,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deine alten Sätze werden zu Vorschlägen und Trends."
-          }
-        }
-      }
-    },
-    "Your own" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Selbst eingestellt"
           }
         }
       }

@@ -133,8 +133,7 @@ extension TrainingStore {
                 try WorkoutSlot(
                     id: UUID(), workoutID: workout.id, position: position, exerciseID: exerciseID,
                     machineID: setup.machines(for: exerciseID, in: gym.id).first?.id,
-                    sets: slot.sets, minReps: slot.minReps, maxReps: slot.maxReps, pairsWithNext: slot.pairsWithNext,
-                    restSeconds: slot.restSeconds
+                    sets: slot.sets, minReps: slot.minReps, maxReps: slot.maxReps, pairsWithNext: slot.pairsWithNext
                 ).insert(db)
             }
             return workout
