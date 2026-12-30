@@ -278,15 +278,15 @@ Numbers: `45 kg`, `2,5 kg`, `+15 kg` for extra weight, `45 kg × 7` for a set, `
   smallest iPhone. Look at its pictures after changing a layout.
 - The whole height of 44 reacts to a tap, not only the letters: `.contentShape(.rect)` on everything with room around it.
 - Placeholders in text fields are `quiet`, not the light grey of iOS.
-- Text contrast is at least 4.5. Allowed pairs: `ink` or `quiet` on `ground` and `card`, `ink` on `pin`, white or
-  `steel` on `ink` and `raised`, `workText` on `card`.
+- Text contrast is at least 4.5. The allowed pairs are the ones in `check_design.py`, which measures them in
+  light and in dark.
 - Meaning never depends on color alone: today is also called "Heute", a selected card also has a line.
 - Every layout has to work with the largest regular text size. Text wraps, numbers keep their line.
 - A row reads as one sentence with VoiceOver. A stack is one adjustable control, not ten buttons.
 
 ## Lock Screen
 
-- One card for the whole workout, `ink` background. During a set: name and load, one yellow button to finish it. During the
+- One card for the whole workout, always dark. During a set: name and load, one yellow button to finish it. During the
   rest: what comes next, the time, a yellow bar that fills up, and two quiet buttons.
 - Widgets cannot use Archivo. They use the system font, heavy, and narrow for numbers. Colors come from `SharedStyle/Palette`.
 
