@@ -26,9 +26,9 @@ struct BarPlate: View {
     var count = 1
 
     var body: some View {
-        HStack(spacing: 2) {
+        HStack(spacing: 1) {
             ForEach(1..<max(min(count, 3), 1), id: \.self) { _ in
-                shape.fill(color).frame(width: 4)
+                shape.fill(color).frame(width: 3)
             }
             VStack(spacing: 0) {
                 if count > 1 { Text(verbatim: "\(count) ×").textStyle(.caption) }
@@ -36,7 +36,7 @@ struct BarPlate: View {
             }
             .lineLimit(1)
             .minimumScaleFactor(0.5)
-            .frame(minWidth: 0, maxWidth: 32, maxHeight: .infinity)
+            .frame(minWidth: count > 1 ? 28 : 0, maxWidth: 32, maxHeight: .infinity)
             .background(color, in: shape)
             .foregroundStyle(Palette.ink)
         }
