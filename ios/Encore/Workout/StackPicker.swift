@@ -22,7 +22,7 @@ struct StackPicker: View {
             .scrollIndicators(.hidden)
             .onAppear { reader.scrollTo(selection, anchor: .center) }
             .onChange(of: selection) { _, new in
-                if new != tapped { withAnimation { reader.scrollTo(new, anchor: .center) } }
+                if new != tapped { animate { reader.scrollTo(new, anchor: .center) } }
             }
             // The question after a first set takes room, and the pin must not disappear with it.
             .onGeometryChange(for: CGFloat.self, of: \.size.height) { _ in reader.scrollTo(selection, anchor: .center) }
@@ -44,7 +44,7 @@ struct StackPicker: View {
     private func plate(_ load: Weight) -> some View {
         Button {
             tapped = load
-            withAnimation(.snappy(duration: 0.2)) { selection = load }
+            animate { selection = load }
         } label: {
             HStack(spacing: 0) {
                 Text(load.number(in: unit))

@@ -52,9 +52,7 @@ struct CrewSettings: View {
                     VStack(spacing: 8) {
                         Button("Invite people") { isInviting = true }.buttonStyle(.quiet)
                         Button("Leave the crew", role: .destructive) { isLeaving = true }
-                            .textStyle(.headline)
-                            .foregroundStyle(Palette.danger)
-                            .frame(maxWidth: .infinity, minHeight: Metrics.Height.touch)
+                            .buttonStyle(.danger)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -106,6 +104,7 @@ struct CrewSettings: View {
 
     private func toggle(_ title: LocalizedStringKey, _ detail: LocalizedStringKey?, _ isOn: Binding<Bool>) -> some View {
         Toggle(isOn: isOn) { TwoLineLabel(title: Text(title), detail: detail.map { Text($0) }) }
+            .padding(.vertical, 8)
             .frame(minHeight: Metrics.Height.row)
     }
 
@@ -114,8 +113,9 @@ struct CrewSettings: View {
             HStack(spacing: 12) {
                 TwoLineLabel(title: title, detail: detail)
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right").textStyle(.caption).foregroundStyle(Palette.darkSteel)
+                Chevron()
             }
+            .padding(.vertical, 8)
             .frame(minHeight: Metrics.Height.row)
             .contentShape(.rect)
         }
@@ -138,6 +138,7 @@ struct CrewSettings: View {
                     Spacer(minLength: 0)
                     Image(systemName: "ellipsis").textStyle(.caption).foregroundStyle(Palette.darkSteel)
                 }
+                .padding(.vertical, 8)
                 .frame(minHeight: Metrics.Height.row)
                 .contentShape(.rect)
             }

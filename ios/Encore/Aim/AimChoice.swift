@@ -34,12 +34,12 @@ struct AimStep: View {
 
     private func card(_ phase: Phase?, _ detail: String) -> some View {
         AimCard(phase: phase, title: phase?.name ?? localized("Just train"), detail: detail, isOn: phase == self.phase) {
-            withAnimation(.snappy) { self.phase = phase }
+            animate { self.phase = phase }
         }
     }
 
     private var effects: [String] {
-        let cardio: String? = !model.showsCardio ? nil
+        let cardio: String? = !model.settings.showsCardio ? nil
             : phase == .leaner ? localized("Cardio twice a week") : localized("Cardio once a week for your heart")
         let own: [String] = switch phase {
         case .leaner: [localized("The weights stay heavy"), localized("The same again counts as a win")]
@@ -64,7 +64,7 @@ struct AimChoice: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Button { dismiss() } label: { Text("Cancel").chip() }.buttonStyle(.plain)
+                CloseButton(kind: .cancel) { dismiss() }
                 AimStep(phase: $phase)
             }
             .frame(maxWidth: .infinity, alignment: .leading)

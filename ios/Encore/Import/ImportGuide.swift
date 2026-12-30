@@ -63,7 +63,7 @@ struct ImportGuide: View {
             if let previous = neighbour(-1) {
                 Button { step = previous } label: {
                     Image(systemName: "chevron.left").textStyle(.section).frame(
-                        width: Metrics.Height.touch, height: Metrics.Height.touch)
+                        width: Metrics.Height.touch, height: Metrics.Height.touch).contentShape(.rect)
                 }
                 .accessibilityLabel(Text("Back"))
             } else {
@@ -127,7 +127,7 @@ struct ImportGuide: View {
                 defer { if isScoped { url.stopAccessingSecurityScopedResource() } }
                 return try String(contentsOf: url, encoding: .utf8)
             }
-            draft = try ImportDraft(texts: texts, gyms: model.setup.gyms, knowsWeights: model.usesHealth)
+            draft = try ImportDraft(texts: texts, gyms: model.setup.gyms, knowsWeights: model.settings.usesHealth)
             problem = nil
             step = .selection
         } catch {

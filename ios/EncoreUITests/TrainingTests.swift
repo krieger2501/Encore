@@ -14,6 +14,31 @@ final class TrainingTests: EncoreTestCase {
         XCTAssert(app.buttons["exercise-list"].label.contains("von 4"))
     }
 
+    /// One question at a time: nothing else can be tapped until it is clear what is on the stack.
+    func testMachineIsCheckedOnce() {
+        app.terminate()
+        app.launchArguments.append("-unchecked")
+        app.launch()
+        tap("Training starten")
+        tap(app.buttons["exercise-list"])
+        tap(app.buttons["today-pec-deck"])
+        XCTAssert(app.staticTexts["Steht das auf dem Stapel?"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Satz 1 fertig"].exists)
+        tap("Anpassen", on: "63-check")
+        tap("Abbrechen")
+        tap("Stimmt")
+        tap(app.buttons["figure"], on: "64-first-set")
+        XCTAssert(app.staticTexts["So geht die Übung"].exists || app.staticTexts.matching(startsWith("1, ")).firstMatch.exists
+            || app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Brusthöhe'")).firstMatch.waitForExistence(timeout: 5))
+        tap("Fertig", on: "65-technique")
+        tap("Satz 1 fertig")
+        tap("Satz 2 starten")
+        tap("Satz 2 fertig")
+        XCTAssert(app.buttons["go-on"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Schwerer"].exists)
+        capture("66-next-exercise")
+    }
+
     func testBarbellGoesFromWarmUpToWork() {
         train("Limbs A")
         tap("Training starten")
@@ -105,10 +130,11 @@ final class TrainingTests: EncoreTestCase {
 
     func testSwitchesAndWaist() {
         tap("Einstellungen")
-        tap("Pause zwischen den Sätzen")
+        tap(app.buttons.matching(startsWith("Pause zwischen den Sätzen")).firstMatch, on: "78-settings")
         tap("Immer gleich", on: "79-rest")
         tap("Passend", on: "79b-rest-fixed")
         tap("Fertig")
+        tap(app.buttons.matching(startsWith("Was Encore zeigt")).firstMatch)
         let suggestions = app.switches.matching(startsWith("Nächstes Gewicht")).firstMatch
         XCTAssert(suggestions.waitForExistence(timeout: 5))
         capture("80-settings")
@@ -117,6 +143,7 @@ final class TrainingTests: EncoreTestCase {
         if !waist.isHittable { app.swipeUp() }
         flip(waist)
         capture("80b-settings-end")
+        app.navigationBars.buttons.firstMatch.tap()
         tap("Fertig")
 
         // Without suggestions the same screen just starts with the numbers from last time.

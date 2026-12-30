@@ -15,7 +15,7 @@ struct RootView: View {
                     Tab("Today", systemImage: "figure.strengthtraining.traditional", value: AppModel.Tab.today) { TodayView() }
                     Tab("Plan", systemImage: "calendar", value: AppModel.Tab.plan) { PlanView() }
                     Tab("History", systemImage: "chart.line.uptrend.xyaxis", value: AppModel.Tab.history) { HistoryView() }
-                    if model.showsCrew, model.crew.isAvailable {
+                    if model.settings.showsCrew, model.crew.isAvailable {
                         Tab("Crew", systemImage: "person.2", value: AppModel.Tab.crew) { CrewView() }
                     }
                 }
@@ -24,15 +24,17 @@ struct RootView: View {
                 .preferredColorScheme(.light)
             }
         }
+        .sheet(item: $model.receivedPlan) { ReceivedPlanView(plan: $0.plan) }
+        .onOpenURL { model.openPlan(at: $0) }
         .tint(Palette.ink)
         .alert("That was not saved", isPresented: $model.failure.isPresent) {
             Button("OK", role: .cancel) {}
         } message: {
             Text(model.failure ?? "")
         }
-        .environment(\.locale, model.language.locale)
+        .environment(\.locale, model.settings.language.locale)
         // Rebuilds every screen, so no text keeps the old language.
-        .id(model.language)
+        .id(model.settings.language)
         .task { await model.observe() }
         .task(id: scenePhase) {
             guard scenePhase == .active else { return }
@@ -40,7 +42,7 @@ struct RootView: View {
         }
         .task(id: "\(scenePhase) \(crewState)") {
             // Several changes in a row become one call.
-            guard scenePhase == .active, model.showsCrew, (try? await Task.sleep(for: .seconds(1))) != nil else { return }
+            guard scenePhase == .active, model.settings.showsCrew, (try? await Task.sleep(for: .seconds(1))) != nil else { return }
             await model.crew.sync()
         }
     }

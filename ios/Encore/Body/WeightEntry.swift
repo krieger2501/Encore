@@ -44,7 +44,7 @@ struct WeightEntry: View {
             .navigationTitle("Weight")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                CloseItem(kind: .cancel) { dismiss() }
             }
         }
         .onAppear { isTyping = true }

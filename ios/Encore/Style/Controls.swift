@@ -52,10 +52,7 @@ struct ChoiceCard<Extra: View>: View {
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
             .card()
-            .overlay {
-                RoundedRectangle(cornerRadius: Metrics.Radius.card)
-                    .strokeBorder(isOn ? Palette.ink : .clear, lineWidth: Metrics.selectionLine)
-            }
+            .selectionLine(isOn)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? .isSelected : [])
@@ -107,7 +104,7 @@ struct EditToggle: View {
     var body: some View {
         let isEditing = editMode?.wrappedValue.isEditing == true
         Button(isEditing ? "Done" : "Edit") {
-            withAnimation { editMode?.wrappedValue = isEditing ? .inactive : .active }
+            animate { editMode?.wrappedValue = isEditing ? .inactive : .active }
         }
     }
 }
@@ -137,7 +134,7 @@ struct ValueStepper: View {
 
     private func button(_ icon: String, _ label: Text, _ action: @escaping () -> Void) -> some View {
         Button {
-            withAnimation(.snappy) { action() }
+            animate { action() }
         } label: {
             Image(systemName: icon)
                 .textStyle(.headline)
@@ -163,7 +160,7 @@ struct SettingLine<Value: View>: View {
             Text(title).textStyle(.body).foregroundStyle(Palette.quiet).layoutPriority(1)
             Spacer(minLength: 8)
             value.textStyle(.headline).lineLimit(1).minimumScaleFactor(0.7).multilineTextAlignment(.trailing)
-            if isLink { Image(systemName: "chevron.right").textStyle(.caption).foregroundStyle(Palette.darkSteel) }
+            if isLink { Chevron() }
         }
         .frame(minHeight: Metrics.Height.row)
         .contentShape(.rect)

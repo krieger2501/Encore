@@ -27,6 +27,25 @@ final class HistoryTests: EncoreTestCase {
         capture("37d-exercise-with-goal")
         app.swipeUp()
         capture("37e-exercise-end")
+        tap("Ausführung")
+        capture("37e2-technique")
+        app.navigationBars.buttons.firstMatch.tap()
+
+        // Everything ever done, and one name out of many.
+        app.swipeDown()
+        let search = app.textFields["search"]
+        if search.waitForExistence(timeout: 3) {
+            tap(search)
+            app.typeText("butter\n")
+            XCTAssert(app.buttons.matching(startsWith("Butterfly")).firstMatch.waitForExistence(timeout: 5))
+            capture("37e3-search")
+            tap("Leeren")
+        }
+        tap("Woche")
+        tap("Alle Trainings")
+        tap(app.buttons["workout"].firstMatch, on: "37e4-all-workouts")
+        XCTAssert(app.buttons["Training löschen"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons.firstMatch.tap()
         app.navigationBars.buttons.firstMatch.tap()
         tap("Jahr")
         Thread.sleep(forTimeInterval: 0.5)
@@ -109,6 +128,7 @@ final class HistoryTests: EncoreTestCase {
         tap("Ziel")
         tap("Gewicht eintragen", on: "54-body-empty")
         XCTAssert(app.keyboards.firstMatch.waitForExistence(timeout: 10))
+        tap(app.textFields.firstMatch)
         app.textFields.firstMatch.typeText("81,4")
         tap("Sichern", on: "55-weight")
         XCTAssert(app.staticTexts["81,4"].waitForExistence(timeout: 5))
@@ -116,8 +136,8 @@ final class HistoryTests: EncoreTestCase {
 
         app.tabBars.buttons["Heute"].tap()
         tap("Einstellungen")
-        app.swipeUp()
-        tap("Backup sichern", on: "57-settings-end")
+        tap("Deine Daten", on: "57-settings")
+        tap(app.buttons.matching(startsWith("Backup sichern")).firstMatch, on: "57b-data")
         Thread.sleep(forTimeInterval: 2)
         capture("58-backup")
     }

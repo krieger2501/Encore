@@ -16,7 +16,7 @@ struct FreeStart: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Button(action: onCancel) { Text("Cancel").chip() }.buttonStyle(.plain)
+            CloseButton(kind: .cancel, action: onCancel)
             Text("What do you start with?").textStyle(.title).accessibilityAddTraits(.isHeader)
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
@@ -140,7 +140,7 @@ struct FreeNext: View {
             HStack(spacing: 12) {
                 Image(systemName: "checkmark").textStyle(.headline).accessibilityHidden(true)
                 TwoLineLabelOnDark(
-                    title: Text(exercise.slot.name), detail: Text(setList(exercise.sets.map(\.record), of: exercise.slot.exercise)))
+                    title: .hyphenated(exercise.slot.name), detail: Text(setList(exercise.sets.map(\.record), of: exercise.slot.exercise)))
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 16)

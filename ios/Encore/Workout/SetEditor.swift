@@ -36,11 +36,11 @@ struct SetEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Button { dismiss() } label: { Text("Cancel").chip() }.buttonStyle(.plain)
+            CloseButton(kind: .cancel) { dismiss() }
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(day.longDay).textStyle(.caption).foregroundStyle(Palette.quiet)
-                    Text(exerciseName(exerciseID))
+                    Text.hyphenated(exerciseName(exerciseID))
                         .textStyle(.title)
                         .lineLimit(2)
                         .minimumScaleFactor(0.55)
@@ -100,9 +100,7 @@ struct SetEditor: View {
             Spacer(minLength: 0)
             Button("Save", action: save).buttonStyle(.primary)
             Button("Delete set", role: .destructive, action: remove)
-                .textStyle(.headline)
-                .foregroundStyle(Palette.danger)
-                .frame(maxWidth: .infinity, minHeight: Metrics.Height.touch)
+                .buttonStyle(.danger)
                 .disabled(index == nil)
         }
         .foregroundStyle(Palette.ink)

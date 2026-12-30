@@ -55,10 +55,7 @@ struct AimCard: View {
             .padding(.vertical, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
             .card()
-            .overlay {
-                RoundedRectangle(cornerRadius: Metrics.Radius.card)
-                    .strokeBorder(isOn ? Palette.ink : .clear, lineWidth: Metrics.selectionLine)
-            }
+            .selectionLine(isOn)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? .isSelected : [])
@@ -76,7 +73,7 @@ struct AimChip: View {
             model.tab = .history
         } label: {
             HStack(spacing: 8) {
-                Text(aim.phase.name)
+                Text(aim.phase.name).lineLimit(1).fixedSize()
                 HStack(spacing: 2) {
                     ForEach(0..<6, id: \.self) { index in
                         RoundedRectangle(cornerRadius: Metrics.Radius.plate / 2)
@@ -116,10 +113,7 @@ struct ProteinCard: View {
             }
             if !model.knowsBodyWeight {
                 Button("Not your weight? Enter it once.") { isAddingWeight = true }
-                    .textStyle(.headline)
-                    .underline()
-                    .buttonStyle(.plain)
-                    .frame(minHeight: Metrics.Height.touch)
+                    .buttonStyle(.textLink)
             }
             HStack(spacing: 8) {
                 ForEach(0..<portions, id: \.self) { index in
@@ -175,14 +169,14 @@ struct SuggestionCard: View {
             }
             HStack(spacing: 8) {
                 if let action {
-                    Button { withAnimation(.snappy) { model.snooze(suggestion) } } label: {
+                    Button { animate { model.snooze(suggestion) } } label: {
                         Text("Not now").frame(maxWidth: .infinity).darkChip()
                     }
-                    Button { withAnimation(.snappy) { model.accept(suggestion) } } label: {
+                    Button { animate { model.accept(suggestion) } } label: {
                         Text(action).frame(maxWidth: .infinity).darkChip(isOn: true)
                     }
                 } else {
-                    Button { withAnimation(.snappy) { model.snooze(suggestion) } } label: {
+                    Button { animate { model.snooze(suggestion) } } label: {
                         Text("Got it").frame(maxWidth: .infinity).darkChip(isOn: true)
                     }
                 }

@@ -87,6 +87,6 @@ extension AppModel {
 
     /// The newest pulse of the last half minute, if something measures it.
     func currentPulse() async -> Int? {
-        usesHealth ? await Health.latestPulse(since: .now.addingTimeInterval(-30)) : nil
+        settings.usesHealth ? await Health.latestPulse(since: .now.addingTimeInterval(-30)) : nil
     }
 }

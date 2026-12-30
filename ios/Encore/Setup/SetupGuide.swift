@@ -95,7 +95,7 @@ struct SetupGuide: View {
             if stepIndex > 0 || detail != nil {
                 Button(action: back) {
                     Image(systemName: "chevron.left").textStyle(.section).frame(
-                        width: Metrics.Height.touch, height: Metrics.Height.touch)
+                        width: Metrics.Height.touch, height: Metrics.Height.touch).contentShape(.rect)
                 }
                 .accessibilityLabel(Text("Back"))
             } else if mode != .firstLaunch {

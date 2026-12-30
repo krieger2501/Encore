@@ -65,6 +65,19 @@ def figure_problems():
             yield f"Figures.json: '{name}' misses {sorted(missing)}"
 
 
-problems = [*code_problems(), *text_problems(), *figure_problems()]
+def technique_problems():
+    """Every exercise says in two sentences how it is done, in both languages."""
+    figures = json.loads((APP / "Resources" / "Figures.json").read_text())
+    technique = json.loads((APP / "Resources" / "Technique.json").read_text())
+    for exercise in sorted(figures.keys() ^ technique.keys()):
+        yield f"Technique.json: '{exercise}' needs two sentences and a catalog entry"
+    for exercise, texts in technique.items():
+        for language in ("de", "en"):
+            sentences = texts.get(language, [])
+            if len(sentences) != 2 or any(not 0 < len(sentence) <= 120 or "!" in sentence for sentence in sentences):
+                yield f"Technique.json: '{exercise}' needs two short sentences in '{language}'"
+
+
+problems = [*code_problems(), *text_problems(), *figure_problems(), *technique_problems()]
 print("\n".join(problems) or "Design check passed.")
 sys.exit(bool(problems))

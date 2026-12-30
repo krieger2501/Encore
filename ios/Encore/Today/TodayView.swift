@@ -8,7 +8,6 @@ struct TodayView: View {
     @State private var isAddingGym = false
     @State private var isManagingGyms = false
     @State private var isShowingSettings = false
-    @State private var newMachine: NewMachine?
     @State private var shortened: TrainingSetup.Day?
     @State private var isChoosingDay = false
 
@@ -29,18 +28,18 @@ struct TodayView: View {
                     TimeOffToday(timeOff: timeOff)
                 } else if model.isDoneForToday {
                     DoneToday()
-                    if model.showsCardio { CardioCard() }
-                    if model.showsProtein { ProteinCard() }
+                    if model.settings.showsCardio { CardioCard() }
+                    if model.settings.showsProtein { ProteinCard() }
                 } else if let day = model.currentDay {
                     header(for: day)
                     Button { isChoosingDay = true } label: { DayStrip(days: model.strip()) }
                         .buttonStyle(.plain)
                         .disabled(model.setup.activeWorkout != nil)
                     if !day.day.isRest, !day.slots.isEmpty { slotCard(for: day) }
-                    if day.day.isRest, model.showsProtein { ProteinCard() }
-                    if model.showsCardio { CardioCard(isRestDay: day.day.isRest) }
-                    if !day.day.isRest, model.showsProtein { ProteinCard() }
-                    if day.day.isRest, model.showsBody { WeightCard() }
+                    if day.day.isRest, model.settings.showsProtein { ProteinCard() }
+                    if model.settings.showsCardio { CardioCard(isRestDay: day.day.isRest) }
+                    if !day.day.isRest, model.settings.showsProtein { ProteinCard() }
+                    if day.day.isRest, model.settings.showsBody { WeightCard() }
                 } else if model.isLoaded {
                     ContentUnavailableView(
                         "No plan yet", systemImage: "calendar",
@@ -59,7 +58,6 @@ struct TodayView: View {
         .fullScreenCover(isPresented: $isAddingGym) { SetupGuide(mode: .newGym) }
         .sheet(isPresented: $isManagingGyms) { GymsView() }
         .sheet(isPresented: $isShowingSettings) { SettingsView() }
-        .sheet(item: $newMachine) { MachineEditor(gym: $0.gym, exercise: $0.exercise) }
     }
 
     private func header(for day: TrainingSetup.Day) -> some View {
@@ -92,10 +90,7 @@ struct TodayView: View {
                 Spacer(minLength: 0)
                 if !day.slots.isEmpty, model.currentGym != nil, model.setup.activeWorkout == nil {
                     Button("Less time?") { shortened = day }
-                        .textStyle(.headline)
-                        .underline()
-                        .buttonStyle(.plain)
-                        .frame(minHeight: Metrics.Height.touch)
+                        .buttonStyle(.textLink)
                 }
             }
         }
@@ -130,9 +125,7 @@ struct TodayView: View {
                 if index > 0 {
                     if day.slots[index - 1].pairsWithNext { PairDivider() } else { Divider() }
                 }
-                SlotRow(slot: slot, gym: model.currentGym) { exercise, gym in
-                    newMachine = NewMachine(gym: gym, exercise: exercise)
-                }
+                SlotRow(slot: slot, gym: model.currentGym)
             }
         }
         .padding(.horizontal, 16)
@@ -193,6 +186,7 @@ private struct WeightCard: View {
             }
             .foregroundStyle(Palette.ink)
             .padding(.horizontal, 16)
+            .padding(.vertical, 8)
             .frame(minHeight: Metrics.Height.row)
             .card()
         }
@@ -238,89 +232,5 @@ private struct GymChip: View {
             }
             .onChange(of: isChoosing) { _, isOpen in if isOpen { wantsToManage = false } }
         }
-    }
-}
-
-private struct SlotRow: View {
-    @Environment(AppModel.self) private var model
-    let slot: PlanSlot
-    let gym: Gym?
-    let addMachine: (ExerciseDefinition, Gym) -> Void
-
-    @State private var isShowingInfo = false
-    @State private var isShowingStall = false
-
-    private func load(of session: SessionPlanner.Session) -> String? {
-        slot.exercise.map { exercise in
-            // Without any weight the repetitions or seconds say more than a zero.
-            if exercise.movesBodyWeight, session.load == .zero, let reps = session.reps.first {
-                return setLabel(SetRecord(load: .zero, reps: reps), of: exercise)
-            }
-            return exercise.label(for: session.load, in: model.unit(of: exercise, on: machine, in: gym))
-        }
-    }
-
-    var body: some View {
-        let next = nextSession
-        let isStalled = isStalled
-        HStack(spacing: 12) {
-            ExerciseFigure(exerciseID: slot.exerciseID).frame(width: 60, height: 52)
-            TwoLineLabel(title: Text(slot.name), detail: Text(isStalled ? localized("On a plateau, tap for ideas") : detail(next)))
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Text(next.flatMap(load(of:)) ?? target)
-                .textStyle(.number)
-                .fixedSize()
-        }
-        .padding(.vertical, 8)
-        .frame(minHeight: Metrics.Height.row)
-        .contentShape(.rect)
-        .onTapGesture {
-            if let exercise = slot.exercise, let gym, needsMachine {
-                addMachine(exercise, gym)
-            } else if isStalled {
-                isShowingStall = true
-            } else {
-                isShowingInfo = slot.exercise != nil
-            }
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
-        .sheet(isPresented: $isShowingInfo) { if let exercise = slot.exercise { ExerciseInfo(exercise: exercise) } }
-        .fullScreenCover(isPresented: $isShowingStall) { StallView(slot: slot, machine: machine) }
-    }
-
-    private var isStalled: Bool {
-        !needsMachine && model.isStalled(slot.exerciseID, on: machine)
-    }
-
-    private var machine: Machine? {
-        gym.flatMap { model.setup.machines(for: slot.exerciseID, in: $0.id).first }
-    }
-
-    private var needsMachine: Bool {
-        gym != nil && slot.exercise?.needsMachine == true && machine == nil
-    }
-
-    private var target: String {
-        var slot = slot
-        slot.sets = model.setsToday(of: slot)
-        return slot.target
-    }
-
-    /// Only with a history. A guess would look like a recommendation.
-    private var nextSession: SessionPlanner.Session? {
-        guard let gym, let exercise = slot.exercise, !needsMachine else { return nil }
-        let session = model.nextSession(
-            of: exercise, on: machine, in: gym, sets: model.setsToday(of: slot), reps: slot.minReps...slot.maxReps)
-        return session.reason == .firstTime ? nil : session
-    }
-
-    private func detail(_ next: SessionPlanner.Session?) -> String {
-        if needsMachine { return localized("No machine here yet") }
-        if let next { return "\(target), \(next.reason.explanation.lowercasedFirst)" }
-        guard let exercise = slot.exercise else { return "" }
-        guard let machine else { return exercise.equipment.name }
-        let ownName = machine.name == slot.name ? exercise.equipment.name : machine.name
-        return machine.setup.isEmpty ? ownName : "\(ownName), \(machine.setup)"
     }
 }

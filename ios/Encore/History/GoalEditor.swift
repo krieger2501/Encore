@@ -35,7 +35,7 @@ struct GoalEditor: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             HStack {
-                Button { dismiss() } label: { Text("Cancel").chip() }.buttonStyle(.plain)
+                CloseButton(kind: .cancel) { dismiss() }
                 Spacer(minLength: 0)
                 if isOpen, let goal {
                     Button("Remove goal", role: .destructive) { if model.save({ try $0.delete(goal) }) { dismiss() } }
@@ -44,7 +44,7 @@ struct GoalEditor: View {
             }
             VStack(alignment: .leading, spacing: 8) {
                 Text("What do you want to lift?").textStyle(.title).accessibilityAddTraits(.isHeader)
-                Text(exerciseName(exerciseID)).textStyle(.body).foregroundStyle(Palette.quiet)
+                Text.hyphenated(exerciseName(exerciseID)).textStyle(.body).foregroundStyle(Palette.quiet)
             }
             Disc(value: load.number, unit: WeightUnit.current.label, isEarned: true, size: 168).frame(maxWidth: .infinity)
             stepper(

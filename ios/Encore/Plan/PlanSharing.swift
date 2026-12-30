@@ -1,0 +1,127 @@
+import SwiftUI
+import TrainingCore
+import TrainingStore
+import UniformTypeIdentifiers
+
+extension UTType {
+    /// Declared in `Encore-Info.plist`, so a tap on such a file opens Encore.
+    nonisolated static let encorePlan = UTType(exportedAs: "com.krieger2501.encore.plan")
+}
+
+/// The plan as a file. It is only written when somebody really sends it.
+struct PlanFile: Transferable {
+    let plan: SharedPlan
+    let name: String
+
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(exportedContentType: .encorePlan) { try $0.plan.data() }
+            .suggestedFileName { "\($0.name).encoreplan" }
+    }
+}
+
+/// Sends the plan over any app. No server is involved.
+struct SharePlanButton: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        if let plan = model.read({ try $0.sharedPlan() }) ?? nil {
+            let file = PlanFile(plan: plan, name: localized("Training plan"))
+            ShareLink(item: file, preview: SharePreview(file.name)) { Image(systemName: "square.and.arrow.up") }
+                .accessibilityLabel(Text("Share the plan"))
+                .accessibilityIdentifier("share-plan")
+        }
+    }
+}
+
+extension AppModel {
+    /// Shows a plan before it replaces anything.
+    func openPlan(at url: URL) {
+        let hasAccess = url.startAccessingSecurityScopedResource()
+        defer { if hasAccess { url.stopAccessingSecurityScopedResource() } }
+        do {
+            // Only files, and none that is far too large for a plan.
+            guard url.isFileURL, try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0 < 1_000_000 else {
+                throw TrainingStoreError.notAPlan
+            }
+            // Two screens cannot open at once. A running workout just waits.
+            isTraining = false
+            receivedPlan = ReceivedPlan(plan: try SharedPlan(from: Data(contentsOf: url)))
+        } catch {
+            failure = localized("This file is not a plan from Encore, or it comes from a newer version.")
+        }
+    }
+}
+
+struct ReceivedPlan: Identifiable {
+    let id = UUID()
+    let plan: SharedPlan
+}
+
+/// A plan from somebody else: what is in it, and what happens to the own one.
+struct ReceivedPlanView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let plan: SharedPlan
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                CloseButton(kind: .cancel) { dismiss() }
+                PageTitle(title: Text("A plan for you"), detail: Text(summary))
+                VStack(spacing: 8) {
+                    ForEach(Array(plan.days.enumerated().filter { !$0.element.isRest }), id: \.offset) { _, day in card(day) }
+                }
+                if model.setup.days.contains(where: { !$0.slots.isEmpty }) {
+                    TwoLineLabel(
+                        title: Text("Replaces your plan"),
+                        detail: Text("Your history, gyms and machines stay. The file has no weights in it."))
+                        .padding(16)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Palette.steel, in: .rect(cornerRadius: Metrics.Radius.card))
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(Metrics.screenMargin)
+        }
+        .scrollIndicators(.hidden)
+        .safeAreaInset(edge: .bottom) {
+            Button("Use this plan") {
+                if model.save({ try $0.use(plan) }) {
+                    model.planReplaced()
+                    dismiss()
+                }
+            }
+            .buttonStyle(.primary)
+            .padding(.horizontal, Metrics.screenMargin)
+            .padding(.vertical, 12)
+            .background(Palette.ground)
+        }
+        .foregroundStyle(Palette.ink)
+        .background(Palette.ground)
+    }
+
+    private var summary: String {
+        let training = plan.days.filter { !$0.isRest }
+        return localized("\(training.count) trainings with \(training.reduce(0) { $0 + $1.slots.count }) exercises")
+    }
+
+    private func card(_ day: SharedPlan.Day) -> some View {
+        HStack(spacing: 12) {
+            BodyMap(parts: BodyPart.parts(of: day.slots.map(\.exerciseID)))
+                .aspectRatio(80 / 134, contentMode: .fit)
+                .frame(height: Metrics.Height.stepper)
+            TwoLineLabel(title: Text(PlanDay(name: day.name).displayName), detail: Text(names(in: day)))
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .card()
+        .accessibilityElement(children: .combine)
+    }
+
+    /// An exercise that only the sender has is not in the catalog yet.
+    private func names(in day: SharedPlan.Day) -> String {
+        day.slots.map { slot in plan.exercises.first { $0.id == slot.exerciseID }?.name ?? exerciseName(slot.exerciseID) }
+            .formatted(.list(type: .and).locale(AppLanguage.current.locale))
+    }
+}

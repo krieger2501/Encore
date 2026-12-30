@@ -81,6 +81,8 @@ struct SummaryView: View {
     let upNext: TrainingSetup.Day?
     /// The day of the plan that was trained.
     var planDayID: UUID?
+    /// Done without a plan. It can become a day of it.
+    var freeWorkout: WorkoutLog?
     /// Offers cardio right after lifting.
     let onCardio: (() -> Void)?
     let onClose: () -> Void
@@ -88,6 +90,7 @@ struct SummaryView: View {
     @Environment(AppModel.self) private var model
     /// Extra exercises the user has decided about.
     @State private var answered: Set<WorkoutSlot.ID> = []
+    @State private var hasDecidedDay = false
 
     var body: some View {
         ScrollView {
@@ -106,16 +109,12 @@ struct SummaryView: View {
                         Disc(value: goal.load.number, unit: WeightUnit.current.label, isEarned: true)
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Goal reached").textStyle(.section)
-                            Text(exerciseName(goal.exerciseID)).textStyle(.body)
+                            Text.hyphenated(exerciseName(goal.exerciseID)).textStyle(.body)
                         }
                     }
                     .accessibilityElement(children: .combine)
                 }
-                HStack(alignment: .top, spacing: 8) {
-                    number("\(summary.sets)", summary.sets == 1 ? "Set" : "Sets")
-                    if summary.moved > .zero { number(tonnesLabel(summary.moved.kilograms), "moved") }
-                    number("\(summary.minutes)", summary.minutes == 1 ? "minute" : "minutes")
-                }
+                StatRow(stats: stats)
                 VStack(spacing: 0) {
                     ForEach(summary.items) { item in
                         if item.id != summary.items.first?.id { Palette.raised.frame(height: 1) }
@@ -126,6 +125,7 @@ struct SummaryView: View {
                 .padding(.vertical, 4)
                 .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.card))
                 ForEach(planDayID == nil ? [] : summary.extras.filter { !answered.contains($0.id) }) { extra($0) }
+                if let freeWorkout, !hasDecidedDay { newDay(freeWorkout) }
                 if let upNext { nextDay(upNext) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -149,13 +149,29 @@ struct SummaryView: View {
     }
 
     private func extra(_ slot: WorkoutSlot) -> some View {
+        planQuestion(Text("\(slot.name) was new today. Every time from now on?")) { answered.insert(slot.id) } onKeep: { keep(slot) }
+    }
+
+    private func newDay(_ log: WorkoutLog) -> some View {
+        planQuestion(Text("Do you want to do this more often?"), detail: Text("It becomes a day of its own in your plan.")) {
+            hasDecidedDay = true
+        } onKeep: {
+            let number = model.setup.days.count { !$0.day.isRest } + 1
+            if model.save({ _ = try $0.addDay(named: localized("Day \(number)"), from: log) }) { hasDecidedDay = true }
+        }
+    }
+
+    private func planQuestion(_ title: Text, detail: Text? = nil, onDrop: @escaping () -> Void, onKeep: @escaping () -> Void) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("\(slot.name) was new today. Every time from now on?").textStyle(.headline)
+            VStack(alignment: .leading, spacing: 2) {
+                title.textStyle(.headline)
+                if let detail { detail.textStyle(.caption).foregroundStyle(Palette.steel) }
+            }
             HStack(spacing: 8) {
-                Button { answered.insert(slot.id) } label: {
+                Button(action: onDrop) {
                     Text("Only today").frame(maxWidth: .infinity).darkChip()
                 }
-                Button { keep(slot) } label: {
+                Button(action: onKeep) {
                     Text("Into the plan").frame(maxWidth: .infinity).darkChip(isOn: true)
                 }
             }
@@ -202,13 +218,10 @@ struct SummaryView: View {
         return summary.isFirstTime ? "Strong start" : "Good work"
     }
 
-    private func number(_ value: String, _ title: LocalizedStringKey) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(value).textStyle(.numberTitle).lineLimit(1).minimumScaleFactor(0.6)
-            Text(title).textStyle(.caption)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
+    private var stats: [Stat] {
+        var stats = [Stat("\(summary.sets)", summary.sets == 1 ? "Set" : "Sets")]
+        if summary.moved > .zero { stats.append(Stat(tonnesLabel(summary.moved.kilograms), "moved")) }
+        return stats + [Stat("\(summary.minutes)", summary.minutes == 1 ? "minute" : "minutes")]
     }
 }
 
@@ -219,7 +232,7 @@ private struct ResultRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            TwoLineLabelOnDark(title: Text(item.name), detail: Text(detail))
+            TwoLineLabelOnDark(title: .hyphenated(item.name), detail: Text(detail))
             Spacer(minLength: 0)
             Text(value)
                 .textStyle(isWin ? .numberMedium : .number)

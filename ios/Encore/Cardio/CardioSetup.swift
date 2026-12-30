@@ -40,10 +40,7 @@ struct CardioSetup: View {
             if entry == nil {
                 Button("Start", action: onStart).buttonStyle(.training).padding(.top, 8)
                 Button("Already done? Only write it down", action: onDone)
-                    .textStyle(.headline)
-                    .underline()
-                    .buttonStyle(.plain)
-                    .frame(minHeight: Metrics.Height.touch)
+                    .buttonStyle(.textLink)
             } else {
                 Button("Continue", action: onDone).buttonStyle(.training).padding(.vertical, 8)
             }
@@ -65,7 +62,7 @@ struct CardioSetup: View {
         HStack(spacing: 8) {
             Button(action: onClose) {
                 Image(systemName: "chevron.down").textStyle(.section).frame(
-                    width: Metrics.Height.touch, height: Metrics.Height.touch)
+                    width: Metrics.Height.touch, height: Metrics.Height.touch).contentShape(.rect)
             }
             .accessibilityLabel(Text(context == nil ? "Cancel" : "Skip"))
             Text(entry?.endedAt.shortDay ?? context.map { localized("After \($0)") } ?? localized("Cardio for today"))
@@ -128,7 +125,7 @@ struct CardioSetup: View {
                 Button {
                     var new = shape
                     new.easySpeed = kind.hasSpeed ? load.intervals?.easySpeed ?? shape.easySpeed : nil
-                    withAnimation(.snappy) { load.intervals = new }
+                    animate { load.intervals = new }
                 } label: {
                     Text(shape.label).frame(maxWidth: .infinity).darkChip(isOn: isOn)
                 }
@@ -192,7 +189,7 @@ struct CardioSetup: View {
     }
 
     private func change(toIntervals isOn: Bool) {
-        withAnimation(.snappy) { load = model.nextLoad(for: kind, after: last, withIntervals: isOn) }
+        animate { load = model.nextLoad(for: kind, after: last, withIntervals: isOn) }
     }
 }
 

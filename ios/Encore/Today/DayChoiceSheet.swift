@@ -22,7 +22,7 @@ struct DayChoiceSheet: View {
     private var choice: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Button { dismiss() } label: { Text("Cancel").chip() }.buttonStyle(.plain)
+                CloseButton(kind: .cancel) { dismiss() }
                 Text("What do you train today?").textStyle(.title).accessibilityAddTraits(.isHeader)
                 VStack(spacing: 8) {
                     ForEach(days) { card($0) }
@@ -55,15 +55,26 @@ struct DayChoiceSheet: View {
         .foregroundStyle(Palette.ink)
         .background(Palette.ground)
         .onAppear {
-            pickedID = model.choice?.dayID ?? model.missedDays.first?.id ?? model.dueTrainingDay?.id ?? days.first?.id
+            pickedID = model.choice?.dayID ?? upNext?.id
             keepsDue = model.choice?.keepsDue ?? true
         }
     }
 
+    private var training: [TrainingSetup.Day] { model.setup.days.filter { !$0.slots.isEmpty } }
+
+    /// What makes most sense now. After a workout never the one that is done already.
+    private var upNext: TrainingSetup.Day? {
+        let candidates = model.missedDays + [model.dueTrainingDay, model.nextTrainingDay].compactMap(\.self) + training
+        return candidates.first { !isDoneToday($0) } ?? candidates.first
+    }
+
+    private func isDoneToday(_ day: TrainingSetup.Day) -> Bool {
+        model.lastTrained(day).map { AppModel.days(since: $0) == 0 } == true
+    }
+
     /// What is up comes first, the others follow as in the plan.
     private var days: [TrainingSetup.Day] {
-        let training = model.setup.days.filter { !$0.slots.isEmpty }
-        guard let due = model.dueTrainingDay, let index = training.firstIndex(where: { $0.id == due.id }) else { return training }
+        guard let due = upNext, let index = training.firstIndex(where: { $0.id == due.id }) else { return training }
         return Array(training[index...] + training[..<index])
     }
 
@@ -77,7 +88,7 @@ struct DayChoiceSheet: View {
 
     private func card(_ day: TrainingSetup.Day) -> some View {
         let isOn = day.id == pickedID
-        return Button { withAnimation(.snappy) { pickedID = day.id } } label: {
+        return Button { animate { pickedID = day.id } } label: {
             HStack(spacing: 12) {
                 BodyMap(parts: BodyPart.parts(of: day.slots.map(\.exerciseID)))
                     .aspectRatio(80 / 134, contentMode: .fit)
@@ -85,21 +96,14 @@ struct DayChoiceSheet: View {
                 TwoLineLabel(title: Text(day.day.displayName), detail: Text(detail(of: day)))
                 Spacer(minLength: 0)
                 if let tag = tag(of: day) {
-                    Text(tag)
-                        .textStyle(.dayStrong)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(Palette.pin, in: .rect(cornerRadius: Metrics.Radius.plate))
+                    Badge(text: Text(tag))
                 }
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
             .frame(maxWidth: .infinity, alignment: .leading)
             .card()
-            .overlay {
-                RoundedRectangle(cornerRadius: Metrics.Radius.card)
-                    .strokeBorder(isOn ? Palette.ink : .clear, lineWidth: Metrics.selectionLine)
-            }
+            .selectionLine(isOn)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
@@ -112,7 +116,7 @@ struct DayChoiceSheet: View {
             HStack {
                 TwoLineLabel(title: Text("Free workout"), detail: Text("You add the exercises on the way"))
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right").textStyle(.caption).foregroundStyle(Palette.darkSteel)
+                Chevron()
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
@@ -134,7 +138,7 @@ struct DayChoiceSheet: View {
 
     private func tag(of day: TrainingSetup.Day) -> String? {
         if model.missedDays.contains(where: { $0.id == day.id }) { return localized("Still open") }
-        guard day.id == model.dueTrainingDay?.id else { return nil }
+        guard day.id == upNext?.id else { return nil }
         return model.dueDay?.id == day.id && !model.hasTrainedToday ? localized("Up today") : localized("Up next")
     }
 

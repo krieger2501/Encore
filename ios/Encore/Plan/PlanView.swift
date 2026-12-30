@@ -6,27 +6,29 @@ struct PlanView: View {
     @Environment(AppModel.self) private var model
     @State private var path: [UUID] = []
     @State private var isTakingTimeOff = false
+    @State private var isOpeningPlan = false
 
     var body: some View {
         NavigationStack(path: $path) {
             List {
-                VStack(alignment: .leading, spacing: 16) {
-                    Text(headline).textStyle(.title).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
-                    SegmentBar(
-                        options: [(false, localized("In order")), (true, localized("Fixed days"))],
-                        selection: Binding { model.setup.hasFixedDays } set: { model.useFixedDays($0) }
-                    )
-                    .disabled(model.setup.days.allSatisfy(\.day.isRest))
+                Section {} header: {
+                    VStack(alignment: .leading, spacing: 16) {
+                        PageTitle(title: Text(headline))
+                        SegmentBar(
+                            options: [(false, localized("In order")), (true, localized("Fixed days"))],
+                            selection: Binding { model.setup.hasFixedDays } set: { model.useFixedDays($0) }
+                        )
+                        .disabled(model.setup.days.allSatisfy(\.day.isRest))
+                    }
+                    .listHeader()
                 }
-                .listRowBackground(Palette.ground)
-                .listRowInsets(EdgeInsets())
                 if model.setup.hasFixedDays {
                     Section {
                         ForEach(0..<7, id: \.self) { WeekdayRow(weekday: $0) }
                     } footer: {
                         Hint(text: Text("Missed one? It stays open this week, and you can catch up whenever you like."))
                     }
-                    Section("Your trainings") { days(model.setup.days.filter { !$0.day.isRest }) }
+                    Section { days(model.setup.days.filter { !$0.day.isRest }) } header: { SectionTitle("Your trainings").listHeader() }
                 } else {
                     Section {
                         days(model.setup.days)
@@ -44,7 +46,7 @@ struct PlanView: View {
                 }
                 .textStyle(.headline)
                 if model.setup.days.contains(where: { !$0.slots.isEmpty }) {
-                    Section("Does everything get its turn?") { PlanBalance() }
+                    Section { PlanBalance() } header: { SectionTitle("Does everything get its turn?").listHeader() }
                 }
                 Section {
                     Button(action: takeTimeOff) {
@@ -52,12 +54,24 @@ struct PlanView: View {
                             title: model.timeOff == nil ? Text("Take time off") : Text("I am back"),
                             detail: model.timeOff == nil ? Text("Holiday, ill, or no time") : Text("Ends your time off"))
                     }
+                    Button { isOpeningPlan = true } label: {
+                        TwoLineLabel(title: Text("Open a plan"), detail: Text("A file from a friend"))
+                    }
                 }
             }
             .groundedList()
             .navigationTitle("Plan")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { EditToggle() }
+            .toolbar(removing: .title)
+            .toolbar {
+                if model.setup.days.contains(where: { !$0.slots.isEmpty }) {
+                    ToolbarItem(placement: .topBarLeading) { SharePlanButton() }
+                }
+                ToolbarItem(placement: .primaryAction) { EditToggle() }
+            }
+            .fileImporter(isPresented: $isOpeningPlan, allowedContentTypes: [.encorePlan, .json]) { result in
+                if case .success(let url) = result { model.openPlan(at: url) }
+            }
             .fullScreenCover(isPresented: $isTakingTimeOff) { TimeOffSheet() }
             .navigationDestination(for: UUID.self) { PlanDayView(dayID: $0) }
         }

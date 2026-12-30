@@ -35,7 +35,7 @@ extension AppModel {
         return watchState
     }
 
-    var watchState: WatchState { WatchState(language: language, screen: watchScreen) }
+    var watchState: WatchState { WatchState(language: settings.language, screen: watchScreen) }
 
     private var watchScreen: WatchState.Screen {
         if let running = runningCardio { return .cardio(cardio(running)) }
@@ -46,7 +46,7 @@ extension AppModel {
 
     private func start(_ day: TrainingSetup.Day) -> WatchState.Start {
         let (kind, load) = nextCardio()
-        let cardio = showsCardio ? localized("\(kind.name), \(load.minutes) min") : nil
+        let cardio = settings.showsCardio ? localized("\(kind.name), \(load.minutes) min") : nil
         if timeOff != nil {
             return .init(caption: "", name: localized("Time off"), detail: localized("Everything waits for you."), canStart: false)
         }

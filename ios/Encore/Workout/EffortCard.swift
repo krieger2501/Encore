@@ -3,11 +3,24 @@ import TrainingCore
 
 /// One question that replaces a scale from 1 to 10.
 struct EffortCard: View {
+    /// The rest goes on while somebody thinks.
+    let secondsLeft: Int
     let onAnswer: (Effort) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("How many more could you have done?").textStyle(.headline).padding(.horizontal, 4)
+            HStack(spacing: 8) {
+                Text("How many more were in you?").textStyle(.headline).lineLimit(2).minimumScaleFactor(0.7)
+                Spacer(minLength: 0)
+                if secondsLeft > 0 {
+                    Text(clockLabel(secondsLeft))
+                        .textStyle(.number)
+                        .monospacedDigit()
+                        .fixedSize()
+                        .accessibilityLabel(Text("Rest \(clockLabel(secondsLeft))"))
+                }
+            }
+            .padding(.horizontal, 4)
             HStack(spacing: 8) {
                 answer(.easy, "Many", "too light")
                 answer(.right, "2 or 3", "just right")

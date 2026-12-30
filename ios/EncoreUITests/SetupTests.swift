@@ -19,11 +19,12 @@ final class SetupTests: EncoreTestCase {
         goThroughSetup()
 
         tap("Training starten", on: "07-today")
-        // Dumbbells: two sets, with the rest skipped in between.
+        // Dumbbells: two sets, with the rest skipped in between. Their weights were looked at in the guide.
         tap("Satz 1 fertig", on: "07b-dumbbell-set")
         tap("Satz 2 starten", on: "08-rest")
         tap("Satz 2 fertig")
-        tap(app.buttons.matching(startsWith("Weiter: Dips")).firstMatch, on: "09-exercise-done")
+        XCTAssert(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Dips'")).firstMatch.exists)
+        tap(app.buttons["go-on"], on: "09-exercise-done")
         tap("Satz 1 starten")
         app.buttons["Schwerer"].tap()
         tap("Satz 1 fertig", on: "10-body-weight")
@@ -73,7 +74,7 @@ final class SetupTests: EncoreTestCase {
         // Today's column in the week opens both workouts.
         tap(app.buttons.matching(NSPredicate(format: "label MATCHES '.*, [1-9][0-9]* Übungen.*'")).firstMatch, on: "19b-week")
         tap(app.buttons.matching(startsWith("Torso A")).firstMatch, on: "19c-day")
-        XCTAssert(app.staticTexts["besser als davor"].waitForExistence(timeout: 5))
+        XCTAssert(app.staticTexts["besser als beim Mal davor"].waitForExistence(timeout: 5))
         tap(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'sets-'")).firstMatch, on: "19d-workout")
         tap("Eine Wiederholung mehr", on: "19e-correct")
         tap("Satz hinzufügen")
@@ -87,7 +88,8 @@ final class SetupTests: EncoreTestCase {
         for _ in 0..<2 { tap("Continue") }
         tap("To the first workout")
         tap("Settings")
-        tap(app.buttons["Deutsch"], on: "24-settings")
+        tap(app.buttons["language"], on: "24-settings")
+        tap("Deutsch", on: "24b-language")
         XCTAssert(app.buttons["Training starten"].waitForExistence(timeout: 5))
         app.tabBars.buttons["Plan"].tap()
         tap("Bearbeiten", on: "25-plan")

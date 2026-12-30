@@ -57,14 +57,12 @@ struct MachineEditor: View {
                         .padding(16)
                         .card()
                     }
-                    if model.showsCrew, !model.crew.crews.isEmpty {
+                    if model.settings.showsCrew, !model.crew.crews.isEmpty {
                         Hint(text: Text("If you share this gym, your crew only sees the name and what is on the plates."))
                     }
                     if !isNew {
                         Button("Remove machine", role: .destructive) { isConfirmingRemoval = true }
-                            .textStyle(.headline)
-                            .foregroundStyle(Palette.danger)
-                            .frame(maxWidth: .infinity, minHeight: Metrics.Height.touch)
+                            .buttonStyle(.danger)
                     }
                 }
                 .foregroundStyle(Palette.ink)
@@ -83,7 +81,7 @@ struct MachineEditor: View {
             .navigationTitle(gym?.name ?? "")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                CloseItem(kind: .cancel) { dismiss() }
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
                     Button("Done") { isTyping = false }
@@ -119,10 +117,9 @@ struct MachineEditor: View {
             MachinePicture(photo: photo, exerciseID: machine.exerciseID, isMoving: true)
                 .frame(maxWidth: .infinity)
                 .frame(height: photo == nil ? 168 : 220)
-                .overlay(alignment: .topTrailing) { PhotoMenu(photo: $photo).padding(photo == nil ? 0 : 8) }
             TwoLineLabelOnDark(
                 title: Text(machine.name.isEmpty ? exerciseName(machine.exerciseID) : machine.name),
-                detail: Text(exerciseName(machine.exerciseID)))
+                detail: .hyphenated(exerciseName(machine.exerciseID)))
         }
         .padding(16)
         .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.card))
@@ -130,12 +127,14 @@ struct MachineEditor: View {
 
     private var lines: some View {
         VStack(spacing: 0) {
-            SettingLine(title: "Name") { TextField("Name", text: $machine.name).focused($isTyping) }
+            SettingLine(title: "Name") { field("Name", $machine.name) }
             Divider()
             NavigationLink(value: Page.kind) {
                 SettingLine(title: "Weight", isLink: true) { Text(summary) }
             }
             .accessibilityIdentifier("machine-weight")
+            Divider()
+            PhotoMenu(photo: $photo)
             if !machine.usesPlates {
                 Divider()
                 Menu {
@@ -150,11 +149,15 @@ struct MachineEditor: View {
                 }
             }
             Divider()
-            SettingLine(title: "My setup") { TextField("Seat 4, narrow grip", text: $machine.setup).focused($isTyping) }
+            SettingLine(title: "My setup") { field("Seat 4, narrow grip", $machine.setup) }
         }
         .buttonStyle(.plain)
         .padding(.horizontal, 16)
         .card()
+    }
+
+    private func field(_ prompt: LocalizedStringKey, _ text: Binding<String>) -> some View {
+        TextField(text: text, prompt: Text(prompt).foregroundStyle(Palette.quiet)) { Text(prompt) }.focused($isTyping)
     }
 
     /// "Stack, 5 to 100 kg"
@@ -247,14 +250,11 @@ private struct LoadKindPage: View {
                 picture().frame(width: 88, height: 88)
                 TwoLineLabel(title: Text(title), detail: Text(detail)).multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right").textStyle(.caption).foregroundStyle(Palette.darkSteel)
+                Chevron()
             }
             .padding(16)
             .card()
-            .overlay {
-                RoundedRectangle(cornerRadius: Metrics.Radius.card)
-                    .strokeBorder(isOn ? Palette.ink : .clear, lineWidth: Metrics.selectionLine)
-            }
+            .selectionLine(isOn)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? .isSelected : [])
@@ -317,7 +317,7 @@ private struct PlateLoadPage: View {
                                 detail: Text(
                                     "\(equipment.plates.min()?.number(in: unit) ?? "") to \(equipment.plates.max()?.formatted(in: unit) ?? "")"))
                             Spacer(minLength: 0)
-                            Image(systemName: "chevron.right").textStyle(.caption).foregroundStyle(Palette.darkSteel)
+                            Chevron()
                         }
                         .padding(16)
                         .card()
@@ -358,7 +358,7 @@ private struct PlateLoadPage: View {
                     ? "\(sum) each side = \(unit.exact(total).formatted(in: unit))" : "\(sum) = \(unit.exact(total).formatted(in: unit))"
             )
             .textStyle(.numberTitle)
-            .foregroundStyle(Palette.pin)
+            .foregroundStyle(Palette.card)
             .lineLimit(1)
             .minimumScaleFactor(0.6)
             Text("That's how it is written on your sets").textStyle(.caption).foregroundStyle(Palette.steel)

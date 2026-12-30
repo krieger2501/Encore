@@ -216,7 +216,7 @@ struct CrewField: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title).textStyle(.caption).foregroundStyle(Palette.quiet)
-            TextField(prompt, text: $text)
+            TextField(text: $text, prompt: Text(prompt).foregroundStyle(Palette.quiet)) { Text(prompt) }
                 .textStyle(.section)
                 .autocorrectionDisabled()
                 .submitLabel(.done)

@@ -20,42 +20,35 @@ struct SlotEditor: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 HStack {
-                    Button { dismiss() } label: { Text("Cancel").chip() }.buttonStyle(.plain)
+                    CloseButton(kind: .cancel) { dismiss() }
                     Spacer(minLength: 12)
                     Text(dayName).textStyle(.body).foregroundStyle(Palette.quiet).lineLimit(1)
                 }
                 HStack(spacing: 12) {
-                    Text(slot.name).textStyle(.title).lineLimit(3).minimumScaleFactor(0.6).accessibilityAddTraits(.isHeader)
+                    Text.hyphenated(slot.name).textStyle(.title).lineLimit(3).minimumScaleFactor(0.6).accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 0)
                     ExerciseFigure(exerciseID: slot.exerciseID).frame(width: 120, height: 100)
                 }
                 VStack(spacing: 0) {
-                    line("Sets", nil, "\(slot.sets)", id: "sets") { slot.sets = min(10, max(1, slot.sets + $0)) }
+                    line(localized("Sets"), nil, "\(slot.sets)", id: "sets") { slot.sets = min(10, max(1, slot.sets + $0)) }
                     if !isTimed {
                         Divider()
-                        line("Repetitions", Text("From"), "\(slot.minReps)", id: "from") {
+                        line(localized("Repetitions"), Text("From"), "\(slot.minReps)", id: "from") {
                             slot.minReps = min(slot.maxReps, max(1, slot.minReps + $0))
                         }
                         Divider()
-                        line("Repetitions", Text("Up to, then more weight"), "\(slot.maxReps)", id: "to") {
+                        line(localized("Repetitions"), Text("Up to, then more weight"), "\(slot.maxReps)", id: "to") {
                             slot.maxReps = min(50, max(slot.minReps, slot.maxReps + $0))
                         }
                     }
                     Divider()
-                    line("Rest", restDetail, clockLabel(rest), id: "rest") { slot.restSeconds = min(600, max(15, rest + 15 * $0)) }
+                    line(localized("Rest"), restDetail, clockLabel(rest), id: "rest") { slot.restSeconds = min(600, max(15, rest + 15 * $0)) }
                 }
                 .padding(.leading, 16)
                 .padding(.trailing, 8)
                 .card()
                 if slot.restSeconds != nil {
-                    Button { slot.restSeconds = nil } label: {
-                        Text("Back to the usual rest of \(clockLabel(usualRest))")
-                            .textStyle(.body)
-                            .underline()
-                            .frame(minHeight: Metrics.Height.touch)
-                            .contentShape(.rect)
-                    }
-                    .buttonStyle(.plain)
+                    Button("Back to the usual rest of \(clockLabel(usualRest))") { slot.restSeconds = nil }.buttonStyle(.textLink)
                 }
                 VStack(spacing: 0) {
                     if let next {
@@ -70,7 +63,7 @@ struct SlotEditor: View {
                             TwoLineLabel(
                                 title: Text("Note"), detail: Text(model.setup.notes[slot.exerciseID]?.text ?? localized("Nothing yet")))
                             Spacer(minLength: 0)
-                            Image(systemName: "chevron.right").textStyle(.caption).foregroundStyle(Palette.darkSteel)
+                            Chevron()
                         }
                         .padding(.vertical, 12)
                         .contentShape(.rect)
@@ -83,9 +76,7 @@ struct SlotEditor: View {
                 HStack(spacing: 8) {
                     Button("Swap exercise") { isSwapping = true }.buttonStyle(.outlined)
                     Button("Remove", role: .destructive, action: remove)
-                        .textStyle(.headline)
-                        .foregroundStyle(Palette.danger)
-                        .frame(maxWidth: .infinity, minHeight: Metrics.Height.primary)
+                        .buttonStyle(.danger)
                 }
             }
             .padding(Metrics.screenMargin)
@@ -120,10 +111,10 @@ struct SlotEditor: View {
     }
 
     private func line(
-        _ title: LocalizedStringKey, _ detail: Text?, _ value: String, id: String, onChange: @escaping (Int) -> Void
+        _ title: String, _ detail: Text?, _ value: String, id: String, onChange: @escaping (Int) -> Void
     ) -> some View {
         HStack(spacing: 8) {
-            TwoLineLabel(title: Text(title), detail: detail)
+            TwoLineLabel(title: .hyphenated(title), detail: detail)
             Spacer(minLength: 0)
             ValueStepper(value: value, onLess: { onChange(-1) }, onMore: { onChange(1) })
         }

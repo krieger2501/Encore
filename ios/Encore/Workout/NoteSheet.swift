@@ -17,9 +17,9 @@ struct NoteSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
-                Button { dismiss() } label: { Text("Cancel").darkChip() }.buttonStyle(.plain)
+                CloseButton(kind: .cancel, isOnDark: true) { dismiss() }
                 Spacer(minLength: 12)
-                Text(exercise.localizedName).textStyle(.body).foregroundStyle(Palette.steel).lineLimit(1)
+                Text.hyphenated(exercise.localizedName).textStyle(.body).foregroundStyle(Palette.steel).lineLimit(1)
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
@@ -92,7 +92,7 @@ struct NoteBar: View {
     var body: some View {
         Button(action: onTap) {
             HStack(spacing: 8) {
-                Image(systemName: "pencil").imageScale(.small).foregroundStyle(Palette.pin).accessibilityHidden(true)
+                Image(systemName: "pencil").imageScale(.small).foregroundStyle(Palette.steel).accessibilityHidden(true)
                 Text(note.text).textStyle(.headline).lineLimit(2)
                 Spacer(minLength: 0)
                 if note.isOnce { Text("from last time").textStyle(.caption).foregroundStyle(Palette.steel).fixedSize() }

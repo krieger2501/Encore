@@ -7,12 +7,12 @@ struct WelcomeStep: View {
     @State private var level = 2
 
     var body: some View {
-        @Bindable var model = model
+        @Bindable var settings = model.settings
 
         VStack(alignment: .leading, spacing: 16) {
             BigStack(level: level)
                 .frame(maxHeight: .infinity, alignment: .top)
-                .onTapGesture { withAnimation(.snappy) { level = level == 7 ? 1 : level + 1 } }
+                .onTapGesture { animate { level = level == 7 ? 1 : level + 1 } }
                 .task {
                     try? await Task.sleep(for: .seconds(0.7))
                     withAnimation(.spring(duration: 0.6, bounce: 0.4)) { level = 3 }
@@ -26,7 +26,7 @@ struct WelcomeStep: View {
                 .textStyle(.body)
                 .foregroundStyle(Palette.steel)
             SegmentBar(
-                options: AppLanguage.allCases.map { ($0, $0.name) }, selection: $model.language, isOnDark: true
+                options: AppLanguage.allCases.map { ($0, $0.name) }, selection: $settings.language, isOnDark: true
             )
             .padding(.top, 4)
         }
@@ -73,7 +73,7 @@ struct PlanStep: View {
         StepHeader(title: "How often do you want to train?")
         SegmentBar(
             options: [2, 3, 4, 5].map { ($0, localized("\($0) times")) },
-            selection: Binding { draft.timesPerWeek } set: { times in withAnimation(.snappy) { draft.train(times) } }
+            selection: Binding { draft.timesPerWeek } set: { times in animate { draft.train(times) } }
         )
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("Times a week"))
@@ -93,17 +93,13 @@ struct PlanStep: View {
 
     private func choice(_ title: String, _ detail: String, _ plan: SetupDraft.Plan, rhythm: [Bool], fits: Bool = false) -> some View {
         ChoiceCard(title: title, detail: detail, isOn: draft.plan == plan) {
-            withAnimation(.snappy) { draft.plan = plan }
+            animate { draft.plan = plan }
         } extra: {
         }
         .overlay(alignment: .trailing) {
             HStack(spacing: 4) {
                 if fits {
-                    Text("Fits well")
-                        .textStyle(.dayStrong)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(Palette.pin, in: .rect(cornerRadius: Metrics.Radius.plate))
+                    Badge(text: Text("Fits well"))
                 }
                 ForEach(fits ? [] : Array(rhythm.indices), id: \.self) { index in
                     RoundedRectangle(cornerRadius: Metrics.Radius.plate)
@@ -150,7 +146,7 @@ struct GymStep: View {
                     detail: localized("Dumbbells up to \(SetupDraft.equipment(of: preset).heaviestDumbbell.formatted)"),
                     isOn: draft.presetID == preset.id
                 ) {
-                    withAnimation(.snappy) { draft.use(preset) }
+                    animate { draft.use(preset) }
                 } extra: {
                 }
                 .overlay(alignment: .trailing) {
@@ -165,7 +161,7 @@ struct GymStep: View {
         }
         VStack(alignment: .leading, spacing: 8) {
             Text("What is it called?").textStyle(.headline)
-            TextField("Name of the gym", text: $draft.gymName)
+            TextField(text: $draft.gymName, prompt: Text("Name of the gym").foregroundStyle(Palette.quiet)) { Text("Name of the gym") }
                 .textStyle(.headline)
                 .submitLabel(.done)
                 .padding(.horizontal, 16)
@@ -201,7 +197,7 @@ struct MachinesStep: View {
             ForEach(Station.all.filter { $0.region == region }) { station in
                 let isOn = draft.stationIDs.contains(station.id)
                 Button {
-                    withAnimation(.snappy) { toggle(station) }
+                    animate { toggle(station) }
                 } label: {
                     tile(station, isOn: isOn)
                 }
@@ -257,7 +253,7 @@ struct SetupLink: View {
             HStack(spacing: 12) {
                 TwoLineLabel(title: Text(title), detail: Text(detail)).multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right").textStyle(.caption).foregroundStyle(Palette.darkSteel)
+                Chevron()
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 8)

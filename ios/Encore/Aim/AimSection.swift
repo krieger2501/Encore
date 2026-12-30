@@ -24,7 +24,6 @@ struct AimSection: View {
     @State private var shown = (protein: false, energy: false)
 
     var body: some View {
-        @Bindable var model = model
         let trend = trend
 
         VStack(alignment: .leading, spacing: 16) {
@@ -51,22 +50,22 @@ struct AimSection: View {
                     weightCard(trend)
                 }
                 Button("Add weight") { isAdding = true }.buttonStyle(.quiet)
-                if model.showsWaist { waistCard }
+                if model.settings.showsWaist { waistCard }
                 if !weights.isEmpty { values }
                 extras
-                Hint(text: Text(model.usesHealth ? "Only on this iPhone and in Apple Health." : "Only on this iPhone."))
+                Hint(text: Text(model.settings.usesHealth ? "Only on this iPhone and in Apple Health." : "Only on this iPhone."))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .task(id: model.revision) { load() }
-        .onAppear { shown = (model.showsProtein, model.showsEnergy) }
+        .onAppear { shown = (model.settings.showsProtein, model.settings.showsEnergy) }
         .task {
             await model.readWeights()
             await model.readEaten()
         }
-        .onChange(of: model.showsEnergy) { _, isOn in
+        .onChange(of: model.settings.showsEnergy) { _, isOn in
             // Food needs its own permission. iOS only asks for what is new.
-            if isOn, model.usesHealth { Task { await model.connectHealth() } }
+            if isOn, model.settings.usesHealth { Task { await model.connectHealth() } }
         }
         .fullScreenCover(isPresented: $isMeasuring) { WaistGuide(last: waists.last) }
         .fullScreenCover(isPresented: $isChoosing) { AimChoice(current: model.aim?.phase) }
@@ -131,7 +130,7 @@ struct AimSection: View {
                 Divider()
                 NavigationLink(value: EnergyPage.Link()) { energyRow(trend) }.buttonStyle(.plain)
             }
-            if model.showsCardio {
+            if model.settings.showsCardio {
                 Divider()
                 row("Cardio", "In this week", localized("\(model.cardioThisWeek) of \(aim.cardioPerWeek)"))
             }
@@ -155,7 +154,7 @@ struct AimSection: View {
         }
         return HStack(spacing: 8) {
             row("Energy", detail, estimate.map { "≈ \(abs($0.middle)) kcal" } ?? "–")
-            Image(systemName: "chevron.right").textStyle(.caption).foregroundStyle(Palette.darkSteel)
+            Chevron()
         }
         .contentShape(.rect)
     }
@@ -198,7 +197,7 @@ struct AimSection: View {
             Text("Plates on the way").textStyle(.section).accessibilityAddTraits(.isHeader)
             LazyVGrid(columns: Array(repeating: GridItem(spacing: 8), count: 2), spacing: 8) {
                 ForEach(goals) { goal in
-                    NavigationLink(value: ExercisePage(exerciseID: goal.exerciseID)) {
+                    NavigationLink(value: ExerciseLink(exerciseID: goal.exerciseID)) {
                         HStack(spacing: 12) {
                             Disc(value: goal.load.number, isEarned: false, size: 56)
                             Text("\(WeightUnit.current.label) \(exerciseName(goal.exerciseID))")
@@ -219,17 +218,17 @@ struct AimSection: View {
     }
 
     private var extras: some View {
-        @Bindable var model = model
+        @Bindable var settings = model.settings
         return VStack(alignment: .leading, spacing: 8) {
             Text("If you want more").textStyle(.section).accessibilityAddTraits(.isHeader)
             VStack(spacing: 0) {
-                Toggle(isOn: $model.showsProtein) {
+                Toggle(isOn: $settings.showsProtein) {
                     TwoLineLabel(title: Text("Protein"), detail: Text("One tap per portion on the Today tab"))
                 }
                 .padding(.vertical, 8)
                 .frame(minHeight: Metrics.Height.row)
                 Divider()
-                Toggle(isOn: $model.showsEnergy) {
+                Toggle(isOn: $settings.showsEnergy) {
                     TwoLineLabel(title: Text("Energy"), detail: Text("Estimated from your weight, without writing down food"))
                 }
                 .padding(.vertical, 8)

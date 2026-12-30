@@ -1,0 +1,161 @@
+import Foundation
+import TrainingCore
+import TrainingStore
+
+// What the history says: the next load, plateaus, strength and wins.
+extension AppModel {
+    private static let stallsKey = "snoozedStalls"
+
+    /// What to do next with this exercise, based on the sessions on the same machine.
+    func nextSession(
+        of exercise: ExerciseDefinition, on machine: Machine?, in gym: Gym, sets: Int, reps: ClosedRange<Int>
+    ) -> SessionPlanner.Session {
+        let loading = Loading(exercise: exercise, machine: machine, equipment: gym.equipment)
+        let past = pastSessions(of: exercise, on: machine)
+        if exercise.isTimed {
+            return HoldAdvisor.session(after: past, sets: sets, ladder: loading.ladder, isSuggesting: settings.showsSuggestions)
+        }
+        let planner = planner(for: exercise, loading, sets: sets, reps: reps)
+        return settings.showsSuggestions
+            ? planner.session(after: past, firstLoad: loading.firstLoad)
+            : planner.repetition(of: past, firstLoad: loading.firstLoad)
+    }
+
+    func pastSessions(of exercise: ExerciseDefinition, on machine: Machine?) -> [SessionPlanner.PastSession] {
+        history(of: exercise.id, on: machine).map {
+            SessionPlanner.PastSession(daysAgo: Self.days(since: $0.date), sets: $0.sets, effort: $0.effort)
+        }
+    }
+
+    func planner(for exercise: ExerciseDefinition, _ loading: Loading, sets: Int, reps: ClosedRange<Int>) -> SessionPlanner {
+        SessionPlanner(
+            advisor: ProgressionAdvisor(
+                range: reps, plannedSets: sets, ladder: loading.ladder,
+                baseLoad: exercise.bodyLoad(of: bodyWeight)))
+    }
+
+    /// Three sessions without progress, not counting those before the user said to leave it.
+    func isStalled(_ exerciseID: String, on machine: Machine?) -> Bool {
+        guard settings.showsSuggestions else { return false }
+        let snoozed = UserDefaults.standard.dictionary(forKey: Self.stallsKey)?[stallKey(exerciseID, machine)] as? Date
+        let sessions = history(of: exerciseID, on: machine).filter { $0.date > snoozed ?? .distantPast }
+        return StallDetector.isStalled(sessions.map(\.sets), phase: phase)
+    }
+
+    func snoozeStall(of exerciseID: String, on machine: Machine?) {
+        var stalls = UserDefaults.standard.dictionary(forKey: Self.stallsKey) ?? [:]
+        stalls[stallKey(exerciseID, machine)] = Date.now
+        UserDefaults.standard.set(stalls, forKey: Self.stallsKey)
+        historyChanged()
+    }
+
+    private func stallKey(_ exerciseID: String, _ machine: Machine?) -> String {
+        "\(exerciseID) \(machine?.id.uuidString ?? "")"
+    }
+
+    /// What the body adds to the load. Something that is held needs a base as well, or more seconds would not show.
+    private func base(of exerciseID: String) -> Weight {
+        guard let exercise = ExerciseCatalog.definition(id: exerciseID) else { return .zero }
+        return exercise.isTimed && exercise.movesBodyWeight ? bodyWeight : exercise.bodyLoad(of: bodyWeight)
+    }
+
+    /// Estimated strength of a set, body weight included where it moves.
+    func strength(of exerciseID: String, _ set: SetRecord) -> Double {
+        Strength.estimatedOneRepMax(load: set.load + base(of: exerciseID), reps: set.reps)
+    }
+
+    /// Best strength per session, compared across machines. The first session is 1.
+    func strengthIndex(of exerciseID: String, in sessions: [ExerciseSession]) -> [Double] {
+        let body = base(of: exerciseID)
+        return ExerciseTrend.index(
+            for: sessions.map { session in
+                ExerciseTrend.Entry(
+                    machineID: session.machineID?.uuidString ?? "",
+                    estimatedStrength: session.sets.map {
+                        Strength.estimatedOneRepMax(load: $0.load + body, reps: $0.reps)
+                    }.max() ?? 0)
+            })
+    }
+
+    /// What is printed on the weights of an exercise.
+    func unit(of exercise: ExerciseDefinition, on machine: Machine?, in gym: Gym?) -> WeightUnit {
+        gym.map { Loading(exercise: exercise, machine: machine, equipment: $0.equipment).unit } ?? .current
+    }
+
+    /// The plates that the history of a machine speaks of, if they are not the ones it has.
+    func stackSuggestion(for machine: Machine) -> StackPattern? {
+        guard machine.checkedAt == nil, machine.loads == nil, !machine.usesPlates, machine.unit == .kilograms,
+            ExerciseCatalog.definition(id: machine.exerciseID)?.isAssisted == false,
+            let sessions = read({ try $0.sessions(of: machine.exerciseID) })
+        else { return nil }
+        let used = Set(sessions.filter { $0.machineID == machine.id }.flatMap(\.sets).map(\.load))
+        return used.isSubset(of: machine.ladder.loads) ? nil : StackPattern.suggestion(from: used)
+    }
+
+    /// Best set of the latest session per exercise, like "45 × 7".
+    func lastResults() -> [String: String] {
+        var results: [String: String] = [:]
+        for id in read({ try $0.trainedExerciseIDs() }) ?? [] {
+            guard let exercise = ExerciseCatalog.definition(id: id), let sets = read({ try $0.sessions(of: id) })?.last?.sets,
+                let best = sets.max(by: { ($0.load, $0.reps) < ($1.load, $1.reps) })
+            else { continue }
+            results[id] = setLabel(best, of: exercise)
+        }
+        return results
+    }
+
+    /// How many exercises of the last three weeks are as strong as before.
+    func strengthHeld() -> (held: Int, total: Int) {
+        let results = (read { try $0.trainedExerciseIDs() } ?? []).compactMap { id -> Bool? in
+            let sessions = read { try $0.sessions(of: id) } ?? []
+            return ExerciseTrend.isHeld(
+                index: strengthIndex(of: id, in: sessions), daysAgo: sessions.map { Self.days(since: $0.date) })
+        }
+        return (results.count(where: \.self), results.count)
+    }
+
+    /// Training days that fit into seven days of the plan.
+    var plannedPerWeek: Int {
+        if setup.hasFixedDays { return max(1, (0..<7).count { setup.day(on: $0) != nil }) }
+        guard !setup.days.isEmpty else { return 1 }
+        return max(1, setup.days.count { !$0.day.isRest } * 7 / setup.days.count)
+    }
+
+    /// Sets per muscle in seven days of the plan.
+    var plannedVolumePerWeek: [Muscle: Double] {
+        guard !setup.days.isEmpty else { return [:] }
+        let days = setup.hasFixedDays ? (0..<7).compactMap(setup.day(on:)) : setup.days
+        let planned = days.flatMap(\.slots).compactMap { slot in slot.exercise.map { ($0, slot.sets) } }
+        return MuscleVolume.sets(planned).mapValues { setup.hasFixedDays ? $0 : $0 * 7 / Double(setup.days.count) }
+    }
+
+    /// Kilograms moved with one set, body weight included where it counts.
+    func moved(_ exerciseID: String, _ load: Weight, _ reps: Int) -> Double {
+        guard let exercise = ExerciseCatalog.definition(id: exerciseID) else { return load.kilograms * Double(reps) }
+        // Seconds are not repetitions.
+        return exercise.isTimed ? 0 : (load + exercise.bodyLoad(of: bodyWeight)).kilograms * Double(reps)
+    }
+
+    func moved(in log: WorkoutLog) -> Double {
+        log.exercises.flatMap(\.sets).reduce(0) { $0 + moved($1.exerciseID, $1.load, $1.reps) }
+    }
+
+    /// The last session with this exercise on the same machine before a point in time.
+    func sets(before date: Date, like exercise: WorkoutLog.Exercise) -> [SetRecord] {
+        guard let first = exercise.sets.first else { return [] }
+        return (read { try $0.sessions(of: first.exerciseID) } ?? [])
+            .last { $0.date < date && $0.machineID == first.machineID }?.sets ?? []
+    }
+
+    /// Exercises that went better than the last time on the same machine.
+    /// - Parameters:
+    ///   - withFirstTimes: Whether a new machine counts too.
+    ///   - countsHeld: Whether the same again counts too, as while getting leaner.
+    func wins(in log: WorkoutLog, withFirstTimes: Bool = false, countsHeld: Bool = false) -> Int {
+        log.exercises.count { exercise in
+            guard let mark = SessionMark(exercise.sets.map(\.record)) else { return false }
+            let result = SessionResult(today: mark, before: SessionMark(sets(before: log.workout.startedAt, like: exercise)))
+            return result.isWin(countsHeld: countsHeld) || withFirstTimes && result == .first
+        }
+    }
+}

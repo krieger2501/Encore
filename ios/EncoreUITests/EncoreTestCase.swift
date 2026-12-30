@@ -13,6 +13,8 @@ class EncoreTestCase: XCTestCase {
     /// Days since a made-up person started to get leaner. `nil` is a new user.
     var aimDays: Int? { nil }
 
+    var extraArguments: [String] { [] }
+
     override func setUp() async throws {
         continueAfterFailure = false
         app.launchArguments = ["-inMemory", "-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "-appLanguage", "de"]
@@ -23,6 +25,7 @@ class EncoreTestCase: XCTestCase {
             Bundle(for: EncoreTestCase.self).path(forResource: $0, ofType: "csv")
         }
         app.launchArguments += ["-importFile", samples.joined(separator: ",")]
+        app.launchArguments += extraArguments
         app.launch()
     }
 

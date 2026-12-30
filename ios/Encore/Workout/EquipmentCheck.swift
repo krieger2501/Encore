@@ -25,23 +25,17 @@ struct EquipmentCheck: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            TwoLineLabelOnDark(title: Text(question), detail: Text(hint)).fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 8) {
-                Button { isEditing = true } label: { Text("Adjust").frame(maxWidth: .infinity).chip(isOn: true) }
-                Button(action: confirm) { Text("That's right").frame(maxWidth: .infinity).darkChip(isOn: true) }
+        TrainingQuestion(title: question, detail: hint) {
+            HStack(spacing: 24) {
+                if !samples.isEmpty { SampleStack(labels: samples) }
+                ExerciseFigure(exerciseID: exercise.id, isOnDark: true, isMoving: true).frame(maxHeight: 200)
             }
-            .buttonStyle(.plain)
-            if machine != nil {
-                Button("Not here", action: remove)
-                    .textStyle(.headline)
-                    .underline()
-                    .buttonStyle(.plain)
-                    .frame(maxWidth: .infinity, minHeight: Metrics.Height.touch)
-            }
+        } link: {
+            if machine != nil { Button("There is no such machine here", action: remove).buttonStyle(.textLink) }
+        } answers: {
+            Button("Adjust") { isEditing = true }.buttonStyle(.outlinedOnDark).frame(width: Metrics.menuWidth)
+            Button("That's right", action: confirm).buttonStyle(.training)
         }
-        .padding(16)
-        .background(Palette.raised, in: .rect(cornerRadius: Metrics.Radius.card))
         .sheet(isPresented: $isEditing, onDismiss: onChange) {
             Group {
                 if let machine {
@@ -57,25 +51,16 @@ struct EquipmentCheck: View {
     }
 
     private var question: String {
-        if let suggestion {
-            let values = suggestion.values.compactMap(\.self).map { suggestion.unit.weight($0).number(in: suggestion.unit) }
-            return localized("Is this on the plates: \(values.prefix(4).joined(separator: ", ")) … \(values.last ?? "")?")
+        if suggestion != nil { return localized("Is that on the plates?") }
+        if machine?.usesPlates == true { return localized("Do you put plates on it?") }
+        switch exercise.equipment {
+        case .machine, .cable: return localized("Is that on the stack?")
+        case .dumbbell: return localized("Is that on the shelf?")
+        case .barbell, .bodyWeight: return localized("Are these the plates?")
+        case .ezBar, .smith, .trapBar:
+            let bar = gym.equipment.bar(for: exercise.equipment) ?? gym.equipment.bar
+            return localized("Does the bar weigh \(bar.formatted(in: gym.equipment.unit))?")
         }
-        if let machine {
-            if machine.usesPlates { return localized("Do you put plates on it?") }
-            let (first, last) = (machine.lightest.number(in: machine.unit), machine.heaviest.formatted(in: machine.unit))
-            return machine.loads == nil
-                ? localized("\(first) to \(last), every \(machine.step.formatted(in: machine.unit))?") : localized("\(first) to \(last)?")
-        }
-        let (equipment, unit) = (gym.equipment, gym.equipment.unit)
-        if exercise.equipment == .dumbbell {
-            let (first, last) = (equipment.lightestDumbbell.number(in: unit), equipment.heaviestDumbbell.formatted(in: unit))
-            return equipment.fineStep == nil
-                ? localized("\(first) to \(last), every \(equipment.dumbbellStep.formatted(in: unit))?") : localized("\(first) to \(last)?")
-        }
-        let plates = equipment.plates.map { $0.number(in: unit) }.joined(separator: " · ")
-        guard exercise.equipment != .barbell, let bar = equipment.bar(for: exercise.equipment) else { return localized("Plates: \(plates)?") }
-        return localized("Does the bar weigh \(bar.formatted(in: unit))?")
     }
 
     private var hint: String {
@@ -83,12 +68,39 @@ struct EquipmentCheck: View {
             return suggestion.hiddenPounds.map { localized("Your workouts say so: steps of \($0) lb, rounded to kg.") }
                 ?? localized("Your workouts say so. You are only asked once.")
         }
+        if machine?.usesPlates == true { return localized("Then only the plates count. You are only asked once.") }
+        if let range { return localized("\(range). Have a quick look, you are only asked once.") }
         switch exercise.equipment {
-        case .machine where machine?.usesPlates == true: return localized("Then only the plates count. You are only asked once.")
-        case .machine, .cable: return localized("Have a quick look at the stack. You are only asked once.")
-        case .dumbbell: return localized("Have a quick look at the shelf. You are only asked once.")
-        case .barbell, .bodyWeight: return localized("Have a quick look at the plates. You are only asked once.")
         case .ezBar, .smith, .trapBar: return localized("It is often written on it. You are only asked once.")
+        default: return localized("Have a quick look, you are only asked once.")
+        }
+    }
+
+    /// "5 to 100 kg, always 5 kg more"
+    private var range: String? {
+        if let machine {
+            let (first, last) = (machine.lightest.number(in: machine.unit), machine.heaviest.formatted(in: machine.unit))
+            return machine.loads == nil
+                ? localized("\(first) to \(last), always \(machine.step.formatted(in: machine.unit)) more") : localized("\(first) to \(last)")
+        }
+        guard exercise.equipment == .dumbbell else { return nil }
+        let (equipment, unit) = (gym.equipment, gym.equipment.unit)
+        let (first, last) = (equipment.lightestDumbbell.number(in: unit), equipment.heaviestDumbbell.formatted(in: unit))
+        return equipment.fineStep == nil
+            ? localized("\(first) to \(last), always \(equipment.dumbbellStep.formatted(in: unit)) more") : localized("\(first) to \(last)")
+    }
+
+    /// The first and the last weights, to compare with what is in front of you.
+    private var samples: [String] {
+        let unit = machine?.unit ?? gym.equipment.unit
+        if let suggestion {
+            return SampleStack.sample(suggestion.values.compactMap(\.self).map { suggestion.unit.weight($0).number(in: suggestion.unit) })
+        }
+        if let machine { return machine.usesPlates ? [] : SampleStack.sample(machine.stack.loads.map { $0.number(in: unit) }) }
+        switch exercise.equipment {
+        case .dumbbell: return SampleStack.sample(gym.equipment.dumbbells.loads.map { $0.number(in: unit) })
+        case .barbell: return gym.equipment.plates.sorted(by: >).map { $0.number(in: unit) }
+        default: return []
         }
     }
 
@@ -113,5 +125,31 @@ struct EquipmentCheck: View {
     private func remove() {
         guard let machine, model.save({ try $0.archive(machine) }) else { return }
         onMissing()
+    }
+}
+
+/// A few plates of a stack: how it starts and how it ends.
+private struct SampleStack: View {
+    let labels: [String]
+
+    private static let gap = "…"
+
+    static func sample(_ labels: [String]) -> [String] {
+        labels.count > 6 ? labels.prefix(3) + [gap] + labels.suffix(2) : labels
+    }
+
+    var body: some View {
+        VStack(spacing: 4) {
+            ForEach(Array(labels.enumerated()), id: \.offset) { _, label in
+                Text(label)
+                    .textStyle(.plate)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .frame(width: 84, height: 30)
+                    .background(label == Self.gap ? .clear : Palette.steel, in: .rect(cornerRadius: Metrics.Radius.plate))
+                    .foregroundStyle(label == Self.gap ? Palette.steel : Palette.ink)
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 }

@@ -25,6 +25,7 @@ struct CardioCard: View {
             }
             .foregroundStyle(Palette.ink)
             .padding(.horizontal, 16)
+            .padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: Metrics.Height.row)
             .card()
         }
@@ -80,7 +81,7 @@ struct CardioIdea: View {
                 if model.cardioPlan == nil {
                     Button("Note for tomorrow") {
                         let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: .now) ?? .now
-                        withAnimation(.snappy) { 
+                        animate { 
                             var (kind, load) = model.nextCardio()
                             load.intervals = nil
                             load.setMinutes(minutes)

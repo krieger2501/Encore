@@ -43,7 +43,7 @@ struct ExercisePicker: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Button { dismiss() } label: { Text("Cancel").chip() }.buttonStyle(.plain)
+            CloseButton(kind: .cancel) { dismiss() }
             StepHeader(title: title)
             searchField
             ScrollView {
@@ -81,34 +81,7 @@ struct ExercisePicker: View {
     // MARK: - Parts
 
     private var searchField: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "magnifyingglass").textStyle(.headline).accessibilityHidden(true)
-            TextField(text: $search, prompt: Text("Name or muscle").foregroundStyle(Palette.quiet)) { Text("Search") }
-                .textStyle(.headline)
-                .focused($isSearching)
-                .submitLabel(.search)
-                .autocorrectionDisabled()
-                .accessibilityIdentifier("search")
-            if !search.isEmpty {
-                Button { search = "" } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(Palette.darkSteel)
-                        .frame(width: Metrics.Height.touch, height: Metrics.Height.touch)
-                        .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text("Clear"))
-            }
-        }
-        .padding(.leading, 16)
-        .padding(.trailing, search.isEmpty ? 16 : 4)
-        .frame(minHeight: Metrics.Height.row)
-        .card()
-        .overlay {
-            RoundedRectangle(cornerRadius: Metrics.Radius.card)
-                .strokeBorder(isSearching ? Palette.ink : .clear, lineWidth: Metrics.selectionLine)
-        }
-        .onChange(of: search) { pickedID = nil }
+        SearchField(prompt: "Name or muscle", text: $search, isFocused: $isSearching).onChange(of: search) { pickedID = nil }
     }
 
     private var grid: some View {
@@ -137,14 +110,9 @@ struct ExercisePicker: View {
             }
             .card()
             Button { newExercise = OwnExerciseDraft(name: search) } label: {
-                HStack(spacing: 6) {
-                    Text("Not there?").textStyle(.body).foregroundStyle(Palette.quiet)
-                    Text("Add your own exercise").textStyle(.headline).underline()
-                }
-                .frame(minHeight: Metrics.Height.touch)
-                .contentShape(.rect)
+                Text("Add your own exercise")
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.textLink)
             .accessibilityIdentifier("own-exercise")
         }
     }
@@ -157,10 +125,7 @@ struct ExercisePicker: View {
             ExerciseLine(exercise: exercise, detail: detail(of: exercise))
                 .padding(.trailing, 16)
                 .padding(.vertical, 8)
-                .overlay {
-                    RoundedRectangle(cornerRadius: Metrics.Radius.card)
-                        .strokeBorder(exercise.id == pickedID ? Palette.ink : .clear, lineWidth: Metrics.selectionLine)
-                }
+                .selectionLine(exercise.id == pickedID)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("exercise-\(exercise.id)")

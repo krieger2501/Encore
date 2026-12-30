@@ -12,7 +12,7 @@ struct FigureTile: View {
         VStack(alignment: .leading, spacing: 8) {
             ExerciseFigure(exerciseID: exerciseID).frame(maxWidth: .infinity).frame(height: 112)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title)
+                Text.hyphenated(title)
                     .textStyle(.headline)
                     .lineLimit(2, reservesSpace: true)
                     .minimumScaleFactor(0.8)
@@ -26,10 +26,7 @@ struct FigureTile: View {
         .padding(12)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .card()
-        .overlay {
-            RoundedRectangle(cornerRadius: Metrics.Radius.card)
-                .strokeBorder(isOn ? Palette.ink : .clear, lineWidth: Metrics.selectionLine)
-        }
+        .selectionLine(isOn)
         .contentShape(.rect)
     }
 }
@@ -82,7 +79,7 @@ struct ExerciseLine: View {
     var body: some View {
         HStack(spacing: 12) {
             ExerciseFigure(exerciseID: exercise.id).frame(width: 84, height: 70)
-            TwoLineLabel(title: Text(exercise.localizedName), detail: detail.isEmpty ? nil : Text(detail)).multilineTextAlignment(.leading)
+            TwoLineLabel(title: .hyphenated(exercise.localizedName), detail: detail.isEmpty ? nil : Text(detail)).multilineTextAlignment(.leading)
             Spacer(minLength: 0)
             if !value.isEmpty { Text(value).textStyle(.number).fixedSize() }
         }
@@ -106,10 +103,7 @@ struct ExerciseCard: View {
                 .padding(.trailing, 16)
                 .padding(.vertical, 8)
                 .card()
-                .overlay {
-                    RoundedRectangle(cornerRadius: Metrics.Radius.card)
-                        .strokeBorder(isOn ? Palette.ink : .clear, lineWidth: Metrics.selectionLine)
-                }
+                .selectionLine(isOn)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
@@ -128,7 +122,7 @@ struct SearchLink: View {
                 Image(systemName: "magnifyingglass").textStyle(.headline)
                 Text("All exercises").textStyle(.headline)
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right").textStyle(.caption).foregroundStyle(Palette.darkSteel)
+                Chevron()
             }
             .padding(.horizontal, 16)
             .frame(minHeight: Metrics.Height.row)

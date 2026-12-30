@@ -19,7 +19,7 @@ struct ExerciseList: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Button { dismiss() } label: { Text("Done").chip() }.buttonStyle(.plain)
+                    CloseButton { dismiss() }
                     Text(log.workout.name)
                         .textStyle(.display)
                         .lineLimit(1)
@@ -64,9 +64,7 @@ struct ExerciseList: View {
                 }
                 .buttonStyle(.quiet)
                 Button("Discard workout", role: .destructive) { isConfirmingDiscard = true }
-                    .textStyle(.headline)
-                    .foregroundStyle(Palette.danger)
-                    .frame(maxWidth: .infinity, minHeight: Metrics.Height.touch)
+                    .buttonStyle(.danger)
             }
             .padding(.horizontal, Metrics.screenMargin)
             .padding(.vertical, 8)
@@ -98,7 +96,7 @@ struct ExerciseList: View {
             } label: {
                 HStack(spacing: 12) {
                     plate(of: exercise).frame(width: 34)
-                    TwoLineLabel(title: Text(exercise.slot.name), detail: Text(detail(of: exercise)))
+                    TwoLineLabel(title: .hyphenated(exercise.slot.name), detail: Text(detail(of: exercise)))
                         .multilineTextAlignment(.leading)
                     Spacer(minLength: 0)
                     if exercise.isDone { Image(systemName: "checkmark").textStyle(.headline) }

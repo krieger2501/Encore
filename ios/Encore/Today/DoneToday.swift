@@ -12,7 +12,8 @@ struct DoneToday: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Done for today")
                     .textStyle(.display)
-                    .minimumScaleFactor(0.6)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.5)
                     .accessibilityAddTraits(.isHeader)
                 if let log {
                     Text(cardioMinutes > 0 ? localized("\(log.workout.name) and \(cardioMinutes) minutes of cardio") : log.workout.name)
@@ -33,26 +34,17 @@ struct DoneToday: View {
 
     private func result(_ log: WorkoutLog) -> some View {
         let wins = model.wins(in: log, countsHeld: model.countsHeld(on: log.workout.startedAt))
-        return HStack(alignment: .top, spacing: 16) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(log.workout.name).textStyle(.caption).foregroundStyle(Palette.steel)
-                Text(wins > 0 ? "\(wins) wins" : "\(log.setCount) sets").textStyle(.section)
-            }
-            Spacer(minLength: 0)
-            number(tonnesLabel(model.moved(in: log)), "moved")
-            if let minutes = log.minutes { number("\(minutes)", minutes == 1 ? "minute" : "minutes") }
+        var stats = [Stat("\(log.setCount)", log.setCount == 1 ? "Set" : "Sets"), Stat(tonnesLabel(model.moved(in: log)), "moved")]
+        if let minutes = log.minutes { stats.append(Stat("\(minutes)", minutes == 1 ? "minute" : "minutes")) }
+        return VStack(alignment: .leading, spacing: 12) {
+            Text(wins > 0 ? "\(wins) wins" : "Good work").textStyle(.section)
+            StatRow(stats: stats, look: .onDark)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
         .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.card))
         .foregroundStyle(Palette.card)
         .accessibilityElement(children: .combine)
-    }
-
-    private func number(_ value: String, _ title: LocalizedStringKey) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(value).textStyle(.number).fixedSize()
-            Text(title).textStyle(.caption).foregroundStyle(Palette.steel)
-        }
     }
 
     private func upNext(_ next: TrainingSetup.Day) -> some View {

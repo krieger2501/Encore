@@ -1,0 +1,1352 @@
+{
+ "pec-deck": {
+  "de": [
+   "Sitz so hoch, dass die Griffe auf Brusthöhe sind. Rücken an die Lehne.",
+   "Arme leicht gebeugt lassen und zurückgehen, bis die Brust dehnt. Dann vorne zusammenführen."
+  ],
+  "en": [
+   "Set the seat so the handles are at chest height. Back against the pad.",
+   "Keep a slight bend in the arms, go back until the chest stretches, then bring them together."
+  ]
+ },
+ "incline-dumbbell-press": {
+  "de": [
+   "Lehne auf etwa 30 Grad. Schulterblätter nach hinten unten, Füße fest am Boden.",
+   "Hanteln neben die obere Brust senken, dann nach oben und leicht zueinander drücken."
+  ],
+  "en": [
+   "Bench at about 30 degrees. Shoulder blades back and down, feet flat on the floor.",
+   "Lower beside the upper chest, then press up and slightly together."
+  ]
+ },
+ "dumbbell-bench-press": {
+  "de": [
+   "Schulterblätter zusammen und fest auf die Bank. Füße am Boden.",
+   "Hanteln tief neben die Brust senken, Ellenbogen nicht ganz zur Seite. Dann hochdrücken."
+  ],
+  "en": [
+   "Shoulder blades together and pressed into the bench. Feet on the floor.",
+   "Lower deep beside the chest, elbows not straight out to the sides. Then press up."
+  ]
+ },
+ "barbell-bench-press": {
+  "de": [
+   "Augen unter der Stange, Schulterblätter zusammen, Füße fest am Boden.",
+   "Stange zur unteren Brust führen, kurz berühren, dann über die Schultern hochdrücken."
+  ],
+  "en": [
+   "Eyes under the bar, shoulder blades together, feet flat on the floor.",
+   "Bring the bar to the lower chest, touch lightly, then press up over the shoulders."
+  ]
+ },
+ "incline-barbell-press": {
+  "de": [
+   "Lehne auf etwa 30 Grad, Schulterblätter zusammen, Füße fest am Boden.",
+   "Stange unter das Schlüsselbein senken, dann senkrecht hochdrücken."
+  ],
+  "en": [
+   "Bench at about 30 degrees, shoulder blades together, feet flat on the floor.",
+   "Lower to just below the collarbone, then press straight up."
+  ]
+ },
+ "close-grip-bench-press": {
+  "de": [
+   "Hände etwa schulterbreit, nicht enger. Handgelenke gerade über den Ellenbogen.",
+   "Ellenbogen nah am Körper senken, dann die Arme ganz strecken."
+  ],
+  "en": [
+   "Hands about shoulder width, no closer. Wrists straight above the elbows.",
+   "Lower with the elbows close to the body, then straighten the arms fully."
+  ]
+ },
+ "chest-press-machine": {
+  "de": [
+   "Griffe auf Höhe der mittleren Brust. Schulterblätter nach hinten unten, sie bleiben an der Lehne.",
+   "Griffe langsam zurück, bis die Brust dehnt. Dann ohne Schwung drücken."
+  ],
+  "en": [
+   "Handles level with the middle of the chest. Shoulder blades back and down against the pad.",
+   "Let the handles come back slowly until the chest stretches, then press without swinging."
+  ]
+ },
+ "incline-chest-press-machine": {
+  "de": [
+   "Sitz so, dass die Griffe auf Höhe der oberen Brust starten. Rücken bleibt an der Lehne.",
+   "Tief zurückgehen, bis die Brust dehnt, dann schräg nach oben drücken."
+  ],
+  "en": [
+   "Seat set so the handles start at the upper chest. Back stays on the pad.",
+   "Go back deep until the chest stretches, then press up and forward."
+  ]
+ },
+ "low-to-high-cable-fly": {
+  "de": [
+   "Rollen ganz unten, ein Schritt nach vorne, Brust raus.",
+   "Arme leicht gebeugt im Bogen nach oben vor das Gesicht führen, langsam zurück."
+  ],
+  "en": [
+   "Pulleys at the bottom, one step forward, chest up.",
+   "Sweep the slightly bent arms up in front of the face, then back slowly."
+  ]
+ },
+ "chest-dip": {
+  "de": [
+   "Stütze dich fest auf, Schultern weg von den Ohren, Oberkörper leicht nach vorne.",
+   "Absenken, bis die Oberarme etwa waagrecht sind, dann hochdrücken."
+  ],
+  "en": [
+   "Support yourself firmly, shoulders away from the ears, lean slightly forward.",
+   "Lower until the upper arms are about level, then press up."
+  ]
+ },
+ "assisted-chest-dip": {
+  "de": [
+   "Knie auf das Polster, Schultern weg von den Ohren, Oberkörper leicht nach vorne.",
+   "Langsam absenken, bis die Oberarme waagrecht sind, dann hochdrücken."
+  ],
+  "en": [
+   "Knees on the pad, shoulders away from the ears, lean slightly forward.",
+   "Lower slowly until the upper arms are level, then press up."
+  ]
+ },
+ "push-up": {
+  "de": [
+   "Hände etwas breiter als die Schultern. Körper von Kopf bis Ferse eine Linie.",
+   "Brust bis kurz über den Boden senken, dann hochdrücken, ohne dass die Hüfte durchhängt."
+  ],
+  "en": [
+   "Hands a bit wider than the shoulders. Body in one line from head to heels.",
+   "Lower the chest to just above the floor, then press up without letting the hips sag."
+  ]
+ },
+ "cable-fly": {
+  "de": [
+   "Rollen auf Schulterhöhe, ein Schritt nach vorne, fester Stand.",
+   "Arme leicht gebeugt öffnen, bis die Brust dehnt, dann vorne zusammenführen."
+  ],
+  "en": [
+   "Pulleys at shoulder height, one step forward, stable stance.",
+   "Open the slightly bent arms until the chest stretches, then bring them together."
+  ]
+ },
+ "dumbbell-fly": {
+  "de": [
+   "Schulterblätter zusammen, Hanteln über der Brust, Arme leicht gebeugt.",
+   "Im Bogen öffnen, bis die Brust dehnt. Der Winkel im Ellenbogen bleibt gleich."
+  ],
+  "en": [
+   "Shoulder blades together, dumbbells above the chest, arms slightly bent.",
+   "Open in an arc until the chest stretches. The elbow angle stays the same."
+  ]
+ },
+ "smith-bench-press": {
+  "de": [
+   "Bank so stellen, dass die Stange auf der unteren Brust landet. Schulterblätter zusammen.",
+   "Kontrolliert zur Brust senken, dann hochdrücken, ohne die Schultern anzuheben."
+  ],
+  "en": [
+   "Place the bench so the bar lands on the lower chest. Shoulder blades together.",
+   "Lower to the chest under control, then press up without lifting the shoulders."
+  ]
+ },
+ "smith-incline-press": {
+  "de": [
+   "Lehne auf etwa 30 Grad, die Stange läuft auf die obere Brust zu.",
+   "Tief senken, dann hochdrücken. Die Schulterblätter bleiben auf der Bank."
+  ],
+  "en": [
+   "Bench at about 30 degrees, the bar travels towards the upper chest.",
+   "Lower deep, then press up. The shoulder blades stay on the bench."
+  ]
+ },
+ "decline-bench-press": {
+  "de": [
+   "Beine fest einhaken, Schulterblätter zusammen, Handgelenke gerade.",
+   "Stange zur unteren Brust senken, dann senkrecht hochdrücken."
+  ],
+  "en": [
+   "Hook the legs in firmly, shoulder blades together, wrists straight.",
+   "Lower the bar to the lower chest, then press straight up."
+  ]
+ },
+ "decline-chest-press-machine": {
+  "de": [
+   "Sitz so, dass die Griffe auf Höhe der unteren Brust sind. Rücken an die Lehne.",
+   "Schräg nach unten drücken, dann langsam zurück, bis die Brust dehnt."
+  ],
+  "en": [
+   "Seat set so the handles are at the lower chest. Back against the pad.",
+   "Press down and forward, then return slowly until the chest stretches."
+  ]
+ },
+ "incline-dumbbell-fly": {
+  "de": [
+   "Lehne auf etwa 30 Grad, Schulterblätter zusammen, Arme leicht gebeugt.",
+   "Im Bogen öffnen, bis die obere Brust dehnt, dann wieder zusammenführen."
+  ],
+  "en": [
+   "Bench at about 30 degrees, shoulder blades together, arms slightly bent.",
+   "Open in an arc until the upper chest stretches, then bring them together."
+  ]
+ },
+ "dumbbell-pullover": {
+  "de": [
+   "Eine Hantel mit beiden Händen über der Brust, Arme leicht gebeugt.",
+   "Langsam hinter den Kopf senken, bis Brust und Rücken dehnen, dann zurück."
+  ],
+  "en": [
+   "One dumbbell in both hands above the chest, arms slightly bent.",
+   "Lower slowly behind the head until chest and back stretch, then return."
+  ]
+ },
+ "chest-supported-row-wide": {
+  "de": [
+   "Brust fest ans Polster, breit greifen, Arme erst ganz lang werden lassen.",
+   "Ellenbogen nach außen hinten ziehen und die Schulterblätter zusammen, langsam zurück."
+  ],
+  "en": [
+   "Chest firmly on the pad, wide grip, let the arms go long first.",
+   "Pull the elbows out and back, squeeze the shoulder blades, return slowly."
+  ]
+ },
+ "chest-supported-row-narrow": {
+  "de": [
+   "Brust fest ans Polster, eng greifen, Arme erst ganz lang werden lassen.",
+   "Ellenbogen nah am Körper nach hinten ziehen, langsam zurück."
+  ],
+  "en": [
+   "Chest firmly on the pad, narrow grip, let the arms go long first.",
+   "Pull the elbows back close to the body, return slowly."
+  ]
+ },
+ "cable-row-narrow": {
+  "de": [
+   "Aufrecht sitzen, Knie leicht gebeugt, Füße gegen die Platte.",
+   "Zum Bauch ziehen, Ellenbogen eng. Vorne die Schultern lang werden lassen, Rücken bleibt gerade."
+  ],
+  "en": [
+   "Sit tall, knees slightly bent, feet against the plate.",
+   "Pull to the stomach, elbows close. Let the shoulders reach forward, back stays straight."
+  ]
+ },
+ "cable-row-wide-neutral": {
+  "de": [
+   "Aufrecht sitzen, Knie leicht gebeugt, Handflächen zueinander.",
+   "Zur unteren Brust ziehen und die Schulterblätter zusammen, langsam nach vorne lassen."
+  ],
+  "en": [
+   "Sit tall, knees slightly bent, palms facing each other.",
+   "Pull to the lower chest, squeeze the shoulder blades, let it forward slowly."
+  ]
+ },
+ "one-arm-dumbbell-row": {
+  "de": [
+   "Eine Hand und ein Knie auf die Bank, Rücken gerade und etwa waagrecht.",
+   "Hantel zur Hüfte ziehen, nicht zur Brust. Unten den Arm ganz lang lassen."
+  ],
+  "en": [
+   "One hand and one knee on the bench, back straight and about level.",
+   "Pull the dumbbell to the hip, not the chest. Let the arm go fully long at the bottom."
+  ]
+ },
+ "cable-row-underhand": {
+  "de": [
+   "Aufrecht sitzen, Handflächen nach oben, Schultern unten.",
+   "Zum Bauch ziehen, Ellenbogen eng am Körper, langsam zurück."
+  ],
+  "en": [
+   "Sit tall, palms up, shoulders down.",
+   "Pull to the stomach, elbows close to the body, return slowly."
+  ]
+ },
+ "lat-pulldown-wide": {
+  "de": [
+   "Oberschenkel fest unter die Polster, etwas breiter als schulterbreit greifen.",
+   "Stange zur oberen Brust ziehen, Ellenbogen nach unten. Oben ganz lang werden."
+  ],
+  "en": [
+   "Thighs firmly under the pads, grip a bit wider than the shoulders.",
+   "Pull the bar to the upper chest, elbows down. Go fully long at the top."
+  ]
+ },
+ "lat-pulldown-machine": {
+  "de": [
+   "Sitz so, dass du die Griffe oben gerade erreichst. Oberschenkel unter die Polster.",
+   "Ellenbogen nach unten in Richtung Hüfte ziehen, oben ganz lang werden."
+  ],
+  "en": [
+   "Seat set so you can just reach the handles. Thighs under the pads.",
+   "Pull the elbows down towards the hips, go fully long at the top."
+  ]
+ },
+ "lat-pulldown-close-neutral": {
+  "de": [
+   "Enger Griff, Handflächen zueinander, Oberschenkel unter die Polster.",
+   "Zur oberen Brust ziehen, Ellenbogen vor dem Körper nach unten, langsam hoch."
+  ],
+  "en": [
+   "Close grip, palms facing each other, thighs under the pads.",
+   "Pull to the upper chest, elbows down in front of the body, up slowly."
+  ]
+ },
+ "pull-up-wide": {
+  "de": [
+   "Etwas breiter als schulterbreit greifen, Körper gespannt, nicht schwingen.",
+   "Ellenbogen nach unten ziehen, bis das Kinn über der Stange ist. Ganz ablassen."
+  ],
+  "en": [
+   "Grip a bit wider than the shoulders, body tight, no swinging.",
+   "Drive the elbows down until the chin is over the bar. Lower all the way."
+  ]
+ },
+ "assisted-pull-up-wide": {
+  "de": [
+   "Knie auf das Polster, etwas breiter als schulterbreit greifen.",
+   "Hochziehen, bis das Kinn über den Händen ist, dann langsam ganz ablassen."
+  ],
+  "en": [
+   "Knees on the pad, grip a bit wider than the shoulders.",
+   "Pull until the chin is over the hands, then lower slowly all the way."
+  ]
+ },
+ "reverse-pec-deck": {
+  "de": [
+   "Brust ans Polster, Griffe auf Schulterhöhe, Arme fast gestreckt.",
+   "Arme nach außen hinten führen, ohne die Schultern hochzuziehen, langsam zurück."
+  ],
+  "en": [
+   "Chest on the pad, handles at shoulder height, arms almost straight.",
+   "Move the arms out and back without shrugging, return slowly."
+  ]
+ },
+ "incline-reverse-fly": {
+  "de": [
+   "Mit der Brust auf die schräge Bank legen, Arme hängen lassen.",
+   "Arme leicht gebeugt seitlich heben, bis sie auf Schulterhöhe sind."
+  ],
+  "en": [
+   "Lie chest down on the incline bench, let the arms hang.",
+   "Raise the slightly bent arms to the sides until they reach shoulder height."
+  ]
+ },
+ "face-pull-rope": {
+  "de": [
+   "Rolle etwa auf Kopfhöhe, Seil mit den Daumen nach hinten greifen.",
+   "Zum Gesicht ziehen, Ellenbogen hoch und nach außen, Hände neben die Ohren."
+  ],
+  "en": [
+   "Pulley at about head height, hold the rope with thumbs pointing back.",
+   "Pull to the face, elbows high and wide, hands beside the ears."
+  ]
+ },
+ "cable-lateral-raise": {
+  "de": [
+   "Rolle unten, seitlich hinstellen, Kabel vor oder hinter dem Körper.",
+   "Arm leicht gebeugt zur Seite heben, bis er waagrecht ist. Ellenbogen führt."
+  ],
+  "en": [
+   "Pulley low, stand sideways, cable in front of or behind the body.",
+   "Raise the slightly bent arm to the side until level. The elbow leads."
+  ]
+ },
+ "leaning-cable-lateral-raise": {
+  "de": [
+   "Festhalten und vom Turm weglehnen, Rolle unten.",
+   "Arm zur Seite heben, bis er waagrecht ist, dann langsam zurück."
+  ],
+  "en": [
+   "Hold on and lean away from the tower, pulley low.",
+   "Raise the arm to the side until level, then return slowly."
+  ]
+ },
+ "lateral-raise-machine": {
+  "de": [
+   "Sitz so, dass die Drehpunkte auf Schulterhöhe sind. Polster an die Unterarme.",
+   "Mit den Ellenbogen nach außen drücken, bis sie auf Schulterhöhe sind."
+  ],
+  "en": [
+   "Seat set so the pivots are at shoulder height. Pads on the forearms.",
+   "Push out with the elbows until they reach shoulder height."
+  ]
+ },
+ "dumbbell-lateral-raise": {
+  "de": [
+   "Leicht nach vorne geneigt stehen, Arme fast gestreckt.",
+   "Zur Seite heben, bis die Hände auf Schulterhöhe sind. Kein Schwung aus der Hüfte."
+  ],
+  "en": [
+   "Stand leaning slightly forward, arms almost straight.",
+   "Raise to the sides until the hands reach shoulder height. No swing from the hips."
+  ]
+ },
+ "cable-upright-row": {
+  "de": [
+   "Rolle unten, etwas breiter als schulterbreit greifen.",
+   "Ellenbogen nach außen oben ziehen, höchstens bis auf Schulterhöhe."
+  ],
+  "en": [
+   "Pulley low, grip a bit wider than the shoulders.",
+   "Pull the elbows up and out, no higher than the shoulders."
+  ]
+ },
+ "seated-dumbbell-press": {
+  "de": [
+   "Lehne fast senkrecht, Rücken fest dran, Hanteln neben den Ohren.",
+   "Nach oben drücken, ohne ins Hohlkreuz zu gehen, dann tief senken."
+  ],
+  "en": [
+   "Backrest almost upright, back firmly on it, dumbbells beside the ears.",
+   "Press up without arching the lower back, then lower deep."
+  ]
+ },
+ "arnold-press": {
+  "de": [
+   "Hanteln vor der Brust, Handflächen zu dir, Rücken an der Lehne.",
+   "Beim Hochdrücken die Hände nach vorne drehen, auf dem Rückweg wieder zurück."
+  ],
+  "en": [
+   "Dumbbells in front of the chest, palms facing you, back on the pad.",
+   "Turn the palms forward as you press up, and back again on the way down."
+  ]
+ },
+ "shoulder-press-machine": {
+  "de": [
+   "Sitz so, dass die Griffe auf Schulterhöhe starten. Rücken an die Lehne.",
+   "Nach oben drücken, dann langsam zurück bis auf Schulterhöhe."
+  ],
+  "en": [
+   "Seat set so the handles start at shoulder height. Back against the pad.",
+   "Press up, then return slowly to shoulder height."
+  ]
+ },
+ "overhead-press": {
+  "de": [
+   "Stange auf der oberen Brust, Hände schulterbreit, Bauch und Po anspannen.",
+   "Gerade nach oben drücken, den Kopf kurz zurück, am Ende steht die Stange über den Füßen."
+  ],
+  "en": [
+   "Bar on the upper chest, hands at shoulder width, brace stomach and glutes.",
+   "Press straight up, move the head back briefly, finish with the bar over the feet."
+  ]
+ },
+ "smith-shoulder-press": {
+  "de": [
+   "Bank so stellen, dass die Stange knapp vor dem Gesicht läuft.",
+   "Bis auf Kinnhöhe senken, dann hochdrücken. Rücken bleibt an der Lehne."
+  ],
+  "en": [
+   "Place the bench so the bar travels just in front of the face.",
+   "Lower to chin height, then press up. Back stays on the pad."
+  ]
+ },
+ "cable-y-raise": {
+  "de": [
+   "Rollen unten, Kabel über Kreuz greifen, aufrecht stehen.",
+   "Arme schräg nach oben heben, bis dein Körper ein Y bildet, langsam zurück."
+  ],
+  "en": [
+   "Pulleys low, hold the cables crossed, stand tall.",
+   "Raise the arms up and out until your body forms a Y, return slowly."
+  ]
+ },
+ "dumbbell-front-raise": {
+  "de": [
+   "Aufrecht stehen, Hanteln vor den Oberschenkeln, Bauch fest.",
+   "Nach vorne bis auf Schulterhöhe heben, ohne Schwung, langsam senken."
+  ],
+  "en": [
+   "Stand tall, dumbbells in front of the thighs, stomach tight.",
+   "Raise forward to shoulder height without swinging, lower slowly."
+  ]
+ },
+ "cable-reverse-fly": {
+  "de": [
+   "Rollen auf Schulterhöhe, Kabel über Kreuz greifen, Arme fast gestreckt.",
+   "Arme nach außen hinten ziehen, bis sie eine Linie bilden, langsam zurück."
+  ],
+  "en": [
+   "Pulleys at shoulder height, hold the cables crossed, arms almost straight.",
+   "Pull the arms out and back until they form a line, return slowly."
+  ]
+ },
+ "cable-front-raise": {
+  "de": [
+   "Rolle unten, mit dem Rücken zum Turm, Kabel zwischen den Beinen.",
+   "Arme nach vorne bis auf Schulterhöhe heben, langsam zurück."
+  ],
+  "en": [
+   "Pulley low, back to the tower, cable between the legs.",
+   "Raise the arms forward to shoulder height, return slowly."
+  ]
+ },
+ "dumbbell-reverse-fly": {
+  "de": [
+   "Hüfte nach hinten, Oberkörper fast waagrecht, Rücken gerade.",
+   "Arme leicht gebeugt zur Seite heben, bis sie auf Schulterhöhe sind."
+  ],
+  "en": [
+   "Hips back, torso almost level, back straight.",
+   "Raise the slightly bent arms to the sides until they reach shoulder height."
+  ]
+ },
+ "triceps-pushdown": {
+  "de": [
+   "Aufrecht stehen, Ellenbogen an den Seiten.",
+   "Nach unten drücken, bis die Arme gestreckt sind. Die Ellenbogen bleiben, wo sie sind."
+  ],
+  "en": [
+   "Stand tall, elbows at your sides.",
+   "Push down until the arms are straight. The elbows stay where they are."
+  ]
+ },
+ "triceps-pushdown-rope": {
+  "de": [
+   "Aufrecht stehen, Ellenbogen an den Seiten, Seil am Ende greifen.",
+   "Nach unten drücken und das Seil unten auseinanderziehen, langsam zurück."
+  ],
+  "en": [
+   "Stand tall, elbows at your sides, hold the ends of the rope.",
+   "Push down and spread the rope at the bottom, return slowly."
+  ]
+ },
+ "cable-overhead-extension": {
+  "de": [
+   "Rücken zum Turm, Ellenbogen neben den Kopf, fester Stand.",
+   "Hinter dem Kopf tief beugen, bis der Trizeps dehnt, dann ganz strecken."
+  ],
+  "en": [
+   "Back to the tower, elbows beside the head, stable stance.",
+   "Bend deep behind the head until the triceps stretch, then straighten fully."
+  ]
+ },
+ "dumbbell-overhead-extension": {
+  "de": [
+   "Eine Hantel mit beiden Händen über den Kopf, Bauch fest.",
+   "Hinter den Kopf senken, Ellenbogen zeigen nach vorne, dann strecken."
+  ],
+  "en": [
+   "One dumbbell overhead in both hands, stomach tight.",
+   "Lower behind the head, elbows pointing forward, then straighten."
+  ]
+ },
+ "ez-bar-skullcrusher": {
+  "de": [
+   "Auf der Bank liegen, Oberarme leicht nach hinten geneigt.",
+   "Stange hinter den Kopf senken, Ellenbogen bleiben ruhig, dann strecken."
+  ],
+  "en": [
+   "Lie on the bench, upper arms tilted slightly back.",
+   "Lower the bar behind the head, elbows stay still, then straighten."
+  ]
+ },
+ "triceps-press-machine": {
+  "de": [
+   "Rücken an die Lehne, Schultern unten, Ellenbogen nah am Körper.",
+   "Nach unten drücken, bis die Arme gestreckt sind, langsam zurück."
+  ],
+  "en": [
+   "Back against the pad, shoulders down, elbows close to the body.",
+   "Push down until the arms are straight, return slowly."
+  ]
+ },
+ "dumbbell-preacher-curl": {
+  "de": [
+   "Achsel an die Oberkante des Polsters, Oberarm liegt ganz auf.",
+   "Unten fast ganz strecken, dann hochbeugen, ohne den Oberarm abzuheben."
+  ],
+  "en": [
+   "Armpit at the top edge of the pad, upper arm fully supported.",
+   "Go almost straight at the bottom, then curl up without lifting the upper arm."
+  ]
+ },
+ "preacher-curl-machine": {
+  "de": [
+   "Sitz so, dass die Oberarme ganz aufliegen und die Ellenbogen am Drehpunkt sind.",
+   "Hochbeugen, dann langsam ablassen, bis der Bizeps dehnt."
+  ],
+  "en": [
+   "Seat set so the upper arms are fully supported and the elbows sit at the pivot.",
+   "Curl up, then lower slowly until the biceps stretch."
+  ]
+ },
+ "incline-dumbbell-curl": {
+  "de": [
+   "Lehne auf etwa 45 bis 60 Grad, Arme hängen hinter dem Körper.",
+   "Hochbeugen, ohne die Oberarme nach vorne zu nehmen, ganz ablassen."
+  ],
+  "en": [
+   "Bench at about 45 to 60 degrees, arms hanging behind the body.",
+   "Curl up without bringing the upper arms forward, lower all the way."
+  ]
+ },
+ "behind-back-cable-curl": {
+  "de": [
+   "Rolle unten, mit dem Rücken zum Turm, Arm leicht hinter dem Körper.",
+   "Hochbeugen, der Ellenbogen bleibt hinten, langsam strecken."
+  ],
+  "en": [
+   "Pulley low, back to the tower, arm slightly behind the body.",
+   "Curl up while the elbow stays back, straighten slowly."
+  ]
+ },
+ "hammer-curl": {
+  "de": [
+   "Aufrecht stehen, Handflächen zueinander, Ellenbogen an den Seiten.",
+   "Hochbeugen, ohne die Hände zu drehen, langsam senken."
+  ],
+  "en": [
+   "Stand tall, palms facing each other, elbows at your sides.",
+   "Curl up without turning the hands, lower slowly."
+  ]
+ },
+ "barbell-curl": {
+  "de": [
+   "Schulterbreit greifen, Bauch und Po fest, Ellenbogen an den Seiten.",
+   "Hochbeugen ohne Schwung aus dem Rücken, dann ganz ablassen."
+  ],
+  "en": [
+   "Grip at shoulder width, stomach and glutes tight, elbows at your sides.",
+   "Curl up without swinging from the back, then lower all the way."
+  ]
+ },
+ "ez-bar-curl": {
+  "de": [
+   "An den schrägen Stellen greifen, Ellenbogen an den Seiten.",
+   "Hochbeugen ohne Schwung, langsam ganz ablassen."
+  ],
+  "en": [
+   "Grip the angled parts, elbows at your sides.",
+   "Curl up without swinging, lower slowly all the way."
+  ]
+ },
+ "dumbbell-curl": {
+  "de": [
+   "Aufrecht stehen, Ellenbogen an den Seiten.",
+   "Hochbeugen und die Handflächen nach oben drehen, langsam ganz ablassen."
+  ],
+  "en": [
+   "Stand tall, elbows at your sides.",
+   "Curl up while turning the palms upward, lower slowly all the way."
+  ]
+ },
+ "cable-curl": {
+  "de": [
+   "Rolle unten, einen Schritt zurück, Ellenbogen an den Seiten.",
+   "Hochbeugen, dann langsam ablassen, bis die Arme fast gestreckt sind."
+  ],
+  "en": [
+   "Pulley low, one step back, elbows at your sides.",
+   "Curl up, then lower slowly until the arms are almost straight."
+  ]
+ },
+ "ez-bar-preacher-curl": {
+  "de": [
+   "Achseln an die Oberkante des Polsters, Oberarme liegen ganz auf.",
+   "Unten fast ganz strecken, dann hochbeugen, ohne den Po zu heben."
+  ],
+  "en": [
+   "Armpits at the top edge of the pad, upper arms fully supported.",
+   "Go almost straight at the bottom, then curl up without lifting off the seat."
+  ]
+ },
+ "concentration-curl": {
+  "de": [
+   "Sitzen, Ellenbogen innen an den Oberschenkel lehnen.",
+   "Hochbeugen, ohne den Oberarm zu bewegen, langsam ganz ablassen."
+  ],
+  "en": [
+   "Sit down, rest the elbow against the inside of the thigh.",
+   "Curl up without moving the upper arm, lower slowly all the way."
+  ]
+ },
+ "dumbbell-skullcrusher": {
+  "de": [
+   "Auf der Bank liegen, Oberarme leicht nach hinten, Handflächen zueinander.",
+   "Hanteln neben den Kopf senken, Ellenbogen bleiben ruhig, dann strecken."
+  ],
+  "en": [
+   "Lie on the bench, upper arms tilted slightly back, palms facing each other.",
+   "Lower the dumbbells beside the head, elbows stay still, then straighten."
+  ]
+ },
+ "dumbbell-wrist-curl": {
+  "de": [
+   "Unterarme auf die Oberschenkel legen, Handflächen nach oben.",
+   "Handgelenke tief nach unten lassen, dann nur mit den Händen heben."
+  ],
+  "en": [
+   "Rest the forearms on the thighs, palms up.",
+   "Let the wrists drop low, then lift with the hands only."
+  ]
+ },
+ "dumbbell-triceps-kickback": {
+  "de": [
+   "Oberkörper vorgebeugt, Oberarm am Körper und waagrecht.",
+   "Arm nach hinten strecken, kurz halten, der Oberarm bleibt ruhig."
+  ],
+  "en": [
+   "Torso bent forward, upper arm at your side and level.",
+   "Straighten the arm back, hold briefly, the upper arm stays still."
+  ]
+ },
+ "bench-dip": {
+  "de": [
+   "Hände neben der Hüfte auf die Bank, Schultern unten, Rücken nah an der Bank.",
+   "Absenken, bis die Oberarme etwa waagrecht sind, dann hochdrücken."
+  ],
+  "en": [
+   "Hands on the bench beside the hips, shoulders down, back close to the bench.",
+   "Lower until the upper arms are about level, then press up."
+  ]
+ },
+ "reverse-curl": {
+  "de": [
+   "Handflächen nach unten, schulterbreit greifen, Handgelenke gerade.",
+   "Hochbeugen, die Handgelenke knicken nicht ab, langsam senken."
+  ],
+  "en": [
+   "Palms down, grip at shoulder width, wrists straight.",
+   "Curl up without bending the wrists, lower slowly."
+  ]
+ },
+ "kneeling-cable-crunch": {
+  "de": [
+   "Vor dem Turm knien, Seil neben dem Kopf halten, Hüfte bleibt ruhig.",
+   "Den Rücken rund einrollen, Rippen Richtung Becken, langsam aufrichten."
+  ],
+  "en": [
+   "Kneel in front of the tower, rope beside the head, hips stay still.",
+   "Curl the back, ribs towards the pelvis, come up slowly."
+  ]
+ },
+ "ab-crunch-machine": {
+  "de": [
+   "Sitz so, dass der Drehpunkt auf Höhe des Bauches ist. Füße fest.",
+   "Oberkörper einrollen statt nur nach vorne kippen, langsam zurück."
+  ],
+  "en": [
+   "Seat set so the pivot is level with the stomach. Feet firm.",
+   "Curl the torso instead of just tipping forward, return slowly."
+  ]
+ },
+ "decline-crunch": {
+  "de": [
+   "Füße einhaken, Hände an die Brust oder neben den Kopf.",
+   "Schultern einrollen und heben, der untere Rücken bleibt liegen."
+  ],
+  "en": [
+   "Hook the feet in, hands on the chest or beside the head.",
+   "Curl and lift the shoulders, the lower back stays down."
+  ]
+ },
+ "hanging-leg-raise": {
+  "de": [
+   "Schulterbreit hängen, Schultern aktiv, Körper ruhig.",
+   "Beine heben und am Ende das Becken einrollen, ohne Schwung ablassen."
+  ],
+  "en": [
+   "Hang at shoulder width, shoulders active, body still.",
+   "Raise the legs and curl the pelvis at the end, lower without swinging."
+  ]
+ },
+ "plank": {
+  "de": [
+   "Unterarme unter den Schultern, Körper eine Linie von Kopf bis Ferse.",
+   "Bauch und Po anspannen, weiteratmen. Schluss, wenn die Hüfte durchhängt."
+  ],
+  "en": [
+   "Forearms under the shoulders, body in one line from head to heels.",
+   "Tighten stomach and glutes, keep breathing. Stop when the hips sag."
+  ]
+ },
+ "crunch": {
+  "de": [
+   "Auf dem Rücken liegen, Füße aufgestellt, Hände neben dem Kopf.",
+   "Schultern vom Boden einrollen, nicht am Kopf ziehen, langsam zurück."
+  ],
+  "en": [
+   "Lie on your back, feet on the floor, hands beside the head.",
+   "Curl the shoulders off the floor without pulling the head, return slowly."
+  ]
+ },
+ "lying-leg-raise": {
+  "de": [
+   "Auf dem Rücken liegen, unteren Rücken in den Boden drücken.",
+   "Beine heben und nur so tief senken, wie der Rücken unten bleibt."
+  ],
+  "en": [
+   "Lie on your back, press the lower back into the floor.",
+   "Raise the legs, and lower only as far as the back stays down."
+  ]
+ },
+ "ab-wheel": {
+  "de": [
+   "Auf den Knien starten, Bauch und Po fest, Rücken leicht rund.",
+   "Nur so weit nach vorne rollen, wie der Rücken nicht durchhängt, dann zurückziehen."
+  ],
+  "en": [
+   "Start on your knees, stomach and glutes tight, back slightly rounded.",
+   "Roll forward only as far as the back does not sag, then pull back."
+  ]
+ },
+ "rotary-torso-machine": {
+  "de": [
+   "Aufrecht sitzen, Knie fest, Polster an der Brust.",
+   "Aus dem Oberkörper drehen, langsam und ohne Schwung zurück."
+  ],
+  "en": [
+   "Sit tall, knees fixed, pads at the chest.",
+   "Turn from the torso, return slowly without swinging."
+  ]
+ },
+ "side-plank": {
+  "de": [
+   "Ellenbogen unter der Schulter, Füße übereinander, Körper gerade.",
+   "Hüfte hoch halten und weiteratmen. Schluss, wenn sie absinkt."
+  ],
+  "en": [
+   "Elbow under the shoulder, feet stacked, body straight.",
+   "Keep the hips high and keep breathing. Stop when they drop."
+  ]
+ },
+ "knee-raise": {
+  "de": [
+   "Unterarme aufs Polster, Rücken an die Lehne, Schultern unten.",
+   "Knie zur Brust ziehen und das Becken einrollen, langsam senken."
+  ],
+  "en": [
+   "Forearms on the pads, back against the rest, shoulders down.",
+   "Pull the knees to the chest and curl the pelvis, lower slowly."
+  ]
+ },
+ "sit-up": {
+  "de": [
+   "Füße aufgestellt oder eingehakt, Hände an die Brust.",
+   "Wirbel für Wirbel hochrollen, genauso langsam wieder ab."
+  ],
+  "en": [
+   "Feet on the floor or hooked in, hands on the chest.",
+   "Roll up bit by bit, and back down just as slowly."
+  ]
+ },
+ "russian-twist": {
+  "de": [
+   "Leicht zurücklehnen, Rücken gerade, Gewicht vor der Brust.",
+   "Den ganzen Oberkörper drehen, nicht nur die Arme."
+  ],
+  "en": [
+   "Lean back slightly, back straight, weight in front of the chest.",
+   "Turn the whole torso, not just the arms."
+  ]
+ },
+ "cable-woodchop": {
+  "de": [
+   "Seitlich zum Turm, Füße breiter als die Hüfte, Arme fast gestreckt.",
+   "Schräg am Körper vorbeiziehen und aus dem Oberkörper drehen, langsam zurück."
+  ],
+  "en": [
+   "Stand sideways to the tower, feet wider than the hips, arms almost straight.",
+   "Pull diagonally across the body, turn from the torso, return slowly."
+  ]
+ },
+ "barbell-squat": {
+  "de": [
+   "Stange auf dem oberen Rücken, Füße schulterbreit, Bauch fest.",
+   "Zwischen die Beine setzen, Knie zeigen wie die Füße, mindestens bis waagrecht. Dann hoch."
+  ],
+  "en": [
+   "Bar on the upper back, feet at shoulder width, stomach tight.",
+   "Sit down between the legs, knees follow the feet, at least to level. Then stand up."
+  ]
+ },
+ "hack-squat": {
+  "de": [
+   "Rücken und Po fest ans Polster, Füße schulterbreit auf die Platte.",
+   "Tief gehen, solange der untere Rücken am Polster bleibt, dann hochdrücken."
+  ],
+  "en": [
+   "Back and hips firmly on the pad, feet at shoulder width on the plate.",
+   "Go deep as long as the lower back stays on the pad, then press up."
+  ]
+ },
+ "leg-press": {
+  "de": [
+   "Füße schulterbreit auf die Platte, Po und Rücken fest im Sitz.",
+   "Tief beugen, ohne dass der Po abhebt, dann drücken. Knie nicht durchschlagen."
+  ],
+  "en": [
+   "Feet at shoulder width on the plate, hips and back firmly in the seat.",
+   "Bend deep without the hips lifting, then press. Do not snap the knees straight."
+  ]
+ },
+ "leg-press-dual": {
+  "de": [
+   "Beide Füße gleich hoch auf die Platten, Po und Rücken fest im Sitz.",
+   "Tief beugen, dann beide Seiten gleichmäßig drücken."
+  ],
+  "en": [
+   "Both feet equally high on the plates, hips and back firmly in the seat.",
+   "Bend deep, then press both sides evenly."
+  ]
+ },
+ "bulgarian-split-squat": {
+  "de": [
+   "Hinteren Fuß auf die Bank, vorderer Fuß weit genug vorne.",
+   "Gerade nach unten, bis der vordere Oberschenkel waagrecht ist, über den ganzen Fuß hoch."
+  ],
+  "en": [
+   "Back foot on the bench, front foot far enough forward.",
+   "Straight down until the front thigh is level, push up through the whole foot."
+  ]
+ },
+ "leg-extension": {
+  "de": [
+   "Knie am Drehpunkt der Maschine, Polster über dem Knöchel, Rücken an die Lehne.",
+   "Ganz strecken, kurz halten, langsam tief zurück."
+  ],
+  "en": [
+   "Knees at the pivot of the machine, pad above the ankle, back on the rest.",
+   "Straighten fully, hold briefly, return slowly and deep."
+  ]
+ },
+ "lying-leg-curl": {
+  "de": [
+   "Knie knapp hinter der Kante, Polster über der Ferse, Hüfte ins Polster.",
+   "Fersen zum Po ziehen, die Hüfte bleibt unten, langsam strecken."
+  ],
+  "en": [
+   "Knees just behind the edge, pad above the heel, hips into the bench.",
+   "Pull the heels to the glutes, hips stay down, straighten slowly."
+  ]
+ },
+ "seated-leg-curl": {
+  "de": [
+   "Knie am Drehpunkt, Oberschenkel fest eingespannt, leicht nach vorne lehnen.",
+   "Unterschenkel unter den Sitz ziehen, langsam ganz strecken."
+  ],
+  "en": [
+   "Knees at the pivot, thighs locked in, lean slightly forward.",
+   "Pull the lower legs under the seat, straighten slowly all the way."
+  ]
+ },
+ "leg-curl-on-extension": {
+  "de": [
+   "Mit dem Gesicht zur Maschine, Polster an die Ferse, gut festhalten.",
+   "Ferse zum Po ziehen, der Oberschenkel bleibt ruhig, langsam zurück."
+  ],
+  "en": [
+   "Face the machine, pad at the heel, hold on well.",
+   "Pull the heel to the glutes, the thigh stays still, return slowly."
+  ]
+ },
+ "barbell-deadlift": {
+  "de": [
+   "Stange über der Fußmitte, Rücken gerade, Bauch fest, Arme lang.",
+   "Den Boden wegdrücken, die Stange nah am Bein, oben aufrecht stehen. Kontrolliert ablassen."
+  ],
+  "en": [
+   "Bar over the middle of the foot, back straight, stomach tight, arms long.",
+   "Push the floor away, bar close to the legs, stand tall. Lower under control."
+  ]
+ },
+ "barbell-romanian-deadlift": {
+  "de": [
+   "Aufrecht starten, Knie leicht gebeugt, Rücken gerade.",
+   "Hüfte weit nach hinten, die Stange am Bein entlang, bis die Beine hinten dehnen."
+  ],
+  "en": [
+   "Start standing, knees slightly bent, back straight.",
+   "Push the hips far back, bar along the legs, until the back of the thighs stretches."
+  ]
+ },
+ "dumbbell-romanian-deadlift": {
+  "de": [
+   "Aufrecht starten, Hanteln vor den Beinen, Knie leicht gebeugt.",
+   "Hüfte nach hinten schieben, bis die Beine hinten dehnen. Rücken bleibt gerade."
+  ],
+  "en": [
+   "Start standing, dumbbells in front of the legs, knees slightly bent.",
+   "Push the hips back until the back of the thighs stretches. Back stays straight."
+  ]
+ },
+ "back-extension": {
+  "de": [
+   "Polster knapp unter der Hüfte, damit sie frei beugen kann.",
+   "Oberkörper senken, dann heben, bis der Körper eine Linie ist. Nicht weiter."
+  ],
+  "en": [
+   "Pad just below the hips so they can bend freely.",
+   "Lower the torso, then rise until the body is one line. No further."
+  ]
+ },
+ "barbell-row": {
+  "de": [
+   "Hüfte nach hinten, Rücken gerade, Oberkörper weit vorgebeugt.",
+   "Stange zum Bauch ziehen, Oberkörper bleibt ruhig, Arme ganz lang lassen."
+  ],
+  "en": [
+   "Hips back, back straight, torso bent far forward.",
+   "Pull the bar to the stomach, torso stays still, let the arms go fully long."
+  ]
+ },
+ "t-bar-row": {
+  "de": [
+   "Fester Stand, Rücken gerade, oder Brust ans Polster.",
+   "Zur unteren Brust ziehen, Schulterblätter zusammen, langsam ablassen."
+  ],
+  "en": [
+   "Stable stance, back straight, or chest on the pad.",
+   "Pull to the lower chest, squeeze the shoulder blades, lower slowly."
+  ]
+ },
+ "chin-up": {
+  "de": [
+   "Schulterbreit greifen, Handflächen zu dir, Körper gespannt.",
+   "Hochziehen, bis das Kinn über der Stange ist, dann ganz ablassen."
+  ],
+  "en": [
+   "Grip at shoulder width, palms facing you, body tight.",
+   "Pull until the chin is over the bar, then lower all the way."
+  ]
+ },
+ "pull-up-neutral": {
+  "de": [
+   "Handflächen zueinander, Körper gespannt, nicht schwingen.",
+   "Ellenbogen nach unten ziehen, bis das Kinn über den Händen ist, ganz ablassen."
+  ],
+  "en": [
+   "Palms facing each other, body tight, no swinging.",
+   "Drive the elbows down until the chin is over the hands, lower all the way."
+  ]
+ },
+ "straight-arm-pulldown": {
+  "de": [
+   "Rolle oben, Oberkörper leicht vorgebeugt, Arme fast gestreckt.",
+   "Stange im Bogen zu den Oberschenkeln ziehen, oben den Rücken dehnen lassen."
+  ],
+  "en": [
+   "Pulley high, torso bent slightly forward, arms almost straight.",
+   "Sweep the bar to the thighs, let the back stretch at the top."
+  ]
+ },
+ "lat-pulldown-underhand": {
+  "de": [
+   "Schulterbreit greifen, Handflächen zu dir, Oberschenkel unter die Polster.",
+   "Zur oberen Brust ziehen, Ellenbogen vor dem Körper nach unten, langsam hoch."
+  ],
+  "en": [
+   "Grip at shoulder width, palms facing you, thighs under the pads.",
+   "Pull to the upper chest, elbows down in front of the body, up slowly."
+  ]
+ },
+ "high-row-machine": {
+  "de": [
+   "Brust ans Polster, Sitz so, dass du nach schräg oben greifst.",
+   "Ellenbogen nach unten hinten ziehen, oben ganz lang werden."
+  ],
+  "en": [
+   "Chest on the pad, seat set so you reach up and forward.",
+   "Pull the elbows down and back, go fully long at the top."
+  ]
+ },
+ "dumbbell-shrug": {
+  "de": [
+   "Aufrecht stehen, Hanteln neben dem Körper, Arme lang.",
+   "Schultern gerade nach oben ziehen, kurz halten, tief ablassen. Nicht kreisen."
+  ],
+  "en": [
+   "Stand tall, dumbbells at your sides, arms long.",
+   "Lift the shoulders straight up, hold briefly, lower deep. No circles."
+  ]
+ },
+ "back-extension-machine": {
+  "de": [
+   "Füße fest, Hüfte ganz hinten im Sitz, Polster am oberen Rücken.",
+   "Langsam aufrichten, bis du gerade bist, dann kontrolliert nach vorne."
+  ],
+  "en": [
+   "Feet firm, hips all the way back in the seat, pad at the upper back.",
+   "Straighten up slowly until you are upright, then forward under control."
+  ]
+ },
+ "farmers-walk": {
+  "de": [
+   "Gewichte mit geradem Rücken aufheben, Schultern nach hinten unten.",
+   "Aufrecht in ruhigen kleinen Schritten gehen. Schluss, wenn der Griff nachlässt."
+  ],
+  "en": [
+   "Pick up the weights with a straight back, shoulders back and down.",
+   "Walk tall with calm short steps. Stop when the grip gives way."
+  ]
+ },
+ "barbell-shrug": {
+  "de": [
+   "Schulterbreit greifen, aufrecht stehen, Arme lang.",
+   "Schultern gerade nach oben ziehen, kurz halten, tief ablassen."
+  ],
+  "en": [
+   "Grip at shoulder width, stand tall, arms long.",
+   "Lift the shoulders straight up, hold briefly, lower deep."
+  ]
+ },
+ "one-arm-cable-row": {
+  "de": [
+   "Fester Stand oder aufrecht sitzen, Arm ganz lang werden lassen.",
+   "Ellenbogen zur Hüfte ziehen, der Oberkörper dreht nicht mit."
+  ],
+  "en": [
+   "Stable stance or sit tall, let the arm go fully long.",
+   "Pull the elbow to the hip without turning the torso."
+  ]
+ },
+ "one-arm-lat-pulldown": {
+  "de": [
+   "Rolle oben, Arm lang, Schulter unten.",
+   "Ellenbogen zur Hüfte ziehen, oben den Rücken dehnen lassen."
+  ],
+  "en": [
+   "Pulley high, arm long, shoulder down.",
+   "Pull the elbow to the hip, let the back stretch at the top."
+  ]
+ },
+ "inverted-row": {
+  "de": [
+   "Unter die Stange hängen, Körper eine Linie, Fersen am Boden.",
+   "Brust zur Stange ziehen, die Hüfte hängt nicht durch, langsam ablassen."
+  ],
+  "en": [
+   "Hang under the bar, body in one line, heels on the floor.",
+   "Pull the chest to the bar without the hips sagging, lower slowly."
+  ]
+ },
+ "good-morning": {
+  "de": [
+   "Stange auf dem oberen Rücken, Knie leicht gebeugt, Bauch fest. Leicht anfangen.",
+   "Hüfte nach hinten schieben, bis die Beine hinten dehnen. Rücken bleibt gerade."
+  ],
+  "en": [
+   "Bar on the upper back, knees slightly bent, stomach tight. Start light.",
+   "Push the hips back until the back of the thighs stretches. Back stays straight."
+  ]
+ },
+ "glute-kickback-machine": {
+  "de": [
+   "Oberkörper ans Polster, Fuß mittig auf die Platte.",
+   "Bein nach hinten strecken, ohne ins Hohlkreuz zu gehen, langsam zurück."
+  ],
+  "en": [
+   "Torso on the pad, foot in the middle of the plate.",
+   "Extend the leg back without arching the lower back, return slowly."
+  ]
+ },
+ "hip-abduction-machine": {
+  "de": [
+   "Po ganz hinten im Sitz, Polster außen an den Knien.",
+   "Knie nach außen drücken, kurz halten, langsam zurück."
+  ],
+  "en": [
+   "Hips all the way back in the seat, pads on the outside of the knees.",
+   "Push the knees out, hold briefly, return slowly."
+  ]
+ },
+ "seated-calf-raise": {
+  "de": [
+   "Fußballen auf die Kante, Polster knapp über den Knien.",
+   "Fersen tief senken, bis die Wade dehnt, dann hoch auf die Zehen."
+  ],
+  "en": [
+   "Balls of the feet on the edge, pad just above the knees.",
+   "Drop the heels until the calves stretch, then rise onto the toes."
+  ]
+ },
+ "leg-press-calf-raise": {
+  "de": [
+   "Fußballen auf die untere Kante der Platte, Knie fast gestreckt.",
+   "Fersen weit zurücklassen, dann mit den Fußballen drücken."
+  ],
+  "en": [
+   "Balls of the feet on the lower edge of the plate, knees almost straight.",
+   "Let the heels go far back, then push with the balls of the feet."
+  ]
+ },
+ "standing-calf-raise": {
+  "de": [
+   "Fußballen auf die Kante, Schultern unter die Polster, Knie fast gestreckt.",
+   "Fersen tief senken, unten kurz bleiben, dann hoch auf die Zehen."
+  ],
+  "en": [
+   "Balls of the feet on the edge, shoulders under the pads, knees almost straight.",
+   "Drop the heels deep, stay there briefly, then rise onto the toes."
+  ]
+ },
+ "front-squat": {
+  "de": [
+   "Stange auf den vorderen Schultern, Ellenbogen hoch, Bauch fest.",
+   "Aufrecht nach unten setzen, Knie zeigen wie die Füße, dann hoch."
+  ],
+  "en": [
+   "Bar on the front of the shoulders, elbows high, stomach tight.",
+   "Sit down staying upright, knees follow the feet, then stand up."
+  ]
+ },
+ "goblet-squat": {
+  "de": [
+   "Hantel senkrecht vor der Brust, Füße schulterbreit.",
+   "Zwischen die Beine setzen, Ellenbogen innen an die Knie, dann hoch."
+  ],
+  "en": [
+   "Dumbbell upright in front of the chest, feet at shoulder width.",
+   "Sit down between the legs, elbows inside the knees, then stand up."
+  ]
+ },
+ "smith-squat": {
+  "de": [
+   "Stange auf dem oberen Rücken, Füße etwas vor der Stange.",
+   "Tief gehen, die Fersen bleiben am Boden, dann hochdrücken."
+  ],
+  "en": [
+   "Bar on the upper back, feet slightly in front of the bar.",
+   "Go deep with the heels on the floor, then press up."
+  ]
+ },
+ "walking-lunge": {
+  "de": [
+   "Aufrecht stehen, Hanteln neben dem Körper, Blick nach vorne.",
+   "Großer Schritt, hinteres Knie bis kurz über den Boden, dann direkt weiter."
+  ],
+  "en": [
+   "Stand tall, dumbbells at your sides, eyes forward.",
+   "Take a long step, back knee to just above the floor, then straight on."
+  ]
+ },
+ "step-up": {
+  "de": [
+   "Ganzen Fuß auf den Kasten, etwa kniehoch.",
+   "Über das obere Bein hochsteigen, ohne unten abzuspringen, langsam zurück."
+  ],
+  "en": [
+   "Whole foot on the box, about knee height.",
+   "Step up with the upper leg without jumping off the lower one, return slowly."
+  ]
+ },
+ "hip-adduction-machine": {
+  "de": [
+   "Po ganz hinten im Sitz, Polster innen an den Knien, Start angenehm weit.",
+   "Knie zusammendrücken, dann langsam öffnen, bis es innen dehnt."
+  ],
+  "en": [
+   "Hips all the way back in the seat, pads inside the knees, start comfortably wide.",
+   "Squeeze the knees together, then open slowly until the inside stretches."
+  ]
+ },
+ "barbell-hip-thrust": {
+  "de": [
+   "Schulterblätter an die Bankkante, Stange auf der Hüfte, Füße schulterbreit.",
+   "Hüfte heben, bis der Körper waagrecht ist, Kinn zur Brust, oben kurz halten."
+  ],
+  "en": [
+   "Shoulder blades on the edge of the bench, bar on the hips, feet at shoulder width.",
+   "Lift the hips until the body is level, chin tucked, hold briefly at the top."
+  ]
+ },
+ "hip-thrust-machine": {
+  "de": [
+   "Rücken ans Polster, Gurt fest über die Hüfte, Füße schulterbreit.",
+   "Hüfte heben, bis der Körper waagrecht ist, oben kurz halten."
+  ],
+  "en": [
+   "Back on the pad, belt tight over the hips, feet at shoulder width.",
+   "Lift the hips until the body is level, hold briefly at the top."
+  ]
+ },
+ "pendulum-squat": {
+  "de": [
+   "Rücken fest ans Polster, Füße schulterbreit, eher tief auf der Platte.",
+   "Tief gehen, solange der Rücken anliegt, dann über den ganzen Fuß hoch."
+  ],
+  "en": [
+   "Back firmly on the pad, feet at shoulder width, rather low on the plate.",
+   "Go deep as long as the back stays on the pad, then push through the whole foot."
+  ]
+ },
+ "sumo-deadlift": {
+  "de": [
+   "Breiter Stand, Füße nach außen, Hände zwischen den Beinen, Rücken gerade.",
+   "Knie nach außen drücken, den Boden wegschieben, oben aufrecht stehen."
+  ],
+  "en": [
+   "Wide stance, feet turned out, hands between the legs, back straight.",
+   "Push the knees out, push the floor away, stand tall at the top."
+  ]
+ },
+ "cable-glute-kickback": {
+  "de": [
+   "Manschette am Knöchel, am Turm festhalten, Oberkörper leicht vor.",
+   "Bein nach hinten führen, ohne ins Hohlkreuz zu gehen, langsam zurück."
+  ],
+  "en": [
+   "Cuff on the ankle, hold the tower, torso slightly forward.",
+   "Move the leg back without arching the lower back, return slowly."
+  ]
+ },
+ "trap-bar-deadlift": {
+  "de": [
+   "In der Mitte der Stange stehen, Rücken gerade, Bauch fest.",
+   "Den Boden wegdrücken, bis du aufrecht stehst, kontrolliert ablassen."
+  ],
+  "en": [
+   "Stand in the middle of the bar, back straight, stomach tight.",
+   "Push the floor away until you stand tall, lower under control."
+  ]
+ },
+ "single-leg-romanian-deadlift": {
+  "de": [
+   "Auf einem Bein stehen, Knie leicht gebeugt, Blick schräg nach unten.",
+   "Hüfte nach hinten, das freie Bein geht mit. Die Hüfte bleibt gerade."
+  ],
+  "en": [
+   "Stand on one leg, knee slightly bent, look down and ahead.",
+   "Push the hips back, the free leg follows. The hips stay square."
+  ]
+ },
+ "glute-bridge": {
+  "de": [
+   "Auf dem Rücken liegen, Füße nah am Po, unteren Rücken flach.",
+   "Hüfte heben, bis Schultern, Hüfte und Knie eine Linie sind, kurz halten."
+  ],
+  "en": [
+   "Lie on your back, feet close to the hips, lower back flat.",
+   "Lift the hips until shoulders, hips and knees form a line, hold briefly."
+  ]
+ },
+ "standing-leg-curl-machine": {
+  "de": [
+   "Oberschenkel ans Polster, Rolle über der Ferse, gut festhalten.",
+   "Ferse zum Po ziehen, die Hüfte bleibt vorne, langsam strecken."
+  ],
+  "en": [
+   "Thigh against the pad, roller above the heel, hold on well.",
+   "Pull the heel to the glutes, hips stay forward, straighten slowly."
+  ]
+ },
+ "bodyweight-squat": {
+  "de": [
+   "Füße schulterbreit, Arme nach vorne, Brust raus.",
+   "Tief zwischen die Beine setzen, die Fersen bleiben am Boden, dann hoch."
+  ],
+  "en": [
+   "Feet at shoulder width, arms forward, chest up.",
+   "Sit deep between the legs, heels on the floor, then stand up."
+  ]
+ },
+ "kettlebell-swing": {
+  "de": [
+   "Füße breiter als die Hüfte, Rücken gerade, Hüfte nach hinten.",
+   "Hüfte kräftig nach vorne, die Arme schwingen nur mit, höchstens bis Brusthöhe."
+  ],
+  "en": [
+   "Feet wider than the hips, back straight, hips back.",
+   "Drive the hips forward, the arms only follow, no higher than the chest."
+  ]
+ }
+}

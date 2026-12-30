@@ -12,7 +12,7 @@ struct TimeOffSheet: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Button { dismiss() } label: { Text("Cancel").chip() }.buttonStyle(.plain)
+                CloseButton(kind: .cancel) { dismiss() }
                 Text("How long will you be away?").textStyle(.title).accessibilityAddTraits(.isHeader)
                 SegmentBar(options: [(false, localized("I don't know")), (true, localized("Until a date"))], selection: $hasEnd)
                 if hasEnd {
@@ -57,7 +57,7 @@ struct TimeOffSheet: View {
         }
         .foregroundStyle(Palette.ink)
         .background(Palette.ground)
-        .animation(.snappy, value: hasEnd)
+        .animation(Motion.move, value: hasEnd)
     }
 
     private var tomorrow: Date { Calendar.current.date(byAdding: .day, value: 1, to: .now) ?? .now }

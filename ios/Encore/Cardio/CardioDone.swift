@@ -37,10 +37,8 @@ struct CardioDone: View {
             .scrollBounceBehavior(.basedOnSize)
             if let onAgain {
                 Button("Another session", action: onAgain)
-                    .textStyle(.headline)
-                    .underline()
-                    .buttonStyle(.plain)
-                    .frame(maxWidth: .infinity, minHeight: Metrics.Height.touch)
+                    .buttonStyle(.textLink)
+                    .frame(maxWidth: .infinity)
             }
             Button("Save") { onSave(feeling) }.buttonStyle(.training).padding(.vertical, 8)
         }
@@ -56,7 +54,7 @@ struct CardioDone: View {
             if onAgain != nil {
                 Button(action: onDiscard) {
                     Image(systemName: "chevron.down").textStyle(.section).frame(
-                        width: Metrics.Height.touch, height: Metrics.Height.touch)
+                        width: Metrics.Height.touch, height: Metrics.Height.touch).contentShape(.rect)
                 }
                 .accessibilityLabel(Text("Back to Today"))
             }

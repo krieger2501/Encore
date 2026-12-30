@@ -61,7 +61,7 @@ extension ExerciseDefinition {
     var countUnit: String { isTimed ? "s" : localized("reps") }
 }
 
-/// "45 × 8", "+15 × 6", "× 8" with the body alone, or "50 s" for something that is held
+/// "45 × 8", "+15 × 6", "8 reps" with the body alone, or "50 s" for something that is held
 func setLabel(_ set: SetRecord, of exercise: ExerciseDefinition?, in unit: WeightUnit = .current) -> String {
     setLabel(set.load, counts: [set.reps], of: exercise, in: unit)
 }
@@ -71,7 +71,7 @@ func setLabel(_ load: Weight, counts: [Int], of exercise: ExerciseDefinition?, i
     let isOnBody = exercise?.movesBodyWeight == true
     let isHeld = exercise?.isTimed == true
     let counts = counts.map(String.init).joined(separator: ", ") + (isHeld ? " s" : "")
-    if isOnBody, load == .zero { return isHeld ? counts : "× " + counts }
+    if isOnBody, load == .zero { return isHeld ? counts : "\(counts) \(localized("reps"))" }
     return "\(isOnBody && load > .zero ? "+" : "")\(load.number(in: unit)) × \(counts)"
 }
 
@@ -99,6 +99,9 @@ extension Date {
     var longDay: String {
         formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguage.current.locale))
     }
+
+    /// "18:05"
+    var clockTime: String { formatted(.dateTime.hour().minute().locale(AppLanguage.current.locale)) }
 
     var shortDay: String {
         formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguage.current.locale))
@@ -161,8 +164,8 @@ extension Machine {
     /// "5 kg to 100 kg in steps of 5 kg"
     var loadSummary: String {
         if usesPlates { return localized("Loaded with plates") }
-        let (first, last) = (lightest.formatted(in: unit), heaviest.formatted(in: unit))
-        return loads == nil ? localized("\(first) to \(last) in steps of \(step.formatted(in: unit))") : localized("\(first) to \(last)")
+        let (first, last) = (lightest.number(in: unit), heaviest.formatted(in: unit))
+        return loads == nil ? localized("\(first) to \(last), every \(step.number(in: unit))") : localized("\(first) to \(last)")
     }
 }
 

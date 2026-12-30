@@ -20,16 +20,19 @@ struct WorkoutView: View {
                     summary: finished.summary, goals: finished.goals,
                     // Without a plan nothing moved on, so today's training is still up.
                     upNext: finished.planDayID == nil ? model.nextTrainingDay : model.tomorrow,
-                    planDayID: finished.planDayID, onCardio: model.showsCardio ? { isLoggingCardio = true } : nil, onClose: { dismiss() })
+                    planDayID: finished.planDayID, freeWorkout: finished.planDayID == nil ? finished.log : nil,
+                    onCardio: model.settings.showsCardio ? { isLoggingCardio = true } : nil, onClose: { dismiss() })
                     .preferredColorScheme(.light)
             } else if let log = model.setup.activeWorkout, let exercise = current(in: log), let gym = model.gym(of: log) {
                 VStack(spacing: 16) {
                     topBar(log, exercise)
-                    SetView(
-                        exercise: exercise, workout: log.workout, group: log.group(of: exercise.id), gym: gym, next: log.nextOpen(after: exercise.id), rest: model.rest(in: log), onSwap: { swapped = exercise },
-                        onFinish: { model.finish(log) }
-                    )
-                    .id("\(exercise.id) \(exercise.slot.exerciseID) \(exercise.slot.machineID?.uuidString ?? "")")
+                    if let definition = exercise.slot.exercise {
+                        SetView(
+                            session: SetSession(exercise, definition, in: gym, model: model), workout: log.workout,
+                            group: log.group(of: exercise.id), next: log.nextOpen(after: exercise.id), rest: model.rest(in: log),
+                            onSwap: { swapped = exercise }, onFinish: { model.finish(log) })
+                        .id("\(exercise.id) \(exercise.slot.exerciseID) \(exercise.slot.machineID?.uuidString ?? "")")
+                    }
                 }
                 .padding(.horizontal, Metrics.screenMargin)
                 .padding(.vertical, 8)
@@ -59,7 +62,7 @@ struct WorkoutView: View {
         return HStack(spacing: 8) {
             Button { dismiss() } label: {
                 Image(systemName: "chevron.down").textStyle(.section).frame(
-                    width: Metrics.Height.touch, height: Metrics.Height.touch)
+                    width: Metrics.Height.touch, height: Metrics.Height.touch).contentShape(.rect)
             }
             .accessibilityLabel(Text("Back to Today"))
             Spacer(minLength: 0)

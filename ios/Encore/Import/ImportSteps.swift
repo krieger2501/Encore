@@ -130,6 +130,7 @@ struct ImportSelectionStep: View {
 
     private func row(_ title: LocalizedStringKey, _ detail: String, isOn: Binding<Bool>, isThere: Bool) -> some View {
         Toggle(isOn: isOn) { TwoLineLabel(title: Text(title), detail: Text(detail)) }
+            .padding(.vertical, 8)
             .frame(minHeight: Metrics.Height.row)
             .disabled(!isThere)
     }
@@ -381,10 +382,9 @@ struct ImportResult: View {
         }
         if result.workouts > 0 || result.weights > 0 {
             Button("Undo import", action: onUndo)
-                .textStyle(.headline)
-                .underline()
+                .buttonStyle(.textLink)
                 .foregroundStyle(Palette.ink)
-                .frame(maxWidth: .infinity, minHeight: Metrics.Height.touch)
+                .frame(maxWidth: .infinity)
         }
     }
 

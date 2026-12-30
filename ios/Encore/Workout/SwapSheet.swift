@@ -76,7 +76,7 @@ struct SwapSheet: View {
         return Button { pickedID = option.id } label: {
             HStack(spacing: 12) {
                 ExerciseFigure(exerciseID: option.exercise.id, isOnDark: true).frame(width: 84, height: 70)
-                TwoLineLabelOnDark(title: Text(option.exercise.localizedName), detail: Text(detail(of: option)))
+                TwoLineLabelOnDark(title: .hyphenated(option.exercise.localizedName), detail: Text(detail(of: option)))
                     .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
                 Text(suggestion(for: option)).textStyle(.number).foregroundStyle(Palette.card).fixedSize()

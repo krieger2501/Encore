@@ -14,7 +14,7 @@ struct ShortWorkoutSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Button { dismiss() } label: { Text("Cancel").chip() }.buttonStyle(.plain)
+            CloseButton(kind: .cancel) { dismiss() }
             Text("How much time do you have?").textStyle(.title).accessibilityAddTraits(.isHeader)
             SegmentBar(options: Self.choices.map { ($0, "\($0)") }, selection: $minutes)
             Text("Fits into \(ShortWorkout.total(blocks)) minutes, the most important first")
@@ -34,7 +34,7 @@ struct ShortWorkoutSheet: View {
             Button("Train like this", action: start).buttonStyle(.primary).disabled(blocks.isEmpty)
         }
         .foregroundStyle(Palette.ink)
-        .animation(.snappy, value: minutes)
+        .animation(Motion.move, value: minutes)
         .padding(.horizontal, Metrics.screenMargin)
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -48,7 +48,7 @@ struct ShortWorkoutSheet: View {
                 ForEach(slots) { slot in
                     HStack(spacing: 12) {
                         ExerciseFigure(exerciseID: slot.exerciseID, isOnDark: true).frame(width: 60, height: 52)
-                        TwoLineLabelOnDark(title: Text(slot.name), detail: Text("\(slot.sets) sets"))
+                        TwoLineLabelOnDark(title: .hyphenated(slot.name), detail: Text("\(slot.sets) sets"))
                     }
                 }
                 if slots.count > 1 {

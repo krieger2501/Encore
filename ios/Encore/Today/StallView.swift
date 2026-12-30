@@ -18,7 +18,7 @@ struct StallView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Button { dismiss() } label: { Text("Cancel").chip() }.buttonStyle(.plain)
+            CloseButton(kind: .cancel) { dismiss() }
             VStack(alignment: .leading, spacing: 8) {
                 Text("\(slot.name) is on a plateau")
                     .textStyle(.title)

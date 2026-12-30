@@ -18,8 +18,12 @@ struct ExercisesSection: View {
     let onImport: () -> Void
     @State private var items: [Item] = []
     @State private var region: BodyRegion?
+    @State private var search = ""
+    @FocusState private var isSearching: Bool
     @State private var isReady = false
 
+    /// With fewer exercises everything is in sight anyway.
+    private static let searchableFrom = 10
     /// Days to look back for the comparison.
     private static let period = 28
 
@@ -34,11 +38,15 @@ struct ExercisesSection: View {
                         Text(headline).textStyle(.title).accessibilityAddTraits(.isHeader)
                         Text("Compared with four weeks ago").textStyle(.body).foregroundStyle(Palette.quiet)
                     }
-                    if let best { hero(best) }
-                    chips
+                    if let best, search.isEmpty { hero(best) }
+                    if items.count >= Self.searchableFrom {
+                        SearchField(prompt: "Find an exercise", text: $search, isFocused: $isSearching)
+                    }
+                    if search.isEmpty { chips }
+                    if shown.isEmpty { Hint(text: Text("No exercise with that name in your history.")) }
                     LazyVGrid(columns: [GridItem(spacing: 8), GridItem()], spacing: 8) {
                         ForEach(shown) { item in
-                            NavigationLink(value: ExercisePage(exerciseID: item.id)) { tile(item) }.buttonStyle(.plain)
+                            NavigationLink(value: ExerciseLink(exerciseID: item.id)) { tile(item) }.buttonStyle(.plain)
                         }
                     }
                 }
@@ -61,16 +69,23 @@ struct ExercisesSection: View {
     }
 
     private var shown: [Item] {
-        items.filter { item in region.map { $0 == item.region } ?? (item.id != best?.id) }
+        let name = search.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard name.isEmpty else { return items.filter { matches(name, $0.id) } }
+        return items.filter { item in region.map { $0 == item.region } ?? (item.id != best?.id) }
+    }
+
+    private func matches(_ name: String, _ exerciseID: String) -> Bool {
+        ExerciseCatalog.definition(id: exerciseID)?.matches(name, localizedName: exerciseName(exerciseID))
+            ?? exerciseName(exerciseID).localizedStandardContains(name)
     }
 
     private func hero(_ item: Item) -> some View {
-        NavigationLink(value: ExercisePage(exerciseID: item.id)) {
+        NavigationLink(value: ExerciseLink(exerciseID: item.id)) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .top, spacing: 8) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Your biggest jump").textStyle(.caption).foregroundStyle(Palette.steel)
-                        Text(exerciseName(item.id)).textStyle(.section).multilineTextAlignment(.leading)
+                        Text.hyphenated(exerciseName(item.id)).textStyle(.section).multilineTextAlignment(.leading)
                         Text(changeLabel(item.change)).textStyle(.numberLarge).padding(.top, 8)
                     }
                     Spacer(minLength: 0)
@@ -110,7 +125,7 @@ struct ExercisesSection: View {
             }
             .frame(maxWidth: .infinity)
             .frame(height: 92)
-            Text(exerciseName(item.id))
+            Text.hyphenated(exerciseName(item.id))
                 .textStyle(.headline)
                 .lineLimit(2, reservesSpace: true)
                 .minimumScaleFactor(0.8)

@@ -90,6 +90,120 @@ extension ButtonStyle where Self == QuietButtonStyle {
     static var quiet: QuietButtonStyle { .init() }
 }
 
+/// Underlined words for the way around. The whole height reacts, not only the letters.
+struct TextLinkStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .textStyle(.headline)
+            .underline()
+            .frame(minHeight: Metrics.Height.touch)
+            .contentShape(.rect)
+            .opacity(configuration.isPressed ? 0.6 : 1)
+    }
+}
+
+extension ButtonStyle where Self == TextLinkStyle {
+    static var textLink: TextLinkStyle { .init() }
+}
+
+/// Red words for something that deletes. It always asks before it does.
+struct DangerButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .textStyle(.headline)
+            .foregroundStyle(Palette.danger)
+            .frame(maxWidth: .infinity, minHeight: Metrics.Height.touch)
+            .contentShape(.rect)
+            .opacity(configuration.isPressed ? 0.6 : 1)
+    }
+}
+
+extension ButtonStyle where Self == DangerButtonStyle {
+    static var danger: DangerButtonStyle { .init() }
+}
+
+/// Leaves whatever opened on top. "Cancel" if something would be lost, otherwise "Done".
+struct CloseButton: View {
+    enum Kind {
+        case cancel, done
+    }
+
+    var kind = Kind.done
+    var isOnDark = false
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            let title = kind == .cancel ? Text("Cancel") : Text("Done")
+            // A navigation bar would squeeze it otherwise.
+            if isOnDark { title.fixedSize().darkChip() } else { title.fixedSize().chip() }
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// The same button in a navigation bar, without the glass of iOS around it.
+struct CloseItem: ToolbarContent {
+    var kind = CloseButton.Kind.done
+    let action: () -> Void
+
+    var body: some ToolbarContent {
+        ToolbarItem(placement: .cancellationAction) { CloseButton(kind: kind, action: action) }
+            .sharedBackgroundVisibility(.hidden)
+    }
+}
+
+/// The headline of a page, part of its content.
+struct PageTitle: View {
+    let title: Text
+    var detail: Text?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            title.textStyle(.title).lineLimit(3).minimumScaleFactor(0.6).accessibilityAddTraits(.isHeader)
+            if let detail { detail.textStyle(.body).foregroundStyle(Palette.quiet) }
+        }
+        .foregroundStyle(Palette.ink)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// A heading between two groups.
+struct SectionTitle: View {
+    let title: Text
+
+    init(_ title: LocalizedStringKey) { self.title = Text(title) }
+    init(_ title: Text) { self.title = title }
+
+    var body: some View {
+        title.textStyle(.section).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// One or two words behind a name. It says something and wants nothing, so it is never yellow.
+struct Badge: View {
+    let text: Text
+    var background = Palette.ground
+
+    var body: some View {
+        text
+            .textStyle(.dayStrong)
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(background, in: .rect(cornerRadius: Metrics.Radius.plate))
+            .foregroundStyle(Palette.ink)
+    }
+}
+
+/// The arrow of a row that opens something.
+struct Chevron: View {
+    var body: some View {
+        Image(systemName: "chevron.right").textStyle(.caption).foregroundStyle(Palette.darkSteel).accessibilityHidden(true)
+    }
+}
+
 /// A small choice that is either on or off.
 struct ChipButton: View {
     let title: Text
@@ -176,6 +290,13 @@ struct TwoLineLabelOnDark: View {
 }
 
 extension View {
+    /// The line around whatever is chosen.
+    func selectionLine(_ isOn: Bool, _ color: Color = Palette.ink, radius: CGFloat = Metrics.Radius.card) -> some View {
+        overlay {
+            RoundedRectangle(cornerRadius: radius).strokeBorder(isOn ? color : .clear, lineWidth: Metrics.selectionLine)
+        }
+    }
+
     func card() -> some View {
         background(Palette.card, in: .rect(cornerRadius: Metrics.Radius.card))
     }
@@ -211,8 +332,16 @@ extension View {
         preferredColorScheme(isDark ? .dark : .light)
     }
 
+    /// The heading of a list or of one of its groups, in line with every other page.
+    func listHeader() -> some View {
+        textCase(nil).listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 8, trailing: 0))
+    }
+
     /// The common look of lists and forms.
     func groundedList() -> some View {
-        listRowBackground(Palette.card).scrollContentBackground(.hidden).background(Palette.ground)
+        listRowBackground(Palette.card)
+            .contentMargins(.horizontal, Metrics.screenMargin, for: .scrollContent)
+            .scrollContentBackground(.hidden)
+            .background(Palette.ground)
     }
 }

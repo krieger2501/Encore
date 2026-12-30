@@ -6,12 +6,11 @@ final class SystemTests: EncoreTestCase {
     /// Taps through the sheet of iOS, so this also notices if the app may not use Apple Health at all.
     /// Tests run by name, and this one works better when the simulator had time to start.
     func testSheetOfAppleHealth() {
-        let connect = app.switches.matching(startsWith("Verbinden")).firstMatch
+        let connect = app.switches.matching(startsWith("Apple Health")).firstMatch
         // The sheet runs in a process that tests cannot look into: wait until it covers the switch, then tap where the
         // buttons are. Right after the simulator started, Apple Health sometimes never answers, so try again.
         for attempt in 1...3 {
             tap("Einstellungen")
-            app.swipeUp()
             XCTAssert(connect.waitForExistence(timeout: 5))
             if attempt == 1 { capture("70-health-off") }
             flip(connect)

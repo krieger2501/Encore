@@ -40,7 +40,7 @@ struct AimReview: View {
                 VStack(spacing: 8) {
                     ForEach(options, id: \.self) { option in
                         AimCard(phase: option.phase, title: title(option), detail: detail(option), isOn: option == current) {
-                            withAnimation(.snappy) { picked = option }
+                            animate { picked = option }
                         }
                     }
                 }

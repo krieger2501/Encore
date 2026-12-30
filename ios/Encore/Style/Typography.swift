@@ -58,16 +58,6 @@ extension View {
     }
 }
 
-/// Gives the large titles of navigation bars the headline style.
-func applyNavigationTitleStyle() {
-    let spec = TextStyle.title.spec
-    guard let font = Archivo.coreTextFont(size: spec.size, weight: spec.weight, width: spec.width) else { return }
-    UINavigationBar.appearance().largeTitleTextAttributes = [
-        .font: UIFontMetrics(forTextStyle: .largeTitle).scaledFont(for: font as UIFont),
-        .foregroundColor: UIColor(Palette.ink),
-    ]
-}
-
 private struct ArchivoModifier: ViewModifier {
     @ScaledMetric private var size: CGFloat
     private let style: TextStyle

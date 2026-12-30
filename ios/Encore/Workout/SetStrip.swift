@@ -36,7 +36,7 @@ struct SetStrip: View {
             .scrollIndicators(.hidden)
             .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
             .onChange(of: current, initial: true) { _, current in
-                if let current { withAnimation { reader.scrollTo(current, anchor: .trailing) } }
+                if let current { animate { reader.scrollTo(current, anchor: .trailing) } }
             }
         }
     }

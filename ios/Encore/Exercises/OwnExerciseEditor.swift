@@ -70,7 +70,7 @@ struct OwnExerciseEditor: View {
             page(isReady: !draft.direct.isEmpty, title: localized("Continue"), action: { path.append(.equipment) }) { muscles }
                 .navigationTitle(Text("\(1) of \(2)"))
                 .toolbar {
-                    ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                    CloseItem(kind: .cancel) { dismiss() }
                 }
                 .navigationDestination(for: Page.self) { page in
                     switch page {
@@ -138,7 +138,7 @@ struct OwnExerciseEditor: View {
         HStack(spacing: 12) {
             ExerciseFigure(exerciseID: draft.shownFigure, isOnDark: true).frame(width: 140, height: 116)
             VStack(alignment: .leading, spacing: 8) {
-                TextField("Name", text: $draft.name, axis: .vertical)
+                TextField(text: $draft.name, prompt: Text("Name").foregroundStyle(Palette.quiet), axis: .vertical) { Text("Name") }
                     .textStyle(.headline)
                     .lineLimit(1...3)
                     .accessibilityIdentifier("own-name")
@@ -186,10 +186,7 @@ private struct PicturePage: View {
                                 .frame(height: 92)
                                 .padding(4)
                                 .card()
-                                .overlay {
-                                    RoundedRectangle(cornerRadius: Metrics.Radius.card)
-                                        .strokeBorder(isOn ? Palette.ink : .clear, lineWidth: Metrics.selectionLine)
-                                }
+                                .selectionLine(isOn)
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(Text(exercise.localizedName))

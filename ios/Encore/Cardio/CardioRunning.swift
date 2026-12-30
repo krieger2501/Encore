@@ -65,7 +65,7 @@ struct CardioRunning: View {
         HStack(spacing: 8) {
             Button(action: onClose) {
                 Image(systemName: "chevron.down").textStyle(.section).frame(
-                    width: Metrics.Height.touch, height: Metrics.Height.touch)
+                    width: Metrics.Height.touch, height: Metrics.Height.touch).contentShape(.rect)
             }
             .accessibilityLabel(Text("Back to Today"))
             Text(running.clock.load.intervals == nil ? running.kind.name : localized("\(running.kind.name), intervals"))

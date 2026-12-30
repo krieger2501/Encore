@@ -19,6 +19,30 @@ final class PlanTests: EncoreTestCase {
         XCTAssert(app.staticTexts["Statt Torso A"].waitForNonExistence(timeout: 5))
     }
 
+    /// Opens the file that somebody else sent.
+    func testPlanFromAFriend() throws {
+        let file = try XCTUnwrap(Bundle(for: PlanTests.self).path(forResource: "SamplePlan", ofType: "encoreplan"))
+        app.terminate()
+        app.launchArguments += ["-openPlan", file]
+        app.launch()
+        XCTAssert(app.staticTexts["Ein Plan für dich"].waitForExistence(timeout: 10))
+        tap("Plan übernehmen", on: "146-plan-from-a-friend")
+        XCTAssert(app.buttons["day"].waitForExistence(timeout: 5))
+        app.tabBars.buttons["Plan"].tap()
+        XCTAssert(app.staticTexts["Ein Tag an, einer aus"].waitForExistence(timeout: 5))
+        tap(app.staticTexts["Oben"].firstMatch, on: "147-new-plan")
+        XCTAssert(app.staticTexts["Schlitten schieben"].waitForExistence(timeout: 5))
+        tap(app.buttons["day-name"], on: "148-plan-day")
+        app.typeText(" A")
+        tap("Sichern")
+        XCTAssert(app.staticTexts.matching(startsWith("Oben A")).firstMatch.waitForExistence(timeout: 5))
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssert(app.buttons["share-plan"].waitForExistence(timeout: 5))
+        tap(app.buttons["share-plan"])
+        Thread.sleep(forTimeInterval: 2)
+        capture("149-share")
+    }
+
     func testFixedWeekdays() {
         app.tabBars.buttons["Plan"].tap()
         tap("Feste Tage", on: "135-plan-in-order")

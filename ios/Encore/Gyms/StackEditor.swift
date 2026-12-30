@@ -64,7 +64,7 @@ struct StackEditor: View {
                 }
             }
             .scrollIndicators(.hidden)
-            .onChange(of: pattern.count) { old, new in if new > old { withAnimation { reader.scrollTo(new - 1) } } }
+            .onChange(of: pattern.count) { old, new in if new > old { animate { reader.scrollTo(new - 1) } } }
         }
         .frame(width: Metrics.Stack.plateWidth)
     }

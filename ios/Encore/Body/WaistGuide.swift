@@ -27,7 +27,7 @@ struct WaistGuide: View {
             HStack(spacing: 8) {
                 Button { step == 0 ? dismiss() : back() } label: {
                     Image(systemName: step == 0 ? "xmark" : "chevron.left").textStyle(.section).frame(
-                        width: Metrics.Height.touch, height: Metrics.Height.touch)
+                        width: Metrics.Height.touch, height: Metrics.Height.touch).contentShape(.rect)
                 }
                 .accessibilityLabel(Text(step == 0 ? "Cancel" : "Back"))
                 StepBar(count: Self.steps.count, current: step)
@@ -87,8 +87,8 @@ struct WaistGuide: View {
         .padding(.vertical, 12)
     }
 
-    private func back() { withAnimation(.snappy) { step -= 1 } }
-    private func forward() { withAnimation(.snappy) { step += 1 } }
+    private func back() { animate { step -= 1 } }
+    private func forward() { animate { step += 1 } }
 
     private func save() {
         let entry = Waist(millimeters: (first + second) / 2)

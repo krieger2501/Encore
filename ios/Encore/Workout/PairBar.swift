@@ -10,7 +10,7 @@ struct PairBar: View {
     var body: some View {
         HStack(spacing: 0) {
             ForEach(exercises.indices, id: \.self) { index in
-                if index > 0 { Rectangle().fill(Palette.pin).frame(width: 12, height: 6) }
+                if index > 0 { Rectangle().fill(Palette.steel).frame(width: 12, height: 6) }
                 link(exercises[index])
             }
         }
@@ -23,19 +23,18 @@ struct PairBar: View {
         let isAhead = exercise.sets.count > round || exercise.isDone
         return Button { onPick(exercise) } label: {
             HStack(spacing: 6) {
-                Text(exercise.slot.name).textStyle(.headline)
-                if isAhead { Image(systemName: "checkmark").textStyle(.caption).accessibilityLabel(Text("Done")) }
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(exercise.slot.name).textStyle(.headline)
+                    Text("\(min(exercise.sets.count + (isAhead ? 0 : 1), exercise.slot.sets)) of \(exercise.slot.sets)")
+                        .textStyle(.caption)
+                        .foregroundStyle(Palette.steel)
+                }
                 Spacer(minLength: 0)
-                Text("\(min(exercise.sets.count + (isAhead ? 0 : 1), exercise.slot.sets)) of \(exercise.slot.sets)")
-                    .textStyle(.caption)
-                    .foregroundStyle(Palette.steel)
-                    .fixedSize()
+                if isAhead { Image(systemName: "checkmark").textStyle(.caption).accessibilityLabel(Text("Done")) }
             }
-            .lineLimit(2)
-            .minimumScaleFactor(0.7)
-            .multilineTextAlignment(.leading)
+            .lineLimit(1)
             .padding(.horizontal, 12)
-            .frame(maxWidth: .infinity, minHeight: Metrics.Height.touch)
+            .frame(maxWidth: .infinity, minHeight: Metrics.Height.stepper)
             .background(Palette.raised, in: .rect(cornerRadius: Metrics.Radius.control))
             .overlay {
                 RoundedRectangle(cornerRadius: Metrics.Radius.control)

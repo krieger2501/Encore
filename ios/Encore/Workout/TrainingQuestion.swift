@@ -1,0 +1,58 @@
+import SwiftUI
+
+/// One question during a workout. It takes the place of the exercise, so its answers are the only thing to tap.
+struct TrainingQuestion<Picture: View, Link: View, Answers: View>: View {
+    let title: String
+    let detail: String
+    @ViewBuilder let picture: Picture
+    /// A way out that is neither yes nor no.
+    @ViewBuilder let link: Link
+    /// One or two buttons, the likely answer last.
+    @ViewBuilder let answers: Answers
+
+    init(
+        title: String, detail: String, @ViewBuilder picture: () -> Picture, @ViewBuilder link: () -> Link = { EmptyView() },
+        @ViewBuilder answers: () -> Answers
+    ) {
+        (self.title, self.detail) = (title, detail)
+        self.picture = picture()
+        self.link = link()
+        self.answers = answers()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            picture.frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 12)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title).textStyle(.section).accessibilityAddTraits(.isHeader)
+                Text(detail).textStyle(.body).foregroundStyle(Palette.steel)
+                link
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 8) { answers }
+        }
+    }
+}
+
+/// A figure that opens the page of its exercise. The small "i" says so.
+struct InfoFigure: View {
+    let exerciseID: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            ExerciseFigure(exerciseID: exerciseID, isOnDark: true, isMoving: true)
+                .overlay(alignment: .bottomTrailing) {
+                    Image(systemName: "info")
+                        .textStyle(.caption)
+                        .foregroundStyle(Palette.card)
+                        .frame(width: Metrics.iconWidth, height: Metrics.iconWidth)
+                        .background(Palette.raised, in: .circle)
+                }
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("How to do it"))
+        .accessibilityIdentifier("figure")
+    }
+}

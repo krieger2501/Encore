@@ -61,7 +61,7 @@ final class CrewTests: EncoreTestCase {
         // The new gym is there, and one's own can be shared.
         app.tabBars.buttons["Heute"].tap()
         tap("Einstellungen")
-        tap("Gyms und Geräte")
+        tap(app.buttons.matching(startsWith("Gyms und Geräte")).firstMatch)
         XCTAssert(app.buttons.matching(startsWith("Uni-Gym")).firstMatch.waitForExistence(timeout: 5))
         tap(app.buttons.matching(startsWith("Mein Gym")).firstMatch, on: "94-gyms")
         let sharing = app.switches["Kellerkinder"].firstMatch

@@ -45,7 +45,7 @@ struct FreeWeights: View {
                 Text("Bars and plates").textStyle(.headline)
                 Spacer(minLength: 0)
                 Text(equipment.bar.formatted(in: unit)).textStyle(.body).foregroundStyle(Palette.quiet)
-                Image(systemName: "chevron.right").textStyle(.caption).foregroundStyle(Palette.darkSteel)
+                Chevron()
             }
             .padding(.horizontal, 16)
             .frame(minHeight: Metrics.Height.row)
@@ -77,7 +77,7 @@ struct FreeWeights: View {
     private var limit: Weight { unit.weight(unit == .kilograms ? 100 : 200) }
 
     private func use(_ steps: Steps) {
-        withAnimation(.snappy) {
+        animate {
             switch steps {
             case .every(let step):
                 (equipment.fineStep, equipment.fineUntil) = (nil, nil)
@@ -96,7 +96,7 @@ struct FreeWeights: View {
     /// Another unit is another rack.
     private func use(_ unit: WeightUnit) {
         guard unit != self.unit else { return }
-        withAnimation(.snappy) { equipment = unit == .pounds ? .pounds : GymEquipment() }
+        animate { equipment = unit == .pounds ? .pounds : GymEquipment() }
     }
 
     private func change(fineUntil steps: Int) {
@@ -201,7 +201,7 @@ struct FreeWeightsEditor: View {
             .navigationTitle(gym.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                CloseItem(kind: .cancel) { dismiss() }
             }
         }
     }

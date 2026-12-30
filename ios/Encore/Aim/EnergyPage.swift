@@ -114,14 +114,14 @@ struct EnergyPage: View {
     /// Only exists if another app counts calories. Asked once, then one row that names its source.
     @ViewBuilder
     private var food: some View {
-        if let eaten = model.eaten, model.showsEaten != false {
+        if let eaten = model.eaten, model.settings.showsEaten != false {
             VStack(alignment: .leading, spacing: 12) {
-                if model.showsEaten == nil {
+                if model.settings.showsEaten == nil {
                     TwoLineLabel(
                         title: Text("\(eaten.source) counts what you eat"), detail: Text("Encore can show it here. It is only read, never changed."))
                     HStack(spacing: 8) {
-                        Button { model.showsEaten = false } label: { Text("No, thanks").frame(maxWidth: .infinity).chip() }
-                        Button { model.showsEaten = true } label: { Text("Show").frame(maxWidth: .infinity).chip(isOn: true) }
+                        Button { model.settings.showsEaten = false } label: { Text("No, thanks").frame(maxWidth: .infinity).chip() }
+                        Button { model.settings.showsEaten = true } label: { Text("Show").frame(maxWidth: .infinity).chip(isOn: true) }
                     }
                     .buttonStyle(.plain)
                 } else {

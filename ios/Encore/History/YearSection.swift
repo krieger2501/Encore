@@ -110,7 +110,7 @@ struct YearSection: View {
             Text("Your goals").textStyle(.section).accessibilityAddTraits(.isHeader)
             grid {
                 ForEach(goals) { goal in
-                    NavigationLink(value: ExercisePage(exerciseID: goal.exerciseID)) {
+                    NavigationLink(value: ExerciseLink(exerciseID: goal.exerciseID)) {
                         plate(goal.load.number, Text("\(WeightUnit.current.label) \(exerciseName(goal.exerciseID))"), isEarned: goal.reachedAt != nil)
                     }
                     .buttonStyle(.plain)
@@ -183,7 +183,7 @@ struct YearSection: View {
                     title: Text("Your best month: \(monthName(month, .wide))"),
                     detail: Text("\(months[month].workouts) workouts, \(tonnesLabel(months[month].kilograms))"))
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right").textStyle(.caption).foregroundStyle(Palette.darkSteel)
+                Chevron()
             }
             .padding(16)
             .card()
@@ -226,42 +226,14 @@ struct YearSection: View {
 
 /// All workouts of one month.
 private struct MonthSheet: View {
-    @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     let month: Date
-    @State private var logs: [WorkoutLog] = []
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: 8) {
-                    ForEach(logs) { log in
-                        NavigationLink(value: log) {
-                            HStack(spacing: 12) {
-                                TwoLineLabel(title: Text(log.workout.name), detail: Text(log.workout.startedAt.shortDay))
-                                Spacer(minLength: 0)
-                                Text("\(log.setCount) sets").textStyle(.body).foregroundStyle(Palette.quiet)
-                                Image(systemName: "chevron.right").textStyle(.caption).foregroundStyle(Palette.darkSteel)
-                            }
-                            .padding(.horizontal, 16)
-                            .frame(minHeight: Metrics.Height.row)
-                            .card()
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                .padding(Metrics.screenMargin)
-            }
-            .background(Palette.ground)
-            .navigationTitle(month.formatted(.dateTime.month(.wide).year().locale(AppLanguage.current.locale)))
-            .navigationBarTitleDisplayMode(.inline)
-            .navigationDestination(for: WorkoutLog.self) { WorkoutDetail(log: $0) }
-            .navigationDestination(for: ExercisePage.self) { ExerciseDetail(exerciseID: $0.exerciseID) }
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } } }
-        }
-        .task(id: model.revision) {
-            let end = Calendar.current.date(byAdding: .month, value: 1, to: month) ?? .now
-            logs = model.read { try $0.finishedWorkouts(since: month, until: end) } ?? []
+            AllWorkouts(month: month)
+                .navigationDestination(for: ExerciseLink.self) { ExercisePage(exerciseID: $0.exerciseID, start: .progress) }
+                .toolbar { CloseItem { dismiss() } }
         }
     }
 }

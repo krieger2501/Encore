@@ -27,11 +27,12 @@ struct HistoryView: View {
             .background(Palette.ground)
             .toolbarVisibility(.hidden, for: .navigationBar)
             .navigationDestination(for: WorkoutLog.self) { WorkoutDetail(log: $0) }
-            .navigationDestination(for: ExercisePage.self) { ExerciseDetail(exerciseID: $0.exerciseID) }
+            .navigationDestination(for: ExerciseLink.self) { ExercisePage(exerciseID: $0.exerciseID, start: .progress) }
+            .navigationDestination(for: AllWorkoutsLink.self) { _ in AllWorkouts() }
             .navigationDestination(for: EnergyPage.Link.self) { _ in EnergyPage() }
         }
         .fullScreenCover(isPresented: $isImporting) { ImportGuide() }
-        .onChange(of: model.showsBody) { _, isOn in if !isOn { model.historyPage = .week } }
+        .onChange(of: model.settings.showsBody) { _, isOn in if !isOn { model.historyPage = .week } }
     }
 
     private var options: [(value: AppModel.HistoryPage, title: String)] {
@@ -39,14 +40,9 @@ struct HistoryView: View {
             (value: AppModel.HistoryPage.week, title: localized("Week")), (.exercises, localized("Exercises")),
             (.year, localized("Year")),
         ]
-        if model.showsBody { options.append((.aim, localized("Goal"))) }
+        if model.settings.showsBody { options.append((.aim, localized("Goal"))) }
         return options
     }
-}
-
-/// Opens one exercise in the history.
-struct ExercisePage: Hashable {
-    let exerciseID: String
 }
 
 /// Shown as long as there is nothing to look at.

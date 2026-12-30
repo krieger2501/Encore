@@ -44,12 +44,12 @@ struct WeekSection: View {
             } else if isReady {
                 VStack(alignment: .leading, spacing: 16) {
                     header
-                    if model.showsMuscles { muscles }
+                    if model.settings.showsMuscles { muscles }
                     days
                     if offset == 0, let next = model.nextTrainingDay { nextCard(next) }
                     if !wins.isEmpty { winCard }
                     tiles
-                    if model.showsCardio, offset == 0 {
+                    if model.settings.showsCardio, offset == 0 {
                         if let pulse, pulse.now < pulse.before { PulseCard(change: pulse) }
                         CardioIdea(missing: Self.cardioGoal - minutes)
                     }
@@ -60,7 +60,7 @@ struct WeekSection: View {
         .foregroundStyle(Palette.ink)
         .task(id: "\(model.revision) \(offset)") { load() }
         .task {
-            guard model.usesHealth else { return }
+            guard model.settings.usesHealth else { return }
             steps = await Health.dailySteps()
             await model.readPulse()
         }
@@ -119,6 +119,18 @@ struct WeekSection: View {
                 guard let date = date(of: index) else { return }
                 pickedDay = PickedDay(id: date, logs: logs(on: date), cardio: cardio(on: date))
             }
+            Divider()
+            NavigationLink(value: AllWorkoutsLink()) {
+                HStack {
+                    Text("All workouts").textStyle(.headline)
+                    Spacer(minLength: 0)
+                    Chevron()
+                }
+                .frame(minHeight: Metrics.Height.touch)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .padding(.vertical, -12)
         }
         .padding(16)
         .card()
@@ -142,10 +154,10 @@ struct WeekSection: View {
             VStack(spacing: 0) {
                 ForEach(wins) { win in
                     if win.id != wins.first?.id { Palette.raised.frame(height: 1) }
-                    NavigationLink(value: ExercisePage(exerciseID: win.id)) {
+                    NavigationLink(value: ExerciseLink(exerciseID: win.id)) {
                         HStack(spacing: 12) {
                             ExerciseFigure(exerciseID: win.id, isOnDark: true).frame(width: 64, height: 55)
-                            TwoLineLabelOnDark(title: Text(exerciseName(win.id)), detail: Text(detail(of: win)))
+                            TwoLineLabelOnDark(title: .hyphenated(exerciseName(win.id)), detail: Text(detail(of: win)))
                                 .multilineTextAlignment(.leading)
                             Spacer(minLength: 0)
                             Text(win.result.gain).textStyle(.numberMedium).foregroundStyle(Palette.card).fixedSize()
@@ -163,9 +175,9 @@ struct WeekSection: View {
     @ViewBuilder
     private var tiles: some View {
         let showsSteps = steps != nil && offset == 0
-        if model.showsCardio && (offset == 0 || minutes > 0) || showsSteps {
+        if model.settings.showsCardio && (offset == 0 || minutes > 0) || showsSteps {
             HStack(spacing: 8) {
-                if model.showsCardio {
+                if model.settings.showsCardio {
                     tile(
                         "Cardio", "\(minutes) min", Text("of \(Self.cardioGoal) min"),
                         filled: min(8, minutes * 8 / Self.cardioGoal), Palette.work)
@@ -207,7 +219,7 @@ struct WeekSection: View {
     }
 
     private var headline: LocalizedStringKey {
-        guard model.showsMuscles else {
+        guard model.settings.showsMuscles else {
             return logs.isEmpty ? "Ready when you are" : "\(logs.count) of \(model.plannedPerWeek) workouts"
         }
         if offset < 0 { return logs.isEmpty ? "A quiet week" : "\(logs.count) workouts, \(setCount) sets" }
@@ -221,7 +233,7 @@ struct WeekSection: View {
     }
 
     private var daysTitle: LocalizedStringKey {
-        if offset == 0, minutes == 0 || !model.showsCardio { return "\(logs.count) of \(model.plannedPerWeek) workouts" }
+        if offset == 0, minutes == 0 || !model.settings.showsCardio { return "\(logs.count) of \(model.plannedPerWeek) workouts" }
         if minutes == 0 { return "\(logs.count) workouts" }
         return logs.isEmpty ? "\(minutes) minutes of cardio" : "\(logs.count) workouts, \(minutes) minutes of cardio"
     }
@@ -330,7 +342,8 @@ private struct DaySheet: View {
                         VStack(spacing: 8) {
                             ForEach(logs) { log in
                                 NavigationLink(value: log) {
-                                    row(Text(log.workout.name), Text("\(log.setCount) sets"))
+                                    // Two on the same day often share a name, so the time tells them apart.
+                                    row(Text(log.workout.name), Text("\(log.workout.startedAt.clockTime), \(log.setCount) sets"))
                                 }
                             }
                             ForEach(cardio) { entry in
@@ -348,8 +361,8 @@ private struct DaySheet: View {
                 }
             }
             .navigationDestination(for: WorkoutLog.self) { WorkoutDetail(log: $0) }
-            .navigationDestination(for: ExercisePage.self) { ExerciseDetail(exerciseID: $0.exerciseID) }
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } } }
+            .navigationDestination(for: ExerciseLink.self) { ExercisePage(exerciseID: $0.exerciseID, start: .progress) }
+            .toolbar { CloseItem { dismiss() } }
         }
         .fullScreenCover(item: $edited) { entry in
             CardioView(entry: entry) {
@@ -363,9 +376,10 @@ private struct DaySheet: View {
         HStack(spacing: 12) {
             TwoLineLabel(title: title, detail: detail)
             Spacer(minLength: 0)
-            Image(systemName: "chevron.right").textStyle(.caption).foregroundStyle(Palette.darkSteel)
+            Chevron()
         }
         .padding(.horizontal, 16)
+        .padding(.vertical, 8)
         .frame(minHeight: Metrics.Height.row)
         .card()
     }

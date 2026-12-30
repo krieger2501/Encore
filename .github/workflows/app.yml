@@ -13,7 +13,7 @@ on:
         description: UI tests to run
         type: choice
         default: all
-        options: [all, SetupTests, TrainingTests, HistoryTests, GoalTests, PlanTests, CrewTests, FreedomTests, SystemTests, Watch]
+        options: [all, SetupTests, TrainingTests, HistoryTests, GoalTests, PlanTests, CrewTests, FreedomTests, SystemTests, looks, Watch]
 
 permissions:
   contents: read
@@ -43,7 +43,8 @@ jobs:
         run: |
           all='["SetupTests","TrainingTests","HistoryTests","GoalTests","PlanTests","CrewTests","FreedomTests","SystemTests"]'
           case "${{ github.event_name }}" in
-            workflow_dispatch) [ "$CHOICE" = all ] && tests=$all || tests="[\"$CHOICE\"]" ;;
+            workflow_dispatch) [ "$CHOICE" = looks ] && CHOICE='LookTests","LargeTextTests","SmallPhoneTests'
+                               [ "$CHOICE" = all ] && tests=$all || tests="[\"$CHOICE\"]" ;;
             schedule) [ -n "$(git log --since='25 hours ago' --format=%h -- ios packages)" ] && tests=$all || tests='[]' ;;
             *) tests='[]' ;;
           esac
@@ -103,17 +104,23 @@ jobs:
       - name: Start the simulator
         run: |
           sudo xcode-select -s "$(ls -d /Applications/Xcode_27*.app | grep -vi beta | sort -V | tail -1)"
-          xcrun simctl boot "iPhone 17"
-          xcrun simctl bootstatus "iPhone 17" -b > /dev/null
+          # The one test that wants the smallest iPhone gets it.
+          if [ "${{ matrix.tests }}" = SmallPhoneTests ]; then
+            xcrun simctl create Small "iPhone SE (3rd generation)" || xcrun simctl create Small "iPhone 13 mini"
+            phone=Small
+          fi
+          echo "PHONE=${phone:=iPhone 17}" >> "$GITHUB_ENV"
+          xcrun simctl boot "$phone"
+          xcrun simctl bootstatus "$phone" -b > /dev/null
       - name: Test
         run: |
           cd "$RUNNER_TEMP" && mkdir products && tar -C products -xzf products.tgz
           # Without the last option xcodebuild collects simulator logs for up to ten minutes when it is done.
           xcodebuild test-without-building -xctestrun products/*.xctestrun \
-            -destination 'platform=iOS Simulator,name=iPhone 17' \
+            -destination "platform=iOS Simulator,name=$PHONE" \
             -only-testing:EncoreUITests/${{ matrix.tests }} \
             -resultBundlePath "$RUNNER_TEMP/Encore.xcresult" -collect-test-diagnostics never > test.log 2>&1 || failed=1
-          grep -E "^Test [Cc]ase .*(passed|failed)|error:" test.log || tail -40 test.log
+          grep -E "^Test [Cc]ase .*(passed|failed)|error:|^AUDIT" test.log || tail -40 test.log
           exit ${failed:-0}
       - name: Show what happened on the Lock Screen
         if: always() && matrix.tests == 'TrainingTests'

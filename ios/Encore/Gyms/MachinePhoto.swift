@@ -37,7 +37,7 @@ struct PhotoMenu: View {
                 Button("Remove photo", systemImage: "trash", role: .destructive) { photo = nil }
             }
         } label: {
-            Label(photo == nil ? "Add photo" : "Change photo", systemImage: "camera").darkChip()
+            SettingLine(title: "Photo", isLink: true) { Text(photo == nil ? "Add" : "Change") }
         }
         .photosPicker(isPresented: $isChoosing, selection: $item, matching: .images)
         .onChange(of: item) { _, item in

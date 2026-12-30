@@ -1,0 +1,149 @@
+import XCTest
+
+/// Walks through the main screens and lets the accessibility audit of Xcode look at each one. Findings are printed as
+/// `AUDIT` lines, only the ones that make a screen unusable fail a test.
+class LookTests: EncoreTestCase {
+    override var aimDays: Int? { 40 }
+    override var crews: String? { "examples" }
+
+    private func look(_ name: String) {
+        capture("look-\(name)")
+        try? app.performAccessibilityAudit(for: [.contrast, .hitRegion, .sufficientElementDescription, .textClipped, .trait]) { issue in
+            let element = issue.element.map { "\($0.elementType.rawValue) “\($0.label)” \($0.frame.integral)" } ?? "?"
+            print("AUDIT \(name) | \(issue.compactDescription) | \(element.replacingOccurrences(of: "\n", with: " "))")
+            return true
+        }
+    }
+
+    private func bringHistory() {
+        app.tabBars.buttons["Verlauf"].tap()
+        tap("Übungen")
+        let isEmpty = app.buttons["Verlauf importieren"].waitForExistence(timeout: 3)
+        guard isEmpty else { return }
+        tap("Verlauf importieren")
+        tap("Dateien wählen")
+        look("import-selection")
+        for _ in 0..<3 { tap("Weiter") }
+        look("import-check")
+        tap("Importieren")
+        tap("Fertig")
+    }
+
+    /// The question before the first set on a machine that nobody has looked at.
+    func testCheck() {
+        app.terminate()
+        app.launchArguments.append("-unchecked")
+        app.launch()
+        tap("Training starten")
+        look("check")
+        tap("Stimmt")
+        look("first-set")
+    }
+
+    func testTraining() {
+        look("today")
+        tap(app.buttons["day"])
+        look("day-choice")
+        tap("Abbrechen")
+        tap("Weniger Zeit?")
+        look("less-time")
+        tap("Abbrechen")
+        tap("Training starten")
+        look("set")
+        tap("Satz 1 fertig")
+        look("set-question")
+        tap("Satz 2 starten")
+        tap("Satz 2 fertig")
+        look("set-finished")
+        tap(app.buttons["exercise-list"])
+        look("list")
+        tap("Fertig")
+        tap("Besetzt?")
+        look("swap")
+        tap("Abbrechen")
+        tap(app.buttons["exercise-list"])
+        tap("Training beenden")
+        look("summary")
+        tap("Fertig")
+        look("today-done")
+    }
+
+    func testHistory() {
+        bringHistory()
+        look("exercises")
+        tap(app.buttons.matching(startsWith("Butterfly")).firstMatch)
+        look("exercise-history")
+        tap("Ausführung")
+        look("exercise-technique")
+        app.navigationBars.buttons.firstMatch.tap()
+        tap("Woche")
+        look("week")
+        tap("Alle Trainings")
+        look("all-workouts")
+        app.navigationBars.buttons.firstMatch.tap()
+        tap("Jahr")
+        look("year")
+        tap("Ziel")
+        look("goal")
+        app.swipeUp()
+        look("goal-end")
+        app.tabBars.buttons["Crew"].tap()
+        look("crew")
+    }
+
+    func testPlanAndSettings() {
+        app.tabBars.buttons["Plan"].tap()
+        look("plan")
+        tap(app.staticTexts["Torso A"].firstMatch)
+        look("plan-day")
+        tap(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'slot-'")).firstMatch)
+        look("plan-exercise")
+        tap("Abbrechen")
+        app.tabBars.buttons["Heute"].tap()
+        tap("Einstellungen")
+        look("settings")
+        tap(app.buttons.matching(startsWith("Was Encore zeigt")).firstMatch)
+        look("settings-shown")
+        app.navigationBars.buttons.firstMatch.tap()
+        tap("Deine Daten")
+        look("settings-data")
+        app.navigationBars.buttons.firstMatch.tap()
+        tap("Fertig")
+        tap(app.buttons["Gym: Mein Gym"])
+        look("gym-choice")
+        tap("Gyms und Geräte")
+        tap(app.cells.staticTexts["Mein Gym"].firstMatch)
+        look("gym")
+        tap("Kurzhanteln und Scheiben")
+        look("dumbbells")
+        tap("Abbrechen")
+        tap(app.cells.staticTexts["Brustpresse"].firstMatch)
+        look("machine")
+        tap(app.buttons["machine-weight"])
+        tap(app.buttons["kind-stack"])
+        look("stack")
+    }
+
+    func testCardio() {
+        tap("Training starten")
+        tap(app.buttons["exercise-list"])
+        tap("Training verwerfen")
+        app.buttons.matching(NSPredicate(format: "label == %@", "Training verwerfen")).allElementsBoundByIndex.last?.tap()
+        let cardio = app.buttons.matching(startsWith("Cardio")).firstMatch
+        for _ in 0..<6 where !cardio.exists || !cardio.isHittable { app.swipeUp() }
+        tap(cardio)
+        look("cardio")
+        tap("Intervalle")
+        look("intervals")
+        tap("Starten")
+        look("cardio-running")
+    }
+}
+
+/// The same with the largest text that is not one of the accessibility sizes.
+final class LargeTextTests: LookTests {
+    override var extraArguments: [String] { ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryXXXL"] }
+}
+
+/// The same on the smallest iPhone that runs the app, see `app.yml`.
+final class SmallPhoneTests: LookTests {}

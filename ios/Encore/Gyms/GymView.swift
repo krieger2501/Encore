@@ -23,32 +23,37 @@ struct GymView: View {
 
     var body: some View {
         List {
+            Section {} header: {
+                PageTitle(title: Text(gym?.name ?? ""), detail: Text("\(model.setup.stationCount(in: gymID)) machines")).listHeader()
+            }
             Section {
                 Button("Dumbbells and plates", systemImage: "scalemass") { isEditingWeights = true }
                 Button("Add machine", systemImage: "plus") { isPicking = true }
             }
             .textStyle(.headline)
-            if model.showsCrew, !model.crew.crews.isEmpty, let gym {
-                Section("Crews that can use this gym") { SharingRows(gym: gym) }
+            if model.settings.showsCrew, !model.crew.crews.isEmpty, let gym {
+                Section { SharingRows(gym: gym) } header: { SectionTitle("Crews that can use this gym").listHeader() }
             }
             ForEach(BodyRegion.allCases, id: \.self) { region in
                 let machines = machines(for: region)
                 if !machines.isEmpty {
-                    Section(region.name) {
+                    Section {
                         ForEach(machines) { machine in
                             Button {
                                 editedMachine = machine
                             } label: {
                                 HStack(spacing: 12) {
                                     ExerciseFigure(exerciseID: machine.exerciseID).frame(width: 60, height: 52)
-                                    TwoLineLabel(title: Text(title(of: machine)), detail: Text(detail(of: machine)))
+                                    TwoLineLabel(title: .hyphenated(title(of: machine)), detail: Text(detail(of: machine)))
                                 }
                             }
                         }
+                    } header: {
+                        SectionTitle(Text(region.name)).listHeader()
                     }
                 }
             }
-            if model.detectsGym, let gym {
+            if model.settings.detectsGym, let gym {
                 Section {
                     Button("I am here right now", systemImage: "location") {
                         Task { hasSetPlace = await model.setPlace(of: gym) }
@@ -65,7 +70,7 @@ struct GymView: View {
             .textStyle(.headline)
         }
         .groundedList()
-        .navigationTitle(gym?.name ?? "")
+        .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog("Remove this gym?", isPresented: $isConfirmingRemoval, titleVisibility: .visible) {
             Button("Remove gym", role: .destructive, action: remove)
         } message: {

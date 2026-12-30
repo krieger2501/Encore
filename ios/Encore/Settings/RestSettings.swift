@@ -9,16 +9,16 @@ struct RestSettings: View {
     private static let options = [60, 90, 120, 150, 180, 240]
 
     var body: some View {
-        @Bindable var model = model
+        @Bindable var settings = model.settings
 
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Button { dismiss() } label: { Text("Done").chip() }.buttonStyle(.plain)
+                CloseButton { dismiss() }
                 Text("How long do you rest?").textStyle(.title).accessibilityAddTraits(.isHeader)
                 SegmentBar(
                     options: [(true, localized("Fits the exercise")), (false, localized("Always the same"))],
-                    selection: $model.restFitsExercise)
-                if model.restFitsExercise {
+                    selection: $settings.restFitsExercise)
+                if model.settings.restFitsExercise {
                     Text("Heavy exercises for many muscles need longer than small ones.")
                         .textStyle(.body)
                         .foregroundStyle(Palette.quiet)
@@ -37,13 +37,13 @@ struct RestSettings: View {
                 } else {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
                         ForEach(Self.options, id: \.self) { seconds in
-                            Button { model.restSeconds = seconds } label: {
+                            Button { model.settings.restSeconds = seconds } label: {
                                 Text(clockLabel(seconds))
                                     .frame(maxWidth: .infinity)
-                                    .chip(isOn: model.restSeconds == seconds)
+                                    .chip(isOn: model.settings.restSeconds == seconds)
                             }
                             .buttonStyle(.plain)
-                            .accessibilityAddTraits(model.restSeconds == seconds ? .isSelected : [])
+                            .accessibilityAddTraits(model.settings.restSeconds == seconds ? .isSelected : [])
                         }
                     }
                 }
@@ -68,6 +68,7 @@ struct RestSettings: View {
             Spacer(minLength: 8)
             Text(clockLabel(seconds)).textStyle(.numberMedium).monospacedDigit()
         }
+        .padding(.vertical, 8)
         .frame(minHeight: Metrics.Height.row)
         .accessibilityElement(children: .combine)
     }

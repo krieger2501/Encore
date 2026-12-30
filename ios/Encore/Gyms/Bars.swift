@@ -58,7 +58,7 @@ struct Bars: View {
                 let isOn = equipment.plates.contains(plate)
                 let share = (plate.kilograms / (all.first?.kilograms ?? 25)).squareRoot()
                 Button {
-                    withAnimation(.snappy) { toggle(plate) }
+                    animate { toggle(plate) }
                 } label: {
                     Text(plate.number(in: unit))
                         .textStyle(share > 0.5 ? .plate : .caption)
@@ -156,7 +156,7 @@ struct BarsEditor: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Button { dismiss() } label: { Text("Cancel").chip() }.buttonStyle(.plain)
+                CloseButton(kind: .cancel) { dismiss() }
                 Bars(equipment: $gym.equipment)
             }
             .padding(Metrics.screenMargin)

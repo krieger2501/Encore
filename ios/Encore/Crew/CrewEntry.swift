@@ -66,10 +66,7 @@ struct CrewKindCards: View {
             }
             .padding(16)
             .card()
-            .overlay {
-                RoundedRectangle(cornerRadius: Metrics.Radius.card)
-                    .strokeBorder(isOn ? Palette.ink : .clear, lineWidth: Metrics.selectionLine)
-            }
+            .selectionLine(isOn)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? .isSelected : [])
@@ -231,7 +228,7 @@ struct CrewJoiner: View {
     @ViewBuilder
     private var codeEntry: some View {
         StepHeader(title: "What is the code?", text: "Somebody from the crew sees it under “Invite people”.")
-        TextField("HANTEL 482719", text: $code)
+        TextField(text: $code, prompt: Text(verbatim: "HANTEL 482719").foregroundStyle(Palette.quiet)) { Text("Code") }
             .textStyle(.numberTitle)
             .textInputAutocapitalization(.characters)
             .autocorrectionDisabled()

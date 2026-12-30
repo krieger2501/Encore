@@ -45,11 +45,7 @@ struct WorkoutDetail: View {
                     .minimumScaleFactor(0.5)
                     .accessibilityAddTraits(.isHeader)
                 LoadedBar(results: items.map(\.result), countsHeld: countsHeld).padding(.horizontal, -Metrics.screenMargin)
-                HStack(alignment: .top, spacing: 8) {
-                    number("\(items.count { $0.result.isWin(countsHeld: countsHeld) })", countsHeld ? "held or better" : "better than before")
-                    number(tonnesLabel(model.moved(in: log)), "moved")
-                    if let minutes = log.minutes { number("\(minutes)", minutes == 1 ? "minute" : "minutes") }
-                }
+                StatRow(stats: stats)
                 VStack(spacing: 0) {
                     ForEach(items) { item in
                         if item.id != items.first?.id { Divider() }
@@ -74,15 +70,14 @@ struct WorkoutDetail: View {
                             Text(verbatim: "\(entry.minutes) min").textStyle(.number).foregroundStyle(Palette.workText)
                         }
                         .padding(.horizontal, 16)
+                        .padding(.vertical, 8)
                         .frame(minHeight: Metrics.Height.row)
                         .card()
                     }
                     .buttonStyle(.plain)
                 }
                 Button("Delete workout", role: .destructive) { isConfirmingRemoval = true }
-                    .textStyle(.headline)
-                    .foregroundStyle(Palette.danger)
-                    .frame(maxWidth: .infinity, minHeight: Metrics.Height.touch)
+                    .buttonStyle(.danger)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(Metrics.screenMargin)
@@ -114,10 +109,10 @@ struct WorkoutDetail: View {
         let layout = item.sets.count > 2 || item.sets.contains { $0.text.count > 2 }
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 12))
         layout {
-            NavigationLink(value: ExercisePage(exerciseID: item.exerciseID)) {
+            NavigationLink(value: ExerciseLink(exerciseID: item.exerciseID)) {
                 HStack(spacing: 12) {
                     ExerciseFigure(exerciseID: item.exerciseID).frame(width: 52, height: 45)
-                    TwoLineLabel(title: Text(exerciseName(item.exerciseID)), detail: Text(item.load))
+                    TwoLineLabel(title: .hyphenated(exerciseName(item.exerciseID)), detail: Text(item.load))
                         .multilineTextAlignment(.leading)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -149,13 +144,11 @@ struct WorkoutDetail: View {
         .frame(minHeight: Metrics.Height.row)
     }
 
-    private func number(_ value: String, _ title: LocalizedStringKey) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(value).textStyle(.numberTitle).lineLimit(1).minimumScaleFactor(0.6)
-            Text(title).textStyle(.caption).foregroundStyle(Palette.quiet)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
+    private var stats: [Stat] {
+        let better = items.count { $0.result.isWin(countsHeld: countsHeld) }
+        var stats = [Stat("\(better)", countsHeld ? "held or better" : "better"), Stat(tonnesLabel(model.moved(in: log)), "moved")]
+        if let minutes = log.minutes { stats.append(Stat("\(minutes)", minutes == 1 ? "minute" : "minutes")) }
+        return stats
     }
 
     private var countsHeld: Bool { model.countsHeld(on: log.workout.startedAt) }

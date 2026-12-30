@@ -188,6 +188,12 @@ extension AppModel {
         save { try $0.useFixedDays(isOn) }
     }
 
+    /// Another plan starts fresh, whatever was chosen for today.
+    func planReplaced() {
+        dayChoice = nil
+        fixedDaysSince = setup.hasFixedDays ? Calendar.current.startOfDay(for: .now) : nil
+    }
+
     /// A weekday without training. It is not part of the plan, only of the week.
     static let freeDay = TrainingSetup.Day(day: PlanDay(id: UUID(uuid: UUID_NULL), name: "", isRest: true), slots: [])
 

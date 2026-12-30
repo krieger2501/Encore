@@ -15,7 +15,6 @@ struct EncoreApp: App {
     init() {
         // UI tests do not wait for sheets to slide in.
         if ProcessInfo.processInfo.arguments.contains("-inMemory") { UIView.setAnimationsEnabled(false) }
-        applyNavigationTitleStyle()
     }
 
     var body: some Scene {
@@ -50,10 +49,21 @@ extension AppModel {
     /// What the setup guide saves if the user only taps "Continue". Saves UI tests half a minute each.
     fileprivate func setUpForTests() {
         let draft = SetupDraft()
-        let gym = Gym(name: localized("My gym"), equipment: draft.equipment)
-        save { try $0.setUp(plan: draft.localizedTemplate, gym: gym, machines: draft.machines(in: gym)) }
-        currentGymID = gym.id
+        var gym = Gym(name: localized("My gym"), equipment: draft.equipment)
         let arguments = ProcessInfo.processInfo.arguments
+        // Every exercise would start with a question otherwise.
+        let checkedAt = arguments.contains("-unchecked") ? nil : Date.now
+        gym.checkedAt = checkedAt
+        let machines = draft.machines(in: gym).map { machine in
+            var machine = machine
+            machine.checkedAt = checkedAt
+            return machine
+        }
+        save { try $0.setUp(plan: draft.localizedTemplate, gym: gym, machines: machines) }
+        currentGymID = gym.id
+        if let index = arguments.firstIndex(of: "-openPlan"), index + 1 < arguments.count {
+            openPlan(at: URL(filePath: arguments[index + 1]))
+        }
         if let index = arguments.firstIndex(of: "-aim"), index + 1 < arguments.count, let days = Int(arguments[index + 1]) {
             setUpAimForTests(days: days, isLosing: !arguments.contains("-aimStill"), in: gym)
         }
@@ -83,7 +93,7 @@ extension AppModel {
                 try store.finish(log.workout, at: date(daysAgo))
             }
         }
-        (showsProtein, showsEnergy) = (true, true)
+        (settings.showsProtein, settings.showsEnergy) = (true, true)
     }
 }
 #endif

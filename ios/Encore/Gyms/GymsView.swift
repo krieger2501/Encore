@@ -9,11 +9,14 @@ struct GymsView: View {
 
     var body: some View {
         NavigationStack {
-            List(model.setup.gyms) { gym in
-                NavigationLink(value: gym.id) {
-                    TwoLineLabel(
-                        title: Text(gym.name),
-                        detail: Text("\(model.setup.stationCount(in: gym.id)) machines"))
+            List {
+                if !model.setup.gyms.isEmpty { Section {} header: { PageTitle(title: Text("Your gyms")).listHeader() } }
+                Section {
+                    ForEach(model.setup.gyms) { gym in
+                        NavigationLink(value: gym.id) {
+                            TwoLineLabel(title: Text(gym.name), detail: Text("\(model.setup.stationCount(in: gym.id)) machines"))
+                        }
+                    }
                 }
             }
             .groundedList()
@@ -29,9 +32,9 @@ struct GymsView: View {
                     Button("Set up your gym") { isAdding = true }.buttonStyle(.primary).padding(Metrics.screenMargin)
                 }
             }
-            .navigationTitle("Gyms")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } }
+                CloseItem { dismiss() }
                 ToolbarItem(placement: .primaryAction) {
                     Button("New gym", systemImage: "plus") { isAdding = true }
                 }
@@ -52,7 +55,7 @@ struct GymEditor: View {
     var body: some View {
         NavigationStack {
             Form {
-                TextField("Name of the gym", text: $gym.name)
+                TextField(text: $gym.name, prompt: Text("Name of the gym").foregroundStyle(Palette.quiet)) { Text("Name of the gym") }
                     .textStyle(.headline)
                     .focused($isFocused)
                     .submitLabel(.done)
@@ -68,7 +71,7 @@ struct GymEditor: View {
             .navigationTitle("Rename gym")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                CloseItem(kind: .cancel) { dismiss() }
             }
             .onAppear { isFocused = true }
         }

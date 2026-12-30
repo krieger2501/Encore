@@ -21,9 +21,7 @@ struct PlanDayView: View {
     var body: some View {
         List {
             Group {
-                if !slots.isEmpty {
-                    Text("\(slots.count) exercises, about \(minutes) min").textStyle(.body).foregroundStyle(Palette.quiet).padding(.bottom, 8)
-                }
+                title.padding(.bottom, 12)
                 ForEach(slots) { slot in
                     Button { editedSlot = slot } label: { row(slot) }
                         .buttonStyle(.plain)
@@ -38,7 +36,7 @@ struct PlanDayView: View {
             .listRowBackground(Rectangle().fill(.clear))
             .listRowSeparator(.hidden)
             VStack(alignment: .leading, spacing: 8) {
-                Text("In your week").textStyle(.section).accessibilityAddTraits(.isHeader)
+                SectionTitle("In your week")
                 PlanBalance(dayID: dayID).padding(.horizontal, 16).card()
             }
             .listRowInsets(EdgeInsets(top: 24, leading: Metrics.screenMargin, bottom: 24, trailing: Metrics.screenMargin))
@@ -49,13 +47,8 @@ struct PlanDayView: View {
         .scrollContentBackground(.hidden)
         .background(Palette.ground)
         .foregroundStyle(Palette.ink)
-        .navigationTitle(day?.day.displayName ?? "")
-        .toolbar {
-            Button("Rename") {
-                name = day?.day.name ?? ""
-                isRenaming = true
-            }
-        }
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { if !slots.isEmpty { EditToggle() } }
         .alert("Rename training", isPresented: $isRenaming) {
             TextField("Name", text: $name)
             Button("Cancel", role: .cancel) {}
@@ -73,6 +66,31 @@ struct PlanDayView: View {
         }
     }
 
+    private var title: some View {
+        Button {
+            name = day?.day.displayName ?? ""
+            isRenaming = true
+        } label: {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 12) {
+                    Text(day?.day.displayName ?? "").textStyle(.title).lineLimit(2).minimumScaleFactor(0.6)
+                    Image(systemName: "pencil").textStyle(.headline)
+                }
+                Text(slots.isEmpty ? "No exercise yet" : "\(slots.count) exercises, about \(minutes) min")
+                    .textStyle(.body)
+                    .foregroundStyle(Palette.quiet)
+            }
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityHint(Text("Rename"))
+        .accessibilityIdentifier("day-name")
+    }
+
     // MARK: - Rows
 
     private func row(_ slot: PlanSlot) -> some View {
@@ -81,9 +99,13 @@ struct PlanDayView: View {
         let (top, bottom) = (isSecond ? Metrics.Radius.plate : Metrics.Radius.card, isFirst ? Metrics.Radius.plate : Metrics.Radius.card)
         return HStack(spacing: 12) {
             ExerciseFigure(exerciseID: slot.exerciseID).frame(width: 84, height: 70)
-            TwoLineLabel(title: Text(slot.name), detail: Text(detail(of: slot, isBeforePartner: isFirst))).multilineTextAlignment(.leading)
+            VStack(alignment: .leading, spacing: 4) {
+                if isSecond { Badge(text: Text("In turns")) }
+                TwoLineLabel(title: .hyphenated(slot.name), detail: Text(detail(of: slot, isBeforePartner: isFirst)))
+                    .multilineTextAlignment(.leading)
+            }
             Spacer(minLength: 0)
-            Image(systemName: "chevron.right").textStyle(.caption).foregroundStyle(Palette.darkSteel)
+            Chevron()
         }
         .padding(.leading, 4)
         .padding(.trailing, 16)
@@ -91,17 +113,6 @@ struct PlanDayView: View {
         .background(
             Palette.card,
             in: .rect(topLeadingRadius: top, bottomLeadingRadius: bottom, bottomTrailingRadius: bottom, topTrailingRadius: top))
-        .overlay(alignment: .topTrailing) {
-            if isSecond {
-                Text("In turns")
-                    .textStyle(.dayStrong)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 4)
-                    .background(Palette.pin, in: .capsule)
-                    .padding(.horizontal, 24)
-                    .offset(y: -13)
-            }
-        }
         .padding(.top, isSecond ? 1 : 4)
         .padding(.bottom, isFirst ? 1 : 4)
         .contentShape(.rect)

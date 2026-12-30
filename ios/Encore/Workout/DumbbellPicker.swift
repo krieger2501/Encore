@@ -14,7 +14,7 @@ struct DumbbellPicker: View {
         VStack(spacing: 12) {
             if !isCompact {
                 DumbbellDrawing(load: selection, unit: unit, share: share(of: selection))
-                    .animation(.snappy(duration: 0.25), value: selection)
+                    .animation(Motion.move, value: selection)
             }
             rack
         }
@@ -38,7 +38,7 @@ struct DumbbellPicker: View {
             .scrollIndicators(.hidden)
             .frame(height: 88)
             .onAppear { reader.scrollTo(selection, anchor: .center) }
-            .onChange(of: selection) { withAnimation { reader.scrollTo(selection, anchor: .center) } }
+            .onChange(of: selection) { animate { reader.scrollTo(selection, anchor: .center) } }
         }
         .padding(.horizontal, -Metrics.screenMargin)
         .accessibilityRepresentation {

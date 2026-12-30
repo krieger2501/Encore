@@ -24,6 +24,7 @@ struct FinishedWorkout {
     let summary: WorkoutSummary
     let goals: [Goal]
     let planDayID: UUID?
+    let log: WorkoutLog
 }
 
 /// The set that comes next in the running workout.
@@ -50,13 +51,13 @@ extension WorkoutLog {
 extension AppModel {
     // MARK: - Rest
 
-    var restInTurns: Int { restFitsExercise ? Rest.inTurns : restSeconds }
+    var restInTurns: Int { settings.restFitsExercise ? Rest.inTurns : settings.restSeconds }
 
     /// - Parameter own: The time that was set for this exercise in the plan.
     func rest(of exerciseID: String, own: Int?, isInTurns: Bool = false) -> Int {
         if let own { return own }
         if isInTurns { return restInTurns }
-        guard restFitsExercise else { return restSeconds }
+        guard settings.restFitsExercise else { return settings.restSeconds }
         return ExerciseCatalog.definition(id: exerciseID).map(Rest.seconds) ?? Rest.medium
     }
 
@@ -132,7 +133,7 @@ extension AppModel {
                 reps: exercise.slot.minReps...exercise.slot.maxReps)
         }
         guard !summary.isEmpty else { return }
-        finishedWorkout = FinishedWorkout(summary: summary, goals: goals, planDayID: log.workout.planDayID)
+        finishedWorkout = FinishedWorkout(summary: summary, goals: goals, planDayID: log.workout.planDayID, log: log)
         // Finished on the Watch: the summary waits on the iPhone.
         isTraining = true
     }

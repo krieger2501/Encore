@@ -22,7 +22,7 @@ struct AimResult {
 // The goal for the body. It proposes and explains, but it never changes anything by itself.
 extension AppModel {
     /// Off means off: without the module there is no goal either.
-    var aim: Aim? { showsBody ? setup.aim : nil }
+    var aim: Aim? { settings.showsBody ? setup.aim : nil }
     /// Without a goal, training goes on as if holding was the plan.
     var phase: Phase { aim?.phase ?? .hold }
 
@@ -38,14 +38,14 @@ extension AppModel {
 
     /// Whether the same again counted as a win on this day.
     func countsHeld(on date: Date) -> Bool {
-        guard showsBody else { return false }
+        guard settings.showsBody else { return false }
         return setup.aims.contains { $0.phase.countsHeldAsWin && $0.startedAt <= date && date <= $0.endedAt ?? .distantFuture }
     }
 
     func startAim(_ phase: Phase?, weeks: Int = Phase.usualWeeks) {
         guard save({ try $0.start(phase.map { Aim(phase: $0, weeks: weeks) }) }) else { return }
         UserDefaults.standard.removeObject(forKey: Self.snoozeKey)
-        if phase != nil { showsBody = true }
+        if phase != nil { settings.showsBody = true }
         refreshSuggestion()
     }
 
@@ -106,11 +106,11 @@ extension AppModel {
 
     /// Looks at the whole history, so screens ask for it only when something changed.
     func refreshSuggestion() {
-        guard let aim, showsSuggestions, timeOff == nil else { return suggestion = nil }
+        guard let aim, settings.showsSuggestions, timeOff == nil else { return suggestion = nil }
         let strength = strengthHeld()
         let found = AimAdvisor.suggestion(
             for: aim.phase, days: Self.days(since: aim.startedAt), verdict: verdict(weightTrend, for: aim),
-            held: strength.held, exercises: strength.total, cardio: showsCardio ? aim.cardioPerWeek : nil, planned: plannedVolumePerWeek)
+            held: strength.held, exercises: strength.total, cardio: settings.showsCardio ? aim.cardioPerWeek : nil, planned: plannedVolumePerWeek)
         let until = found.flatMap { UserDefaults.standard.dictionary(forKey: Self.snoozeKey)?[$0.id] as? Date }
         suggestion = until.map { $0 > .now } == true ? nil : found
     }
@@ -151,6 +151,6 @@ extension AppModel {
     // MARK: - Food from other apps
 
     func readEaten() async {
-        eaten = usesHealth && showsEnergy ? await Health.eaten() : nil
+        eaten = settings.usesHealth && settings.showsEnergy ? await Health.eaten() : nil
     }
 }

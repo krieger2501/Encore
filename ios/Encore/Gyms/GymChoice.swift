@@ -12,11 +12,11 @@ struct GymChoice: View {
     @State private var isAdding = false
 
     var body: some View {
-        @Bindable var model = model
+        @Bindable var settings = model.settings
 
         VStack(alignment: .leading, spacing: 16) {
             HStack {
-                Button { dismiss() } label: { Text("Cancel").chip() }
+                CloseButton(kind: .cancel) { dismiss() }
                 Spacer(minLength: 0)
                 Button {
                     dismiss()
@@ -41,7 +41,7 @@ struct GymChoice: View {
                             .contentShape(.rect)
                     }
                     .buttonStyle(.plain)
-                    Toggle(isOn: $model.detectsGym) {
+                    Toggle(isOn: $settings.detectsGym) {
                         TwoLineLabel(
                             title: Text("Recognise the gym by itself"),
                             detail: Text("Encore learns the place at your next workout and only looks when you open the app. It stays on your iPhone."))
@@ -63,7 +63,7 @@ struct GymChoice: View {
         .padding(.vertical, 12)
         .background(Palette.ground)
         .onAppear { visits = model.read { try $0.lastVisits() } ?? [:] }
-        .onChange(of: model.detectsGym) { _, isOn in
+        .onChange(of: model.settings.detectsGym) { _, isOn in
             if isOn {
                 Task { await model.turnOnDetection() }
             } else {

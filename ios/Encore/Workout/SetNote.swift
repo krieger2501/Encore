@@ -86,6 +86,7 @@ struct TextNote: View {
 
 /// Time left until the next set.
 struct RestNote: View {
+    let title: String
     let seconds: Int
     let next: String
     let onMore: () -> Void
@@ -93,10 +94,10 @@ struct RestNote: View {
     var body: some View {
         SetNote {
             VStack(alignment: .leading, spacing: 0) {
-                Text("Rest").textStyle(.headline)
-                Text(next).textStyle(.caption).foregroundStyle(Palette.steel)
+                Text(title).textStyle(.headline)
+                Text(next).textStyle(.caption).foregroundStyle(Palette.steel).lineLimit(1)
             }
-            .minimumScaleFactor(0.7)
+            .minimumScaleFactor(0.8)
             .accessibilityElement(children: .combine)
             Spacer(minLength: 0)
             Text(clockLabel(seconds)).textStyle(.numberTitle).monospacedDigit().layoutPriority(1)
