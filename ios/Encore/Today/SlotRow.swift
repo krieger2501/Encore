@@ -26,12 +26,12 @@ struct SlotRow: View {
 
     var body: some View {
         let next = nextSession
-        let isStalled = !needsMachine && model.isStalled(slot.exerciseID, on: machine)
+        let isStalled = !needsMachine && replacement == nil && model.isStalled(today.exerciseID, on: machine)
         Button { open(isStalled: isStalled) } label: {
             HStack(spacing: 12) {
-                ExerciseFigure(exerciseID: slot.exerciseID).frame(width: 60, height: 52)
+                ExerciseFigure(exerciseID: today.exerciseID).frame(width: 60, height: 52)
                 TwoLineLabel(
-                    title: .hyphenated(slot.name), detail: Text(isStalled ? localized("On a plateau, tap for ideas") : detail(next)))
+                    title: .hyphenated(today.name), detail: Text(isStalled ? localized("On a plateau, tap for ideas") : detail(next)))
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text(next.flatMap(load(of:)) ?? target).textStyle(.number).fixedSize()
@@ -46,14 +46,14 @@ struct SlotRow: View {
         .sheet(item: $opened) { opened in
             switch opened {
             case .newMachine(let new): MachineEditor(gym: new.gym, exercise: new.exercise)
-            case .page: ExerciseSheet(exerciseID: slot.exerciseID, machineID: machine?.id)
+            case .page: ExerciseSheet(exerciseID: today.exerciseID, machineID: machine?.id)
             }
         }
-        .fullScreenCover(isPresented: $isShowingStall) { StallView(slot: slot, machine: machine) }
+        .fullScreenCover(isPresented: $isShowingStall) { StallView(slot: today, machine: machine) }
     }
 
     private func open(isStalled: Bool) {
-        guard let exercise = slot.exercise else { return }
+        guard let exercise = today.exercise else { return }
         if let gym, needsMachine {
             opened = .newMachine(NewMachine(gym: gym, exercise: exercise))
         } else if isStalled {
@@ -65,26 +65,37 @@ struct SlotRow: View {
 
     // MARK: - What it says
 
-    private var machine: Machine? { gym.flatMap { model.setup.machines(for: slot.exerciseID, in: $0.id).first } }
+    /// The planned exercise, or the one that takes its place because this gym does not have the machine.
+    private var today: PlanSlot {
+        var today = slot
+        if let replacement { today.exerciseID = replacement.id }
+        return today
+    }
 
-    private var needsMachine: Bool { gym != nil && slot.exercise?.needsMachine == true && machine == nil }
+    private var replacement: ExerciseDefinition? {
+        gym.flatMap { model.replacement(for: slot.exerciseID, in: $0.id) }
+    }
+
+    private var machine: Machine? { gym.flatMap { model.setup.machines(for: today.exerciseID, in: $0.id).first } }
+
+    private var needsMachine: Bool { gym != nil && today.exercise?.needsMachine == true && machine == nil }
 
     private var target: String {
-        var slot = slot
-        slot.sets = model.setsToday(of: slot)
-        return slot.target
+        var today = today
+        today.sets = model.setsToday(of: today)
+        return today.target
     }
 
     /// Only with a history. A guess would look like a recommendation.
     private var nextSession: SessionPlanner.Session? {
-        guard let gym, let exercise = slot.exercise, !needsMachine else { return nil }
+        guard let gym, let exercise = today.exercise, !needsMachine else { return nil }
         let session = model.nextSession(
-            of: exercise, on: machine, in: gym, sets: model.setsToday(of: slot), reps: slot.minReps...slot.maxReps)
+            of: exercise, on: machine, in: gym, sets: model.setsToday(of: today), reps: today.minReps...today.maxReps)
         return session.reason == .firstTime ? nil : session
     }
 
     private func load(of session: SessionPlanner.Session) -> String? {
-        slot.exercise.map { exercise in
+        today.exercise.map { exercise in
             // Without any weight the repetitions or seconds say more than a zero.
             if exercise.movesBodyWeight, session.load == .zero, let reps = session.reps.first {
                 return setLabel(SetRecord(load: .zero, reps: reps), of: exercise)
@@ -95,10 +106,11 @@ struct SlotRow: View {
 
     private func detail(_ next: SessionPlanner.Session?) -> String {
         if needsMachine { return localized("No machine here yet") }
+        if replacement != nil { return localized("Instead of \(slot.name), which is not here") }
         if let next { return "\(target), \(next.reason.explanation.lowercasedFirst)" }
-        guard let exercise = slot.exercise else { return "" }
+        guard let exercise = today.exercise else { return "" }
         guard let machine else { return exercise.equipment.name }
-        let ownName = machine.name == slot.name ? exercise.equipment.name : machine.name
+        let ownName = machine.name == today.name ? exercise.equipment.name : machine.name
         return machine.setup.isEmpty ? ownName : "\(ownName), \(machine.setup)"
     }
 }

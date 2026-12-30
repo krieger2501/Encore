@@ -94,7 +94,8 @@ public struct PastSession: Equatable, Sendable {
 }
 
 extension TrainingStore {
-    /// Starts a workout with a copy of the plan day. Picks the first matching machine of the gym.
+    /// Starts a workout with a copy of the plan day. Picks the machine that was used last, and another exercise for one the gym
+    /// does not have.
     /// - Parameters:
     ///   - sets: Sets per plan slot for today only. Slots that are not listed are left out.
     ///   - pairs: Slots done in turns with the next chosen one, for today only. `nil` keeps the pairs of the plan.
@@ -126,11 +127,14 @@ extension TrainingStore {
             let workout = Workout(
                 id: UUID(), gymID: gym.id, planDayID: day.id, name: day.name, startedAt: date, finishedAt: nil, keepsDue: keepsDue)
             try workout.insert(db)
+            let replacements = setup.replacements(in: planned, at: gym.id)
             for (position, slot) in slots.enumerated() {
+                let exerciseID = replacements[slot.id] ?? slot.exerciseID
                 try WorkoutSlot(
-                    id: UUID(), workoutID: workout.id, position: position, exerciseID: slot.exerciseID,
-                    machineID: setup.machines(for: slot.exerciseID, in: gym.id).first?.id,
-                    sets: slot.sets, minReps: slot.minReps, maxReps: slot.maxReps, pairsWithNext: slot.pairsWithNext
+                    id: UUID(), workoutID: workout.id, position: position, exerciseID: exerciseID,
+                    machineID: setup.machines(for: exerciseID, in: gym.id).first?.id,
+                    sets: slot.sets, minReps: slot.minReps, maxReps: slot.maxReps, pairsWithNext: slot.pairsWithNext,
+                    restSeconds: slot.restSeconds
                 ).insert(db)
             }
             return workout

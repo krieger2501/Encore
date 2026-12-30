@@ -32,11 +32,11 @@ struct SetupGuide: View {
         switch mode {
         case .firstLaunch: [.welcome, .aim, .plan, .gym]
         case .again: [.plan, .gym]
-        case .newGym: [.gym]
+        case .newGym: plannedMachines.isEmpty ? [.gym] : [.gym, .machines]
         }
     }
 
-    private var step: Step { detail ?? steps[stepIndex] }
+    private var step: Step { detail ?? steps[min(stepIndex, steps.count - 1)] }
     private var isLast: Bool { stepIndex == steps.count - 1 }
 
     var body: some View {
@@ -55,7 +55,7 @@ struct SetupGuide: View {
                             GymStep(draft: $draft)
                             sideways
                         case .weights: WeightsStep(draft: $draft)
-                        case .machines: MachinesStep(draft: $draft, plannedExercises: plannedExercises)
+                        case .machines: PlanMachinesStep(draft: $draft, planned: plannedMachines)
                         }
                     }
                     .foregroundStyle(Palette.ink)
@@ -121,9 +121,9 @@ struct SetupGuide: View {
             switch mode {
             case .firstLaunch: "To the first workout"
             case .again: "Done"
-            case .newGym: "Save gym"
+            case .newGym: isLast ? "Save gym" : "Continue"
             }
-        case .machines: "Done"
+        case .machines: plannedMachines.allSatisfy(draft.has) ? "Everything is here" : "Train like this"
         case .aim, .plan, .weights: "Continue"
         }
     }
@@ -132,11 +132,11 @@ struct SetupGuide: View {
         step != .gym || !draft.trimmedGymName.isEmpty
     }
 
-    private var plannedExercises: Set<String> {
+    private var plannedMachines: [PlannedMachine] {
         switch draft.plan {
-        case .template(let template): Set(template.days.flatMap(\.slots).map(\.exerciseID))
+        case .template(let template): PlannedMachine.all(for: template.days.flatMap(\.slots).map(\.exerciseID))
         case .own: []
-        case .keep: Set(model.setup.days.flatMap(\.slots).map(\.exerciseID))
+        case .keep: model.plannedMachines
         }
     }
 
@@ -154,9 +154,14 @@ struct SetupGuide: View {
         switch detail {
         case .weights:
             draft.hasSeenWeights = true
-            detail = .machines
-        case .some: detail = nil
-        case nil: if isLast { finish(importing: false) } else { stepIndex += 1 }
+            // A new gym asks for the machines anyway.
+            detail = mode == .newGym || plannedMachines.isEmpty ? nil : .machines
+        case .some:
+            draft.hasSeenMachines = true
+            detail = nil
+        case nil:
+            if step == .machines { draft.hasSeenMachines = true }
+            if isLast { finish(importing: false) } else { stepIndex += 1 }
         }
     }
 
@@ -172,8 +177,9 @@ struct SetupGuide: View {
         let gym = Gym(
             name: draft.trimmedGymName, equipment: draft.equipment, checkedAt: draft.hasSeenWeights ? .now : nil)
         let needsFirstDay = draft.plan == .own
+        let machines = draft.machines(in: gym) + draft.missingMachines(of: plannedMachines, in: gym)
         let isSaved = model.save { store in
-            try store.setUp(plan: draft.localizedTemplate, gym: gym, machines: draft.machines(in: gym))
+            try store.setUp(plan: draft.localizedTemplate, gym: gym, machines: machines)
             if needsFirstDay { try store.add(PlanDay(name: localized("Day \(1)"))) }
         }
         guard isSaved else { return }
@@ -203,6 +209,10 @@ struct SetupDraft {
     var stationIDs = GymPreset.large.stationIDs
     /// Otherwise the app asks at the first dumbbell or bar.
     var hasSeenWeights = false
+    /// Otherwise a machine that the large or small gym does not have is only unknown, not missing.
+    var hasSeenMachines = false
+    /// Own exercises whose machine is not here.
+    private var missingOwn: Set<String> = []
 
     var trimmedGymName: String {
         gymName.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -245,26 +255,29 @@ struct SetupDraft {
         return template
     }
 
-    /// One machine per exercise. Exercises at the same station share its name.
+    func has(_ machine: PlannedMachine) -> Bool {
+        machine.station.map { stationIDs.contains($0.id) } ?? !missingOwn.contains(machine.id)
+    }
+
+    mutating func toggle(_ machine: PlannedMachine) {
+        if let station = machine.station {
+            stationIDs.formSymmetricDifference([station.id])
+        } else {
+            missingOwn.formSymmetricDifference([machine.id])
+        }
+    }
+
     func machines(in gym: Gym) -> [Machine] {
-        Station.all.filter { stationIDs.contains($0.id) }.flatMap { station in
-            station.exerciseIDs.map { exerciseID in
-                let isShared = station.exerciseIDs.count > 1
-                let exerciseName = ExerciseCatalog.definition(id: exerciseID)?.localizedName
-                var machine = Machine(
-                    gymID: gym.id, exerciseID: exerciseID,
-                    name: isShared ? station.localizedName : exerciseName ?? station.localizedName,
-                    lightest: station.lightest, heaviest: station.heaviest, step: station.step, addOn: station.addOn,
-                    usesPlates: station.usesPlates)
-                if WeightUnit.current == .pounds {
-                    // Twice the number, that is what is printed on them.
-                    let pounds = [station.lightest, station.heaviest, station.step].map { WeightUnit.pounds.weight($0.kilograms * 2) }
-                    (machine.lightest, machine.heaviest, machine.step) = (pounds[0], pounds[1], pounds[2])
-                    machine.addOn = station.addOn == nil ? nil : WeightUnit.pounds.weight(5)
-                    machine.unit = .pounds
-                }
-                return machine
-            }
+        Station.all.filter { stationIDs.contains($0.id) }.flatMap { $0.machines(in: gym) }
+    }
+
+    /// Machines that somebody said are missing. They are saved as removed, so Encore takes another exercise and does not ask.
+    func missingMachines(of planned: [PlannedMachine], in gym: Gym) -> [Machine] {
+        guard hasSeenMachines else { return [] }
+        return planned.filter { !has($0) }.compactMap(\.station).flatMap { $0.machines(in: gym) }.map { machine in
+            var machine = machine
+            machine.archivedAt = .now
+            return machine
         }
     }
 }

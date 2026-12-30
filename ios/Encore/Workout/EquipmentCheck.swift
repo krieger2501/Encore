@@ -111,7 +111,7 @@ struct EquipmentCheck: View {
                 gym.checkedAt = .now
                 return try store.save(gym)
             }
-            for var same in model.setup.machines(in: gym.id) where same.id == machine.id || same.name == machine.name {
+            for var same in model.setup.device(of: machine)?.machines ?? [machine] {
                 if let loads = suggestion?.loads { same.use(stack: loads) }
                 same.checkedAt = .now
                 try store.save(same)
@@ -122,7 +122,9 @@ struct EquipmentCheck: View {
     }
 
     private func remove() {
-        guard let machine, model.save({ try $0.archive(machine) }) else { return }
+        guard let machine else { return }
+        let device = model.setup.device(of: machine)?.machines ?? [machine]
+        guard model.save({ try $0.archive(device) }) else { return }
         onMissing()
     }
 }

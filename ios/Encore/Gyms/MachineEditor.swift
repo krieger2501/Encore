@@ -19,8 +19,6 @@ struct MachineEditor: View {
     @FocusState private var isTyping: Bool
     @State private var appliesToStation = true
     private let isNew: Bool
-    /// Name before editing. Other exercises at the same station share it.
-    private let stationName: String
 
     init(gym: Gym, exercise: ExerciseDefinition) {
         let unit = WeightUnit.current
@@ -38,7 +36,6 @@ struct MachineEditor: View {
 
     private init(_ machine: Machine, isNew: Bool) {
         self.isNew = isNew
-        stationName = machine.name
         _machine = State(initialValue: machine)
     }
 
@@ -105,7 +102,7 @@ struct MachineEditor: View {
             }
             .confirmationDialog("Remove this machine?", isPresented: $isConfirmingRemoval, titleVisibility: .visible) {
                 Button("Remove machine", role: .destructive) {
-                    if model.save({ try $0.archive(machine) }) { dismiss() }
+                    if model.save({ try $0.archive([machine] + siblings) }) { dismiss() }
                 }
             }
         }
@@ -189,7 +186,7 @@ struct MachineEditor: View {
     /// Other exercises at the same cable tower or bench.
     private var siblings: [Machine] {
         guard !isNew else { return [] }
-        return model.setup.machines(in: machine.gymID).filter { $0.id != machine.id && $0.name == stationName }
+        return model.setup.device(of: machine)?.machines.filter { $0.id != machine.id } ?? []
     }
 
     private func pick(usesPlates: Bool) {
@@ -263,7 +260,7 @@ private struct LoadKindPage: View {
 }
 
 /// Plates on a sleeve.
-private struct PlatesMark: View {
+struct PlatesMark: View {
     var body: some View {
         HStack(spacing: 4) {
             bar(6, 56, Palette.line)

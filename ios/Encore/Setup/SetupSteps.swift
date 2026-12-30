@@ -180,68 +180,6 @@ struct WeightsStep: View {
     }
 }
 
-struct MachinesStep: View {
-    @Binding var draft: SetupDraft
-    let plannedExercises: Set<String>
-    @State private var region = BodyRegion.chest
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline) {
-            StepHeader(title: "What is there?", text: "Tap what is missing.")
-            Spacer(minLength: 0)
-            Text("\(draft.stationIDs.count)").textStyle(.numberTitle).contentTransition(.numericText())
-                .accessibilityLabel(Text("\(draft.stationIDs.count) machines"))
-        }
-        RegionChips(selection: $region)
-        LazyVGrid(columns: Array(repeating: GridItem(spacing: 8), count: 3), spacing: 8) {
-            ForEach(Station.all.filter { $0.region == region }) { station in
-                let isOn = draft.stationIDs.contains(station.id)
-                Button {
-                    animate { toggle(station) }
-                } label: {
-                    tile(station, isOn: isOn)
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(isOn ? .isSelected : [])
-            }
-        }
-    }
-
-    private func tile(_ station: Station, isOn: Bool) -> some View {
-        VStack(spacing: 2) {
-            ExerciseFigure(exerciseID: figure(for: station)).frame(maxWidth: .infinity).frame(height: 76)
-            Text(station.localizedName)
-                .textStyle(.dayStrong)
-                .lineLimit(2, reservesSpace: true)
-                .minimumScaleFactor(0.8)
-                .multilineTextAlignment(.center)
-        }
-        .foregroundStyle(Palette.ink)
-        .opacity(isOn ? 1 : 0.45)
-        .padding(6)
-        .frame(maxWidth: .infinity)
-        .background(isOn ? Palette.card : .clear, in: .rect(cornerRadius: Metrics.Radius.group))
-        .overlay {
-            RoundedRectangle(cornerRadius: Metrics.Radius.group)
-                .strokeBorder(isOn ? Palette.ink : .clear, lineWidth: Metrics.selectionLine)
-        }
-        .contentShape(.rect)
-    }
-
-    /// An exercise from the plan if there is one, so the picture is familiar.
-    private func figure(for station: Station) -> String {
-        station.exerciseIDs.first(where: plannedExercises.contains) ?? station.exerciseIDs[0]
-    }
-
-    private func toggle(_ station: Station) {
-        if draft.stationIDs.contains(station.id) {
-            draft.stationIDs.remove(station.id)
-        } else {
-            draft.stationIDs.insert(station.id)
-        }
-    }
-}
-
 /// Something that can also wait.
 struct SetupLink: View {
     let title: LocalizedStringKey
