@@ -115,10 +115,12 @@ final class TrainingTests: EncoreTestCase {
         dips.swipeLeft()
         tap("Löschen", on: "105-swiped")
         XCTAssert(dips.waitForNonExistence(timeout: 5))
-        pullUps.press(forDuration: 1, thenDragTo: app.buttons["today-chest-supported-row-wide"])
+        pullUps.press(
+            forDuration: 1.5, thenDragTo: app.buttons["today-chest-supported-row-wide"], withVelocity: .slow, thenHoldForDuration: 1)
         Thread.sleep(forTimeInterval: 1)
+        capture("106-dropped")
         XCTAssertGreaterThan(pullUps.frame.minY, butterfly.frame.minY)
-        tap("Fertig", on: "106-moved")
+        tap("Fertig", on: "106b-moved")
         XCTAssert(app.buttons["go-on"].waitForExistence(timeout: 5))
         capture("107-one-set-is-enough")
 
@@ -142,6 +144,8 @@ final class TrainingTests: EncoreTestCase {
         app.launchArguments += ["-aim", "40", "-away"]
         app.launch()
         tap("Training starten")
+        Thread.sleep(forTimeInterval: 2)
+        capture("109-after-start")
         XCTAssert(app.staticTexts["Womit steigst du wieder ein?"].waitForExistence(timeout: 5))
         tap("Etwas leichter", on: "110-break")
         tap("Warm 1 fertig", on: "111-warm-up")
