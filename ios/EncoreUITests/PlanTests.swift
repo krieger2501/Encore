@@ -39,8 +39,12 @@ final class PlanTests: EncoreTestCase {
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssert(app.buttons["share-plan"].waitForExistence(timeout: 5))
         tap(app.buttons["share-plan"])
-        Thread.sleep(forTimeInterval: 2)
+        // The sheet belongs to iOS and takes the simulator a while.
+        let sheet = app.descendants(matching: .any).matching(
+            NSPredicate(format: "identifier == 'ActivityListView' OR identifier == 'UIActivityContentView' OR identifier == 'ShareSheet.RemoteContainerView'")).firstMatch
+        let isShared = sheet.waitForExistence(timeout: 40)
         capture("149-share")
+        XCTAssert(isShared, "The share sheet did not open")
     }
 
     func testFixedWeekdays() {

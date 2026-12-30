@@ -46,6 +46,22 @@ final class GoalTests: EncoreTestCase {
         tap("Fertig", on: "117-summary")
     }
 
+    /// The history of this person has more exercises than fit on a screen.
+    func testFindingAnExerciseInTheHistory() {
+        app.terminate()
+        app.launchArguments.append("-manyExercises")
+        app.launch()
+        app.tabBars.buttons["Verlauf"].tap()
+        tap("Übungen")
+        tap(app.textFields["search"], on: "128-many-exercises")
+        app.typeText("dips\n")
+        XCTAssert(app.buttons.matching(startsWith("Dips")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons.matching(startsWith("Butterfly")).firstMatch.exists)
+        capture("129-found")
+        tap("Leeren")
+        XCTAssert(app.buttons["Brust"].waitForExistence(timeout: 5))
+    }
+
     func testSuggestionNeedsAYes() {
         app.terminate()
         app.launchArguments.append("-aimStill")

@@ -82,11 +82,13 @@ extension AppModel {
             try store.save(Waist(millimeters: 865, measuredAt: date(1)))
             let start = date(days)
             try store.start(Aim(phase: .leaner, startedAt: start), at: start)
-            guard let day = try store.setup().days.first?.day else { return }
+            let hasMany = ProcessInfo.processInfo.arguments.contains("-manyExercises")
+            let trainingDays = try store.setup().days.map(\.day).filter { !$0.isRest }
+            guard let day = trainingDays.first, let other = trainingDays.dropFirst().first else { return }
             for daysAgo in [days + 3, 3] {
-                try store.startWorkout(on: day, in: gym, at: date(daysAgo))
+                try store.startWorkout(on: hasMany && daysAgo > 3 ? other : day, in: gym, at: date(daysAgo))
                 guard let log = try store.setup().activeWorkout else { return }
-                for exercise in log.exercises.prefix(5) {
+                for exercise in log.exercises.prefix(hasMany ? 8 : 5) {
                     let load: Weight = exercise.slot.exercise?.movesBodyWeight == true ? .zero : .kilograms(20)
                     for reps in [10, 9] { try store.logSet(SetRecord(load: load, reps: reps), in: exercise.slot, at: date(daysAgo)) }
                 }
