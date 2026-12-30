@@ -45,7 +45,7 @@ struct GoNote: View {
                     if let goal {
                         VStack(alignment: .trailing, spacing: 0) {
                             Text(goal.today).textStyle(.number)
-                            Text(verbatim: "\(goal.gain), \(goal.reason.lowercasedFirst)").textStyle(.caption).foregroundStyle(Palette.quiet)
+                            Text(verbatim: goal.change).textStyle(.caption).foregroundStyle(Palette.quiet)
                         }
                     }
                 }
@@ -72,6 +72,9 @@ struct GoalNote: View {
         /// "+5 kg"
         var gain: String
         var reason: String
+
+        /// "+1, more reps", or only "Like last time" when nothing changes
+        var change: String { gain == "=" ? reason : "\(gain), \(reason.lowercasedFirst)" }
     }
 
     let goal: Goal

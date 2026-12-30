@@ -9809,17 +9809,6 @@
         }
       }
     },
-    "Only for one exercise" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nur für eine Übung"
-          }
-        }
-      }
-    },
     "Only for today" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12098,17 +12087,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Auf Profil tippen"
-          }
-        }
-      }
-    },
-    "Tap the exercise in your plan. Its own time counts there, whatever is set here." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tippe im Plan auf die Übung. Dort gilt deine Zeit, egal was hier steht."
           }
         }
       }
