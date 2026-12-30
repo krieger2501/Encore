@@ -50,6 +50,9 @@ nonisolated enum Palette {
     static let equipment = Color(light: Swatch.steel, dark: Swatch.silver)
     /// A switch that is on. Its knob is always white.
     static let switchOn = Color(light: Swatch.coal, dark: Swatch.steel)
+    /// Behind the white words of a swipe, which the system draws.
+    static let swipeDelete = Color(light: Swatch.red, dark: Swatch.brightRed)
+    static let swipeEnd = Color(light: Swatch.coal, dark: Swatch.lead)
     /// The yellow pin: the next action or the current position. Nothing else.
     static let pin = Color(light: Swatch.yellow, dark: Swatch.yellow)
     /// The range a value should be in, in charts.
@@ -68,6 +71,7 @@ nonisolated private enum Swatch {
     static let fog: UInt32 = 0xE4E7EA
     static let silver: UInt32 = 0xC3CBD3
     static let steel: UInt32 = 0x7F8B97
+    static let lead: UInt32 = 0x66727F
     static let zinc: UInt32 = 0x5A646F
     static let iron: UInt32 = 0x4A525B
     static let graphite: UInt32 = 0x3A434D
@@ -85,6 +89,7 @@ nonisolated private enum Swatch {
     static let dimBlue: UInt32 = 0x4655B8
 
     static let red: UInt32 = 0xB3261E
+    static let brightRed: UInt32 = 0xD03A30
     static let paleRed: UInt32 = 0xFF9A91
     static let coral: UInt32 = 0xFF5A4F
 }

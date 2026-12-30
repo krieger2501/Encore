@@ -332,10 +332,10 @@ extension View {
         textCase(nil).listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 8, trailing: 0))
     }
 
-    /// The common look of lists and forms.
+    /// The common look of lists and forms. Rows only get their color inside of the list, so its content is a `Group` with
+    /// `.listRowBackground(Palette.card)`.
     func groundedList() -> some View {
-        listRowBackground(Palette.card)
-            .contentMargins(.horizontal, Metrics.screenMargin, for: .scrollContent)
+        contentMargins(.horizontal, Metrics.screenMargin, for: .scrollContent)
             .scrollContentBackground(.hidden)
             .background(Palette.ground)
     }

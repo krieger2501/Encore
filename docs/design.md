@@ -58,6 +58,7 @@ and is right in both.
 | `line` | `#7F8B97` | `#7F8B97` | Outlines, older or other people's bars, arrows. **Never text** |
 | `equipment` | `#7F8B97` | `#C3CBD3` | What moves in the picture of an exercise |
 | `switchOn` | `#15181C` | `#7F8B97` | A switch that is on |
+| `swipeDelete`, `swipeEnd` | `#B3261E`, `#15181C` | `#D03A30`, `#66727F` | Behind the white words of a swipe |
 | `pin` | `#FFC81F` | `#FFC81F` | The next action, or the current position |
 | `work` | `#3F5BFF` | `#6B82FF` | Cardio, and the muscle that works |
 | `workLight` | `#A9B6FF` | `#4655B8` | A muscle that got some work but not enough |

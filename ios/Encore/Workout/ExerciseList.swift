@@ -173,10 +173,10 @@ struct ExerciseList: View {
     @ViewBuilder
     private func drop(_ exercise: WorkoutLog.Exercise) -> some View {
         if exercise.sets.isEmpty {
-            Button("Delete", role: .destructive) { model.save { try $0.drop(exercise.slot) } }.tint(Palette.danger)
+            Button("Delete", role: .destructive) { model.save { try $0.drop(exercise.slot) } }.tint(Palette.swipeDelete)
         } else if !exercise.isDone {
             // What was done stays, so nothing is deleted.
-            Button("End here") { model.save { try $0.drop(exercise.slot) } }.tint(Palette.ink)
+            Button("End here") { model.save { try $0.drop(exercise.slot) } }.tint(Palette.swipeEnd)
         }
     }
 

@@ -51,8 +51,10 @@ READABLE = [
     *((text, surface) for text in ("workText", "danger", "pinText") for surface in ("ground", "card")),
     ("onInk", "ink"), ("onInkQuiet", "ink"), ("ink", "rest"), ("quiet", "rest"), ("onPin", "pin"), ("onPlate", "plate"), ("ink", "track"), ("ink", "celebration"), ("pinText", "celebration"),
     ("onInk", "pinText"),
+    # The system writes white on swipes.
+    ("white", "swipeDelete"), ("white", "swipeEnd"),
 ]
-VISIBLE = [*((thing, surface) for thing in ("ink", "plate", "work", "line") for surface in ("ground", "card"))]
+VISIBLE = [*((thing, surface) for thing in ("ink", "plate", "work", "line") for surface in ("ground", "card")), ("swipeDelete", "card"), ("swipeEnd", "card")]
 
 
 def palette():
@@ -60,7 +62,7 @@ def palette():
     source = (IOS / "SharedStyle/Palette.swift").read_text()
     paint = {name: int(value, 16) for name, value in re.findall(r"let (\w+): UInt32 = 0x(\w{6})", source)}
     roles = re.findall(r"let (\w+) = Color\(light: Swatch\.(\w+), dark: Swatch\.(\w+)\)", source)
-    return {name: (paint[light], paint[dark]) for name, light, dark in roles}
+    return {"white": (0xFFFFFF, 0xFFFFFF), **{name: (paint[light], paint[dark]) for name, light, dark in roles}}
 
 
 def contrast(one, other):

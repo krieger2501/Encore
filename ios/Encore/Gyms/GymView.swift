@@ -23,47 +23,50 @@ struct GymView: View {
     var body: some View {
         let planned = model.plannedMachines
         List {
-            Section {} header: { PageTitle(title: Text(gym?.name ?? "")).listHeader() }
-            if let gym {
-                Section {
-                    NavigationLink {
-                        GymOverview(gym: gym)
-                    } label: {
-                        HStack {
-                            Text("All machines").textStyle(.headline)
-                            Spacer(minLength: 8)
-                            Text("\(model.setup.stationCount(in: gymID))").textStyle(.number)
+            Group {
+                Section {} header: { PageTitle(title: Text(gym?.name ?? "")).listHeader() }
+                if let gym {
+                    Section {
+                        NavigationLink {
+                            GymOverview(gym: gym)
+                        } label: {
+                            HStack {
+                                Text("All machines").textStyle(.headline)
+                                Spacer(minLength: 8)
+                                Text("\(model.setup.stationCount(in: gymID))").textStyle(.number)
+                            }
                         }
+                        .accessibilityIdentifier("all-machines")
+                        Button("Dumbbells and plates", systemImage: "scalemass") { isEditingWeights = true }.textStyle(.headline)
                     }
-                    .accessibilityIdentifier("all-machines")
-                    Button("Dumbbells and plates", systemImage: "scalemass") { isEditingWeights = true }.textStyle(.headline)
                 }
-            }
-            if !planned.isEmpty {
-                Section {
-                    ForEach(planned) { row($0) }
-                } header: {
-                    SectionTitle("For your plan").listHeader()
-                }
-            }
-            if model.settings.showsCrew, !model.crew.crews.isEmpty, let gym {
-                Section { SharingRows(gym: gym) } header: { SectionTitle("Crews that can use this gym").listHeader() }
-            }
-            if model.settings.detectsGym, let gym {
-                Section {
-                    Button("I am here right now", systemImage: "location") {
-                        Task { hasSetPlace = await model.setPlace(of: gym) }
+                if !planned.isEmpty {
+                    Section {
+                        ForEach(planned) { row($0) }
+                    } header: {
+                        SectionTitle("For your plan").listHeader()
                     }
-                    .textStyle(.headline)
-                } footer: {
-                    Hint(text: Text(hasSetPlace ? "Encore knows this place now." : "Tells Encore where this gym is."))
                 }
+                if model.settings.showsCrew, !model.crew.crews.isEmpty, let gym {
+                    Section { SharingRows(gym: gym) } header: { SectionTitle("Crews that can use this gym").listHeader() }
+                }
+                if model.settings.detectsGym, let gym {
+                    Section {
+                        Button("I am here right now", systemImage: "location") {
+                            Task { hasSetPlace = await model.setPlace(of: gym) }
+                        }
+                        .textStyle(.headline)
+                    } footer: {
+                        Hint(text: Text(hasSetPlace ? "Encore knows this place now." : "Tells Encore where this gym is."))
+                    }
+                }
+                Section {
+                    Button("Rename gym", systemImage: "pencil") { isRenaming = true }
+                    Button("Remove gym", systemImage: "archivebox", role: .destructive) { isConfirmingRemoval = true }
+                }
+                .textStyle(.headline)
             }
-            Section {
-                Button("Rename gym", systemImage: "pencil") { isRenaming = true }
-                Button("Remove gym", systemImage: "archivebox", role: .destructive) { isConfirmingRemoval = true }
-            }
-            .textStyle(.headline)
+            .listRowBackground(Palette.card)
         }
         .groundedList()
         .navigationBarTitleDisplayMode(.inline)
