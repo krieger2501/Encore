@@ -39,7 +39,8 @@ struct SetPicture: View {
         HStack(spacing: 20) {
             StackPicker(loads: loading.plates.loads, unit: loading.unit, selection: plate, last: session.lastLoad).allowsHitTesting(canChange)
             VStack(spacing: 12) {
-                InfoFigure(exerciseID: session.definition.id, action: onInfo).frame(maxWidth: .infinity, maxHeight: 180)
+                InfoFigure(exerciseID: session.definition.id, action: onInfo)
+                    .frame(maxWidth: InfoFigure.size.width, maxHeight: InfoFigure.size.height)
                 if let addOn {
                     Button(action: session.toggleAddOn) {
                         Text("Extra \(addOn.formatted(in: loading.unit))").darkChip(isOn: session.hasAddOn)
@@ -57,11 +58,11 @@ struct SetPicture: View {
         let stages = load.stages(for: session.plate)
         let stage: Int? = if case .warmsUp(let stage) = session.phase { stage } else { nil }
         let shown = stage.map { min($0, stages.count - 1) } ?? stages.count - 1
-        return fitted {
+        return fitted { isCompact in
             BarbellPicture(
                 load: load, stages: stages, shown: shown,
-                firstNew: !session.exercise.sets.isEmpty ? nil : session.isWarm || stage != nil ? shown : 0, isCompact: $0
-            ) { InfoFigure(exerciseID: session.definition.id, action: onInfo) }
+                firstNew: !session.exercise.sets.isEmpty ? nil : session.isWarm || stage != nil ? shown : 0, isCompact: isCompact
+            ) { InfoFigure(exerciseID: session.definition.id, scale: isCompact ? 0.75 : 1.075, action: onInfo) }
         }
     }
 
