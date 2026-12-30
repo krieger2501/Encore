@@ -1,7 +1,7 @@
 # Design guide
 
 How Encore looks, reads and behaves. This guide is binding: if a screen needs something it does not cover, change the
-guide first, in the same commit, and say why. `python3 scripts/check_design.py` checks the parts a script can check.
+guide first, in the same commit, and say why. `pnpm encore check` checks the parts a script can check.
 
 The [mockups](mockups/README.md) show every screen and what is still missing. They say what a screen contains, this guide
 says how it is built. All values live in `ios/Encore/Style`
@@ -272,7 +272,7 @@ Numbers: `45 kg`, `2,5 kg`, `+15 kg` for extra weight, `45 kg × 7` for a set, `
 ## Before you finish a screen
 
 - [ ] The next step is obvious, and yellow appears only where this guide allows it.
-- [ ] No values outside `Style/`, `check_design.py` passes.
+- [ ] No values outside `Style/`, `pnpm encore check` passes.
 - [ ] Longest German text, largest regular text size and an empty state were looked at.
 - [ ] Works with one thumb. Nothing to touch is smaller than 44.
 - [ ] German and English texts exist and follow the word list.

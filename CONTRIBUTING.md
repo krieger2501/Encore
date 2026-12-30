@@ -13,6 +13,7 @@ you write code, so nobody works for nothing.
 | `packages/CrewKit` | Client for the crew server |
 | `server` | Crew API, TypeScript and Postgres. [How to run it](server/README.md) |
 | `infra` | Containers, deployment and backup of the server. [What to set up](infra/README.md) |
+| `cli` | The commands behind `pnpm encore`, for people, coding agents and GitHub |
 | `docs` | [Concept](docs/concept.md), [mockups and state per screen](docs/mockups/README.md), [design guide](docs/design.md), [crew](docs/crew.md), [import](docs/import.md), [decisions](docs/decisions.md) |
 
 ## Run the app
@@ -49,20 +50,29 @@ The Crew tab only appears with a server. Add its address to the same file: `CREW
 
 ## Run the tests
 
-Needs Swift 6.4 or newer (included in Xcode 27).
+`pnpm encore` has a command for everything that is more than one line. GitHub uses the same ones. It only needs pnpm
+(`brew install pnpm`), which brings the right Node and installs what is missing or has changed. Without a command it lists them all, `pnpm encore ios` lists the ones for the app.
+
+```sh
+pnpm encore check               # design rules, translations, file formats
+pnpm encore ios test Goal       # builds the app and runs GoalTests on a simulator, screenshots end up in .build/screens
+pnpm encore ios watch           # a picture of every Watch screen
+pnpm encore ci test Goal        # the same tests on GitHub instead, needs gh
+pnpm encore ci results          # waits for GitHub, shows what failed and fetches the screenshots
+```
+
+What already is one line stays the way it is. The packages need Swift 6.4 or newer, which is part of Xcode 27:
 
 ```sh
 swift test --package-path packages/TrainingCore
 swift test --package-path packages/TrainingStore
 swift test --package-path packages/CrewKit
-python3 scripts/check_design.py            # colors, spacing, translations
-node scripts/format_strings.mjs            # String Catalogs the way Xcode writes them
 cd server && pnpm check && pnpm test       # needs Postgres, see server/README.md
+pnpm check && pnpm test                    # the commands themselves
 ```
 
-The app has UI tests in German. In Xcode, press Command-U, or run a single class: `SetupTests`, `TrainingTests`, `HistoryTests`,
-`GoalTests`, `PlanTests`, `CrewTests` or `SystemTests`. GitHub runs them every night if something changed, and on demand: Actions, App, Run workflow. A push
-only compiles the app and runs the fast tests. Screenshots are attached to each run.
+The UI tests are in German and use made-up data in memory, so they never touch your own workouts. GitHub runs them every night if
+something changed. A push only compiles the app and runs the fast tests.
 
 ### iPhone and Watch together
 

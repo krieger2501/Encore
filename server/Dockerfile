@@ -3,7 +3,8 @@ FROM --platform=$BUILDPLATFORM node:26-alpine AS build
 WORKDIR /app
 RUN npm install --global pnpm@12
 COPY package.json pnpm-lock.yaml ./
-RUN pnpm install --frozen-lockfile
+# The image already has Node.
+RUN pnpm install --frozen-lockfile --no-runtime
 COPY tsconfig.json tsdown.config.ts ./
 COPY src ./src
 RUN pnpm build
