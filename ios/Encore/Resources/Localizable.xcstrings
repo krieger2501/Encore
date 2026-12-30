@@ -367,17 +367,6 @@
         }
       }
     },
-    "%@ was new today. Every time from now on?" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ war heute neu dabei. Ab jetzt immer?"
-          }
-        }
-      }
-    },
     "%@ with an encore" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -482,6 +471,17 @@
         }
       }
     },
+    "%@, in turns" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, im Wechsel"
+          }
+        }
+      }
+    },
     "%@, in your plan" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -533,28 +533,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, verpasst"
-          }
-        }
-      }
-    },
-    "%@, no rest" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, keine Pause"
-          }
-        }
-      }
-    },
-    "%@, rest %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, Pause %@"
           }
         }
       }
@@ -2535,6 +2513,17 @@
         }
       }
     },
+    "A bit lighter" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etwas leichter"
+          }
+        }
+      }
+    },
     "A bit little" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3284,13 +3273,13 @@
         }
       }
     },
-    "After both exercises" : {
+    "After ten days Encore asks if you want to start lighter" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nach beiden Übungen"
+            "value" : "Nach zehn Tagen fragt Encore, ob du leichter einsteigst"
           }
         }
       }
@@ -3482,17 +3471,6 @@
         }
       }
     },
-    "All sets of today are deleted." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle Sätze von heute werden gelöscht."
-          }
-        }
-      }
-    },
     "All sets since %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3555,17 +3533,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "heißt auch %@"
-          }
-        }
-      }
-    },
-    "Also in the plan" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auch im Plan"
           }
         }
       }
@@ -3714,6 +3681,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arme"
+          }
+        }
+      }
+    },
+    "As before" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie vorher"
           }
         }
       }
@@ -3916,17 +3894,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zurück am"
-          }
-        }
-      }
-    },
-    "Back to the usual rest of %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zurück zur üblichen Pause von %@"
           }
         }
       }
@@ -4762,6 +4729,17 @@
         }
       }
     },
+    "Delete everything" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles löschen"
+          }
+        }
+      }
+    },
     "Delete set" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4835,17 +4813,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dieses Cardio verwerfen?"
-          }
-        }
-      }
-    },
-    "Discard this workout?" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dieses Training verwerfen?"
           }
         }
       }
@@ -5379,6 +5346,17 @@
         }
       }
     },
+    "Encore picks one, you can change it. It takes care of the weight by itself." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encore wählt vor, du kannst es ändern. Ums Gewicht kümmert es sich selbst."
+          }
+        }
+      }
+    },
     "Encore remembers every machine in every gym and tells you what comes next." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5397,6 +5375,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Encore schlägt weiter dein nächstes Gewicht vor"
+          }
+        }
+      }
+    },
+    "End here" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier beenden"
           }
         }
       }
@@ -5573,6 +5562,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alles geschafft"
+          }
+        }
+      }
+    },
+    "Everything here only counts for today. Swipe to delete, hold to move." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles hier zählt nur für heute. Wische zum Löschen, halte zum Verschieben."
           }
         }
       }
@@ -6068,17 +6068,6 @@
         }
       }
     },
-    "From" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Von"
-          }
-        }
-      }
-    },
     "From %@ to %@, next %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6130,17 +6119,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "vom letzten Mal"
-          }
-        }
-      }
-    },
-    "From ten days on you start one step lighter" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ab zehn Tagen startest du eine Stufe leichter"
           }
         }
       }
@@ -6366,6 +6344,17 @@
         }
       }
     },
+    "Go, %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los, %@"
+          }
+        }
+      }
+    },
     "Goal" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6560,6 +6549,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Schwerste"
+          }
+        }
+      }
+    },
+    "Heavy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schwer"
           }
         }
       }
@@ -6779,6 +6779,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Urlaub, krank oder keine Zeit"
+          }
+        }
+      }
+    },
+    "How do you want to start again?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Womit steigst du wieder ein?"
           }
         }
       }
@@ -7428,6 +7439,17 @@
         }
       }
     },
+    "Keep training" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weitertrainieren"
+          }
+        }
+      }
+    },
     "Keeps it on the Today tab" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7599,6 +7621,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Letztes Mal"
+          }
+        }
+      }
+    },
+    "Last time %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letztes Mal %@"
           }
         }
       }
@@ -7972,6 +8005,17 @@
         }
       }
     },
+    "Light" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leicht"
+          }
+        }
+      }
+    },
     "Lighter" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8314,6 +8358,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gemessen %@"
+          }
+        }
+      }
+    },
+    "Medium" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mittel"
           }
         }
       }
@@ -9066,17 +9121,6 @@
         }
       }
     },
-    "No rest after it" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ohne Pause danach"
-          }
-        }
-      }
-    },
     "No workout yet" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9655,6 +9699,28 @@
         }
       }
     },
+    "One set less" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Satz weniger"
+          }
+        }
+      }
+    },
+    "One set more" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Satz mehr"
+          }
+        }
+      }
+    },
     "One sets up the gym, everybody has it" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9743,17 +9809,6 @@
         }
       }
     },
-    "Only counts for today. Afterwards Encore asks if it should join the plan." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zählt nur heute. Danach fragt Encore, ob sie in den Plan soll."
-          }
-        }
-      }
-    },
     "Only for one exercise" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9761,6 +9816,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nur für eine Übung"
+          }
+        }
+      }
+    },
+    "Only for today" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur für heute"
           }
         }
       }
@@ -10959,6 +11025,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Backup sichern"
+          }
+        }
+      }
+    },
+    "Save and finish" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sichern und beenden"
           }
         }
       }
@@ -12356,6 +12433,58 @@
         }
       }
     },
+    "Then %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Danach %@"
+          }
+        }
+      }
+    },
+    "Then %lld sets" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dann %lld Satz"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dann %lld Sätze"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Then %lld set"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Then %lld sets"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Then it goes on" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12378,6 +12507,17 @@
         }
       }
     },
+    "Then rest for a minute" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Danach eine Minute Pause"
+          }
+        }
+      }
+    },
     "Then rest, then %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12385,28 +12525,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Danach Pause, dann %@"
-          }
-        }
-      }
-    },
-    "Then set %lld" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Danach Satz %lld"
-          }
-        }
-      }
-    },
-    "Then the encore" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Danach die Zugabe"
           }
         }
       }
@@ -13027,17 +13145,6 @@
         }
       }
     },
-    "Up to, then more weight" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bis, dann mehr Gewicht"
-          }
-        }
-      }
-    },
     "Up today" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13115,6 +13222,17 @@
         }
       }
     },
+    "Warm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warm"
+          }
+        }
+      }
+    },
     "Warm %lld" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13122,6 +13240,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Warm %lld"
+          }
+        }
+      }
+    },
+    "Warm %lld done" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warm %lld fertig"
+          }
+        }
+      }
+    },
+    "Warm %lld right after it" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Danach gleich Warm %lld"
           }
         }
       }
@@ -13144,17 +13284,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aufwärmen"
-          }
-        }
-      }
-    },
-    "Warmed up, go on" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aufgewärmt, weiter"
           }
         }
       }
@@ -13606,6 +13735,28 @@
         }
       }
     },
+    "What should happen to your %lld sets?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was soll mit deinen %lld Sätzen passieren?"
+          }
+        }
+      }
+    },
+    "What should happen to your set?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was soll mit deinem Satz passieren?"
+          }
+        }
+      }
+    },
     "What the others see" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13749,13 +13900,13 @@
         }
       }
     },
-    "With every set. Only from ten days on you start one step lighter." : {
+    "With every set. After ten days Encore asks if you want to start lighter." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mit allen Sätzen. Erst ab zehn Tagen Auszeit fängst du eine Stufe leichter an."
+            "value" : "Mit allen Sätzen. Nach zehn Tagen fragt Encore, ob du leichter einsteigst."
           }
         }
       }
@@ -14417,6 +14568,17 @@
         }
       }
     },
+    "Your last training was %lld days ago. The answer counts for all exercises." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein letztes Training ist %lld Tage her. Die Antwort gilt für alle Übungen."
+          }
+        }
+      }
+    },
     "Your muscles grow then." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14468,17 +14630,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deine alten Sätze werden zu Vorschlägen und Trends."
-          }
-        }
-      }
-    },
-    "Your own" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Selbst eingestellt"
           }
         }
       }
@@ -14644,17 +14795,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dein Gewicht darf langsam steigen"
-          }
-        }
-      }
-    },
-    "Your weight today" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Gewicht heute"
           }
         }
       }

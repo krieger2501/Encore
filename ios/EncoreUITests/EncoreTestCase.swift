@@ -51,6 +51,11 @@ class EncoreTestCase: XCTestCase {
         element.tap()
     }
 
+    /// Lists only know the rows that are on the screen.
+    func reveal(_ element: XCUIElement) {
+        for _ in 0..<8 where !element.exists || !element.isHittable { app.swipeUp(velocity: .slow) }
+    }
+
     /// Picks another training day for today.
     func train(_ day: String, on screen: String? = nil) {
         tap(app.buttons["day"])

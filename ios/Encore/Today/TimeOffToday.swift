@@ -16,7 +16,7 @@ struct TimeOffToday: View {
             DayStrip(days: model.strip())
             VStack(alignment: .leading, spacing: 4) {
                 Text(afterwards).textStyle(.headline)
-                Text("With every set. Only from ten days on you start one step lighter.").textStyle(.caption).foregroundStyle(Palette.quiet)
+                Text("With every set. After ten days Encore asks if you want to start lighter.").textStyle(.caption).foregroundStyle(Palette.quiet)
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)

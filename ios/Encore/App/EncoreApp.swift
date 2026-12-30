@@ -85,8 +85,10 @@ extension AppModel {
             let hasMany = ProcessInfo.processInfo.arguments.contains("-manyExercises")
             let trainingDays = try store.setup().days.map(\.day).filter { !$0.isRest }
             guard let day = trainingDays.first, let other = trainingDays.dropFirst().first else { return }
-            for daysAgo in [days + 3, 3] {
-                try store.startWorkout(on: hasMany && daysAgo > 3 ? other : day, in: gym, at: date(daysAgo))
+            // Long enough for the question how to start again.
+            let latest = ProcessInfo.processInfo.arguments.contains("-away") ? 12 : 3
+            for daysAgo in [days + 3, latest] {
+                try store.startWorkout(on: hasMany && daysAgo > latest ? other : day, in: gym, at: date(daysAgo))
                 guard let log = try store.setup().activeWorkout else { return }
                 for exercise in log.exercises.prefix(hasMany ? 8 : 5) {
                     let load: Weight = exercise.slot.exercise?.movesBodyWeight == true ? .zero : .kilograms(20)

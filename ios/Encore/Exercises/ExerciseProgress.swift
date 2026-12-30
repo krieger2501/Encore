@@ -69,7 +69,7 @@ final class ExerciseProgress {
     /// The plan knows the repetitions. Without a plan, common ones do.
     private var range: (sets: Int, reps: ClosedRange<Int>) {
         let slot = model.setup.days.flatMap(\.slots).first { $0.exerciseID == exerciseID }
-        return slot.map { ($0.sets, $0.minReps...$0.maxReps) } ?? (2, 8...12)
+        return slot.map { ($0.sets, $0.minReps...$0.maxReps) } ?? (2, definition.map { RepLevel.usual(for: $0).range } ?? 8...12)
     }
 
     var ladder: LoadLadder? {

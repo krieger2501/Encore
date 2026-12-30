@@ -58,11 +58,11 @@ struct PlanDayView: View {
             ExercisePicker(
                 title: "Find an exercise", action: localized("Add to \(day?.day.displayName ?? "")"), near: slots.last?.exercise?.region
             ) { exercise in
-                model.save { try $0.add(PlanSlot(planDayID: dayID, exerciseID: exercise.id)) }
+                model.save { try $0.add(PlanSlot(planDayID: dayID, exerciseID: exercise.id, reps: RepLevel.usual(for: exercise).range)) }
             }
         }
         .sheet(item: $editedSlot) { slot in
-            SlotEditor(slot: slot, dayName: day?.day.displayName ?? "", next: neighbour(of: slot, 1), previous: neighbour(of: slot, -1))
+            SlotEditor(slot: slot, dayName: day?.day.displayName ?? "", next: neighbour(of: slot, 1))
         }
     }
 
@@ -101,7 +101,7 @@ struct PlanDayView: View {
             ExerciseFigure(exerciseID: slot.exerciseID).frame(width: 84, height: 70)
             VStack(alignment: .leading, spacing: 4) {
                 if isSecond { Badge(text: Text("In turns")) }
-                TwoLineLabel(title: .hyphenated(slot.name), detail: Text(detail(of: slot, isBeforePartner: isFirst)))
+                TwoLineLabel(title: .hyphenated(slot.name), detail: Text(slot.target))
                     .multilineTextAlignment(.leading)
             }
             Spacer(minLength: 0)
@@ -116,13 +116,6 @@ struct PlanDayView: View {
         .padding(.top, isSecond ? 1 : 4)
         .padding(.bottom, isFirst ? 1 : 4)
         .contentShape(.rect)
-    }
-
-    /// "2 × 8–12, rest 1:30"
-    private func detail(of slot: PlanSlot, isBeforePartner: Bool) -> String {
-        if isBeforePartner { return localized("\(slot.target), no rest") }
-        let isInTurns = neighbour(of: slot, -1)?.pairsWithNext == true
-        return localized("\(slot.target), rest \(clockLabel(model.rest(of: slot.exerciseID, own: slot.restSeconds, isInTurns: isInTurns)))")
     }
 
     private var buttons: some View {

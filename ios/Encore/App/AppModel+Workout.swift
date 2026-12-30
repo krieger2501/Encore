@@ -19,6 +19,15 @@ struct RestChange: Codable, Equatable {
     var isOver = false
 }
 
+/// The rest between the light sets and the first real one.
+struct WarmUpRest: Codable, Equatable {
+    var slotID: WorkoutSlot.ID
+    var startedAt: Date
+    var extra = 0
+
+    var range: ClosedRange<Date> { startedAt...startedAt.addingTimeInterval(TimeInterval(Rest.afterWarmUp + extra)) }
+}
+
 /// A workout that was just finished and not looked at yet.
 struct FinishedWorkout {
     let summary: WorkoutSummary
@@ -53,30 +62,45 @@ extension AppModel {
 
     var restInTurns: Int { settings.restFitsExercise ? Rest.inTurns : settings.restSeconds }
 
-    /// - Parameter own: The time that was set for this exercise in the plan.
-    func rest(of exerciseID: String, own: Int?, isInTurns: Bool = false) -> Int {
-        if let own { return own }
+    func rest(of exerciseID: String, isInTurns: Bool = false) -> Int {
         if isInTurns { return restInTurns }
         guard settings.restFitsExercise else { return settings.restSeconds }
         return ExerciseCatalog.definition(id: exerciseID).map(Rest.seconds) ?? Rest.medium
     }
 
-    /// The rest after the last set, also if it is over already. `nil` if there is none or the user ended it.
+    /// The rest after the last set or the last light one, also if it is over already. `nil` if there is none or the user
+    /// ended it.
     func rest(in log: WorkoutLog) -> ClosedRange<Date>? {
+        if let warmUpRest, isRunning(warmUpRest, in: log) { return warmUpRest.range }
         guard let last = log.lastSet, let slot = log.exercises.first(where: { $0.id == last.workoutSlotID })?.slot,
             log.turn(after: slot.id)?.isAfterRest != false
         else { return nil }
         let change = restChange?.setID == last.id ? restChange : nil
         guard change?.isOver != true else { return nil }
-        let seconds = rest(of: slot.exerciseID, own: slot.restSeconds, isInTurns: log.group(of: slot.id).count > 1)
+        let seconds = rest(of: slot.exerciseID, isInTurns: log.group(of: slot.id).count > 1)
         return last.completedAt...last.completedAt.addingTimeInterval(TimeInterval(seconds + (change?.extra ?? 0)))
     }
 
+    /// It ends with the first set, and whoever does something else in the meantime does not need it.
+    private func isRunning(_ rest: WarmUpRest, in log: WorkoutLog) -> Bool {
+        guard let exercise = log.exercises.first(where: { $0.id == rest.slotID }), exercise.sets.isEmpty else { return false }
+        return log.lastSet.map { $0.completedAt < rest.startedAt } ?? true
+    }
+
+    func startWarmUpRest(of slotID: WorkoutSlot.ID) {
+        warmUpRest = WarmUpRest(slotID: slotID, startedAt: .now)
+    }
+
     func extendRest() {
-        changeRest { $0.extra += Rest.extra }
+        if let warmUpRest, let log = setup.activeWorkout, isRunning(warmUpRest, in: log) {
+            self.warmUpRest?.extra += Rest.extra
+        } else {
+            changeRest { $0.extra += Rest.extra }
+        }
     }
 
     func endRest() {
+        warmUpRest = nil
         changeRest { $0.isOver = true }
     }
 
