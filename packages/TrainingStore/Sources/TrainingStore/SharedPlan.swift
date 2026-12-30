@@ -1,0 +1,179 @@
+import Foundation
+import GRDB
+import TrainingCore
+
+/// A plan as a file for friends: days, exercises, sets and rests. It knows nothing about the person: no loads, no notes, no
+/// gyms and no name.
+public struct SharedPlan: Codable, Equatable, Sendable {
+    public struct Day: Codable, Equatable, Sendable {
+        public var name: String
+        public var isRest: Bool
+        /// One bit per weekday, like `PlanDay.weekdays`.
+        public var weekdays: Int
+        public var slots: [Slot]
+    }
+
+    public struct Slot: Codable, Equatable, Sendable {
+        public var exerciseID: String
+        public var sets: Int
+        public var minReps: Int
+        public var maxReps: Int
+        public var pairsWithNext: Bool
+        public var restSeconds: Int?
+    }
+
+    /// An exercise that only the sender has.
+    public struct Exercise: Codable, Equatable, Sendable {
+        public var id: String
+        public var name: String
+        public var equipment: Equipment
+        public var direct: [Muscle]
+        public var indirect: [Muscle]
+        public var isTimed: Bool
+        public var isOneSided: Bool
+        public var figure: String
+    }
+
+    /// Tells the file apart from every other JSON.
+    public private(set) var kind = Self.kind
+    public private(set) var version = Self.version
+    public var days: [Day]
+    public var exercises: [Exercise]
+
+    private static let kind = "encore-plan"
+    private static let version = 1
+    /// More than any plan needs. A larger file is something else.
+    private static let largestFile = 200_000
+
+    public init(days: [Day], exercises: [Exercise] = []) {
+        self.days = days
+        self.exercises = exercises
+    }
+
+    public func data() throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        return try encoder.encode(self)
+    }
+
+    /// Reads a file that came from somebody else. Nothing in it is trusted.
+    public init(from data: Data) throws {
+        guard data.count <= Self.largestFile, let plan = try? JSONDecoder().decode(Self.self, from: data), plan.isValid else {
+            throw TrainingStoreError.notAPlan
+        }
+        self = plan
+    }
+
+    private var isValid: Bool {
+        guard kind == Self.kind, version == Self.version, (1...28).contains(days.count), days.contains(where: { !$0.isRest }),
+            exercises.count <= 100, exercises.allSatisfy(\.isValid)
+        else { return false }
+        let own = Set(exercises.map(\.id))
+        guard own.count == exercises.count else { return false }
+        // Two days cannot share a weekday.
+        var taken = 0
+        for day in days {
+            guard (0..<128).contains(day.weekdays), day.weekdays & taken == 0, day.name.count <= Self.longestName,
+                day.slots.count <= 30, !day.isRest || day.slots.isEmpty && day.weekdays == 0,
+                day.slots.allSatisfy({ $0.isValid && (ExerciseCatalog.isBuiltIn($0.exerciseID) || own.contains($0.exerciseID)) })
+            else { return false }
+            taken |= day.weekdays
+        }
+        return true
+    }
+
+    fileprivate static let longestName = 60
+}
+
+extension SharedPlan.Slot {
+    fileprivate var isValid: Bool {
+        (1...10).contains(sets) && minReps >= 1 && minReps <= maxReps && maxReps <= 600
+            && restSeconds.map { (15...600).contains($0) } != false
+    }
+}
+
+extension SharedPlan.Exercise {
+    fileprivate var isValid: Bool {
+        id.hasPrefix("own-") && id.count <= 60 && !name.trimmingCharacters(in: .whitespaces).isEmpty
+            && name.count <= SharedPlan.longestName && !direct.isEmpty && ExerciseCatalog.isBuiltIn(figure)
+    }
+
+    fileprivate init(_ exercise: OwnExercise) {
+        self.init(
+            id: exercise.id, name: exercise.name, equipment: exercise.equipment, direct: exercise.direct, indirect: exercise.indirect,
+            isTimed: exercise.isTimed, isOneSided: exercise.isOneSided, figure: exercise.figure)
+    }
+
+    public var own: OwnExercise {
+        OwnExercise(
+            id: id, name: name, equipment: equipment, direct: direct, indirect: indirect, isTimed: isTimed, isOneSided: isOneSided,
+            figure: figure)
+    }
+}
+
+extension TrainingStore {
+    /// The current plan, ready to be sent. `nil` without a training day.
+    public func sharedPlan() throws -> SharedPlan? {
+        let setup = try setup()
+        guard setup.days.contains(where: { !$0.slots.isEmpty }) else { return nil }
+        let days = setup.days.map { day in
+            SharedPlan.Day(
+                name: day.day.name, isRest: day.day.isRest, weekdays: day.day.weekdays,
+                slots: day.slots.map {
+                    .init(
+                        exerciseID: $0.exerciseID, sets: $0.sets, minReps: $0.minReps, maxReps: $0.maxReps,
+                        pairsWithNext: $0.pairsWithNext, restSeconds: $0.restSeconds)
+                })
+        }
+        let used = Set(days.flatMap(\.slots).map(\.exerciseID))
+        return SharedPlan(days: days, exercises: setup.ownExercises.filter { used.contains($0.id) }.map(SharedPlan.Exercise.init))
+    }
+
+    /// Replaces the plan with one from somebody else. The history and the gyms stay.
+    public func use(_ plan: SharedPlan) throws {
+        try writer.write { db in
+            for exercise in plan.exercises {
+                if var known = try OwnExercise.fetchOne(db, key: exercise.id) {
+                    // It is there already, maybe hidden. What it trains stays as the user knows it.
+                    known.archivedAt = nil
+                    try known.update(db)
+                } else {
+                    try exercise.own.insert(db)
+                }
+            }
+            try PlanDay.deleteAll(db)
+            for (position, shared) in plan.days.enumerated() {
+                var day = PlanDay(position: position, name: shared.name, isRest: shared.isRest)
+                day.weekdays = shared.weekdays
+                try day.insert(db)
+                for (position, slot) in shared.slots.enumerated() {
+                    var new = PlanSlot(
+                        planDayID: day.id, position: position, exerciseID: slot.exerciseID, sets: slot.sets,
+                        reps: slot.minReps...slot.maxReps, pairsWithNext: slot.pairsWithNext)
+                    new.restSeconds = slot.restSeconds
+                    try new.insert(db)
+                }
+            }
+        }
+    }
+
+    /// Makes a day of the plan out of a workout that was done without one.
+    @discardableResult
+    public func addDay(named name: String, from log: WorkoutLog) throws -> PlanDay {
+        let done = log.exercises.filter { !$0.sets.isEmpty }
+        guard !done.isEmpty else { throw TrainingStoreError.nothingToTrain }
+        return try writer.write { db in
+            let last = try PlanDay.select(max(Column("position")), as: Int.self).fetchOne(db)
+            let day = PlanDay(position: last.map { $0 + 1 } ?? 0, name: name)
+            try day.insert(db)
+            for (position, exercise) in done.enumerated() {
+                let slot = exercise.slot
+                try PlanSlot(
+                    planDayID: day.id, position: position, exerciseID: exercise.sets[0].exerciseID, sets: min(10, exercise.sets.count),
+                    reps: slot.minReps...slot.maxReps
+                ).insert(db)
+            }
+            return day
+        }
+    }
+}

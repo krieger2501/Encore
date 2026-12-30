@@ -10,6 +10,13 @@ public struct ExerciseSession: Equatable, Sendable {
     public var sets: [SetRecord]
 }
 
+/// A line in the list of all workouts.
+public struct ListedWorkout: Equatable, Identifiable, Sendable {
+    public var workout: Workout
+    public var setCount: Int
+    public var id: UUID { workout.id }
+}
+
 extension TrainingStore {
     /// Finished workouts, newest first.
     public func finishedWorkouts(since date: Date? = nil, until end: Date? = nil, limit: Int = 200) throws -> [WorkoutLog] {
@@ -19,6 +26,20 @@ extension TrainingStore {
             if let end { request = request.filter(Column("startedAt") < end) }
             return try request.order(Column("startedAt").desc).limit(limit).fetchAll(db)
                 .map { try WorkoutLog.fetch($0, db) }
+        }
+    }
+
+    /// Every finished workout without its sets, newest first. For long lists.
+    public func workoutList() throws -> [ListedWorkout] {
+        try writer.read { db in
+            let rows = try Row.fetchAll(
+                db,
+                sql: """
+                    SELECT workout.*, COUNT(setEntry.id) AS setCount FROM workout
+                    JOIN workoutSlot ON workoutSlot.workoutID = workout.id JOIN setEntry ON setEntry.workoutSlotID = workoutSlot.id
+                    WHERE workout.finishedAt IS NOT NULL GROUP BY workout.id ORDER BY workout.startedAt DESC
+                    """)
+            return try rows.map { try ListedWorkout(workout: Workout(row: $0), setCount: $0["setCount"]) }
         }
     }
 

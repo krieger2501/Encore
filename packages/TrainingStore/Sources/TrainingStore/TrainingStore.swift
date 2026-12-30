@@ -241,6 +241,8 @@ public enum TrainingStoreError: Error {
     case incompleteExercise
     /// Not from Encore, damaged, or from a newer version.
     case notABackup
+    /// The file is not a plan, or it comes from a newer version.
+    case notAPlan
 }
 
 extension TableRecord {
