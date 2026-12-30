@@ -48,10 +48,9 @@ final class TrainingTests: EncoreTestCase {
         XCTAssert(heavier.waitForExistence(timeout: 5))
         for _ in 0..<32 { heavier.tap() }
         XCTAssert(app.staticTexts["100"].waitForExistence(timeout: 5))
-        // The first time nobody has to, but the light sets are there.
+        // The first time nobody has to, but the light set is there.
         tap(app.buttons["warm-1"], on: "19-all-plates")
         tap("Aufgewärmt, weiter", on: "20-warm-up")
-        tap("Aufgewärmt, weiter", on: "21-warm-up-2")
         tap("Satz 1 fertig", on: "22-barbell")
     }
 

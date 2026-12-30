@@ -28,7 +28,8 @@ struct BarPlate: View {
             .textStyle(.plate)
             .lineLimit(1)
             .minimumScaleFactor(0.5)
-            .frame(width: 32, height: 64 + 88 * share)
+            .frame(minWidth: 0, maxWidth: 32)
+            .frame(height: 64 + 88 * share)
             .background(isNew ? Palette.pin : Palette.steel, in: .rect(cornerRadius: Metrics.Radius.plate))
             .foregroundStyle(Palette.ink)
     }
