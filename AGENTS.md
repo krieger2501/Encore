@@ -9,7 +9,7 @@
 - Exercise IDs in `ExerciseCatalog` are stored in user data. Never rename or reuse one.
 - Never commit a real export or any personal training or body data. Fixtures are made up.
 - Saved data belongs in `packages/TrainingStore`. Never change a released migration, add a new one with a test.
-- Every visible text needs a German translation in `Localizable.xcstrings`, exercise names in `Exercises.xcstrings`.
+- Every visible text needs a German translation in `Localizable.xcstrings`, exercise names in `Exercises.xcstrings`. After every change to a catalog run `node scripts/format_strings.mjs`. It writes the files the way Xcode does, otherwise every build on a Mac changes them.
 - Every exercise needs a figure in `Figures.json` and two sentences in `Technique.json`, in both languages.
 - Strings outside of `Text` go through `localized(_:)`, never `String(localized:)`. The app language can differ from the iPhone.
 - `docs/concept.md` and `docs/mockups` say what to build. Change them first if the plan changes, and keep the state table in `docs/mockups/README.md` current.

@@ -56,6 +56,7 @@ swift test --package-path packages/TrainingCore
 swift test --package-path packages/TrainingStore
 swift test --package-path packages/CrewKit
 python3 scripts/check_design.py            # colors, spacing, translations
+node scripts/format_strings.mjs            # String Catalogs the way Xcode writes them
 cd server && pnpm check && pnpm test       # needs Postgres, see server/README.md
 ```
 

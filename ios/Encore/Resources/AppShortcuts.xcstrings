@@ -1,40 +1,22 @@
 {
-  "sourceLanguage": "en",
-  "strings": {
-    "Start my workout in ${applicationName}": {
-      "localizations": {
-        "de": {
-          "stringSet": {
-            "state": "translated",
-            "values": [
-              "Starte mein Training in ${applicationName}"
-            ]
-          }
-        },
-        "en": {
-          "stringSet": {
-            "state": "translated",
-            "values": [
-              "Start my workout in ${applicationName}"
-            ]
-          }
-        }
-      }
-    },
-    "Start training with ${applicationName}": {
-      "localizations": {
-        "de": {
-          "stringSet": {
-            "state": "translated",
-            "values": [
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Start my workout in ${applicationName}" : {
+      "localizations" : {
+        "de" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Starte mein Training in ${applicationName}",
               "Training mit ${applicationName} starten"
             ]
           }
         },
-        "en": {
-          "stringSet": {
-            "state": "translated",
-            "values": [
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Start my workout in ${applicationName}",
               "Start training with ${applicationName}"
             ]
           }
@@ -42,5 +24,5 @@
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }

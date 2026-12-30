@@ -72,6 +72,14 @@ jobs:
             -destination 'generic/platform=iOS Simulator' ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGN_IDENTITY=- \
             COMPILATION_CACHE_ENABLE_CACHING=YES COMPILATION_CACHE_CAS_PATH="${COMPILATION_CACHE/#\~/$HOME}" \
             COMPILER_INDEX_STORE_ENABLE=NO -quiet
+      # A text that is missing here is added by every Xcode that builds the app, and then gets in the way of git pull.
+      - name: Check that no text is missing in the String Catalogs
+        run: |
+          find "$RUNNER_TEMP/build/Build/Intermediates.noindex" -path '*/Encore.build/Objects-normal/*' -name '*.stringsdata' > "$RUNNER_TEMP/texts"
+          wc -l "$RUNNER_TEMP/texts"
+          tr '\n' '\0' < "$RUNNER_TEMP/texts" | xargs -0 -n 1 printf -- '--stringsdata\0%s\0' |
+            xargs -0 xcrun xcstringstool sync ios/Encore/Resources/Localizable.xcstrings
+          git diff --exit-code -- ios
       - name: Pack the app and its tests
         if: steps.plan.outputs.tests != '[]' || steps.plan.outputs.watch == 'true'
         run: |

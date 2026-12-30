@@ -47,7 +47,8 @@ def text_problems():
     for file in sorted([*APP.rglob("*.xcstrings"), *WATCH.rglob("*.xcstrings")]):
         for key, entry in json.loads(file.read_text())["strings"].items():
             localizations = entry.get("localizations", {})
-            if "de" not in localizations:
+            # Xcode lists the empty text of controls without a label, too.
+            if key and "de" not in localizations:
                 yield f"{file.name}: no German text for '{key}'"
             if "!" in key or "!" in json.dumps(localizations):
                 yield f"{file.name}: no exclamation marks: '{key}'"

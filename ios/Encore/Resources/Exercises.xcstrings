@@ -1,2301 +1,2301 @@
 {
-  "sourceLanguage": "en",
-  "strings": {
-    "pec-deck": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pec Deck"
+  "sourceLanguage" : "en",
+  "strings" : {
+    "ab-crunch-machine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bauchmaschine"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Butterfly"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ab Crunch Machine"
           }
         }
       }
     },
-    "incline-dumbbell-press": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Incline Dumbbell Press"
+    "ab-wheel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bauchroller"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schrägbankdrücken mit Kurzhanteln"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ab Wheel Rollout"
           }
         }
       }
     },
-    "dumbbell-bench-press": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dumbbell Bench Press"
+    "arnold-press" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arnold Press"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bankdrücken mit Kurzhanteln"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arnold Press"
           }
         }
       }
     },
-    "barbell-bench-press": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Barbell Bench Press"
+    "assisted-chest-dip" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dips mit Unterstützung"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bankdrücken"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assisted Chest Dip"
           }
         }
       }
     },
-    "incline-barbell-press": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Incline Barbell Press"
+    "assisted-pull-up-wide" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klimmzüge mit Unterstützung"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schrägbankdrücken"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assisted Pull-Up, Wide"
           }
         }
       }
     },
-    "close-grip-bench-press": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Close-Grip Bench Press"
+    "back-extension" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyperextensions"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bankdrücken eng"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back Extension"
           }
         }
       }
     },
-    "chest-press-machine": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chest Press Machine"
+    "back-extension-machine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rückenstrecker an der Maschine"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Brustpresse"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back Extension Machine"
           }
         }
       }
     },
-    "incline-chest-press-machine": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Incline Chest Press Machine"
+    "barbell-bench-press" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bankdrücken"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schräge Brustpresse"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barbell Bench Press"
           }
         }
       }
     },
-    "low-to-high-cable-fly": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Low-to-High Cable Fly"
+    "barbell-curl" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curls mit Langhantel"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fliegende am Kabelzug von unten"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barbell Curl"
           }
         }
       }
     },
-    "chest-dip": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chest Dip"
+    "barbell-deadlift" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kreuzheben"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dips"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barbell Deadlift"
           }
         }
       }
     },
-    "assisted-chest-dip": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Assisted Chest Dip"
+    "barbell-hip-thrust" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hip Thrusts"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dips mit Unterstützung"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barbell Hip Thrust"
           }
         }
       }
     },
-    "chest-supported-row-wide": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chest-Supported Row, Wide"
+    "barbell-romanian-deadlift" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rumänisches Kreuzheben"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rudern mit Brustauflage weit"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barbell Romanian Deadlift"
           }
         }
       }
     },
-    "chest-supported-row-narrow": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chest-Supported Row, Narrow"
+    "barbell-row" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langhantelrudern"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rudern mit Brustauflage eng"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barbell Row"
           }
         }
       }
     },
-    "cable-row-narrow": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seated Cable Row, Narrow"
+    "barbell-shrug" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shrugs mit Langhantel"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rudern am Kabelzug eng"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barbell Shrug"
           }
         }
       }
     },
-    "cable-row-wide-neutral": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seated Cable Row, Wide Neutral"
+    "barbell-squat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kniebeugen"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rudern am Kabelzug weit"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barbell Squat"
           }
         }
       }
     },
-    "one-arm-dumbbell-row": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "One-Arm Dumbbell Row"
+    "behind-back-cable-curl" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curls am Kabelzug hinter dem Rücken"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Einarmiges Rudern mit Kurzhantel"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Behind-the-Back Cable Curl"
           }
         }
       }
     },
-    "cable-row-underhand": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seated Cable Row, Underhand"
+    "bench-dip" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dips an der Bank"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rudern am Kabelzug mit Untergriff"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bench Dip"
           }
         }
       }
     },
-    "lat-pulldown-wide": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lat Pulldown, Wide"
+    "bodyweight-squat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kniebeugen ohne Gewicht"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Latzug weit"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bodyweight Squat"
           }
         }
       }
     },
-    "lat-pulldown-machine": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lat Pulldown Machine"
+    "bulgarian-split-squat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bulgarian Split Squats"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Latzug an der Maschine"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bulgarian Split Squat"
           }
         }
       }
     },
-    "lat-pulldown-close-neutral": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lat Pulldown, Close Neutral"
+    "cable-curl" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curls am Kabelzug"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Latzug eng mit Neutralgriff"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cable Curl"
           }
         }
       }
     },
-    "pull-up-wide": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pull-Up, Wide"
+    "cable-fly" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fliegende am Kabelzug"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Klimmzüge weit"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cable Fly"
           }
         }
       }
     },
-    "assisted-pull-up-wide": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Assisted Pull-Up, Wide"
+    "cable-front-raise" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frontheben am Kabelzug"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Klimmzüge mit Unterstützung"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cable Front Raise"
           }
         }
       }
     },
-    "reverse-pec-deck": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reverse Pec Deck"
+    "cable-glute-kickback" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glute Kickbacks am Kabelzug"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Butterfly Reverse"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cable Glute Kickback"
           }
         }
       }
     },
-    "incline-reverse-fly": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Incline Reverse Fly"
+    "cable-lateral-raise" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seitheben am Kabelzug"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reverse Flys auf der Schrägbank"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cable Lateral Raise"
           }
         }
       }
     },
-    "face-pull-rope": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Face Pull, Rope"
+    "cable-overhead-extension" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trizepsdrücken über Kopf am Kabelzug"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Face Pulls mit dem Seil"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cable Overhead Extension"
           }
         }
       }
     },
-    "cable-lateral-raise": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cable Lateral Raise"
+    "cable-reverse-fly" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reverse Flys am Kabelzug"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seitheben am Kabelzug"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cable Reverse Fly"
           }
         }
       }
     },
-    "leaning-cable-lateral-raise": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Leaning Cable Lateral Raise"
+    "cable-row-narrow" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rudern am Kabelzug eng"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seitheben am Kabelzug, geneigt"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seated Cable Row, Narrow"
           }
         }
       }
     },
-    "lateral-raise-machine": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lateral Raise Machine"
+    "cable-row-underhand" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rudern am Kabelzug mit Untergriff"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seitheben an der Maschine"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seated Cable Row, Underhand"
           }
         }
       }
     },
-    "dumbbell-lateral-raise": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dumbbell Lateral Raise"
+    "cable-row-wide-neutral" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rudern am Kabelzug weit"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seitheben mit Kurzhanteln"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seated Cable Row, Wide Neutral"
           }
         }
       }
     },
-    "cable-upright-row": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cable Upright Row"
+    "cable-upright-row" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufrechtes Rudern am Kabelzug"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aufrechtes Rudern am Kabelzug"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cable Upright Row"
           }
         }
       }
     },
-    "seated-dumbbell-press": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seated Dumbbell Shoulder Press"
+    "cable-woodchop" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Holzhacker am Kabelzug"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schulterdrücken mit Kurzhanteln"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cable Woodchop"
           }
         }
       }
     },
-    "arnold-press": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arnold Press"
+    "cable-y-raise" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Y-Raises am Kabelzug"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arnold Press"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cable Y-Raise"
           }
         }
       }
     },
-    "shoulder-press-machine": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Shoulder Press Machine"
+    "chest-dip" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dips"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schulterpresse"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chest Dip"
           }
         }
       }
     },
-    "triceps-pushdown": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Triceps Pushdown"
+    "chest-press-machine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brustpresse"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trizepsdrücken am Kabelzug"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chest Press Machine"
           }
         }
       }
     },
-    "triceps-pushdown-rope": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Triceps Pushdown, Rope"
+    "chest-supported-row-narrow" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rudern mit Brustauflage eng"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trizepsdrücken mit dem Seil"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chest-Supported Row, Narrow"
           }
         }
       }
     },
-    "cable-overhead-extension": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cable Overhead Extension"
+    "chest-supported-row-wide" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rudern mit Brustauflage weit"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trizepsdrücken über Kopf am Kabelzug"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chest-Supported Row, Wide"
           }
         }
       }
     },
-    "dumbbell-overhead-extension": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dumbbell Overhead Extension"
+    "chin-up" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klimmzüge mit Untergriff"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trizepsdrücken über Kopf mit Kurzhantel"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chin-Up"
           }
         }
       }
     },
-    "ez-bar-skullcrusher": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "EZ-Bar Skullcrusher"
+    "close-grip-bench-press" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bankdrücken eng"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stirndrücken"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close-Grip Bench Press"
           }
         }
       }
     },
-    "triceps-press-machine": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Triceps Press Machine"
+    "concentration-curl" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konzentrationscurls"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trizepsdrücken an der Maschine"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concentration Curl"
           }
         }
       }
     },
-    "dumbbell-preacher-curl": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dumbbell Preacher Curl"
+    "crunch" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crunches"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Preacher Curls mit Kurzhantel"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crunch"
           }
         }
       }
     },
-    "preacher-curl-machine": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Preacher Curl Machine"
+    "decline-bench-press" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Negativbankdrücken"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Preacher Curls an der Maschine"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decline Bench Press"
           }
         }
       }
     },
-    "incline-dumbbell-curl": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Incline Dumbbell Curl"
+    "decline-chest-press-machine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Negative Brustpresse"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schrägbank-Curls"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decline Chest Press Machine"
           }
         }
       }
     },
-    "behind-back-cable-curl": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Behind-the-Back Cable Curl"
+    "decline-crunch" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crunches auf der Negativbank"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Curls am Kabelzug hinter dem Rücken"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decline Crunch"
           }
         }
       }
     },
-    "hammer-curl": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hammer Curl"
+    "dumbbell-bench-press" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bankdrücken mit Kurzhanteln"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hammer Curls"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dumbbell Bench Press"
           }
         }
       }
     },
-    "kneeling-cable-crunch": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kneeling Cable Crunch"
+    "dumbbell-curl" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curls mit Kurzhanteln"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Crunches am Kabelzug"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dumbbell Curl"
           }
         }
       }
     },
-    "ab-crunch-machine": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ab Crunch Machine"
+    "dumbbell-fly" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fliegende mit Kurzhanteln"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bauchmaschine"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dumbbell Fly"
           }
         }
       }
     },
-    "decline-crunch": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Decline Crunch"
+    "dumbbell-front-raise" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frontheben"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Crunches auf der Negativbank"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dumbbell Front Raise"
           }
         }
       }
     },
-    "hanging-leg-raise": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hanging Leg Raise"
+    "dumbbell-lateral-raise" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seitheben mit Kurzhanteln"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hängendes Beinheben"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dumbbell Lateral Raise"
           }
         }
       }
     },
-    "barbell-squat": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Barbell Squat"
+    "dumbbell-overhead-extension" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trizepsdrücken über Kopf mit Kurzhantel"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kniebeugen"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dumbbell Overhead Extension"
           }
         }
       }
     },
-    "hack-squat": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hack Squat"
+    "dumbbell-preacher-curl" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preacher Curls mit Kurzhantel"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hackenschmidt-Kniebeugen"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dumbbell Preacher Curl"
           }
         }
       }
     },
-    "leg-press": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Leg Press"
+    "dumbbell-pullover" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überzüge mit Kurzhantel"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Beinpresse"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dumbbell Pullover"
           }
         }
       }
     },
-    "leg-press-dual": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Leg Press, Independent Legs"
+    "dumbbell-reverse-fly" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorgebeugtes Seitheben"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Beinpresse, Beine einzeln"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bent-Over Dumbbell Reverse Fly"
           }
         }
       }
     },
-    "bulgarian-split-squat": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bulgarian Split Squat"
+    "dumbbell-romanian-deadlift" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rumänisches Kreuzheben mit Kurzhanteln"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bulgarian Split Squats"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dumbbell Romanian Deadlift"
           }
         }
       }
     },
-    "leg-extension": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Leg Extension"
+    "dumbbell-shrug" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shrugs mit Kurzhanteln"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Beinstrecken"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dumbbell Shrug"
           }
         }
       }
     },
-    "lying-leg-curl": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lying Leg Curl"
+    "dumbbell-skullcrusher" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stirndrücken mit Kurzhanteln"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Beinbeugen im Liegen"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dumbbell Skullcrusher"
           }
         }
       }
     },
-    "seated-leg-curl": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seated Leg Curl"
+    "dumbbell-triceps-kickback" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trizeps-Kickbacks"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Beinbeugen im Sitzen"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dumbbell Triceps Kickback"
           }
         }
       }
     },
-    "leg-curl-on-extension": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Leg Curl on the Leg Extension"
+    "dumbbell-wrist-curl" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unterarm-Curls"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Beinbeugen am Beinstrecker"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dumbbell Wrist Curl"
           }
         }
       }
     },
-    "barbell-deadlift": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Barbell Deadlift"
+    "ez-bar-curl" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curls mit SZ-Stange"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kreuzheben"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EZ-Bar Curl"
           }
         }
       }
     },
-    "barbell-romanian-deadlift": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Barbell Romanian Deadlift"
+    "ez-bar-preacher-curl" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preacher Curls mit SZ-Stange"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rumänisches Kreuzheben"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EZ-Bar Preacher Curl"
           }
         }
       }
     },
-    "dumbbell-romanian-deadlift": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dumbbell Romanian Deadlift"
+    "ez-bar-skullcrusher" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stirndrücken"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rumänisches Kreuzheben mit Kurzhanteln"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EZ-Bar Skullcrusher"
           }
         }
       }
     },
-    "back-extension": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Back Extension"
+    "face-pull-rope" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face Pulls mit dem Seil"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hyperextensions"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face Pull, Rope"
           }
         }
       }
     },
-    "glute-kickback-machine": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Glute Kickback Machine"
+    "farmers-walk" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farmer's Walk"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Glute Kickbacks an der Maschine"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farmer's Walk"
           }
         }
       }
     },
-    "hip-abduction-machine": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hip Abduction Machine"
+    "front-squat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frontkniebeugen"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abduktoren"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front Squat"
           }
         }
       }
     },
-    "seated-calf-raise": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seated Calf Raise"
+    "glute-bridge" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beckenheben"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wadenheben im Sitzen"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glute Bridge"
           }
         }
       }
     },
-    "leg-press-calf-raise": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Leg Press Calf Raise"
+    "glute-kickback-machine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glute Kickbacks an der Maschine"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wadenheben an der Beinpresse"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glute Kickback Machine"
           }
         }
       }
     },
-    "standing-calf-raise": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Standing Calf Raise"
+    "goblet-squat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goblet Squats"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wadenheben im Stehen"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goblet Squat"
           }
         }
       }
     },
-    "push-up": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Push-Up"
+    "good-morning" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good Mornings"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Liegestütze"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good Morning"
           }
         }
       }
     },
-    "cable-fly": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cable Fly"
+    "hack-squat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hackenschmidt-Kniebeugen"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fliegende am Kabelzug"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hack Squat"
           }
         }
       }
     },
-    "dumbbell-fly": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dumbbell Fly"
+    "hammer-curl" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hammer Curls"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fliegende mit Kurzhanteln"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hammer Curl"
           }
         }
       }
     },
-    "smith-bench-press": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Smith Machine Bench Press"
+    "hanging-leg-raise" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hängendes Beinheben"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bankdrücken an der Multipresse"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hanging Leg Raise"
           }
         }
       }
     },
-    "smith-incline-press": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Smith Machine Incline Press"
+    "high-row-machine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hohes Rudern an der Maschine"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schrägbankdrücken an der Multipresse"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "High Row Machine"
           }
         }
       }
     },
-    "barbell-row": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Barbell Row"
+    "hip-abduction-machine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abduktoren"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Langhantelrudern"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hip Abduction Machine"
           }
         }
       }
     },
-    "t-bar-row": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "T-Bar Row"
+    "hip-adduction-machine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adduktoren"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "T-Bar-Rudern"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hip Adduction Machine"
           }
         }
       }
     },
-    "chin-up": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chin-Up"
+    "hip-thrust-machine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hip Thrusts an der Maschine"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Klimmzüge mit Untergriff"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hip Thrust Machine"
           }
         }
       }
     },
-    "pull-up-neutral": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Neutral-Grip Pull-Up"
+    "incline-barbell-press" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schrägbankdrücken"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Klimmzüge mit Neutralgriff"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incline Barbell Press"
           }
         }
       }
     },
-    "straight-arm-pulldown": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Straight-Arm Pulldown"
+    "incline-chest-press-machine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schräge Brustpresse"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Überzüge am Kabelzug"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incline Chest Press Machine"
           }
         }
       }
     },
-    "lat-pulldown-underhand": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lat Pulldown, Underhand"
+    "incline-dumbbell-curl" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schrägbank-Curls"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Latzug mit Untergriff"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incline Dumbbell Curl"
           }
         }
       }
     },
-    "high-row-machine": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "High Row Machine"
+    "incline-dumbbell-fly" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fliegende auf der Schrägbank"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hohes Rudern an der Maschine"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incline Dumbbell Fly"
           }
         }
       }
     },
-    "dumbbell-shrug": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dumbbell Shrug"
+    "incline-dumbbell-press" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schrägbankdrücken mit Kurzhanteln"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Shrugs mit Kurzhanteln"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incline Dumbbell Press"
           }
         }
       }
     },
-    "back-extension-machine": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Back Extension Machine"
+    "incline-reverse-fly" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reverse Flys auf der Schrägbank"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rückenstrecker an der Maschine"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incline Reverse Fly"
           }
         }
       }
     },
-    "overhead-press": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Overhead Press"
+    "inverted-row" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rudern im Hang"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schulterdrücken mit Langhantel"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inverted Row"
           }
         }
       }
     },
-    "smith-shoulder-press": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Smith Machine Shoulder Press"
+    "kettlebell-swing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kettlebell Swings"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schulterdrücken an der Multipresse"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kettlebell Swing"
           }
         }
       }
     },
-    "cable-y-raise": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cable Y-Raise"
+    "knee-raise" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Knieheben am Gerät"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Y-Raises am Kabelzug"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Captain’s Chair Knee Raise"
           }
         }
       }
     },
-    "dumbbell-front-raise": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dumbbell Front Raise"
+    "kneeling-cable-crunch" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crunches am Kabelzug"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Frontheben"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kneeling Cable Crunch"
           }
         }
       }
     },
-    "cable-reverse-fly": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cable Reverse Fly"
+    "lat-pulldown-close-neutral" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latzug eng mit Neutralgriff"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reverse Flys am Kabelzug"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lat Pulldown, Close Neutral"
           }
         }
       }
     },
-    "barbell-curl": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Barbell Curl"
+    "lat-pulldown-machine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latzug an der Maschine"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Curls mit Langhantel"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lat Pulldown Machine"
           }
         }
       }
     },
-    "ez-bar-curl": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "EZ-Bar Curl"
+    "lat-pulldown-underhand" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latzug mit Untergriff"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Curls mit SZ-Stange"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lat Pulldown, Underhand"
           }
         }
       }
     },
-    "dumbbell-curl": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dumbbell Curl"
+    "lat-pulldown-wide" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latzug weit"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Curls mit Kurzhanteln"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lat Pulldown, Wide"
           }
         }
       }
     },
-    "cable-curl": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cable Curl"
+    "lateral-raise-machine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seitheben an der Maschine"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Curls am Kabelzug"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lateral Raise Machine"
           }
         }
       }
     },
-    "ez-bar-preacher-curl": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "EZ-Bar Preacher Curl"
+    "leaning-cable-lateral-raise" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seitheben am Kabelzug, geneigt"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Preacher Curls mit SZ-Stange"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leaning Cable Lateral Raise"
           }
         }
       }
     },
-    "concentration-curl": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Concentration Curl"
+    "leg-curl-on-extension" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beinbeugen am Beinstrecker"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Konzentrationscurls"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leg Curl on the Leg Extension"
           }
         }
       }
     },
-    "dumbbell-skullcrusher": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dumbbell Skullcrusher"
+    "leg-extension" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beinstrecken"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stirndrücken mit Kurzhanteln"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leg Extension"
           }
         }
       }
     },
-    "dumbbell-wrist-curl": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dumbbell Wrist Curl"
+    "leg-press" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beinpresse"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unterarm-Curls"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leg Press"
           }
         }
       }
     },
-    "front-squat": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Front Squat"
+    "leg-press-calf-raise" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wadenheben an der Beinpresse"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Frontkniebeugen"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leg Press Calf Raise"
           }
         }
       }
     },
-    "goblet-squat": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Goblet Squat"
+    "leg-press-dual" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beinpresse, Beine einzeln"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Goblet Squats"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leg Press, Independent Legs"
           }
         }
       }
     },
-    "smith-squat": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Smith Machine Squat"
+    "low-to-high-cable-fly" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fliegende am Kabelzug von unten"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kniebeugen an der Multipresse"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Low-to-High Cable Fly"
           }
         }
       }
     },
-    "walking-lunge": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Walking Lunge"
+    "lying-leg-curl" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beinbeugen im Liegen"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ausfallschritte"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lying Leg Curl"
           }
         }
       }
     },
-    "step-up": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Step-Up"
+    "lying-leg-raise" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beinheben im Liegen"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Step-ups"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lying Leg Raise"
           }
         }
       }
     },
-    "hip-adduction-machine": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hip Adduction Machine"
+    "one-arm-cable-row" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einarmiges Rudern am Kabelzug"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adduktoren"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One-Arm Cable Row"
           }
         }
       }
     },
-    "barbell-hip-thrust": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Barbell Hip Thrust"
+    "one-arm-dumbbell-row" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einarmiges Rudern mit Kurzhantel"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hip Thrusts"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One-Arm Dumbbell Row"
           }
         }
       }
     },
-    "hip-thrust-machine": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hip Thrust Machine"
+    "one-arm-lat-pulldown" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einarmiger Latzug"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hip Thrusts an der Maschine"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One-Arm Lat Pulldown"
           }
         }
       }
     },
-    "pendulum-squat": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pendulum Squat"
+    "overhead-press" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schulterdrücken mit Langhantel"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pendelkniebeugen"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overhead Press"
           }
         }
       }
     },
-    "sumo-deadlift": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sumo Deadlift"
+    "pec-deck" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Butterfly"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sumo-Kreuzheben"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pec Deck"
           }
         }
       }
     },
-    "cable-glute-kickback": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cable Glute Kickback"
+    "pendulum-squat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pendelkniebeugen"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Glute Kickbacks am Kabelzug"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pendulum Squat"
           }
         }
       }
     },
-    "plank": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plank"
+    "plank" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plank"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plank"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plank"
           }
         }
       }
     },
-    "crunch": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Crunch"
+    "preacher-curl-machine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preacher Curls an der Maschine"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Crunches"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preacher Curl Machine"
           }
         }
       }
     },
-    "lying-leg-raise": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lying Leg Raise"
+    "pull-up-neutral" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klimmzüge mit Neutralgriff"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Beinheben im Liegen"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neutral-Grip Pull-Up"
           }
         }
       }
     },
-    "ab-wheel": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ab Wheel Rollout"
+    "pull-up-wide" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klimmzüge weit"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bauchroller"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pull-Up, Wide"
           }
         }
       }
     },
-    "rotary-torso-machine": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rotary Torso Machine"
+    "push-up" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liegestütze"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rumpfrotation an der Maschine"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Push-Up"
           }
         }
       }
     },
-    "farmers-walk": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Farmer's Walk"
+    "reverse-curl" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curls im Obergriff"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Farmer's Walk"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reverse Curl"
           }
         }
       }
     },
-    "decline-bench-press": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Decline Bench Press"
+    "reverse-pec-deck" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Butterfly Reverse"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Negativbankdrücken"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reverse Pec Deck"
           }
         }
       }
     },
-    "decline-chest-press-machine": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Decline Chest Press Machine"
+    "rotary-torso-machine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rumpfrotation an der Maschine"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Negative Brustpresse"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rotary Torso Machine"
           }
         }
       }
     },
-    "incline-dumbbell-fly": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Incline Dumbbell Fly"
+    "russian-twist" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Russian Twists"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fliegende auf der Schrägbank"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Russian Twist"
           }
         }
       }
     },
-    "dumbbell-pullover": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dumbbell Pullover"
+    "seated-calf-raise" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wadenheben im Sitzen"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Überzüge mit Kurzhantel"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seated Calf Raise"
           }
         }
       }
     },
-    "barbell-shrug": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Barbell Shrug"
+    "seated-dumbbell-press" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schulterdrücken mit Kurzhanteln"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Shrugs mit Langhantel"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seated Dumbbell Shoulder Press"
           }
         }
       }
     },
-    "one-arm-cable-row": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "One-Arm Cable Row"
+    "seated-leg-curl" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beinbeugen im Sitzen"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Einarmiges Rudern am Kabelzug"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seated Leg Curl"
           }
         }
       }
     },
-    "one-arm-lat-pulldown": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "One-Arm Lat Pulldown"
+    "shoulder-press-machine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schulterpresse"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Einarmiger Latzug"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shoulder Press Machine"
           }
         }
       }
     },
-    "inverted-row": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inverted Row"
+    "side-plank" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seitstütz"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rudern im Hang"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Side Plank"
           }
         }
       }
     },
-    "cable-front-raise": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cable Front Raise"
+    "single-leg-romanian-deadlift" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einbeiniges Kreuzheben"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Frontheben am Kabelzug"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Single-Leg Romanian Deadlift"
           }
         }
       }
     },
-    "dumbbell-reverse-fly": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bent-Over Dumbbell Reverse Fly"
+    "sit-up" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sit-ups"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vorgebeugtes Seitheben"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sit-Up"
           }
         }
       }
     },
-    "dumbbell-triceps-kickback": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dumbbell Triceps Kickback"
+    "smith-bench-press" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bankdrücken an der Multipresse"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trizeps-Kickbacks"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smith Machine Bench Press"
           }
         }
       }
     },
-    "bench-dip": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bench Dip"
+    "smith-incline-press" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schrägbankdrücken an der Multipresse"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dips an der Bank"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smith Machine Incline Press"
           }
         }
       }
     },
-    "reverse-curl": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reverse Curl"
+    "smith-shoulder-press" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schulterdrücken an der Multipresse"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Curls im Obergriff"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smith Machine Shoulder Press"
           }
         }
       }
     },
-    "trap-bar-deadlift": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trap Bar Deadlift"
+    "smith-squat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kniebeugen an der Multipresse"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kreuzheben mit Trap Bar"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smith Machine Squat"
           }
         }
       }
     },
-    "good-morning": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Good Morning"
+    "standing-calf-raise" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wadenheben im Stehen"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Good Mornings"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standing Calf Raise"
           }
         }
       }
     },
-    "single-leg-romanian-deadlift": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Single-Leg Romanian Deadlift"
+    "standing-leg-curl-machine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beinbeugen im Stehen"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Einbeiniges Kreuzheben"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standing Leg Curl"
           }
         }
       }
     },
-    "glute-bridge": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Glute Bridge"
+    "step-up" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Step-ups"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Beckenheben"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Step-Up"
           }
         }
       }
     },
-    "standing-leg-curl-machine": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Standing Leg Curl"
+    "straight-arm-pulldown" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überzüge am Kabelzug"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Beinbeugen im Stehen"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Straight-Arm Pulldown"
           }
         }
       }
     },
-    "bodyweight-squat": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bodyweight Squat"
+    "sumo-deadlift" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sumo-Kreuzheben"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kniebeugen ohne Gewicht"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sumo Deadlift"
           }
         }
       }
     },
-    "kettlebell-swing": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kettlebell Swing"
+    "t-bar-row" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "T-Bar-Rudern"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kettlebell Swings"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "T-Bar Row"
           }
         }
       }
     },
-    "side-plank": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Side Plank"
+    "trap-bar-deadlift" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kreuzheben mit Trap Bar"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seitstütz"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trap Bar Deadlift"
           }
         }
       }
     },
-    "knee-raise": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Captain’s Chair Knee Raise"
+    "triceps-press-machine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trizepsdrücken an der Maschine"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Knieheben am Gerät"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Triceps Press Machine"
           }
         }
       }
     },
-    "sit-up": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sit-Up"
+    "triceps-pushdown" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trizepsdrücken am Kabelzug"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sit-ups"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Triceps Pushdown"
           }
         }
       }
     },
-    "russian-twist": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Russian Twist"
+    "triceps-pushdown-rope" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trizepsdrücken mit dem Seil"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Russian Twists"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Triceps Pushdown, Rope"
           }
         }
       }
     },
-    "cable-woodchop": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cable Woodchop"
+    "walking-lunge" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausfallschritte"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Holzhacker am Kabelzug"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Walking Lunge"
           }
         }
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }
