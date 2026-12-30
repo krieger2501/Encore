@@ -60,10 +60,10 @@ final class FreedomTests: EncoreTestCase {
         tap("Schwerer", on: "161-set-plates")
         capture("162-set-plates-heavier")
 
-        // Six plates on each side still fit on the screen.
+        // Six plates on each side still fit on the screen. The machine weighs 2.5 kg.
         let heavier = app.buttons["Schwerer"]
         for _ in 0..<66 { heavier.tap() }
-        XCTAssert(app.staticTexts["187,5"].waitForExistence(timeout: 5))
+        XCTAssert(app.staticTexts["190"].waitForExistence(timeout: 5))
         capture("163-many-plates")
         XCTAssertLessThanOrEqual(heavier.frame.maxX, app.windows.firstMatch.frame.maxX)
     }
