@@ -145,7 +145,8 @@ Expected repetitions come from the Epley formula: load × (1 + reps ÷ 30). The 
   gyms, and no server. Whoever opens it sees the plan first and then decides. It replaces the plan, never the history.
 - **Start from anywhere:** Siri, Spotlight and the Action button can start the training that is up.
 - **How often:** the setup asks for the days per week first and marks the plan that fits: 2 or 3 full body, 4 Torso/Limbs,
-  5 Push/Pull/Legs.
+  5 Push/Pull/Legs. It starts with 3 and full body, which suits somebody new and is one tap away from everything else. Twice a week
+  gets a round of seven days (A, two rest days, B, three rest days), so the week really has two workouts.
 
 ## For advanced lifters, later
 
@@ -171,6 +172,8 @@ Goal, plan and gym, then the first training can start. "Just train" is selected 
 their body. Nobody has to know in front of the couch how heavy the stack in the gym is:
 standing at a machine for the first time, Encore asks once whether its weights are right, and whether the machine exists at all.
 A new gym only asks for the machines that the plan needs. Encore says right away what it will do instead of a missing one.
+A small gym has few machines, so what the plan needs and the list lacks counts as missing from the start and is replaced. It can be
+added on the page of the gym. In a large gym Encore asks instead, at the first set.
 Whoever likes can look at machines and weights right away. An import is one tap away.
 
 ## History and goals

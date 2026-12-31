@@ -135,6 +135,23 @@ struct PlanTemplateTests {
     @Test func torsoLimbsIsTwoOnOneOff() {
         #expect(PlanTemplate.torsoLimbs.days.map(\.slots.isEmpty) == [false, false, true, false, false, true])
     }
+
+    @Test func threeTimesAWeekIsTheUsualStart() {
+        #expect(PlanTemplate.usualTimesPerWeek == 3)
+        #expect(PlanTemplate.fitting(timesPerWeek: PlanTemplate.usualTimesPerWeek) == .fullBody)
+    }
+
+    @Test(arguments: 2...5) func aFittingPlanHasAsManyWorkoutsAsAskedFor(times: Int) {
+        let plan = PlanTemplate.fitting(timesPerWeek: times)
+        #expect(plan.days.count { !$0.slots.isEmpty } * 7 / plan.days.count == times)
+        #expect(PlanTemplate.all.map(\.id).contains(plan.id))
+    }
+
+    @Test func twiceAWeekIsFullBodyWithMoreRest() {
+        let plan = PlanTemplate.fitting(timesPerWeek: 2)
+        #expect(plan.days.map(\.slots.isEmpty) == [false, true, true, false, true, true, true])
+        #expect(plan.days.filter { !$0.slots.isEmpty } == PlanTemplate.fullBody.days.filter { !$0.slots.isEmpty })
+    }
 }
 
 struct AlternativesTests {

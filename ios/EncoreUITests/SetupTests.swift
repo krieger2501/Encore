@@ -7,6 +7,8 @@ final class SetupTests: EncoreTestCase {
     func goThroughSetup() {
         tap("Los geht's", on: "01-welcome")
         tap("Weiter", on: "01b-goal")
+        // These tests know the days of Torso/Limbs.
+        tap("4-mal")
         tap("Weiter", on: "02-plan")
         // Weights and machines can wait, but a look is possible.
         tap(app.buttons.matching(startsWith("Geräte und Gewichte ansehen")).firstMatch, on: "03-gym")
@@ -82,10 +84,32 @@ final class SetupTests: EncoreTestCase {
         capture("19g-corrected")
     }
 
+    /// Three times full body is chosen at first. Twice a week in a small gym gets by without the machine that is not there.
+    func testBeginnerInASmallGym() {
+        tap("Los geht's")
+        tap("Weiter")
+        XCTAssert(app.buttons["3-mal"].waitForExistence(timeout: 5))
+        XCTAssert(app.buttons["3-mal"].isSelected)
+        XCTAssert(app.buttons.matching(startsWith("Ganzkörper")).firstMatch.isSelected)
+        tap("2-mal", on: "26-plan-usual")
+        XCTAssert(app.buttons.matching(startsWith("Ganzkörper")).firstMatch.isSelected)
+        tap("Weiter", on: "26b-plan-twice")
+        tap(app.buttons.matching(startsWith("Kleines Gym")).firstMatch)
+        tap("Zum ersten Training", on: "26c-small-gym")
+        XCTAssert(app.buttons["Training starten"].waitForExistence(timeout: 5))
+        capture("26d-today")
+        train("Ganzkörper B")
+        let instead = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'das fehlt hier'")).firstMatch
+        XCTAssert(instead.waitForExistence(timeout: 5))
+        capture("26e-replaced")
+    }
+
     func testLanguageChangesWithoutRestart() {
         tap(app.buttons["English"])
         tap("Let's go", on: "23-welcome-english")
-        for _ in 0..<2 { tap("Continue") }
+        tap("Continue")
+        tap("4 times")
+        tap("Continue")
         tap("To the first workout")
         tap("Settings")
         tap(app.buttons["language"], on: "24-settings")

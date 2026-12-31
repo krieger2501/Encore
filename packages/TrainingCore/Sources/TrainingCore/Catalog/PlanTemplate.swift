@@ -27,6 +27,28 @@ public struct PlanTemplate: Hashable, Identifiable, Sendable {
 
     public static let all = [torsoLimbs, fullBody, pushPullLegs]
 
+    /// How often most people start to train. Enough to get stronger, and there is always a day to recover.
+    public static let usualTimesPerWeek = 3
+
+    /// The plan that goes with this many workouts a week.
+    public static func fitting(timesPerWeek: Int) -> PlanTemplate {
+        switch timesPerWeek {
+        case ...2: twiceAWeek
+        case 3: fullBody
+        case 4: torsoLimbs
+        default: pushPullLegs
+        }
+    }
+
+    /// The full body days in a round of exactly one week, so there are two workouts in it and not three or four.
+    private static let twiceAWeek: PlanTemplate = {
+        let rest = Day(name: "", slots: [])
+        let training = fullBody.days.filter { !$0.slots.isEmpty }
+        var plan = fullBody
+        plan.days = [training[0], rest, rest, training[1], rest, rest, rest]
+        return plan
+    }()
+
     /// Two days on, one day off.
     public static let torsoLimbs = PlanTemplate(
         id: "torso-limbs",

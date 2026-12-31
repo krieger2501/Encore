@@ -46,9 +46,10 @@ extension TrainingStore {
 
 #if DEBUG
 extension AppModel {
-    /// What the setup guide saves if the user only taps "Continue". Saves UI tests half a minute each.
+    /// What the setup guide saves for four times a week in a large gym. Saves UI tests half a minute each.
     fileprivate func setUpForTests() {
-        let draft = SetupDraft()
+        var draft = SetupDraft()
+        draft.train(4)
         var gym = Gym(name: localized("My gym"), equipment: draft.equipment)
         let arguments = ProcessInfo.processInfo.arguments
         // Every exercise would start with a question otherwise.

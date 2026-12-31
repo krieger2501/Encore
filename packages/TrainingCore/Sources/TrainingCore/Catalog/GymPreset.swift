@@ -87,6 +87,8 @@ public struct GymPreset: Hashable, Identifiable, Sendable {
     public let id: String
     public let equipment: GymEquipment
     public let stationIDs: Set<String>
+    /// Whether a machine that is not on the list is missing. Otherwise nobody knows, and the app asks when it is up.
+    public let listsEverything: Bool
 
     public static let all = [large, small]
 
@@ -96,7 +98,8 @@ public struct GymPreset: Hashable, Identifiable, Sendable {
         equipment: GymEquipment(),
         stationIDs: Set(Station.all.map(\.id)).subtracting([
             "lat-pulldown-machine", "leg-press-dual", "decline-chest-press", "standing-leg-curl", "pendulum-squat", "hip-thrust",
-        ])
+        ]),
+        listsEverything: false
     )
 
     /// Free weights, a cable tower and the basic machines.
@@ -104,6 +107,7 @@ public struct GymPreset: Hashable, Identifiable, Sendable {
         id: "small",
         equipment: GymEquipment(
             lightestDumbbell: .kilograms(2.5), heaviestDumbbell: .kilograms(30), dumbbellStep: .kilograms(2.5)),
-        stationIDs: ["chest-press", "lat-pulldown", "cable-row", "leg-press", "leg-extension", "lying-leg-curl", "cable-tower"]
+        stationIDs: ["chest-press", "lat-pulldown", "cable-row", "leg-press", "leg-extension", "lying-leg-curl", "cable-tower"],
+        listsEverything: true
     )
 }

@@ -82,10 +82,10 @@ struct PlanStep: View {
             if canKeepPlan {
                 choice(localized("Keep my plan"), localized("Only the gym is new"), .keep, rhythm: [])
             }
-            ForEach(PlanTemplate.all) { template in
+            ForEach(draft.templates) { template in
                 choice(
                     localized(String.LocalizationValue(template.name)), detail(of: template), .template(template),
-                    rhythm: template.days.map { !$0.slots.isEmpty }, fits: template.id == SetupDraft.template(for: draft.timesPerWeek).id)
+                    rhythm: template.days.map { !$0.slots.isEmpty }, fits: template.id == draft.fitting.id)
             }
             choice(localized("My own plan"), localized("You add days and exercises yourself"), .own, rhythm: [])
         }
@@ -125,7 +125,8 @@ struct PlanStep: View {
 
     private func detail(of template: PlanTemplate) -> String {
         switch template.id {
-        case PlanTemplate.fullBody.id: localized("Everything, every other day")
+        case PlanTemplate.fullBody.id:
+            draft.timesPerWeek == 2 ? localized("Everything, twice a week") : localized("Everything, every other day")
         case PlanTemplate.pushPullLegs.id: localized("Push, pull, legs")
         default: localized("Upper body, then arms and legs")
         }
@@ -137,14 +138,14 @@ struct GymStep: View {
 
     var body: some View {
         StepHeader(title: "Where do you train?")
-        GymRoom(isLarge: draft.presetID == GymPreset.large.id).frame(height: 132).frame(maxWidth: .infinity)
+        GymRoom(isLarge: draft.preset == .large).frame(height: 132).frame(maxWidth: .infinity)
         VStack(spacing: 8) {
             ForEach(GymPreset.all) { preset in
                 let isLarge = preset.id == GymPreset.large.id
                 ChoiceCard(
                     title: isLarge ? localized("Large gym") : localized("Small gym"),
                     detail: localized("Dumbbells up to \(SetupDraft.equipment(of: preset).heaviestDumbbell.formatted)"),
-                    isOn: draft.presetID == preset.id
+                    isOn: draft.preset == preset
                 ) {
                     animate { draft.use(preset) }
                 } extra: {

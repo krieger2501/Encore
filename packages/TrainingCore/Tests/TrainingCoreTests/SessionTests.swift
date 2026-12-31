@@ -189,6 +189,27 @@ struct GymPresetTests {
         }
     }
 
+    @Test func onlyTheSmallGymSaysWhatIsMissing() {
+        #expect(GymPreset.small.listsEverything)
+        #expect(!GymPreset.large.listsEverything)
+    }
+
+    @Test func smallGymHasSomethingInsteadOfEveryMissingMachine() throws {
+        let available = Set(Station.all.filter { GymPreset.small.stationIDs.contains($0.id) }.flatMap(\.exerciseIDs))
+        for day in PlanTemplate.all.flatMap(\.days) {
+            var taken = Set(day.slots.map(\.exerciseID))
+            for slot in day.slots {
+                let exercise = try #require(ExerciseCatalog.definition(id: slot.exerciseID))
+                guard exercise.needsMachine, !available.contains(exercise.id) else { continue }
+                let other = ExerciseCatalog.substitute(for: exercise, excluding: taken) {
+                    !$0.needsMachine || available.contains($0.id)
+                }
+                #expect(other != nil, "\(exercise.id)")
+                if let other { taken.insert(other.id) }
+            }
+        }
+    }
+
     @Test func barbellStepsUseTheSmallestPlateTwice() {
         #expect(GymEquipment().barbell(.kilograms(20)).next(after: .kilograms(60)) == .kilograms(62.5))
         #expect(GymEquipment(plates: [.kilograms(5)]).barbell(.kilograms(20)).next(after: .kilograms(60)) == .kilograms(70))

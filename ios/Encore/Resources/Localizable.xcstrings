@@ -5808,6 +5808,17 @@
         }
       }
     },
+    "Everything, twice a week" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zweimal pro Woche alles"
+          }
+        }
+      }
+    },
     "Exercise" : {
       "extractionState" : "manual",
       "localizations" : {
