@@ -1095,7 +1095,57 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld Übungen, %2$lld min"
+            "value" : "%#@a@, %2$lld min"
+          },
+          "substitutions" : {
+            "a" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg Übung"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg Übungen"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@a@, %2$lld min"
+          },
+          "substitutions" : {
+            "a" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg exercise"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg exercises"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -1106,7 +1156,57 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld Übungen, etwa %lld min"
+            "value" : "%#@a@, etwa %2$lld min"
+          },
+          "substitutions" : {
+            "a" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg Übung"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg Übungen"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@a@, about %2$lld min"
+          },
+          "substitutions" : {
+            "a" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg exercise"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg exercises"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -1768,6 +1868,17 @@
         }
       }
     },
+    "%lld reps" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Wdh."
+          }
+        }
+      }
+    },
     "%lld s to your goal" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1962,6 +2073,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diese Woche noch %lld Mal"
+          }
+        }
+      }
+    },
+    "%lld to %lld reps" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld bis %2$lld Wdh."
           }
         }
       }
@@ -3130,6 +3252,17 @@
         }
       }
     },
+    "Add exercises" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übungen hinzufügen"
+          }
+        }
+      }
+    },
     "Add for today" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3357,6 +3490,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Danach verschwindet sie von selbst."
+          }
+        }
+      }
+    },
+    "After that you see here what gets stronger and which muscle is still missing." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Danach siehst du hier, was stärker wird und welcher Muskel noch fehlt."
+          }
+        }
+      }
+    },
+    "After that you see here what gets stronger." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Danach siehst du hier, was stärker wird."
           }
         }
       }
@@ -4181,6 +4336,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aufbauen"
+          }
+        }
+      }
+    },
+    "Build your plan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan anlegen"
           }
         }
       }
@@ -6178,6 +6344,17 @@
         }
       }
     },
+    "for time" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "auf Zeit"
+          }
+        }
+      }
+    },
     "For your plan" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7230,6 +7407,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verlauf importieren"
+          }
+        }
+      }
+    },
+    "Import history from another app" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verlauf aus anderer App importieren"
           }
         }
       }
@@ -10337,17 +10525,6 @@
         }
       }
     },
-    "Or bring it along from another app. Then Encore knows your weights from day one." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oder bring ihn aus einer anderen App mit. Dann kennt Encore deine Gewichte vom ersten Tag an."
-          }
-        }
-      }
-    },
     "Or do you mean" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10509,6 +10686,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Foto"
+          }
+        }
+      }
+    },
+    "Pick a machine you know." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Such dir ein Gerät aus, das du kennst."
           }
         }
       }
@@ -12454,6 +12642,17 @@
         }
       }
     },
+    "Take a ready-made plan instead" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doch einen fertigen Plan nehmen"
+          }
+        }
+      }
+    },
     "Take it easy" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13174,6 +13373,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zum ersten Training"
+          }
+        }
+      }
+    },
+    "To your workout" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Training"
           }
         }
       }

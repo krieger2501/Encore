@@ -52,6 +52,8 @@ final class AppModel {
 
     var tab = Tab.today
     var historyPage = HistoryPage.week
+    /// The day that is open in the plan. Today leads there as long as a day has no exercises.
+    var planPath: [UUID] = []
     /// A change that would fit the goal for the body, until the user has decided.
     var suggestion: AimSuggestion?
     /// What another app says about eating, if there is one.

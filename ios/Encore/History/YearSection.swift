@@ -5,7 +5,6 @@ import TrainingStore
 /// A whole year: how much was moved, one plate per workout, and the plates earned on the way.
 struct YearSection: View {
     @Environment(AppModel.self) private var model
-    let onImport: () -> Void
 
     @State private var year = Calendar.current.component(.year, from: .now)
     @State private var years: [Int] = []
@@ -26,7 +25,7 @@ struct YearSection: View {
         // Not a `Group`: an empty one would never appear and therefore never load.
         VStack(alignment: .leading, spacing: 0) {
             if isReady, years.isEmpty {
-                EmptyHistory(onImport: onImport)
+                EmptyHistory()
             } else if isReady {
                 VStack(alignment: .leading, spacing: 20) {
                     header

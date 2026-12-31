@@ -13,7 +13,7 @@ struct DayStrip: View {
                         .textStyle(isToday(day) ? .dayStrong : .day)
                         .foregroundStyle(isToday(day) ? Palette.ink : Palette.quiet)
                     StripPlate(state: day.state)
-                    Text(day.name)
+                    Text(DayName.short(day.name))
                         .textStyle(isToday(day) ? .dayStrong : .day)
                         .foregroundStyle(isToday(day) ? Palette.ink : Palette.quiet)
                 }
@@ -50,6 +50,25 @@ struct DayStrip: View {
         case .off: localized("nothing planned")
         case .today, .open, .rest: day.name
         }
+    }
+}
+
+/// Days like "Full Body A" and "Full Body B" only differ in their last letter, so that one always has to be seen.
+enum DayName {
+    /// "A" in "Full Body A"
+    static func mark(of name: String) -> String? {
+        let words = name.split(separator: " ")
+        guard words.count > 1, let last = words.last, last.count <= 2 else { return nil }
+        return String(last)
+    }
+
+    /// "Ganzk. A", for a seventh of the screen. Names in several long words stay, any part could be the one that matters.
+    static func short(_ name: String) -> String {
+        let mark = mark(of: name)
+        let words = name.split(separator: " ")
+        guard name.count > 8, let first = words.first, mark != nil || words.count == 1 else { return name }
+        let start = first.count > 6 ? first.prefix(5) + "." : first
+        return mark.map { "\(start) \($0)" } ?? String(start)
     }
 }
 

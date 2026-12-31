@@ -10,6 +10,7 @@ struct TodayView: View {
     @State private var isShowingSettings = false
     @State private var shortened: TrainingSetup.Day?
     @State private var isChoosingDay = false
+    @State private var isChoosingPlan = false
 
     var body: some View {
         ScrollView {
@@ -32,10 +33,14 @@ struct TodayView: View {
                     if model.settings.showsProtein { ProteinCard() }
                 } else if let day = model.currentDay {
                     header(for: day)
-                    Button { isChoosingDay = true } label: { DayStrip(days: model.strip()) }
-                        .buttonStyle(.plain)
-                        .disabled(model.setup.activeWorkout != nil)
-                    if !day.day.isRest, !day.slots.isEmpty { slotCard(for: day) }
+                    if hasExercises {
+                        Button { isChoosingDay = true } label: { DayStrip(days: model.strip()) }
+                            .buttonStyle(.plain)
+                            .disabled(model.setup.activeWorkout != nil)
+                    }
+                    if !day.day.isRest {
+                        if day.slots.isEmpty { emptyDay(day) } else { slotCard(for: day) }
+                    }
                     if day.day.isRest, model.settings.showsProtein { ProteinCard() }
                     if model.settings.showsCardio { CardioCard(isRestDay: day.day.isRest) }
                     if !day.day.isRest, model.settings.showsProtein { ProteinCard() }
@@ -55,6 +60,7 @@ struct TodayView: View {
             if let gym = model.currentGym { ShortWorkoutSheet(day: day, gym: gym) }
         }
         .fullScreenCover(isPresented: $isChoosingDay, onDismiss: showFreeWorkout) { DayChoiceSheet() }
+        .fullScreenCover(isPresented: $isChoosingPlan) { ReadyPlanSheet() }
         .fullScreenCover(isPresented: $isAddingGym) { SetupGuide(mode: .newGym) }
         .sheet(isPresented: $isManagingGyms) { GymsView() }
         .sheet(isPresented: $isShowingSettings) { SettingsView() }
@@ -68,7 +74,8 @@ struct TodayView: View {
                     Text(day.day.isRest ? localized("Rest day") : day.day.displayName)
                         .textStyle(.display)
                         .multilineTextAlignment(.leading)
-                        .lineLimit(2)
+                        // A single letter would stand on a line of its own.
+                        .lineLimit(day.day.displayName.count <= 14 && DayName.mark(of: day.day.displayName) != nil ? 1 : 2)
                         .minimumScaleFactor(0.5)
                     if model.setup.activeWorkout == nil {
                         Image(systemName: "chevron.down")
@@ -111,11 +118,52 @@ struct TodayView: View {
             guard let missed = model.missedDays.first else { return localized("Your muscles grow today.") }
             return localized("\(missed.day.displayName) is still open this week.")
         }
+        if day.slots.isEmpty { return localized("No exercise yet") }
         return localized("\(day.slots.count) exercises, \(minutes(for: day)) min")
     }
 
     private func minutes(for day: TrainingSetup.Day) -> Int {
         ShortWorkout.total(ShortWorkout.blocks(of: model.exercises(in: day.slots), restInTurns: model.restInTurns))
+    }
+
+    /// An own plan starts without anything in it.
+    private var hasExercises: Bool { model.setup.days.contains { !$0.slots.isEmpty } }
+
+    private func emptyDay(_ day: TrainingSetup.Day) -> some View {
+        VStack(spacing: 8) {
+            Button { fill(day) } label: {
+                VStack(spacing: 12) {
+                    ExerciseFigure(exerciseID: "chest-press-machine").frame(width: 140, height: 121)
+                    VStack(spacing: 4) {
+                        Text("What do you start with?").textStyle(.section)
+                        Text("Pick a machine you know.").textStyle(.body).foregroundStyle(Palette.quiet)
+                    }
+                }
+                .multilineTextAlignment(.center)
+                .foregroundStyle(Palette.ink)
+                .padding(20)
+                .frame(maxWidth: .infinity)
+                .overlay {
+                    RoundedRectangle(cornerRadius: Metrics.Radius.card)
+                        .strokeBorder(Palette.line, style: StrokeStyle(lineWidth: 2, dash: [6, 6]))
+                }
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+            if !hasExercises {
+                Button("Take a ready-made plan instead") { isChoosingPlan = true }
+                    .buttonStyle(.textLink)
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(Palette.ink)
+            }
+        }
+    }
+
+    /// Opens the day in the plan, where its exercises are added.
+    private func fill(_ day: TrainingSetup.Day) {
+        model.planPath = [day.id]
+        model.tab = .plan
     }
 
     private func slotCard(for day: TrainingSetup.Day) -> some View {
@@ -147,6 +195,8 @@ struct TodayView: View {
                         model.start(day, in: gym)
                     }
                     .buttonStyle(.primary)
+                } else if let day = model.currentDay, !day.day.isRest {
+                    Button("Add exercises") { fill(day) }.buttonStyle(.primary)
                 } else if model.currentDay?.day.isRest == true, model.dueTrainingDay != nil || !model.missedDays.isEmpty {
                     Button("Train anyway") { isChoosingDay = true }.buttonStyle(.outlined)
                 }
