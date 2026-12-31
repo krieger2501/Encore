@@ -141,7 +141,7 @@ extension SetSession {
             switch effort {
             case .easy: return localized("Set 2, a bit heavier")
             case .right: return localized("Set 2, the same again")
-            case .hard: return localized("Set 2, a bit lighter")
+            case .hard: return localized("Set 2, clearly lighter")
             }
         }
         return plan.reason.explanation

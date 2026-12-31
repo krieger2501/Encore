@@ -47,8 +47,10 @@ struct Loading {
                 kind: .plates(.init(empty: bar, sides: 2, plates: equipment.plates, isMachine: false, unit: equipment.unit)),
                 ladder: equipment.barbell(bar), firstLoad: bar, unit: equipment.unit)
         case .dumbbell:
-            let first = equipment.unit == .kilograms ? 10.0 : 20
-            self.init(kind: .dumbbells, ladder: equipment.dumbbells, firstLoad: equipment.unit.weight(first), unit: equipment.unit)
+            let rack = equipment.dumbbells
+            self.init(
+                kind: .dumbbells, ladder: rack, firstLoad: FirstLoad.dumbbell(exercise, rack, unit: equipment.unit),
+                unit: equipment.unit)
         case .bodyWeight:
             let unit = WeightUnit.current
             let step = unit == .kilograms ? 2.5 : 5
@@ -57,26 +59,26 @@ struct Loading {
         case .machine, .cable:
             if let machine, machine.usesPlates {
                 let ladder = equipment.plateLoaded(empty: machine.emptyWeight, sides: machine.sides)
-                let first = equipment.unit.weight(equipment.unit == .kilograms ? 10 : 25) * machine.sides
+                let first = FirstLoad.onPlates(
+                    exercise, empty: machine.emptyWeight, sides: machine.sides, ladder, unit: equipment.unit)
                 self.init(
                     kind: .plates(
                         .init(
                             empty: machine.emptyWeight, sides: machine.sides, plates: equipment.plates, isMachine: true,
                             unit: equipment.unit)),
-                    ladder: ladder, firstLoad: machine.emptyWeight + first, unit: equipment.unit)
+                    ladder: ladder, firstLoad: first, unit: equipment.unit)
                 return
             }
             let stack = machine?.stack ?? LoadLadder(from: .kilograms(5), through: .kilograms(100), step: .kilograms(5))
-            let heaviest = stack.loads.last ?? .zero
+            let first = FirstLoad.onStack(exercise, stack)
             guard !exercise.isAssisted else {
                 self.init(
-                    kind: .stack(addOn: nil), ladder: stack.asAssistance, firstLoad: Weight(grams: -heaviest.grams / 2),
-                    unit: machine?.unit ?? .current)
+                    kind: .stack(addOn: nil), ladder: stack.asAssistance, firstLoad: first, unit: machine?.unit ?? .current)
                 return
             }
             self.init(
                 kind: .stack(addOn: machine?.addOn), ladder: machine?.ladder ?? stack, plates: stack,
-                firstLoad: Weight(grams: heaviest.grams / 4), unit: machine?.unit ?? .current)
+                firstLoad: first, unit: machine?.unit ?? .current)
         }
     }
 
@@ -84,7 +86,7 @@ struct Loading {
         self.kind = kind
         self.ladder = ladder
         self.plates = plates ?? ladder
-        self.firstLoad = plates == nil ? ladder.closest(notAbove: firstLoad) ?? firstLoad : firstLoad
+        self.firstLoad = firstLoad
         self.unit = unit
     }
 }
