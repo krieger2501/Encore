@@ -117,6 +117,7 @@ final class SetupTests: EncoreTestCase {
         tap("Doch einen fertigen Plan nehmen")
         tap(app.buttons.matching(startsWith("Ganzkörper")).firstMatch, on: "27-ready-plan")
         tap("Plan übernehmen")
+        XCTAssert(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Heute: Ganzkörper A'")).firstMatch.waitForExistence(timeout: 5))
         tap("Training starten", on: "27b-today")
         XCTAssert(app.buttons["exercise-list"].waitForExistence(timeout: 10))
     }

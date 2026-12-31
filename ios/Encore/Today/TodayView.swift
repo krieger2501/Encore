@@ -74,7 +74,8 @@ struct TodayView: View {
                     Text(day.day.isRest ? localized("Rest day") : day.day.displayName)
                         .textStyle(.display)
                         .multilineTextAlignment(.leading)
-                        .lineLimit(2)
+                        // A single letter would stand on a line of its own.
+                        .lineLimit(day.day.displayName.count <= 14 && DayName.mark(of: day.day.displayName) != nil ? 1 : 2)
                         .minimumScaleFactor(0.5)
                     if model.setup.activeWorkout == nil {
                         Image(systemName: "chevron.down")

@@ -162,7 +162,7 @@ Use these before inventing something new.
 | **Pair** (`PairDivider`, `PairLabel`) | Exercises in turns: the line between two rows carries a repeat sign and “Im Wechsel”. In the list of a running workout, where rows can be moved, their plates hang on one line |
 | **List of today** (`ExerciseList`) | The place for everything that only counts for today. Swipe deletes, holding moves, and only the exercise that is up has plus and minus for its sets |
 | **Three levels** (`LevelBar`) | Heavy, medium, light with their repetitions below, 60 high, like segments |
-| **Days** (`DayStrip`, `DayPlate`) | Seven real days with their weekday. Yellow is today, `ink` with a tick is done, an outline comes next, dashed was missed. A day without training is only a line, never a plate. In lists of the plan 14 high and without ticks |
+| **Days** (`DayStrip`, `DayPlate`) | Seven real days with their weekday. Yellow is today, `ink` with a tick is done, an outline comes next, dashed was missed. A day without training is only a line, never a plate. Long names are cut, their letter stays: “Ganzk. A”. In lists of the plan 14 high and without ticks |
 | **Primary button** (`.buttonStyle(.primary)`) | One per screen, at the bottom, full width. Says what happens: "Satz 1 fertig", not "OK" |
 | **Secondary button** (`.buttonStyle(.outlined)`) | 3 pt line in `ink`, no fill. At most one next to a primary button |
 | **Quiet main button** (`.buttonStyle(.quiet)`) | `ink` with white text, for body data. The app never pushes anyone to enter their weight |
