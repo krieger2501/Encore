@@ -45,7 +45,9 @@ final class SetupTests: EncoreTestCase {
         tap(app.buttons["Besetzt?"])
         tap(app.buttons.matching(startsWith("Fliegende am Kabelzug von unten")).firstMatch, on: "13-swap")
         tap("Tauschen")
-        XCTAssert(app.staticTexts["Kabelzug"].waitForExistence(timeout: 5))
+        // Its question about the weights is new.
+        XCTAssert(app.buttons["Stimmt"].waitForExistence(timeout: 5))
+        XCTAssert(app.staticTexts["Fliegende am Kabelzug von unten"].exists)
         capture("14-cable-after-swap")
 
         tap(app.buttons["exercise-list"])
@@ -105,6 +107,7 @@ final class SetupTests: EncoreTestCase {
         XCTAssert(app.buttons["Training starten"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["Doch einen fertigen Plan nehmen"].exists)
         XCTAssert(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Sätze, ' AND label CONTAINS 'Neu'")).firstMatch.exists)
+        XCTAssert(app.staticTexts.matching(startsWith("1 Übung, ")).firstMatch.exists)
         capture("26f-today-new")
     }
 
