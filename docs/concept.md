@@ -38,7 +38,7 @@ Off means off: no cards, no notifications, no health queries, no influence on su
 - Dumbbells, barbells and body weight are the same everywhere and have one history.
 - **Shared trend:** a new machine joins at the current level of the exercise. After that only its own change counts.
 - **Swap:** "Taken?" shows other machines for the same exercise first, then the closest exercises this gym has.
-  Then: only today, or also in the plan.
+  A swap counts for today. The plan is changed in the plan.
 - **Gym by location:** optional. The app learns the place at a workout and later chooses the gym when it is opened.
 - **Plates:** for barbells the app draws one side of the bar. Yellow is what goes on next. It takes as few
   plates as possible, rather four of 20 than a mix. The warm-ups follow from that, so plates are only ever added.
@@ -92,7 +92,12 @@ Expected repetitions come from the Epley formula: load × (1 + reps ÷ 30). The 
 
 - **Plateau:** after three sessions without progress the app offers four ways: heavier and shorter, another exercise, one
   light session, or leave it. While getting leaner only a real drop counts.
-- **After a break** of ten days or more the first session starts one step lighter.
+- **After a break** of ten days without any training Encore asks once: a bit lighter, or as before? The answer counts for all
+  exercises until each one was done again. One machine that waited longer than that is no break.
+- **Three levels** in place of two numbers: heavy 5–8, medium 8–12, light 10–15. Encore picks one for each exercise (large ones
+  heavy, small muscles light) and the plan can change it. When more weight is up is never a setting.
+- **Fewer sets than planned** hold nothing back. The first set leads anyway, and the ones left out keep their old numbers.
+- **Another weight than suggested** gets the repetitions that fit it, from the same formula.
 - **Sets per muscle:** direct work counts as one set, helping muscles as half a set.
 - **Less time:** 30, 45 or 60 minutes. Exercises for several muscles and muscles without any set yet come first.
 
@@ -103,16 +108,18 @@ Expected repetitions come from the Epley formula: load × (1 + reps ÷ 30). The 
   above shows what to set up.
 - **One strip for all sets:** warm-up, planned sets and encore side by side. A tap on a finished one corrects it.
 - **One line for now:** below the strip stands why this weight is suggested and what it was last time. During the rest the
-  same place shows the time.
+  same place shows the time and what comes next, "Then 45 kg × 6". When the rest is over it turns white: "Go, set 2". For a
+  moment the button ignores taps, so nobody logs a set that was not done.
 - **One question at a time:** a question (does the stack fit, was it this machine) comes alone, before the exercise is shown.
 - **After the last set** the lower half shows the next exercise with its machine, setup and load, because the walk there
   and the setting up happen during the rest.
 - **A best set** is named right away, in the line with the rest. Best means the strongest set on this machine so far.
 - **Rest fits the exercise:** 3:00 for large leg exercises, 2:30 for pressing and pulling, 1:30 for small ones and after a
-  round of exercises in turns. One tap adds 30 seconds. An exercise in the plan can have its own time, and the settings can
-  make it the same for all.
+  round of exercises in turns, one minute after the last warm-up set. One tap adds 30 seconds. The settings can make it the
+  same for all. There is no time per exercise.
 - **Warm-up:** one or two light sets before the first exercise for a muscle, at about 55 and 75 % of the load, if that is
-  at least 15 kg. They are never saved and never count. One tap skips them.
+  at least 15 kg. They are never saved and never count. One tap skips them. Meanwhile the strip says
+  what they lead to, afterwards they shrink to a tick.
 - **A new machine** starts light. After the first set Encore asks once how many more would have been possible, and the
   second set follows: many means clearly heavier, two or three the same, none lighter.
 - **Before a large step** (more than 10 %) the same question comes after the last set. "None" repeats the load once more.
@@ -120,15 +127,17 @@ Expected repetitions come from the Epley formula: load × (1 + reps ÷ 30). The 
 - **Encore:** one more set after the planned ones, as often as wanted. It counts like every other set, but never
   holds the next suggestion back.
 - **Every set can be corrected**, today and long after the workout. Suggestions, records and goals follow.
-- **An extra exercise** counts for today. Afterwards Encore asks once if it should join the plan. After a free workout
-  it asks the same about the whole day.
+- **Changing today** happens in the list of exercises, not on the set screen: more or fewer sets for the exercise that is up,
+  delete with a swipe, move by holding, add. Pulled out of a pair an exercise is on its own. Everything there counts for today
+  only, so nobody is asked about the plan afterwards. Only a free workout can become a day of it.
+- **Giving up** a workout with sets asks what should happen to them: save and finish, keep training, or delete everything.
 - **Lock Screen:** the next set with one button to finish it, then the rest. Changes to load or repetitions happen in the app.
 
 ## Without a plan
 
 - **Free workout:** under "What do you train today?". It starts with what is still open this week and what one does often.
   After each exercise Encore suggests what fits next. Sets count like any others.
-- **Share a plan** as a file, over any app: days, exercises, sets and rests, own exercises included. No loads, no names, no
+- **Share a plan** as a file, over any app: days, exercises, sets and repetitions, own exercises included. No loads, no names, no
   gyms, and no server. Whoever opens it sees the plan first and then decides. It replaces the plan, never the history.
 - **Start from anywhere:** Siri, Spotlight and the Action button can start the training that is up.
 - **How often:** the setup asks for the days per week first and marks the plan that fits: 2 or 3 full body, 4 Torso/Limbs,
@@ -204,8 +213,8 @@ Whoever likes can look at machines and weights right away. An import is one tap 
 - If another app writes eaten calories to Apple Health, one row shows them and names the source. It is offered once when
   such data is found and stays invisible otherwise.
 - **Time off** for holidays or illness, with or without an end. The weeks of a goal stand still, the crew sees that somebody is
-  away but not why, and weeks in a row are not lost. From ten days on the
-  weights start one step lighter. All sets stay: about three weeks off cost hardly any strength or muscle.
+  away but not why, and weeks in a row are not lost. After ten days Encore asks if the weights should start one step lighter.
+  All sets stay: about three weeks off cost hardly any strength or muscle.
 
 ## Crew
 

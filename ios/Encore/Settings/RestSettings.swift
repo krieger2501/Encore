@@ -47,13 +47,6 @@ struct RestSettings: View {
                         }
                     }
                 }
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Only for one exercise").textStyle(.section).accessibilityAddTraits(.isHeader)
-                    Text("Tap the exercise in your plan. Its own time counts there, whatever is set here.")
-                        .textStyle(.body)
-                        .foregroundStyle(Palette.quiet)
-                }
-                .padding(.top, 8)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(Metrics.screenMargin)

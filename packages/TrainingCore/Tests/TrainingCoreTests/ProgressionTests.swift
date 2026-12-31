@@ -105,9 +105,49 @@ struct StallDetectorTests {
 
     @Test func startsLighterAfterALongBreak() {
         let ladder = LoadLadder([30, 35, 40].map(Weight.kilograms))
-        #expect(StallDetector.restartLoad(after: 9, lastLoad: .kilograms(40), ladder: ladder) == .kilograms(40))
-        #expect(StallDetector.restartLoad(after: 10, lastLoad: .kilograms(40), ladder: ladder) == .kilograms(35))
-        #expect(StallDetector.restartLoad(after: 30, lastLoad: .kilograms(30), ladder: ladder) == .kilograms(30))
+        #expect(!TrainingBreak.isLong(days: 9))
+        #expect(TrainingBreak.isLong(days: 10))
+        #expect(TrainingBreak.restartLoad(after: .kilograms(40), on: ladder) == .kilograms(35))
+        #expect(TrainingBreak.restartLoad(after: .kilograms(30), on: ladder) == .kilograms(30))
+    }
+}
+
+struct OwnLoadTests {
+    @Test func anotherLoadChangesTheReps() {
+        #expect(Strength.equalReps(at: .kilograms(28), as: 5, with: .kilograms(32)) == 10)
+        #expect(Strength.equalReps(at: .kilograms(36), as: 8, with: .kilograms(32)) == 3)
+        #expect(Strength.equalReps(at: .kilograms(32), as: 5, with: .kilograms(32)) == 5)
+    }
+
+    @Test func staysWithinWhatTheEstimateCanSay() {
+        #expect(Strength.equalReps(at: .kilograms(10), as: 8, with: .kilograms(60)) == 20)
+        #expect(Strength.equalReps(at: .kilograms(100), as: 5, with: .kilograms(40)) == 1)
+        #expect(Strength.equalReps(at: .zero, as: 8, with: .kilograms(10)) == 8)
+        // With the body on the bar a few kilograms hardly matter.
+        #expect(Strength.equalReps(at: .kilograms(10), as: 6, with: .kilograms(15), baseLoad: .kilograms(75)) == 8)
+    }
+}
+
+struct RepLevelTests {
+    @Test func everyRangeHasALevel() {
+        for level in RepLevel.allCases { #expect(RepLevel(closestTo: level.range) == level) }
+        #expect(RepLevel(closestTo: 6...10) == .heavy)
+        #expect(RepLevel(closestTo: 6...9) == .heavy)
+        #expect(RepLevel(closestTo: 12...15) == .light)
+    }
+
+    @Test func templatesOnlyUseLevels() {
+        let ranges = Set(PlanTemplate.all.flatMap(\.days).flatMap(\.slots).map(\.reps))
+        #expect(ranges.isSubset(of: Set(RepLevel.allCases.map(\.range))))
+    }
+
+    @Test func largeExercisesAreHeavy() throws {
+        func level(_ id: String) throws -> RepLevel { .usual(for: try #require(ExerciseCatalog.definition(id: id))) }
+        #expect(try level("hack-squat") == .heavy)
+        #expect(try level("chest-press-machine") == .heavy)
+        #expect(try level("preacher-curl-machine") == .medium)
+        #expect(try level("cable-lateral-raise") == .light)
+        #expect(try level("standing-calf-raise") == .light)
     }
 }
 

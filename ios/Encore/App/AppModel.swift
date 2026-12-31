@@ -90,6 +90,17 @@ final class AppModel {
             refreshLockScreen()
         }
     }
+    /// The minute after the light sets. They are not saved, so it does not belong to a set.
+    var warmUpRest: WarmUpRest? {
+        didSet {
+            UserDefaults.standard.encode(warmUpRest, forKey: Keys.warmUpRest)
+            refreshLockScreen()
+        }
+    }
+    /// How somebody came back from the last long break.
+    var comeback: Comeback? {
+        didSet { UserDefaults.standard.encode(comeback, forKey: Keys.comeback) }
+    }
     /// How the first set on a new machine felt.
     var firstEfforts: [WorkoutSlot.ID: Effort] = [:]
     /// Exercises of this workout that need no warm-up any more.
@@ -109,6 +120,8 @@ final class AppModel {
     private enum Keys {
         static let gym = "currentGymID"
         static let restChange = "restChange"
+        static let warmUpRest = "warmUpRest"
+        static let comeback = "comeback"
         static let dayChoice = "dayChoice"
         static let fixedDays = "fixedDaysSince"
         static let light = "lightSlotIDs"
@@ -124,6 +137,8 @@ final class AppModel {
         (bodyWeight, knowsBodyWeight) = (latest?.weight ?? SessionPlanner.assumedBodyWeight, latest != nil)
         currentGymID = defaults.string(forKey: Keys.gym).flatMap(UUID.init)
         restChange = defaults.decoded(forKey: Keys.restChange)
+        warmUpRest = defaults.decoded(forKey: Keys.warmUpRest)
+        comeback = defaults.decoded(forKey: Keys.comeback)
         weightsReadUntil = defaults.object(forKey: Keys.weightsRead) as? Date
         cardioPlan = defaults.decoded(forKey: Keys.cardioPlan)
         runningCardio = defaults.decoded(forKey: Keys.runningCardio)
@@ -229,7 +244,7 @@ final class AppModel {
         let keepsDue = !setup.hasFixedDays && choice?.dayID == day.id && choice?.keepsDue == true
         guard save({ try $0.startWorkout(on: day.day, in: gym, sets: sets, pairs: pairs, keepsDue: keepsDue) }) else { return false }
         lightSlotIDs.subtract(slots.map(\.id))
-        (focusID, draft, restChange, firstEfforts, warmedUp) = (nil, nil, nil, [:], [])
+        (focusID, draft, restChange, warmUpRest, firstEfforts, warmedUp) = (nil, nil, nil, nil, [:], [])
         learnPlace(of: gym)
         isTraining = true
         watch?.openOnWatch(isCardio: false)

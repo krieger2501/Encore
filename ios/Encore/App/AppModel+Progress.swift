@@ -2,28 +2,53 @@ import Foundation
 import TrainingCore
 import TrainingStore
 
+/// The answer after a time without any training. It counts for every exercise that was not done since.
+struct Comeback: Codable, Equatable {
+    /// When the last workout before the break ended.
+    var lastTrainedAt: Date
+    var startsLighter: Bool
+}
+
 // What the history says: the next load, plateaus, strength and wins.
 extension AppModel {
     private static let stallsKey = "snoozedStalls"
 
+    /// The end of the training before a long break, as long as nobody has said how to come back from it.
+    var openBreak: Date? {
+        guard settings.showsSuggestions, let last = setup.lastWorkout?.finishedAt, TrainingBreak.isLong(days: Self.days(since: last)),
+            comeback?.lastTrainedAt != last
+        else { return nil }
+        return last
+    }
+
+    /// Whether this is the first time since a long break and the user starts lighter. Without an answer that is the way.
+    private func isRestarting(after last: Date?) -> Bool {
+        guard let last else { return false }
+        if let openBreak { return last <= openBreak }
+        return comeback.map { $0.startsLighter && last <= $0.lastTrainedAt } ?? false
+    }
+
     /// What to do next with this exercise, based on the sessions on the same machine.
+    /// - Parameter ignoresBreak: As if there had been no break.
     func nextSession(
-        of exercise: ExerciseDefinition, on machine: Machine?, in gym: Gym, sets: Int, reps: ClosedRange<Int>
+        of exercise: ExerciseDefinition, on machine: Machine?, in gym: Gym, sets: Int, reps: ClosedRange<Int>, ignoresBreak: Bool = false
     ) -> SessionPlanner.Session {
         let loading = Loading(exercise: exercise, machine: machine, equipment: gym.equipment)
         let past = pastSessions(of: exercise, on: machine)
+        let isRestarting = !ignoresBreak && isRestarting(after: history(of: exercise.id, on: machine).first?.date)
         if exercise.isTimed {
-            return HoldAdvisor.session(after: past, sets: sets, ladder: loading.ladder, isSuggesting: settings.showsSuggestions)
+            return HoldAdvisor.session(
+                after: past, sets: sets, ladder: loading.ladder, isRestarting: isRestarting, isSuggesting: settings.showsSuggestions)
         }
         let planner = planner(for: exercise, loading, sets: sets, reps: reps)
         return settings.showsSuggestions
-            ? planner.session(after: past, firstLoad: loading.firstLoad)
+            ? planner.session(after: past, firstLoad: loading.firstLoad, isRestarting: isRestarting)
             : planner.repetition(of: past, firstLoad: loading.firstLoad)
     }
 
     func pastSessions(of exercise: ExerciseDefinition, on machine: Machine?) -> [SessionPlanner.PastSession] {
         history(of: exercise.id, on: machine).map {
-            SessionPlanner.PastSession(daysAgo: Self.days(since: $0.date), sets: $0.sets, effort: $0.effort)
+            SessionPlanner.PastSession(sets: $0.sets, effort: $0.effort)
         }
     }
 

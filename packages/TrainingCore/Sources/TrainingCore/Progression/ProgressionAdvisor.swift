@@ -11,7 +11,7 @@ public struct ProgressionAdvisor: Sendable {
         case increaseLoad(to: Weight)
         /// Keep the load. `targets` is the next small step, `goal` the repetitions of the first set that unlock the next load.
         case addReps(load: Weight, targets: [Int], goal: Int?)
-        /// The top load was not used for all planned sets yet: use it for every set.
+        /// The top load was not used for all sets yet: use it for every set.
         case completeSets(load: Weight)
         /// Two sessions in a row stayed below the range.
         case stepBack(to: Weight)
@@ -40,7 +40,12 @@ public struct ProgressionAdvisor: Sendable {
         }
 
         var targets = Array(latest.filter { $0.load == load }.map(\.reps).prefix(plannedSets))
-        guard targets.count >= plannedSets, let first = targets.first else { return .completeSets(load: load) }
+        // Whoever stops early has still done the set that leads.
+        let stoppedEarly = latest.count < plannedSets && targets.count == latest.count
+        guard targets.count >= plannedSets || stoppedEarly, let first = targets.first else { return .completeSets(load: load) }
+        for index in targets.count..<max(targets.count, plannedSets) {
+            targets.append(earlierReps(of: index, at: load, in: sessions) ?? targets[index - 1])
+        }
 
         let goal = goal(at: load)
         if let nextLoad = ladder.next(after: load), let goal, first >= goal {
@@ -62,6 +67,11 @@ public struct ProgressionAdvisor: Sendable {
     /// The heaviest load of the planned sets. A heavier one afterwards was an extra.
     func topLoad(of session: [SetRecord]) -> Weight? {
         session.prefix(plannedSets).map(\.load).max()
+    }
+
+    /// What a set that was left out had the last time it was done.
+    private func earlierReps(of index: Int, at load: Weight, in sessions: [[SetRecord]]) -> Int? {
+        sessions.lazy.map { $0.filter { $0.load == load } }.first { $0.count > index }?[index].reps
     }
 
     private func isBelowRange(_ session: [SetRecord]) -> Bool {

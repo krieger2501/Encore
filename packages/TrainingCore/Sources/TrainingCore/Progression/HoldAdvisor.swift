@@ -8,9 +8,11 @@ public enum HoldAdvisor {
 
     /// - Parameters:
     ///   - history: Past sessions, newest first. The repetitions of a set are its seconds.
+    ///   - isRestarting: The first time after a long break, and the user wants to start lighter.
     ///   - isSuggesting: Without suggestions, the last time comes again.
     public static func session(
-        after history: [SessionPlanner.PastSession], sets: Int, ladder: LoadLadder, isSuggesting: Bool = true
+        after history: [SessionPlanner.PastSession], sets: Int, ladder: LoadLadder, isRestarting: Bool = false,
+        isSuggesting: Bool = true
     ) -> SessionPlanner.Session {
         guard let last = history.first(where: { !$0.sets.isEmpty }), let load = last.sets.map(\.load).max(),
             let shortest = last.sets.filter({ $0.load == load }).map(\.reps).min()
@@ -21,7 +23,7 @@ public enum HoldAdvisor {
             .init(load: available, reps: Array(repeating: min(longest, max(step, seconds)), count: sets), reason: reason)
         }
         if !isSuggesting { return session(even, .lastTime) }
-        if last.daysAgo >= StallDetector.longBreakInDays { return session(even - 2 * step, .afterBreak) }
+        if isRestarting { return session(even - 2 * step, .afterBreak) }
         return session(even + step, .moreReps)
     }
 }

@@ -47,6 +47,8 @@ struct SetView: View {
                 EquipmentCheck(
                     exercise: definition, machine: session.machine, gym: session.gym, suggestion: session.stackSuggestion,
                     onMissing: onSwap, onChange: session.prepareAgain)
+            case .returns(let comeback):
+                BreakQuestion(session: session, comeback: comeback)
             default:
                 if group.count > 1 { PairBar(exercises: group, currentID: session.id) { model.focusID = $0.id } }
                 if let note = model.setup.note(for: definition.id, in: workout), !isEditing {

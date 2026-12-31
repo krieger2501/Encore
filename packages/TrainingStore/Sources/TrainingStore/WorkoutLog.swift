@@ -51,6 +51,31 @@ public struct WorkoutLog: Hashable, Identifiable, Sendable {
         return Turn(exercise: next, isAfterRest: done(next) >= done(current))
     }
 
+    /// All slots in a new order. Pulled out of its pair an exercise is on its own, and nothing gets between two partners.
+    /// - Parameter index: Where it goes, counted without the exercise itself.
+    public func moving(_ id: Exercise.ID, to index: Int) -> [WorkoutSlot] {
+        var slots = exercises.map(\.slot)
+        guard let old = slots.firstIndex(where: { $0.id == id }) else { return slots }
+        var groups: [UUID: Int] = [:]
+        var number = 0
+        for slot in slots {
+            groups[slot.id] = number
+            if !slot.pairsWithNext { number += 1 }
+        }
+        let moved = slots.remove(at: old)
+        var index = min(max(0, index), slots.count)
+        while index > 0, index < slots.count, let group = groups[slots[index].id], group == groups[slots[index - 1].id],
+            group != groups[id] {
+            index += 1
+        }
+        slots.insert(moved, at: index)
+        for position in slots.indices {
+            slots[position].position = position
+            slots[position].pairsWithNext = position + 1 < slots.count && groups[slots[position].id] == groups[slots[position + 1].id]
+        }
+        return slots
+    }
+
     static func fetch(_ workout: Workout, _ db: Database) throws -> WorkoutLog {
         let slots = try WorkoutSlot.filter(Column("workoutID") == workout.id).order(Column("position")).fetchAll(db)
         let sets = try SetEntry.filter(slots.map(\.id).contains(Column("workoutSlotID")))
@@ -105,8 +130,7 @@ extension TrainingStore {
                 try WorkoutSlot(
                     id: UUID(), workoutID: workout.id, position: position, exerciseID: slot.exerciseID,
                     machineID: setup.machines(for: slot.exerciseID, in: gym.id).first?.id,
-                    sets: slot.sets, minReps: slot.minReps, maxReps: slot.maxReps, pairsWithNext: slot.pairsWithNext,
-                    restSeconds: slot.restSeconds
+                    sets: slot.sets, minReps: slot.minReps, maxReps: slot.maxReps, pairsWithNext: slot.pairsWithNext
                 ).insert(db)
             }
             return workout
@@ -207,17 +231,46 @@ extension TrainingStore {
                 arguments: [workout.id, position])
             let new = WorkoutSlot(
                 id: UUID(), workoutID: workout.id, position: position, exerciseID: exerciseID, machineID: machineID, sets: sets,
-                minReps: reps.lowerBound, maxReps: reps.upperBound, isExtra: true)
+                minReps: reps.lowerBound, maxReps: reps.upperBound)
             try new.insert(db)
             return new
         }
     }
 
-    /// Takes an exercise out of the running workout. Only without sets.
-    public func remove(_ slot: WorkoutSlot) throws {
+    /// Another number of sets, for today only. Never fewer than what is done already.
+    public func setSets(_ count: Int, of slot: WorkoutSlot) throws {
         try writer.write { db in
-            guard try SetEntry.filter(Column("workoutSlotID") == slot.id).isEmpty(db) else { return }
+            var slot = slot
+            slot.sets = max(count, 1, try SetEntry.filter(Column("workoutSlotID") == slot.id).fetchCount(db))
+            try slot.update(db, columns: ["sets"])
+        }
+    }
+
+    /// Leaves an exercise out, for today only. With sets it ends there and they stay.
+    public func drop(_ slot: WorkoutSlot) throws {
+        try writer.write { db in
+            let done = try SetEntry.filter(Column("workoutSlotID") == slot.id).fetchCount(db)
+            var slot = slot
+            if done > 0 {
+                slot.sets = done
+                try slot.update(db, columns: ["sets"])
+                return
+            }
+            // The one before it is in turns with whatever follows, or on its own again.
+            let previous = try WorkoutSlot.filter(Column("workoutID") == slot.workoutID && Column("position") < slot.position)
+                .order(Column("position").desc).fetchOne(db)
+            if var previous, previous.pairsWithNext, !slot.pairsWithNext {
+                previous.pairsWithNext = false
+                try previous.update(db, columns: ["pairsWithNext"])
+            }
             try slot.delete(db)
+        }
+    }
+
+    /// Moves an exercise, for today only. See `WorkoutLog.moving(_:to:)`.
+    public func move(_ slot: WorkoutSlot, to index: Int, in log: WorkoutLog) throws {
+        try writer.write { db in
+            for slot in log.moving(slot.id, to: index) { try slot.update(db, columns: ["position", "pairsWithNext"]) }
         }
     }
 

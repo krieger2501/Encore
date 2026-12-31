@@ -67,8 +67,9 @@ final class FreedomTests: EncoreTestCase {
         capture("163-many-plates")
         XCTAssert(app.staticTexts["Drauf: 3 × 25 + 15 + 2,5 + 1,25 kg"].exists)
         XCTAssertLessThanOrEqual(heavier.frame.maxX, app.windows.firstMatch.frame.maxX)
-        tap(app.buttons["warm-2"])
-        tap("Aufgewärmt, weiter", on: "163b-many-plates-warm-up")
+        tap(app.buttons["warm"])
+        tap("Warm 1 fertig")
+        tap("Warm 2 fertig", on: "163b-many-plates-warm-up")
         capture("163c-many-plates-to-add")
     }
 

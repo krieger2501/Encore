@@ -45,26 +45,81 @@ struct WorkoutTests {
         let first = log.exercises[0].slot
         let added = try store.add("hammer-curl", machineID: nil, to: log.workout, after: first)
         var ids = try #require(store.setup().activeWorkout).exercises.map(\.slot.exerciseID)
-        #expect(ids.count == 9 && ids[1] == "hammer-curl" && added.isExtra)
+        #expect(ids.count == 9 && ids[1] == "hammer-curl")
         #expect(try store.setup().days[0].slots.count == 8)
-        try store.remove(added)
+        try store.drop(added)
         ids = try #require(store.setup().activeWorkout).exercises.map(\.slot.exerciseID)
         #expect(ids.count == 8)
-        // With a set it stays.
+        // With a set it stays and is finished.
         try store.logSet(set(10, 8), in: first)
-        try store.remove(first)
-        #expect(try store.setup().activeWorkout?.exercises.count == 8)
+        try store.drop(first)
+        let left = try #require(store.setup().activeWorkout)
+        #expect(left.exercises.count == 8 && left.exercises[0].isDone)
+        #expect(try store.setup().days[0].slots[0].sets == 2)
     }
 
     @Test func anExtraExerciseNeverSplitsAPair() throws {
         var slot = try store.setup().days[0].slots[0]
         slot.pairsWithNext = true
-        slot.restSeconds = 60
         try store.update(slot)
         let log = try start()
-        #expect(log.exercises[0].slot.restSeconds == 60)
         try store.add("hammer-curl", machineID: nil, to: log.workout, after: log.exercises[0].slot)
         #expect(try store.setup().activeWorkout?.exercises[2].slot.exerciseID == "hammer-curl")
+    }
+
+    @Test func setsChangeForToday() throws {
+        let log = try start()
+        let first = log.exercises[0].slot
+        try store.setSets(4, of: first)
+        #expect(try store.setup().activeWorkout?.exercises[0].slot.sets == 4)
+        try store.logSet(set(10, 8), in: first)
+        try store.logSet(set(10, 8), in: first)
+        // What is done stays done.
+        try store.setSets(1, of: first)
+        let exercise = try #require(store.setup().activeWorkout?.exercises[0])
+        #expect(exercise.slot.sets == 2 && exercise.isDone)
+        #expect(try store.setup().days[0].slots[0].sets == 2)
+    }
+
+    @Test func movingKeepsOrLoosensAPair() throws {
+        var planned = try store.setup().days[0].slots[1]
+        planned.pairsWithNext = true
+        try store.update(planned)
+        let log = try start()
+        let ids = log.exercises.map(\.id)
+        func order(_ slots: [WorkoutSlot]) -> [Int] { slots.compactMap { slot in ids.firstIndex(of: slot.id) } }
+        func pairs(_ slots: [WorkoutSlot]) -> [Int] { slots.indices.filter { slots[$0].pairsWithNext } }
+
+        // Pulled apart: each one is on its own.
+        let apart = log.moving(ids[2], to: 5)
+        #expect(order(apart) == [0, 1, 3, 4, 5, 2, 6, 7])
+        #expect(pairs(apart).isEmpty)
+        // Turned around they are still a pair.
+        let around = log.moving(ids[2], to: 1)
+        #expect(order(around) == [0, 2, 1, 3, 4, 5, 6, 7])
+        #expect(pairs(around) == [1])
+        // Something else lands behind the pair, not in it.
+        let behind = log.moving(ids[0], to: 1)
+        #expect(order(behind) == [1, 2, 0, 3, 4, 5, 6, 7])
+        #expect(pairs(behind) == [0])
+        #expect(order(log.moving(ids[7], to: 2)) == [0, 1, 2, 7, 3, 4, 5, 6])
+        #expect(order(log.moving(ids[0], to: 99)) == [1, 2, 3, 4, 5, 6, 7, 0])
+
+        try store.move(log.exercises[2].slot, to: 5, in: log)
+        let moved = try #require(store.setup().activeWorkout)
+        #expect(order(moved.exercises.map(\.slot)) == [0, 1, 3, 4, 5, 2, 6, 7])
+        #expect(moved.group(of: ids[1]).count == 1)
+        #expect(try store.setup().days[0].slots[1].pairsWithNext)
+    }
+
+    @Test func droppingAPartnerLoosensThePair() throws {
+        var planned = try store.setup().days[0].slots[1]
+        planned.pairsWithNext = true
+        try store.update(planned)
+        let log = try start()
+        try store.drop(log.exercises[2].slot)
+        let left = try #require(store.setup().activeWorkout)
+        #expect(left.exercises.count == 7 && left.group(of: log.exercises[1].id).count == 1)
     }
 
     @Test func correctionsReachHistoryAndGoals() throws {

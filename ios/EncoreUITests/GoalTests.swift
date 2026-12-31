@@ -35,10 +35,10 @@ final class GoalTests: EncoreTestCase {
         tap("Bin schon warm")
         // The same as last time.
         app.buttons["Leichter"].tap()
-        for _ in 0..<5 { app.buttons["Eine Wiederholung mehr"].tap() }
+        for _ in 0..<8 where !app.staticTexts["10"].exists { app.buttons["Eine Wiederholung mehr"].tap() }
         tap("Satz 1 fertig")
         tap("Satz 2 starten")
-        for _ in 0..<4 { app.buttons["Eine Wiederholung mehr"].tap() }
+        for _ in 0..<8 where !app.staticTexts["9"].exists { app.buttons["Eine Wiederholung mehr"].tap() }
         tap("Satz 2 fertig")
         tap(app.buttons["exercise-list"])
         tap("Training beenden")

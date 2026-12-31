@@ -59,7 +59,7 @@ struct PlanBalance: View {
     }
 
     private func add(_ exercise: ExerciseDefinition, to dayID: UUID) {
-        model.save { try $0.add(PlanSlot(planDayID: dayID, exerciseID: exercise.id)) }
+        model.save { try $0.add(PlanSlot(planDayID: dayID, exerciseID: exercise.id, reps: RepLevel.usual(for: exercise).range)) }
     }
 
     private func names(_ muscles: [Muscle]) -> String {

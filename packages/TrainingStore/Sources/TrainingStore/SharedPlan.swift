@@ -2,7 +2,7 @@ import Foundation
 import GRDB
 import TrainingCore
 
-/// A plan as a file for friends: days, exercises, sets and rests. It knows nothing about the person: no loads, no notes, no
+/// A plan as a file for friends: days, exercises, sets and repetitions. It knows nothing about the person: no loads, no notes, no
 /// gyms and no name.
 public struct SharedPlan: Codable, Equatable, Sendable {
     public struct Day: Codable, Equatable, Sendable {
@@ -19,7 +19,6 @@ public struct SharedPlan: Codable, Equatable, Sendable {
         public var minReps: Int
         public var maxReps: Int
         public var pairsWithNext: Bool
-        public var restSeconds: Int?
     }
 
     /// An exercise that only the sender has.
@@ -88,7 +87,6 @@ public struct SharedPlan: Codable, Equatable, Sendable {
 extension SharedPlan.Slot {
     fileprivate var isValid: Bool {
         (1...10).contains(sets) && minReps >= 1 && minReps <= maxReps && maxReps <= 600
-            && restSeconds.map { (15...600).contains($0) } != false
     }
 }
 
@@ -122,7 +120,7 @@ extension TrainingStore {
                 slots: day.slots.map {
                     .init(
                         exerciseID: $0.exerciseID, sets: $0.sets, minReps: $0.minReps, maxReps: $0.maxReps,
-                        pairsWithNext: $0.pairsWithNext, restSeconds: $0.restSeconds)
+                        pairsWithNext: $0.pairsWithNext)
                 })
         }
         let used = Set(days.flatMap(\.slots).map(\.exerciseID))
@@ -147,11 +145,10 @@ extension TrainingStore {
                 day.weekdays = shared.weekdays
                 try day.insert(db)
                 for (position, slot) in shared.slots.enumerated() {
-                    var new = PlanSlot(
+                    try PlanSlot(
                         planDayID: day.id, position: position, exerciseID: slot.exerciseID, sets: slot.sets,
-                        reps: slot.minReps...slot.maxReps, pairsWithNext: slot.pairsWithNext)
-                    new.restSeconds = slot.restSeconds
-                    try new.insert(db)
+                        reps: slot.minReps...slot.maxReps, pairsWithNext: slot.pairsWithNext
+                    ).insert(db)
                 }
             }
         }

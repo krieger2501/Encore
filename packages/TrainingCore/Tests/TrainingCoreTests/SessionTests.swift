@@ -9,8 +9,8 @@ struct SessionPlannerTests {
             range: 5...8, plannedSets: 2,
             ladder: LoadLadder(from: .kilograms(20), through: .kilograms(60), step: .kilograms(2))))
 
-    private func past(_ daysAgo: Int, _ load: Double, _ reps: Int...) -> SessionPlanner.PastSession {
-        .init(daysAgo: daysAgo, sets: reps.map { SetRecord(load: kg(load), reps: $0) })
+    private func past(_ load: Double, _ reps: Int...) -> SessionPlanner.PastSession {
+        .init(sets: reps.map { SetRecord(load: kg(load), reps: $0) })
     }
 
     @Test func startsCarefullyWithoutHistory() {
@@ -18,16 +18,23 @@ struct SessionPlannerTests {
     }
 
     @Test func followsTheAdvisor() {
-        #expect(planner.session(after: [past(3, 32, 8, 8)], firstLoad: kg(20)) == .init(load: kg(34), reps: [5, 5], reason: .heavier))
-        #expect(planner.session(after: [past(3, 32, 7, 6)], firstLoad: kg(20)) == .init(load: kg(32), reps: [8, 6], reason: .moreReps))
+        #expect(planner.session(after: [past(32, 8, 8)], firstLoad: kg(20)) == .init(load: kg(34), reps: [5, 5], reason: .heavier))
+        #expect(planner.session(after: [past(32, 7, 6)], firstLoad: kg(20)) == .init(load: kg(32), reps: [8, 6], reason: .moreReps))
     }
 
     @Test func startsLighterAfterABreak() {
-        #expect(planner.session(after: [past(10, 32, 8, 8)], firstLoad: kg(20)) == .init(load: kg(30), reps: [5, 5], reason: .afterBreak))
+        #expect(planner.session(after: [past(32, 8, 8)], firstLoad: kg(20), isRestarting: true) == .init(load: kg(30), reps: [5, 5], reason: .afterBreak))
+    }
+
+    @Test func stoppingEarlyHoldsNothingBack() {
+        // The first set still leads. The one that was left out keeps what it had before.
+        #expect(planner.session(after: [past(32, 7), past(32, 7, 6)], firstLoad: kg(20)) == .init(load: kg(32), reps: [8, 6], reason: .moreReps))
+        #expect(planner.session(after: [past(32, 8), past(32, 7, 6)], firstLoad: kg(20)) == .init(load: kg(34), reps: [5, 5], reason: .heavier))
+        #expect(planner.session(after: [past(32, 6)], firstLoad: kg(20)).reps == [7, 6])
     }
 
     @Test func givesOneTargetPerPlannedSet() {
-        #expect(planner.session(after: [past(3, 32, 8, 6, 5)], firstLoad: kg(20)).reps.count == 2)
+        #expect(planner.session(after: [past(32, 8, 6, 5)], firstLoad: kg(20)).reps.count == 2)
     }
 
     @Test func lessHelpIsProgress() {
@@ -35,7 +42,7 @@ struct SessionPlannerTests {
         let planner = SessionPlanner(
             advisor: ProgressionAdvisor(
                 range: 5...8, plannedSets: 2, ladder: ladder, baseLoad: SessionPlanner.assumedBodyWeight))
-        let next = planner.session(after: [past(3, -20, 10, 10)], firstLoad: kg(-40))
+        let next = planner.session(after: [past(-20, 10, 10)], firstLoad: kg(-40))
         #expect(next.load == kg(-15))
         #expect(next.reason == .heavier)
     }
@@ -358,7 +365,7 @@ struct RepeatedSessionTests {
         let ladder = LoadLadder(from: .kilograms(5), through: .kilograms(100), step: .kilograms(5))
         let planner = SessionPlanner(advisor: ProgressionAdvisor(range: 5...8, plannedSets: 2, ladder: ladder))
         let past = SessionPlanner.PastSession(
-            daysAgo: 3, sets: [.init(load: .kilograms(40), reps: 8), .init(load: .kilograms(40), reps: 7)])
+            sets: [.init(load: .kilograms(40), reps: 8), .init(load: .kilograms(40), reps: 7)])
         #expect(planner.repetition(of: [past], firstLoad: .kilograms(20)) == .init(load: .kilograms(40), reps: [8, 7], reason: .lastTime))
         #expect(planner.repetition(of: [], firstLoad: .kilograms(20)).reason == .firstTime)
     }
@@ -525,7 +532,7 @@ struct InTheGymTests {
         let planner = SessionPlanner(advisor: ProgressionAdvisor(range: 8...12, plannedSets: 2, ladder: stack))
         func next(_ load: Double, _ reps: Int, _ effort: Effort?) -> SessionPlanner.Session {
             let set = SetRecord(load: .kilograms(load), reps: reps)
-            return planner.session(after: [.init(daysAgo: 3, sets: [set, set], effort: effort)], firstLoad: .kilograms(20))
+            return planner.session(after: [.init(sets: [set, set], effort: effort)], firstLoad: .kilograms(20))
         }
         // 20 to 25 kg is a quarter more.
         #expect(next(20, 20, nil).load == .kilograms(25))
