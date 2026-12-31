@@ -25,7 +25,7 @@ public struct PlanTemplate: Hashable, Identifiable, Sendable {
     /// The names of the days can be translated before the plan is saved.
     public var days: [Day]
 
-    public static let all = [torsoLimbs, fullBody, pushPullLegs]
+    public static let all = [fullBody, torsoLimbs, pushPullLegs]
 
     /// How often most people start to train. Enough to get stronger, and there is always a day to recover.
     public static let usualTimesPerWeek = 3
