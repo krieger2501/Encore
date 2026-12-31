@@ -194,6 +194,12 @@ struct GymPresetTests {
         #expect(!GymPreset.large.listsEverything)
     }
 
+    @Test func aChangedGymIsNoPresetAnymore() {
+        for preset in GymPreset.all { #expect(GymPreset.matching(preset.stationIDs) == preset) }
+        #expect(GymPreset.matching(GymPreset.small.stationIDs.union(["pec-deck"])) == nil)
+        #expect(GymPreset.matching([]) == nil)
+    }
+
     @Test func smallGymHasSomethingInsteadOfEveryMissingMachine() throws {
         let available = Set(Station.all.filter { GymPreset.small.stationIDs.contains($0.id) }.flatMap(\.exerciseIDs))
         for day in PlanTemplate.all.flatMap(\.days) {
@@ -569,12 +575,15 @@ struct InTheGymTests {
         #expect(Effort.easy.nextLoad(after: .kilograms(30), on: stack) == .kilograms(40))
         #expect(Effort.easy.nextLoad(after: .kilograms(5), on: stack) == .kilograms(10))
         #expect(Effort.right.nextLoad(after: .kilograms(30), on: stack) == .kilograms(30))
-        #expect(Effort.hard.nextLoad(after: .kilograms(30), on: stack) == .kilograms(20))
+        // None left goes down by a third at least, and never below the lightest plate.
+        #expect(Effort.hard.nextLoad(after: .kilograms(30), on: stack) == .kilograms(15))
+        #expect(Effort.hard.nextLoad(after: .kilograms(80), on: stack) == .kilograms(50))
+        #expect(Effort.hard.nextLoad(after: .kilograms(5), on: stack) == .kilograms(5))
         #expect(Effort.easy.nextLoad(after: .kilograms(100), on: stack) == .kilograms(100))
         // Less help is harder.
         let help = LoadLadder(from: .kilograms(5), through: .kilograms(80), step: .kilograms(5)).asAssistance
         #expect(Effort.easy.nextLoad(after: .kilograms(-40), on: help) == .kilograms(-30))
-        #expect(Effort.hard.nextLoad(after: .kilograms(-40), on: help) == .kilograms(-50))
+        #expect(Effort.hard.nextLoad(after: .kilograms(-40), on: help) == .kilograms(-55))
     }
 
     @Test func effortChangesTheNextStep() {

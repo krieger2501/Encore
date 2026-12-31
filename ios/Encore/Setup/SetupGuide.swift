@@ -119,7 +119,8 @@ struct SetupGuide: View {
         case .welcome: "Let's go"
         case .gym:
             switch mode {
-            case .firstLaunch: "To the first workout"
+            // Without any exercise there is no workout yet.
+            case .firstLaunch: draft.plan == .own ? "Build your plan" : "To the first workout"
             case .again: "Done"
             case .newGym: isLast ? "Save gym" : "Continue"
             }
@@ -273,10 +274,6 @@ struct SetupDraft {
     /// Encore takes another exercise and does not ask.
     func missingMachines(of planned: [PlannedMachine], in gym: Gym) -> [Machine] {
         guard hasSeenMachines || preset.listsEverything else { return [] }
-        return planned.filter { !has($0) }.compactMap(\.station).flatMap { $0.machines(in: gym) }.map { machine in
-            var machine = machine
-            machine.archivedAt = .now
-            return machine
-        }
+        return planned.filter { !has($0) }.flatMap { $0.missingMachines(in: gym) }
     }
 }

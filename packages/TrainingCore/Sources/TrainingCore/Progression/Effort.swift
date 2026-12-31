@@ -20,8 +20,9 @@ extension Effort {
             let next = ladder.next(after: load) ?? load
             return max(next, ladder.closest(notAbove: scaled(1.35, 0.7)) ?? next)
         case .hard:
+            // Nothing left means the guess was far off. A small step down would only be the next set to failure.
             let previous = ladder.previous(before: load) ?? load
-            return min(previous, ladder.closest(notAbove: scaled(0.8, 1.25)) ?? previous)
+            return min(previous, ladder.closest(notAbove: scaled(0.65, 1.35)) ?? previous)
         }
     }
 

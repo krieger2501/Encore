@@ -4,7 +4,7 @@ import XCTest
 final class HistoryTests: EncoreTestCase {
     func testImportFeedsHistoryAndSuggestions() {
         app.tabBars.buttons["Verlauf"].tap()
-        tap("Verlauf importieren", on: "30-empty-history")
+        tap("Verlauf aus anderer App importieren", on: "30-empty-history")
         // The card only shows the way. The files say themselves where they come from.
         tap(app.buttons.matching(startsWith("Hevy")).firstMatch, on: "31-import-source")
         tap("Datei wählen", on: "31a-import-hevy")
@@ -80,7 +80,7 @@ final class HistoryTests: EncoreTestCase {
 
     func testOpenSetsAreAskedAtTheMachine() {
         app.tabBars.buttons["Verlauf"].tap()
-        tap("Verlauf importieren")
+        tap("Verlauf aus anderer App importieren")
         tap("Dateien wählen")
         // Only the old workouts, the plan of today stays.
         flip(app.switches.matching(startsWith("Aktueller Plan")).firstMatch)

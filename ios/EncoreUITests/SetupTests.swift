@@ -47,7 +47,9 @@ final class SetupTests: EncoreTestCase {
         tap(app.buttons["Besetzt?"])
         tap(app.buttons.matching(startsWith("Fliegende am Kabelzug von unten")).firstMatch, on: "13-swap")
         tap("Tauschen")
-        XCTAssert(app.staticTexts["Kabelzug"].waitForExistence(timeout: 5))
+        // Its question about the weights is new.
+        XCTAssert(app.buttons["Stimmt"].waitForExistence(timeout: 5))
+        XCTAssert(app.staticTexts["Fliegende am Kabelzug von unten"].exists)
         capture("14-cable-after-swap")
 
         tap(app.buttons["exercise-list"])
@@ -91,17 +93,63 @@ final class SetupTests: EncoreTestCase {
         XCTAssert(app.buttons["3-mal"].waitForExistence(timeout: 5))
         XCTAssert(app.buttons["3-mal"].isSelected)
         XCTAssert(app.buttons.matching(startsWith("Ganzkörper")).firstMatch.isSelected)
-        tap("2-mal", on: "26-plan-usual")
+        tap("2-mal", on: "28-plan-usual")
         XCTAssert(app.buttons.matching(startsWith("Ganzkörper")).firstMatch.isSelected)
-        tap("Weiter", on: "26b-plan-twice")
+        tap("Weiter", on: "28b-plan-twice")
         tap(app.buttons.matching(startsWith("Kleines Gym")).firstMatch)
-        tap("Zum ersten Training", on: "26c-small-gym")
+        tap("Zum ersten Training", on: "28c-small-gym")
         XCTAssert(app.buttons["Training starten"].waitForExistence(timeout: 5))
-        capture("26d-today")
+        capture("28d-today")
         train("Ganzkörper B")
         let instead = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'das fehlt hier'")).firstMatch
         XCTAssert(instead.waitForExistence(timeout: 5))
-        capture("26e-replaced")
+        capture("28e-replaced")
+    }
+
+    /// An own plan starts empty, and every screen shows the way to the first exercise.
+    func testOwnPlan() {
+        tap("Los geht's")
+        tap("Weiter")
+        tap(app.buttons.matching(startsWith("Eigener Plan")).firstMatch)
+        tap("Weiter")
+        XCTAssertFalse(app.buttons["Zum ersten Training"].exists)
+        tap("Plan anlegen", on: "26-own-plan-gym")
+        XCTAssert(app.staticTexts["Noch keine Übung"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Training starten"].exists)
+        app.tabBars.buttons["Verlauf"].tap()
+        tap("Zum Training", on: "26b-history-empty")
+        tap("Übungen hinzufügen", on: "26c-today-empty")
+
+        // The day is open in the plan. With its first exercise the workout can start.
+        tap(app.buttons["add-exercise"], on: "26d-day")
+        tap("Brust")
+        tap(app.buttons.matching(startsWith("Brustpresse")).firstMatch, on: "26e-picker")
+        tap("Zu Tag 1 hinzufügen")
+        app.tabBars.buttons["Heute"].tap()
+        XCTAssert(app.buttons["Training starten"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Doch einen fertigen Plan nehmen"].exists)
+        XCTAssert(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Sätze, ' AND label CONTAINS 'Neu'")).firstMatch.exists)
+        XCTAssert(app.staticTexts.matching(startsWith("1 Übung, ")).firstMatch.exists)
+        capture("26f-today-new")
+    }
+
+    func testReadyPlanInsteadOfOwn() {
+        tap("Los geht's")
+        tap("Weiter")
+        tap(app.buttons.matching(startsWith("Eigener Plan")).firstMatch)
+        tap("Weiter")
+        tap(app.buttons.matching(startsWith("Kleines Gym")).firstMatch)
+        tap("Plan anlegen")
+        tap("Doch einen fertigen Plan nehmen")
+        tap(app.buttons.matching(startsWith("Ganzkörper")).firstMatch, on: "27-ready-plan")
+        tap("Plan übernehmen")
+        XCTAssert(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Heute: Ganzkörper A'")).firstMatch.waitForExistence(timeout: 5))
+        // The small gym does not have everything for the second day.
+        train("Ganzkörper B")
+        let instead = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'das fehlt hier'")).firstMatch
+        XCTAssert(instead.waitForExistence(timeout: 5))
+        tap("Training starten", on: "27b-today")
+        XCTAssert(app.buttons["exercise-list"].waitForExistence(timeout: 10))
     }
 
     func testLanguageChangesWithoutRestart() {

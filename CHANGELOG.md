@@ -23,6 +23,11 @@ What changed for people who use Encore, and what changed underneath. Newest on t
 - **Settings** fit on one screen and say what is set. Switches and data have pages of their own.
 - **A day of the plan** has its name as the headline, a tap changes it.
 
+- **An own plan** starts with "No exercise yet" and a button that opens the day in the plan. Who changed their mind gets a ready-made plan
+  from there, without going through the setup again.
+- **An exercise without a history** says "2 sets, 8 to 12 reps" and "New" in place of a formula.
+- **An empty history** leads to the workout, the import is a link above that.
+
 ### Today can be different
 
 - **The list of exercises changes today:** more or fewer sets for the exercise that is up, swipe to delete, hold to move. Pulled out of
@@ -38,6 +43,9 @@ What changed for people who use Encore, and what changed underneath. Newest on t
 
 - **The first set leads.** It gets the extra repetition and alone unlocks the next weight. Before, the weakest set had to catch up first.
 - **The line below the sets speaks of the set that is up.** It no longer says "More reps" next to a set that stays the same.
+- **The first weight fits the exercise.** Small ones like the lateral raise start much lighter than a leg press. Before, every stack
+  started at a quarter of its heaviest weight and every dumbbell exercise at 10 kg.
+- **"Not one" after the first set** makes the second one clearly lighter, not just a little.
 - **An encore** never holds the next suggestion back. Fewer sets than planned do not either.
 
 ### New

@@ -100,6 +100,15 @@ Expected repetitions come from the Epley formula: load × (1 + reps ÷ 30). The 
   exercises until each one was done again. One machine that waited longer than that is no break.
 - **Three levels** in place of two numbers: heavy 5–8, medium 8–12, light 10–15. Encore picks one for each exercise (large ones
   heavy, small muscles light) and the plan can change it. When more weight is up is never a setting.
+- **The first weight** depends on the size of the exercise, rounded down to what the machine or rack has. One arm or leg on a
+  stack takes half. An empty bar stays an empty bar.
+
+  | Size | Examples | Stack, of its heaviest weight | Each dumbbell | Plates per side |
+  | --- | --- | --- | --- | --- |
+  | Large | Leg press, chest press, rows | a quarter | 10 kg | 10 kg |
+  | Medium | Leg extension, curls, shoulder press | a sixth | 6 kg | 6 kg |
+  | Small | Lateral raise, reverse fly | a tenth | 4 kg | 4 kg |
+
 - **Fewer sets than planned** hold nothing back. The first set leads anyway, and the ones left out keep their old numbers.
 - **Another weight than suggested** gets the repetitions that fit it, from the same formula.
 - **Sets per muscle:** direct work counts as one set, helping muscles as half a set.
@@ -125,7 +134,7 @@ Expected repetitions come from the Epley formula: load × (1 + reps ÷ 30). The 
   at least 15 kg. They are never saved and never count. One tap skips them. Meanwhile the strip says
   what they lead to, afterwards they shrink to a tick.
 - **A new machine** starts light. After the first set Encore asks once how many more would have been possible, and the
-  second set follows: many means clearly heavier, two or three the same, none lighter.
+  second set follows: many means clearly heavier, two or three the same, none clearly lighter.
 - **Before a large step** (more than 10 %) the same question comes after the last set. "None" repeats the load once more.
   Otherwise nobody is asked for effort.
 - **Encore:** one more set after the planned ones, as often as wanted. It counts like every other set, but never
@@ -175,6 +184,12 @@ A new gym only asks for the machines that the plan needs. Encore says right away
 A small gym has few machines, so what the plan needs and the list lacks counts as missing from the start and is replaced. It can be
 added on the page of the gym. In a large gym Encore asks instead, at the first set.
 Whoever likes can look at machines and weights right away. An import is one tap away.
+
+- **Everything is new:** an exercise without a history says "2 sets, 8 to 12 reps" in words and "New" in place of a weight. The short
+  form "2 × 8–12" comes later, next to a weight.
+- **An own plan starts empty.** The setup does not promise a workout then. Today says "No exercise yet", its yellow button opens
+  the day in the plan, and as long as nothing is in it a link leads back to the ready-made plans.
+- **An empty history** leads to the workout. The import is a link above that, because most people bring nothing along.
 
 ## History and goals
 

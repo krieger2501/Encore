@@ -92,6 +92,11 @@ public struct GymPreset: Hashable, Identifiable, Sendable {
 
     public static let all = [large, small]
 
+    /// The preset a gym still looks like. `nil` once somebody changed its machines.
+    public static func matching(_ stationIDs: Set<String>) -> GymPreset? {
+        all.first { $0.stationIDs == stationIDs }
+    }
+
     /// A commercial gym with most machines.
     public static let large = GymPreset(
         id: "large",
