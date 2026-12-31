@@ -35,6 +35,9 @@ What changed for people who use Encore, and what changed underneath. Newest on t
 
 - **The first set leads.** It gets the extra repetition and alone unlocks the next weight. Before, the weakest set had to catch up first.
 - **The line below the sets speaks of the set that is up.** It no longer says "More reps" next to a set that stays the same.
+- **The first weight fits the exercise.** Small ones like the lateral raise start much lighter than a leg press. Before, every stack
+  started at a quarter of its heaviest weight and every dumbbell exercise at 10 kg.
+- **"Not one" after the first set** makes the second one clearly lighter, not just a little.
 - **An encore** never holds the next suggestion back. Fewer sets than planned do not either.
 
 ### New

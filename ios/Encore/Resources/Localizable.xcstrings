@@ -11722,13 +11722,13 @@
         }
       }
     },
-    "Set 2, a bit lighter" : {
+    "Set 2, clearly lighter" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Satz 2, etwas leichter"
+            "value" : "Satz 2, deutlich leichter"
           }
         }
       }
