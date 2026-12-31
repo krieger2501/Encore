@@ -305,9 +305,14 @@ extension View {
         modifier(FeatureCard(radius: radius))
     }
 
-    /// A page to be proud of: yellow in the light, yellow words in the dark, where a yellow page would only dazzle.
+    /// A page to be proud of. It is yellow in both looks, so everything on it takes its light value, and so does the status bar.
+    /// Only for a page that covers the whole screen.
     func celebration() -> some View {
-        environment(\.surface, .celebration).foregroundStyle(Palette.ink).background(Palette.celebration)
+        environment(\.surface, .celebration)
+            .foregroundStyle(Palette.ink)
+            .environment(\.colorScheme, .light)
+            .background(Palette.celebration)
+            .preferredColorScheme(.light)
     }
 
     /// The look of small buttons and menus.

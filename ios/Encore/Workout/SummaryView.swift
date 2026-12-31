@@ -92,7 +92,7 @@ struct SummaryView: View {
                     Text(caption).textStyle(.headline)
                     Text(headline)
                         .textStyle(.display)
-                        .foregroundStyle(Palette.pinText)
+                        .foregroundStyle(Palette.ink)
                         .lineLimit(2)
                         .minimumScaleFactor(0.5)
                         .accessibilityAddTraits(.isHeader)

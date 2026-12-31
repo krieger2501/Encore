@@ -33,7 +33,7 @@ and is right in both.
 | `ground` | `#E4E7EA` | `#15181C` | Background of every screen, and controls that lie on a card |
 | `card` | `#FFFFFF` | `#2A3038` | Cards, chips, controls that lie on `ground` |
 | `feature` | `#15181C` | `#3A434D` | The one card that counts. Only through `.featureCard()` |
-| `celebration` | `#FFC81F` | `#15181C` | Summary of a workout, week of a crew. Only through `.celebration()` |
+| `celebration` | `#FFC81F` | `#FFC81F` | Summary of a workout, week of a crew. Only through `.celebration()` |
 
 **Words:**
 
@@ -70,6 +70,7 @@ Adding something:
 1. Take the role that says what it is. `ink`, `quiet`, `card` and `ground` are enough for most screens.
 2. A fill brings its own color for words: `onInk`, `onPin`, `onPlate`. Never `card` or `ground` for words.
 3. On `.featureCard()` use the same roles as everywhere. The card gives everything on it the dark values.
+   `.celebration()` gives everything on it the light ones.
 4. Only if no role fits, add one to `Palette` with both values, to these tables and to the pairs in `check_design.py`.
    The check fails if words have a contrast below 4.5 in light or in dark.
 5. Look at it in both. `DarkTests` takes the same pictures as `LookTests`.
@@ -78,8 +79,8 @@ Adding something:
 
 - the one primary button of a screen
 - the pin in a stack, the plate to add next, today in the strip of days, the latest point of a trend
-- the background of the summary after a workout and of the crew's week, where the primary button turns `ink`. In the dark the page
-  stays dark and its headline, bar and best plates are yellow instead
+- the background of the summary after a workout and of the crew's week, where the primary button turns `ink`. They
+  are yellow in the dark, too: it is the sign that a workout is done
 
 Yellow is never text on a light surface (contrast 1.6), never a selection, a badge, a connection between two things, a
 warning or decoration. A badge wants nothing from the user, so it is grey. A list of

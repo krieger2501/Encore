@@ -17,13 +17,13 @@ struct CrewWeekResult: View {
                     Text("\(crew.name), last week").textStyle(.headline)
                     Text(headline)
                         .textStyle(.display)
-                        .foregroundStyle(Palette.pinText)
+                        .foregroundStyle(Palette.ink)
                         .lineLimit(3)
                         .minimumScaleFactor(0.5)
                         .accessibilityAddTraits(.isHeader)
                 }
                 CrewColumns(crew: crew, isLastWeek: true, height: 20, numberStyle: .numberTitle) { member in
-                    member.platesLastWeek == best ? Palette.pinText : nil
+                    member.platesLastWeek == best ? Palette.ink : nil
                 }
                 VStack(spacing: 8) {
                     if let mine = crew.myself?.platesLastWeek {

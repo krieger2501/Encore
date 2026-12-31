@@ -49,8 +49,7 @@ SURFACES = ("ground", "card", "feature")
 READABLE = [
     *((text, surface) for text in ("ink", "quiet") for surface in SURFACES),
     *((text, surface) for text in ("workText", "danger", "pinText") for surface in ("ground", "card")),
-    ("onInk", "ink"), ("onInkQuiet", "ink"), ("ink", "rest"), ("quiet", "rest"), ("onPin", "pin"), ("onPlate", "plate"), ("ink", "track"), ("ink", "celebration"), ("pinText", "celebration"),
-    ("onInk", "pinText"),
+    ("onInk", "ink"), ("onInkQuiet", "ink"), ("ink", "rest"), ("quiet", "rest"), ("onPin", "pin"), ("onPlate", "plate"), ("ink", "track"), ("ink", "celebration"), ("quiet", "celebration"),
     # The system writes white on swipes.
     ("white", "swipeDelete"), ("white", "swipeEnd"),
 ]
@@ -81,8 +80,8 @@ def color_problems():
     for pairs, needed in ((READABLE, 4.5), (VISIBLE, 2.6)):
         for front, back in pairs:
             for index, look in enumerate(("light", "dark")):
-                # A feature card is dark in both looks, and so is everything on it.
-                words = colors[front][1 if back == "feature" else index]
+                # A feature card is dark in both looks and a celebration light, and so is everything on them.
+                words = colors[front][{"feature": 1, "celebration": 0}.get(back, index)]
                 if (value := contrast(words, colors[back][index])) < needed:
                     yield f"Palette.swift: '{front}' on '{back}' has a contrast of {value:.1f} in {look}, {needed} is needed"
 

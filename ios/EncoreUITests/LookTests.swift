@@ -156,6 +156,23 @@ final class DarkTests: LookTests {
         XCTAssertLessThan(try pageBrightness(), 0.3, "The app is not dark")
     }
 
+    /// The summary is yellow in the dark, too, and what comes after it is dark again.
+    func testYellowSummary() throws {
+        tap("Training starten")
+        tap("Satz 1 fertig")
+        tap(app.buttons["exercise-list"])
+        tap("Training beenden")
+        XCTAssert(app.buttons["Cardio"].waitForExistence(timeout: 10))
+        Thread.sleep(forTimeInterval: 1)
+        capture("yellow-summary")
+        XCTAssertGreaterThan(try pageBrightness(), 0.6, "The summary is not yellow")
+        tap("Cardio")
+        XCTAssert(app.buttons["Starten"].waitForExistence(timeout: 10))
+        Thread.sleep(forTimeInterval: 1)
+        capture("cardio-after-summary")
+        XCTAssertLessThan(try pageBrightness(), 0.3, "Cardio stayed light after the summary")
+    }
+
     /// 0 is black, 1 is white. Looks at the left edge, where every screen shows its page.
     private func pageBrightness() throws -> Double {
         let picture = try XCTUnwrap(app.screenshot().image.cgImage)

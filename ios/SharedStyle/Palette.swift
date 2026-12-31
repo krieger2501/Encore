@@ -14,7 +14,7 @@ nonisolated enum Palette {
     /// The one card that counts. Only through `.featureCard()`, because everything on it takes its dark value.
     static let feature = Color(light: Swatch.coal, dark: Swatch.graphite)
     /// Behind the summary of a workout and the week of a crew. Only through `.celebration()`.
-    static let celebration = Color(light: Swatch.yellow, dark: Swatch.coal)
+    static let celebration = Color(light: Swatch.yellow, dark: Swatch.yellow)
 
     // MARK: Words
 
