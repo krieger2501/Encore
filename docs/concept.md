@@ -41,8 +41,8 @@ Off means off: no cards, no notifications, no health queries, no influence on su
   are done on it. Flat and incline are versions of the same kind, and a gym can have two of the same.
 - **Missing in this gym:** the workout takes the closest exercise that works here. The plan stays as it is.
 - **Several machines for one exercise:** Encore takes the one that was used last.
-- **Swap:** "Taken?" shows other machines for the same exercise first, then the closest exercises this gym has.
-  A swap counts for today. The plan is changed in the plan.
+- **Swap:** for a machine that is taken or an exercise that does not suit. "Swap" at the top shows other machines for the same
+  exercise first, then the closest exercises this gym has. A swap counts for today. The plan is changed in the plan.
 - **Gym by location:** optional. The app learns the place at a workout and later chooses the gym when it is opened.
 - **Plates:** for barbells the app draws one side of the bar. Yellow is what goes on next. It takes as few
   plates as possible, rather four of 20 than a mix. The warm-ups follow from that, so plates are only ever added.
@@ -133,6 +133,9 @@ Expected repetitions come from the Epley formula: load × (1 + reps ÷ 30). The 
 - **Warm-up:** one or two light sets before the first exercise for a muscle, at about 55 and 75 % of the load, if that is
   at least 15 kg. They are never saved and never count. One tap skips them. Meanwhile the strip says
   what they lead to, afterwards they shrink to a tick.
+- **The very first set of an exercise** has a button for how to do it in the line below the sets, also when a rest just ended. It is
+  gone after that set, the "i" at the figure stays. With the body alone nothing can be made lighter, so Encore says instead: swap
+  the exercise if the lower end of the range is too much.
 - **A new machine** starts light. After the first set Encore asks once how many more would have been possible, and the
   second set follows: many means clearly heavier, two or three the same, none clearly lighter.
 - **Before a large step** (more than 10 %) the same question comes after the last set. "None" repeats the load once more.

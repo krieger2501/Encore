@@ -83,7 +83,7 @@ class LookTests: EncoreTestCase {
         tap(app.buttons["exercise-list"])
         look("list")
         tap("Fertig")
-        tap("Besetzt?")
+        tap(app.buttons["swap"])
         look("swap")
         tap("Abbrechen")
         tap(app.buttons["exercise-list"])

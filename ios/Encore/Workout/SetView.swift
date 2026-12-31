@@ -58,7 +58,9 @@ struct SetView: View {
                 SetPicture(session: session) { isShowingPage = true }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .opacity(session.plan == nil ? 0 : 1)
-                SetControls(session: session, next: next, isFree: workout.planDayID == nil, rest: rest, onFinish: onFinish)
+                SetControls(
+                    session: session, next: next, isFree: workout.planDayID == nil, rest: rest, onInfo: { isShowingPage = true },
+                    onFinish: onFinish)
             }
         }
         .onAppear(perform: session.prepare)
@@ -136,7 +138,7 @@ struct SetView: View {
     private var missingMachine: some View {
         TrainingQuestion(
             title: localized("No machine for it yet"),
-            detail: localized("Add it once for \(session.gym.name), then Encore remembers it. Or tap “Taken?” and do something else.")
+            detail: localized("Add it once for \(session.gym.name), then Encore remembers it. Or tap “Swap” and do something else.")
         ) {
             ExerciseFigure(exerciseID: definition.id, isMoving: true)
         } answers: {

@@ -41,7 +41,8 @@ struct InfoFigure: View {
     static let compactSize = CGSize(width: 124, height: 106)
 
     let exerciseID: String
-    var scale: CGFloat = 1.075
+    /// Without it the figure fills its room.
+    var scale: CGFloat? = 1.075
     let action: () -> Void
 
     var body: some View {

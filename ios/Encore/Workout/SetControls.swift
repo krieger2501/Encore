@@ -10,6 +10,8 @@ struct SetControls: View {
     let next: WorkoutLog.Exercise?
     let isFree: Bool
     let rest: ClosedRange<Date>?
+    /// Opens how the exercise is done.
+    let onInfo: () -> Void
     let onFinish: () -> Void
 
     var body: some View {
@@ -57,6 +59,9 @@ struct SetControls: View {
             TextNote(title: localized("Take it easy"), detail: session.afterWarmUp, action: localized("I am warm already")) {
                 session.endWarmUp(isWarm: false)
             }
+        } else if session.isFirstEver {
+            // Also when a rest just ended. How it is done matters more than being quick.
+            TextNote(title: session.explanation, detail: session.firstHint, action: localized("Show me how"), onAction: onInfo)
         } else if rest != nil, session.phase == .lifts {
             GoNote(title: localized("Go, \(session.nextTitle)"), goal: session.goal, detail: session.explanation, onReset: resetLoad)
         } else if session.isEncore {

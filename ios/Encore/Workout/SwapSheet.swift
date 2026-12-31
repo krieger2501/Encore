@@ -57,6 +57,8 @@ struct SwapSheet: View {
             }
             .buttonStyle(.training)
             .disabled(options.isEmpty)
+            // The button that opened this has the same name.
+            .accessibilityIdentifier("swap-now")
         }
         .padding(.horizontal, Metrics.screenMargin)
         .padding(.vertical, 8)
