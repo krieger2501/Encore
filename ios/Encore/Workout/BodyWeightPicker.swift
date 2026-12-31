@@ -7,13 +7,15 @@ struct BodyWeightPicker: View {
     @Binding var load: Weight
     /// A smaller picture and no quick choices.
     var isCompact = false
+    var canChange = true
+    let onInfo: () -> Void
 
     private static let common = [0, 2.5, 5, 7.5, 10, 15, 20, 25, 30]
 
     var body: some View {
         VStack(spacing: 12) {
-            ExerciseFigure(exerciseID: exerciseID, isMoving: true).frame(height: isCompact ? 120 : 200)
-            if !isCompact { quickChoices }
+            InfoFigure(exerciseID: exerciseID, scale: nil, action: onInfo).frame(height: isCompact ? 120 : 200)
+            if !isCompact { quickChoices.allowsHitTesting(canChange) }
         }
         .frame(maxWidth: .infinity)
     }

@@ -22,7 +22,8 @@ struct SetPicture: View {
             case .plates(let load): plates(load)
             case .bodyWeight:
                 fitted {
-                    BodyWeightPicker(exerciseID: session.definition.id, load: plate, isCompact: $0).allowsHitTesting(canChange)
+                    BodyWeightPicker(
+                        exerciseID: session.definition.id, load: plate, isCompact: $0, canChange: canChange, onInfo: onInfo)
                 }
             }
         }

@@ -12,6 +12,9 @@ What changed for people who use Encore, and what changed underneath. Newest on t
 - **A machine that this gym does not have** no longer stops a workout: Encore takes the closest exercise, the plan stays as it is.
 - **First set on a new machine:** the question about its weights comes alone, with the stack as a picture and two answers. Before, it
   sat above a second main button, and on a small iPhone its answers were cut off.
+- **The first set of an exercise ever** has a button that shows how to do it. For exercises with the body alone Encore says what to do
+  if they are still too hard, and their figure has the small "i" that all others had.
+- **"Swap" instead of "Taken?"**, because it also helps when an exercise does not suit.
 - **Between two exercises:** after the last set the lower half shows the next one with machine, setup and load. The greyed-out
   controls are gone.
 - **During the effort question** the rest keeps running where you can see it.

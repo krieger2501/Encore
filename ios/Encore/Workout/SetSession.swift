@@ -47,6 +47,8 @@ final class SetSession {
     // What was read when the exercise came up.
     private(set) var plan: SessionPlanner.Session?
     private(set) var lastSession: PastSession?
+    /// Never done before, on no machine and in no import.
+    private var isNew = false
     /// Plates that fit the history better than the ones the machine has.
     private(set) var stackSuggestion: StackPattern?
     private var openHistory: PastSession?
@@ -105,6 +107,9 @@ final class SetSession {
         }
         return phase == .finished && asksAboutLargeStep ? .largeStep : nil
     }
+
+    /// The very first set of this exercise is up, so how to do it has to be easy to find.
+    var isFirstEver: Bool { isNew && phase == .lifts && exercise.sets.isEmpty }
 
     /// Before the first set. Whoever has a history here knows the weights.
     private var needsCheck: Bool {
@@ -168,8 +173,9 @@ final class SetSession {
         plan = session
         stackSuggestion = machine.flatMap(model.stackSuggestion)
         lastSession = model.history(of: definition.id, on: machine).first
-        bestBefore = (model.read { try $0.sessions(of: definition.id) } ?? []).filter { $0.machineID == machine?.id }
-            .flatMap(\.sets).map { model.strength(of: definition.id, $0) }.max()
+        let earlier = model.read { try $0.sessions(of: definition.id) } ?? []
+        isNew = earlier.isEmpty
+        bestBefore = earlier.filter { $0.machineID == machine?.id }.flatMap(\.sets).map { model.strength(of: definition.id, $0) }.max()
         // Coming back to a started exercise continues with the load that was used.
         let afterFirst = exercise.sets.count == 1
             ? model.firstEfforts[id]?.nextLoad(after: exercise.sets[0].load, on: loading.ladder) : nil

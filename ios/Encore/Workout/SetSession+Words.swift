@@ -144,11 +144,22 @@ extension SetSession {
             case .hard: return localized("Set 2, clearly lighter")
             }
         }
+        if plan.reason == .firstTime, exercise.sets.isEmpty {
+            if mayBeTooHard { return localized("Can't do \(exercise.slot.minReps)?") }
+            // On an assisted machine a small number is the hard one.
+            if currentLoad != .zero, !definition.isAssisted { return localized("Start light") }
+        }
         return plan.reason.explanation
     }
 
+    /// The body alone cannot be made lighter, only another exercise is.
+    private var mayBeTooHard: Bool {
+        isFirstEver && definition.equipment == .bodyWeight && !definition.isTimed && currentLoad == .zero
+    }
+
     var firstHint: String {
-        exercise.sets.isEmpty && exercise.slot.sets > 1 && currentLoad != .zero
+        if mayBeTooHard { return localized("Then swap the exercise") }
+        return exercise.sets.isEmpty && exercise.slot.sets > 1 && currentLoad != .zero
             ? localized("Encore asks after the first set") : exercise.slot.target
     }
 
