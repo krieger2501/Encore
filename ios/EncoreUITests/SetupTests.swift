@@ -38,6 +38,9 @@ final class SetupTests: EncoreTestCase {
         capture("09b-body-weight-first-time")
         app.buttons["Schwerer"].tap()
         tap("Satz 1 fertig", on: "10-body-weight")
+        // The button is gone, the figure still leads there.
+        tap(app.buttons["figure"])
+        tap("Fertig", on: "10b-how-to")
 
         // A machine with a stack.
         tap(app.buttons["exercise-list"])
@@ -54,7 +57,7 @@ final class SetupTests: EncoreTestCase {
         // The machine is taken.
         tap(app.buttons["swap"])
         tap(app.buttons.matching(startsWith("Fliegende am Kabelzug von unten")).firstMatch, on: "13-swap")
-        tap("Tauschen")
+        tap(app.buttons["swap-now"])
         XCTAssert(app.staticTexts["Kabelzug"].waitForExistence(timeout: 5))
         capture("14-cable-after-swap")
 
