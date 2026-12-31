@@ -20,12 +20,21 @@ final class SetupTests: EncoreTestCase {
 
         tap("Training starten", on: "07-today")
         // Dumbbells: two sets, with the rest skipped in between. Their weights were looked at in the guide.
-        tap("Satz 1 fertig", on: "07b-dumbbell-set")
+        // How to do it is one tap away until the first set is done.
+        tap("So geht's", on: "07b-dumbbell-set")
+        XCTAssert(app.buttons["Ausführung"].waitForExistence(timeout: 5))
+        tap("Fertig", on: "07c-how-to")
+        tap("Satz 1 fertig")
+        XCTAssert(app.buttons["Satz 2 starten"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["So geht's"].exists)
         tap("Satz 2 starten", on: "08-rest")
         tap("Satz 2 fertig")
         XCTAssert(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Dips'")).firstMatch.exists)
         tap(app.buttons["go-on"], on: "09-exercise-done")
         tap("Satz 1 starten")
+        XCTAssert(app.staticTexts.matching(startsWith("Schaffst du keine")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssert(app.buttons["So geht's"].exists)
+        capture("09b-body-weight-first-time")
         app.buttons["Schwerer"].tap()
         tap("Satz 1 fertig", on: "10-body-weight")
 
@@ -42,7 +51,7 @@ final class SetupTests: EncoreTestCase {
         XCTAssert(app.buttons["Satz 1 fertig"].waitForExistence(timeout: 5))
 
         // The machine is taken.
-        tap(app.buttons["Besetzt?"])
+        tap(app.buttons["swap"])
         tap(app.buttons.matching(startsWith("Fliegende am Kabelzug von unten")).firstMatch, on: "13-swap")
         tap("Tauschen")
         XCTAssert(app.staticTexts["Kabelzug"].waitForExistence(timeout: 5))

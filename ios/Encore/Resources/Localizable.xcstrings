@@ -3141,13 +3141,13 @@
         }
       }
     },
-    "Add it once for %@, then Encore remembers it. Or tap “Taken?” and do something else." : {
+    "Add it once for %@, then Encore remembers it. Or tap “Swap” and do something else." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leg es einmal für %@ an, dann merkt Encore es sich. Oder tippe auf „Besetzt?“ und mach etwas anderes."
+            "value" : "Leg es einmal für %@ an, dann merkt Encore es sich. Oder tippe auf „Tauschen“ und mach etwas anderes."
           }
         }
       }
@@ -4236,6 +4236,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Waden"
+          }
+        }
+      }
+    },
+    "Can't do %lld?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schaffst du keine %lld?"
           }
         }
       }
@@ -5374,7 +5385,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nach dem ersten Satz fragt Encore nach"
+            "value" : "Danach fragt Encore einmal"
           }
         }
       }
@@ -11942,6 +11953,17 @@
         }
       }
     },
+    "Show me how" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So geht's"
+          }
+        }
+      }
+    },
     "Shows progress when your weight stands still" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12186,6 +12208,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Crew gründen"
+          }
+        }
+      }
+    },
+    "Start light" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fang leicht an"
           }
         }
       }
@@ -12516,17 +12549,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Auszeit nehmen"
-          }
-        }
-      }
-    },
-    "Taken?" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Besetzt?"
           }
         }
       }
@@ -12987,6 +13009,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Danach Pause, dann %@"
+          }
+        }
+      }
+    },
+    "Then swap the exercise" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dann tausch die Übung"
           }
         }
       }

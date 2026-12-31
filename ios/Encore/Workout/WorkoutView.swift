@@ -73,7 +73,7 @@ struct WorkoutView: View {
                 .chip()
             }
             .accessibilityIdentifier("exercise-list")
-            Button { swapped = exercise } label: { Text("Taken?").chip() }
+            Button { swapped = exercise } label: { Text("Swap").chip() }.accessibilityIdentifier("swap")
         }
         .buttonStyle(.plain)
     }

@@ -37,6 +37,7 @@ mockup is newer than the app: the screen works, but the change is not built yet.
 | [plateau](plateau.png) | Built |
 | [foundations](foundations.png) | Colors, type, spaces and blocks, as in the [design guide](../design.md) |
 | [set-stack](set-stack.png), [set-barbell](set-barbell.png), [set-dumbbells](set-dumbbells.png), [set-body-weight](set-body-weight.png) | Built |
+| [first time at a machine](set-first-time.png), [with the body alone](set-first-time-body-weight.png) | Built. "So geht's" only until the first set |
 | [warm-up](set-warm-up.png), [first weight](set-first-weight.png), [encore](set-encore.png), [correct a set](set-correct.png) | Built |
 | [after the last set](set-finished.png), [a new best](set-best.png) | Built |
 | [all exercises of today](workout-list.png) | Built. Sets, order, delete and add, all just for today |
