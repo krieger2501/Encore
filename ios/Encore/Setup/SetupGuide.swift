@@ -119,7 +119,8 @@ struct SetupGuide: View {
         case .welcome: "Let's go"
         case .gym:
             switch mode {
-            case .firstLaunch: "To the first workout"
+            // Without any exercise there is no workout yet.
+            case .firstLaunch: draft.plan == .own ? "Build your plan" : "To the first workout"
             case .again: "Done"
             case .newGym: isLast ? "Save gym" : "Continue"
             }

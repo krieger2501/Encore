@@ -5,7 +5,6 @@ import TrainingStore
 /// One calendar week: which muscles had enough, what happened on which day, and what got better.
 struct WeekSection: View {
     @Environment(AppModel.self) private var model
-    let onImport: () -> Void
 
     /// 0 is this week, -1 the one before.
     @State private var offset = 0
@@ -40,7 +39,7 @@ struct WeekSection: View {
         // Not a `Group`: an empty one would never appear and therefore never load.
         VStack(alignment: .leading, spacing: 0) {
             if isReady, !hasHistory {
-                EmptyHistory(onImport: onImport)
+                EmptyHistory()
             } else if isReady {
                 VStack(alignment: .leading, spacing: 16) {
                     header

@@ -4,12 +4,13 @@ import TrainingStore
 /// Which training comes when: one after the other, or on fixed weekdays.
 struct PlanView: View {
     @Environment(AppModel.self) private var model
-    @State private var path: [UUID] = []
     @State private var isTakingTimeOff = false
     @State private var isOpeningPlan = false
 
     var body: some View {
-        NavigationStack(path: $path) {
+        @Bindable var model = model
+
+        NavigationStack(path: $model.planPath) {
             List {
                 Group {
                     Section {} header: {
@@ -131,13 +132,14 @@ struct PlanView: View {
     }
 
     private func detail(of day: TrainingSetup.Day) -> String {
-        isToday(day) ? localized("\(day.slots.count) exercises, up today") : localized("\(day.slots.count) exercises")
+        if day.slots.isEmpty { return localized("No exercise yet") }
+        return isToday(day) ? localized("\(day.slots.count) exercises, up today") : localized("\(day.slots.count) exercises")
     }
 
     private func addTrainingDay() {
         let number = model.setup.days.count { !$0.day.isRest } + 1
         let day = PlanDay(name: localized("Day \(number)"))
-        if model.save({ try $0.add(day) }) { path.append(day.id) }
+        if model.save({ try $0.add(day) }) { model.planPath.append(day.id) }
     }
 
     /// With fixed weekdays the rest days are not on the screen. They stay where they are, at the end.

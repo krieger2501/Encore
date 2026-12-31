@@ -23,6 +23,11 @@ What changed for people who use Encore, and what changed underneath. Newest on t
 - **Settings** fit on one screen and say what is set. Switches and data have pages of their own.
 - **A day of the plan** has its name as the headline, a tap changes it.
 
+- **An own plan** starts with "No exercise yet" and a button that opens the day in the plan. Who changed their mind gets a ready-made plan
+  from there, without going through the setup again.
+- **An exercise without a history** says "2 sets, 8 to 12 reps" and "New" in place of a formula.
+- **An empty history** leads to the workout, the import is a link above that.
+
 ### Today can be different
 
 - **The list of exercises changes today:** more or fewer sets for the exercise that is up, swipe to delete, hold to move. Pulled out of

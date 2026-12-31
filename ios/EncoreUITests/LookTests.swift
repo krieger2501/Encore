@@ -18,9 +18,10 @@ class LookTests: EncoreTestCase {
     private func bringHistory() {
         app.tabBars.buttons["Verlauf"].tap()
         tap("Übungen")
-        let isEmpty = app.buttons["Verlauf importieren"].waitForExistence(timeout: 3)
+        let isEmpty = app.buttons["Verlauf aus anderer App importieren"].waitForExistence(timeout: 3)
         guard isEmpty else { return }
-        tap("Verlauf importieren")
+        look("history-empty")
+        tap("Verlauf aus anderer App importieren")
         tap("Dateien wählen")
         look("import-selection")
         for _ in 0..<3 { tap("Weiter") }
@@ -38,6 +39,30 @@ class LookTests: EncoreTestCase {
         look("check")
         tap("Stimmt")
         look("first-set")
+    }
+
+    /// Nothing trained and nothing planned yet.
+    func testEmptyPlan() {
+        app.terminate()
+        app.launchArguments.removeAll { $0 == "-ready" }
+        app.launch()
+        tap("Los geht's")
+        tap("Weiter")
+        tap(app.buttons.matching(startsWith("Eigener Plan")).firstMatch)
+        tap("Weiter")
+        look("setup-own-plan")
+        tap("Plan anlegen")
+        XCTAssert(app.buttons["Übungen hinzufügen"].waitForExistence(timeout: 5))
+        look("today-empty")
+        app.tabBars.buttons["Verlauf"].tap()
+        XCTAssert(app.buttons["Zum Training"].waitForExistence(timeout: 5))
+        look("history-empty-week")
+        app.tabBars.buttons["Heute"].tap()
+        tap("Doch einen fertigen Plan nehmen")
+        look("ready-plan")
+        tap("Plan übernehmen")
+        XCTAssert(app.buttons["Training starten"].waitForExistence(timeout: 5))
+        look("today-new")
     }
 
     func testTraining() {

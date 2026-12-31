@@ -34,7 +34,11 @@ struct SlotRow: View {
                     title: .hyphenated(today.name), detail: Text(isStalled ? localized("On a plateau, tap for ideas") : detail(next)))
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Text(next.flatMap(load(of:)) ?? target).textStyle(.number).fixedSize()
+                if let load = next.flatMap(load(of:)) {
+                    Text(load).textStyle(.number).fixedSize()
+                } else if gym != nil {
+                    Text("New").textStyle(.headline).foregroundStyle(Palette.quiet).fixedSize()
+                }
             }
             .foregroundStyle(Palette.ink)
             .padding(.vertical, 8)
@@ -80,17 +84,18 @@ struct SlotRow: View {
 
     private var needsMachine: Bool { gym != nil && today.exercise?.needsMachine == true && machine == nil }
 
-    private var target: String {
+    /// With the number of sets for the next workout.
+    private var planned: PlanSlot {
         var today = today
         today.sets = model.setsToday(of: today)
-        return today.target
+        return today
     }
 
     /// Only with a history. A guess would look like a recommendation.
     private var nextSession: SessionPlanner.Session? {
         guard let gym, let exercise = today.exercise, !needsMachine else { return nil }
         let session = model.nextSession(
-            of: exercise, on: machine, in: gym, sets: model.setsToday(of: today), reps: today.minReps...today.maxReps)
+            of: exercise, on: machine, in: gym, sets: planned.sets, reps: today.minReps...today.maxReps)
         return session.reason == .firstTime ? nil : session
     }
 
@@ -107,10 +112,8 @@ struct SlotRow: View {
     private func detail(_ next: SessionPlanner.Session?) -> String {
         if needsMachine { return localized("No machine here yet") }
         if replacement != nil { return localized("Instead of \(slot.name), which is not here") }
-        if let next { return "\(target), \(next.reason.explanation.lowercasedFirst)" }
-        guard let exercise = today.exercise else { return "" }
-        guard let machine else { return exercise.equipment.name }
-        let ownName = machine.name == today.name ? exercise.equipment.name : machine.name
-        return machine.setup.isEmpty ? ownName : "\(ownName), \(machine.setup)"
+        if let next { return "\(planned.target), \(next.reason.explanation.lowercasedFirst)" }
+        // Nobody knows how to read "2 × 8–12" on the first day.
+        return planned.targetInWords
     }
 }

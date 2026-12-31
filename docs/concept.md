@@ -185,6 +185,12 @@ standing at a machine for the first time, Encore asks once whether its weights a
 A new gym only asks for the machines that the plan needs. Encore says right away what it will do instead of a missing one.
 Whoever likes can look at machines and weights right away. An import is one tap away.
 
+- **Everything is new:** an exercise without a history says "2 sets, 8 to 12 reps" in words and "New" in place of a weight. The short
+  form "2 × 8–12" comes later, next to a weight.
+- **An own plan starts empty.** The setup does not promise a workout then. Today says "No exercise yet", its yellow button opens
+  the day in the plan, and as long as nothing is in it a link leads back to the ready-made plans.
+- **An empty history** leads to the workout. The import is a link above that, because most people bring nothing along.
+
 ## History and goals
 
 - **Week:** which muscles had enough, what happened on which day, what got better.
