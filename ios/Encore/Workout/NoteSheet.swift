@@ -17,9 +17,9 @@ struct NoteSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
-                CloseButton(kind: .cancel, isOnDark: true) { dismiss() }
+                CloseButton(kind: .cancel) { dismiss() }
                 Spacer(minLength: 12)
-                Text.hyphenated(exercise.localizedName).textStyle(.body).foregroundStyle(Palette.steel).lineLimit(1)
+                Text.hyphenated(exercise.localizedName).textStyle(.body).foregroundStyle(Palette.quiet).lineLimit(1)
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
@@ -33,7 +33,7 @@ struct NoteSheet: View {
                     }
                     field("Note for the exercise", prompt: "Elbows closer", $text).accessibilityIdentifier("note")
                     SegmentBar(
-                        options: [(true, localized("Only next time")), (false, localized("Always"))], selection: $isOnce, isOnDark: true)
+                        options: [(true, localized("Only next time")), (false, localized("Always"))], selection: $isOnce)
                     hint(isOnce ? Text("After that it disappears on its own.") : Text("In every gym, until you delete it."))
                 }
             }
@@ -54,18 +54,18 @@ struct NoteSheet: View {
 
     private func field(_ title: LocalizedStringKey, prompt: LocalizedStringKey, _ value: Binding<String>) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title).textStyle(.caption).foregroundStyle(Palette.steel)
+            Text(title).textStyle(.caption).foregroundStyle(Palette.quiet)
             TextField(text: value, prompt: Text(prompt).foregroundStyle(Palette.quiet), axis: .vertical) { Text(title) }
                 .textStyle(.headline)
                 .lineLimit(1...3)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background(Palette.raised, in: .rect(cornerRadius: Metrics.Radius.card))
+        .background(Palette.card, in: .rect(cornerRadius: Metrics.Radius.card))
     }
 
     private func hint(_ text: Text) -> some View {
-        text.textStyle(.caption).foregroundStyle(Palette.steel).fixedSize(horizontal: false, vertical: true)
+        text.textStyle(.caption).foregroundStyle(Palette.quiet).fixedSize(horizontal: false, vertical: true)
     }
 
     private func save() {
@@ -92,16 +92,16 @@ struct NoteBar: View {
     var body: some View {
         Button(action: onTap) {
             HStack(spacing: 8) {
-                Image(systemName: "pencil").imageScale(.small).foregroundStyle(Palette.steel).accessibilityHidden(true)
+                Image(systemName: "pencil").imageScale(.small).foregroundStyle(Palette.quiet).accessibilityHidden(true)
                 Text(note.text).textStyle(.headline).lineLimit(2)
                 Spacer(minLength: 0)
-                if note.isOnce { Text("from last time").textStyle(.caption).foregroundStyle(Palette.steel).fixedSize() }
+                if note.isOnce { Text("from last time").textStyle(.caption).foregroundStyle(Palette.quiet).fixedSize() }
             }
             .multilineTextAlignment(.leading)
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: Metrics.Height.touch)
-            .background(Palette.raised, in: .rect(cornerRadius: Metrics.Radius.control))
+            .background(Palette.card, in: .rect(cornerRadius: Metrics.Radius.control))
             .contentShape(.rect)
         }
         .buttonStyle(.plain)

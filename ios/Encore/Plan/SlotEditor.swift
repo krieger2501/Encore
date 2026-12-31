@@ -115,13 +115,13 @@ private struct LevelBar: View {
                 Button { range = level.range } label: {
                     VStack(spacing: 0) {
                         Text(level.name).textStyle(.headline)
-                        Text(level.label).textStyle(.plate).foregroundStyle(isOn ? Palette.steel : Palette.quiet)
+                        Text(level.label).textStyle(.plate).foregroundStyle(isOn ? Palette.onInkQuiet : Palette.ink)
                     }
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .frame(maxWidth: .infinity, minHeight: Metrics.Height.row)
                     .background(isOn ? Palette.ink : .clear, in: .rect(cornerRadius: Metrics.Radius.control))
-                    .foregroundStyle(isOn ? Palette.card : Palette.ink)
+                    .foregroundStyle(isOn ? Palette.onInk : Palette.ink)
                     .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
@@ -131,7 +131,7 @@ private struct LevelBar: View {
             }
         }
         .padding(4)
-        .background(Palette.steel, in: .rect(cornerRadius: Metrics.Radius.group))
+        .background(Palette.track, in: .rect(cornerRadius: Metrics.Radius.group))
     }
 }
 

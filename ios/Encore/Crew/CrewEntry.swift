@@ -74,9 +74,9 @@ struct CrewKindCards: View {
 
     private var duel: some View {
         HStack(alignment: .bottom, spacing: 4) {
-            PlateStack(plates: 5, height: 7, color: Palette.darkSteel)
+            PlateStack(plates: 5, height: 7, color: Palette.line)
             PlateStack(plates: 4, height: 7)
-            PlateStack(plates: 2, height: 7, color: Palette.darkSteel)
+            PlateStack(plates: 2, height: 7, color: Palette.line)
         }
     }
 
@@ -97,7 +97,7 @@ struct CrewKindCards: View {
     }
 
     private func square(isFull: Bool) -> some View {
-        RoundedRectangle(cornerRadius: Metrics.Radius.plate / 2).fill(isFull ? Palette.ink : Palette.steel)
+        RoundedRectangle(cornerRadius: Metrics.Radius.plate / 2).fill(isFull ? Palette.ink : Palette.track)
     }
 }
 
@@ -164,7 +164,7 @@ struct CrewInvite: View {
 
     private func codeCard(_ crew: Crew) -> some View {
         VStack(spacing: 8) {
-            Text("Code for \(crew.name)").textStyle(.caption).foregroundStyle(Palette.steel)
+            Text("Code for \(crew.name)").textStyle(.caption).foregroundStyle(Palette.quiet)
             Text(crew.code?.text.replacing("-", with: " ") ?? localized("Expired"))
                 .textStyle(.numberLarge)
                 .lineLimit(1)
@@ -173,7 +173,7 @@ struct CrewInvite: View {
             if crew.code != nil {
                 Button("Replace the code") { Task { await model.crew.renewCode(of: crew) } }
                     .textStyle(.headline)
-                    .foregroundStyle(Palette.steel)
+                    .foregroundStyle(Palette.quiet)
                     .frame(minHeight: Metrics.Height.touch)
             }
         }
@@ -181,8 +181,7 @@ struct CrewInvite: View {
         .padding(.horizontal, 16)
         .padding(.top, 24)
         .padding(.bottom, 12)
-        .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.card))
-        .foregroundStyle(Palette.card)
+        .featureCard()
     }
 
     private var freePlace: some View {
@@ -193,7 +192,7 @@ struct CrewInvite: View {
             .frame(maxWidth: .infinity, minHeight: Metrics.Height.row, alignment: .leading)
             .overlay {
                 RoundedRectangle(cornerRadius: Metrics.Radius.card)
-                    .strokeBorder(Palette.darkSteel, style: StrokeStyle(lineWidth: 2, dash: [6, 6]))
+                    .strokeBorder(Palette.line, style: StrokeStyle(lineWidth: 2, dash: [6, 6]))
             }
             .accessibilityHidden(true)
     }

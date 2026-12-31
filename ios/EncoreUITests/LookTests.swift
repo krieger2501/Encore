@@ -146,6 +146,47 @@ class LookTests: EncoreTestCase {
     }
 }
 
+/// The same on an iPhone that is set to dark.
+final class DarkTests: LookTests {
+    override var appearance: XCUIDevice.Appearance { .dark }
+
+    /// Without this a simulator that stayed light would pass.
+    override func setUp() async throws {
+        try await super.setUp()
+        XCTAssertLessThan(try pageBrightness(), 0.3, "The app is not dark")
+    }
+
+    /// The summary is yellow in the dark, too, and what comes after it is dark again.
+    func testYellowSummary() throws {
+        tap("Training starten")
+        tap("Satz 1 fertig")
+        tap(app.buttons["exercise-list"])
+        tap("Training beenden")
+        XCTAssert(app.buttons["Cardio"].waitForExistence(timeout: 10))
+        Thread.sleep(forTimeInterval: 1)
+        capture("yellow-summary")
+        XCTAssertGreaterThan(try pageBrightness(), 0.6, "The summary is not yellow")
+        tap("Cardio")
+        XCTAssert(app.buttons["Starten"].waitForExistence(timeout: 10))
+        Thread.sleep(forTimeInterval: 1)
+        capture("cardio-after-summary")
+        XCTAssertLessThan(try pageBrightness(), 0.3, "Cardio stayed light after the summary")
+    }
+
+    /// 0 is black, 1 is white. Looks at the left edge, where every screen shows its page.
+    private func pageBrightness() throws -> Double {
+        let picture = try XCTUnwrap(app.screenshot().image.cgImage)
+        let edge = try XCTUnwrap(picture.cropping(to: CGRect(x: 2, y: picture.height / 2, width: 4, height: 4)))
+        let context = try XCTUnwrap(
+            CGContext(
+                data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 1, space: CGColorSpaceCreateDeviceGray(),
+                bitmapInfo: CGImageAlphaInfo.none.rawValue))
+        context.draw(edge, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        let pixel = try XCTUnwrap(context.data).load(as: UInt8.self)
+        return Double(pixel) / 255
+    }
+}
+
 /// The same with the largest text that is not one of the accessibility sizes.
 final class LargeTextTests: LookTests {
     override var extraArguments: [String] { ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryXXXL"] }

@@ -62,8 +62,8 @@ struct PillStyle: ButtonStyle {
             .minimumScaleFactor(0.6)
             .padding(.horizontal, WatchMetrics.gap)
             .frame(maxWidth: .infinity, minHeight: height)
-            .foregroundStyle(isMain ? Palette.ink : Palette.card)
-            .background(isMain ? Palette.pin : Palette.raised, in: .capsule)
+            .foregroundStyle(isMain ? Palette.onPin : Palette.ink)
+            .background(isMain ? Palette.pin : Palette.card, in: .capsule)
             .opacity(configuration.isPressed || !isEnabled ? 0.6 : 1)
     }
 }
@@ -93,6 +93,6 @@ struct WatchScreen<Content: View>: View {
             .padding(.horizontal, WatchMetrics.margin)
             .padding(.bottom, WatchMetrics.margin)
             .ignoresSafeArea(edges: .bottom)
-            .foregroundStyle(Palette.card)
+            .foregroundStyle(Palette.ink)
     }
 }

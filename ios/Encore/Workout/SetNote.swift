@@ -16,9 +16,9 @@ struct SetNote<Content: View>: View {
             .frame(maxWidth: .infinity, minHeight: Metrics.Height.note)
             .background {
                 GeometryReader { space in
-                    Palette.quiet.frame(width: space.size.width * filled)
+                    Palette.rest.frame(width: space.size.width * filled)
                 }
-                .background(isBright ? Palette.card : Palette.raised)
+                .background(isBright ? Palette.ink : Palette.card)
                 .clipShape(.rect(cornerRadius: Metrics.Radius.group))
             }
     }
@@ -39,13 +39,13 @@ struct GoNote: View {
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(title).textStyle(.section)
-                        Text(goal.map { localized("Last time \($0.last)") } ?? detail).textStyle(.caption).foregroundStyle(Palette.quiet)
+                        Text(goal.map { localized("Last time \($0.last)") } ?? detail).textStyle(.caption).foregroundStyle(Palette.onInkQuiet)
                     }
                     Spacer(minLength: 0)
                     if let goal {
                         VStack(alignment: .trailing, spacing: 0) {
                             Text(goal.today).textStyle(.number)
-                            Text(verbatim: goal.change).textStyle(.caption).foregroundStyle(Palette.quiet)
+                            Text(verbatim: goal.change).textStyle(.caption).foregroundStyle(Palette.onInkQuiet)
                         }
                     }
                 }
@@ -54,7 +54,7 @@ struct GoNote: View {
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            .foregroundStyle(Palette.ink)
+            .foregroundStyle(Palette.onInk)
             .allowsHitTesting(onReset != nil)
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("go")
@@ -85,13 +85,13 @@ struct GoalNote: View {
         SetNote {
             Button { onReset?() } label: {
                 HStack(spacing: 12) {
-                    value(Text("Last time"), goal.last).foregroundStyle(Palette.steel)
-                    Image(systemName: "chevron.right").textStyle(.caption).foregroundStyle(Palette.steel).accessibilityHidden(true)
+                    value(Text("Last time"), goal.last).foregroundStyle(Palette.quiet)
+                    Image(systemName: "chevron.right").textStyle(.caption).foregroundStyle(Palette.quiet).accessibilityHidden(true)
                     value(Text("Today"), goal.today)
                     Spacer(minLength: 0)
                     VStack(alignment: .trailing, spacing: 0) {
                         Text(goal.gain).textStyle(.headline)
-                        Text(goal.reason).textStyle(.caption).foregroundStyle(Palette.steel)
+                        Text(goal.reason).textStyle(.caption).foregroundStyle(Palette.quiet)
                     }
                 }
                 .minimumScaleFactor(0.7)
@@ -125,7 +125,7 @@ struct TextNote: View {
         SetNote {
             VStack(alignment: .leading, spacing: 0) {
                 Text(title).textStyle(.headline)
-                Text(detail).textStyle(.caption).foregroundStyle(Palette.steel)
+                Text(detail).textStyle(.caption).foregroundStyle(Palette.quiet)
             }
             .minimumScaleFactor(0.7)
             .accessibilityElement(children: .combine)
@@ -148,7 +148,7 @@ struct RestNote: View {
         SetNote(filled: share) {
             VStack(alignment: .leading, spacing: 0) {
                 Text(title).textStyle(.headline)
-                Text(next).textStyle(.caption).foregroundStyle(Palette.steel).lineLimit(1)
+                Text(next).textStyle(.caption).foregroundStyle(Palette.quiet).lineLimit(1)
             }
             .minimumScaleFactor(0.8)
             .accessibilityElement(children: .combine)
@@ -170,7 +170,7 @@ private struct NoteButton: View {
                 .textStyle(.headline)
                 .padding(.horizontal, 12)
                 .frame(minHeight: Metrics.Height.touch)
-                .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.control))
+                .background(Palette.ground, in: .rect(cornerRadius: Metrics.Radius.control))
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)

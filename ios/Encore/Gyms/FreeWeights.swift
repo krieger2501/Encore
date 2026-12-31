@@ -147,13 +147,13 @@ private struct DumbbellShelf: View {
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 20 + 14 * share(of: load))
                                 .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.plate))
-                                .foregroundStyle(Palette.card)
+                                .foregroundStyle(Palette.onInk)
                         }
                         // Keeps the tiles of a shorter last row as wide as the others.
                         ForEach(0..<(rows[0].count - row.count), id: \.self) { _ in Spacer().frame(maxWidth: .infinity) }
                     }
                     .padding(.horizontal, 8)
-                    Capsule().fill(Palette.steel).frame(height: 6)
+                    Capsule().fill(Palette.track).frame(height: 6)
                 }
             }
         }

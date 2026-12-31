@@ -15,7 +15,7 @@ struct MachinePicture: View {
                 .clipShape(.rect(cornerRadius: Metrics.Radius.control))
                 .accessibilityHidden(true)
         } else {
-            ExerciseFigure(exerciseID: exerciseID, isOnDark: true, isMoving: isMoving)
+            ExerciseFigure(exerciseID: exerciseID, isMoving: isMoving)
         }
     }
 }

@@ -23,20 +23,21 @@ struct NextExerciseCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .frame(height: Self.height)
-        .background(Palette.raised, in: .rect(cornerRadius: Metrics.Radius.group))
+        .environment(\.surface, .card)
+        .background(Palette.card, in: .rect(cornerRadius: Metrics.Radius.group))
         .accessibilityIdentifier("next-card")
     }
 
     private func card(_ next: WorkoutLog.Exercise, _ preview: ExercisePreview) -> some View {
         HStack(spacing: 12) {
-            ExerciseFigure(exerciseID: next.slot.exerciseID, isOnDark: true).frame(width: 104, height: 96)
+            ExerciseFigure(exerciseID: next.slot.exerciseID).frame(width: 104, height: 96)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Up next").textStyle(.caption).foregroundStyle(Palette.steel)
+                Text("Up next").textStyle(.caption).foregroundStyle(Palette.quiet)
                 Text.hyphenated(next.slot.name).textStyle(.section).lineLimit(2).multilineTextAlignment(.leading)
-                Text(preview.place).textStyle(.caption).foregroundStyle(Palette.steel).lineLimit(1)
+                Text(preview.place).textStyle(.caption).foregroundStyle(Palette.quiet).lineLimit(1)
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     if let load = preview.load { Text(load).textStyle(.number) }
-                    Text(next.slot.target).textStyle(.caption).foregroundStyle(Palette.steel)
+                    Text(next.slot.target).textStyle(.caption).foregroundStyle(Palette.quiet)
                 }
                 .lineLimit(1)
             }
@@ -54,7 +55,7 @@ struct NextExerciseCard: View {
             Text(isFree ? "What do you do next?" : "Everything done").textStyle(.section)
             if let log {
                 let minutes = max(1, Int(Date.now.timeIntervalSince(log.workout.startedAt) / 60))
-                Text("\(log.setCount) sets in \(minutes) min").textStyle(.body).foregroundStyle(Palette.steel)
+                Text("\(log.setCount) sets in \(minutes) min").textStyle(.body).foregroundStyle(Palette.quiet)
             }
         }
         .padding(16)

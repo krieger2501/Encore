@@ -43,7 +43,7 @@ struct SetPicture: View {
                     .frame(maxWidth: InfoFigure.size.width, maxHeight: InfoFigure.size.height)
                 if let addOn {
                     Button(action: session.toggleAddOn) {
-                        Text("Extra \(addOn.formatted(in: loading.unit))").darkChip(isOn: session.hasAddOn)
+                        Text("Extra \(addOn.formatted(in: loading.unit))").chip(isOn: session.hasAddOn)
                     }
                     .buttonStyle(.plain)
                     .disabled(!canChange)

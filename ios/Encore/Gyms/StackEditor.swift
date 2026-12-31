@@ -82,9 +82,9 @@ struct StackEditor: View {
                 .minimumScaleFactor(0.6)
                 .frame(width: Metrics.Stack.plateWidth, height: Metrics.Height.touch)
                 .background(
-                    position == index ? Palette.pin : isTyped ? Palette.ink : Palette.steel,
+                    position == index ? Palette.pin : isTyped ? Palette.ink : Palette.track,
                     in: .rect(cornerRadius: Metrics.Radius.plate))
-                .foregroundStyle(position != index && isTyped ? Palette.card : Palette.ink)
+                .foregroundStyle(position == index ? Palette.onPin : isTyped ? Palette.onInk : Palette.ink)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("Plate \(position + 1): \(value.map(number) ?? "?") \(pattern.unit.label)"))

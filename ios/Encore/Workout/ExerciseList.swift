@@ -93,7 +93,7 @@ struct ExerciseList: View {
             .frame(maxWidth: .infinity, minHeight: Metrics.Height.row)
             .overlay {
                 RoundedRectangle(cornerRadius: Metrics.Radius.card)
-                    .strokeBorder(Palette.darkSteel, style: StrokeStyle(lineWidth: 2, dash: [6, 6]))
+                    .strokeBorder(Palette.line, style: StrokeStyle(lineWidth: 2, dash: [6, 6]))
             }
             .contentShape(.rect)
         }
@@ -144,7 +144,7 @@ struct ExerciseList: View {
     private func plate(of exercise: WorkoutLog.Exercise) -> some View {
         let group = log.group(of: exercise.id)
         return RoundedRectangle(cornerRadius: Metrics.Radius.plate)
-            .fill(exercise.id == currentID ? Palette.pin : exercise.isDone ? Palette.ink : Palette.steel)
+            .fill(exercise.id == currentID ? Palette.pin : exercise.isDone ? Palette.ink : Palette.track)
             .frame(width: 34, height: 14)
             .frame(maxHeight: .infinity)
             .background {
@@ -156,7 +156,7 @@ struct ExerciseList: View {
     }
 
     private func link(_ isShown: Bool) -> some View {
-        Rectangle().fill(isShown ? Palette.darkSteel : .clear).frame(width: 4).frame(maxHeight: .infinity)
+        Rectangle().fill(isShown ? Palette.line : .clear).frame(width: 4).frame(maxHeight: .infinity)
     }
 
     private func detail(of exercise: WorkoutLog.Exercise) -> String {
@@ -173,10 +173,10 @@ struct ExerciseList: View {
     @ViewBuilder
     private func drop(_ exercise: WorkoutLog.Exercise) -> some View {
         if exercise.sets.isEmpty {
-            Button("Delete", role: .destructive) { model.save { try $0.drop(exercise.slot) } }.tint(Palette.danger)
+            Button("Delete", role: .destructive) { model.save { try $0.drop(exercise.slot) } }.tint(Palette.swipeDelete)
         } else if !exercise.isDone {
             // What was done stays, so nothing is deleted.
-            Button("End here") { model.save { try $0.drop(exercise.slot) } }.tint(Palette.ink)
+            Button("End here") { model.save { try $0.drop(exercise.slot) } }.tint(Palette.swipeEnd)
         }
     }
 

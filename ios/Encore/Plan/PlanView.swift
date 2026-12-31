@@ -11,53 +11,56 @@ struct PlanView: View {
     var body: some View {
         NavigationStack(path: $path) {
             List {
-                Section {} header: {
-                    VStack(alignment: .leading, spacing: 16) {
-                        PageTitle(title: Text(headline))
-                        SegmentBar(
-                            options: [(false, localized("In order")), (true, localized("Fixed days"))],
-                            selection: Binding { model.setup.hasFixedDays } set: { model.useFixedDays($0) }
-                        )
-                        .disabled(model.setup.days.allSatisfy(\.day.isRest))
+                Group {
+                    Section {} header: {
+                        VStack(alignment: .leading, spacing: 16) {
+                            PageTitle(title: Text(headline))
+                            SegmentBar(
+                                options: [(false, localized("In order")), (true, localized("Fixed days"))],
+                                selection: Binding { model.setup.hasFixedDays } set: { model.useFixedDays($0) }
+                            )
+                            .disabled(model.setup.days.allSatisfy(\.day.isRest))
+                        }
+                        .listHeader()
                     }
-                    .listHeader()
-                }
-                if model.setup.hasFixedDays {
+                    if model.setup.hasFixedDays {
+                        Section {
+                            ForEach(0..<7, id: \.self) { WeekdayRow(weekday: $0) }
+                        } footer: {
+                            Hint(text: Text("Missed one? It stays open this week, and you can catch up whenever you like."))
+                        }
+                        Section { days(model.setup.days.filter { !$0.day.isRest }) } header: { SectionTitle("Your trainings").listHeader() }
+                    } else {
+                        Section {
+                            days(model.setup.days)
+                        } footer: {
+                            Hint(text: Text("Missed one? Nothing is lost, everything moves along by a day."))
+                        }
+                    }
                     Section {
-                        ForEach(0..<7, id: \.self) { WeekdayRow(weekday: $0) }
-                    } footer: {
-                        Hint(text: Text("Missed one? It stays open this week, and you can catch up whenever you like."))
+                        Button("Add training day", systemImage: "plus", action: addTrainingDay)
+                        if !model.setup.hasFixedDays {
+                            Button("Add rest day", systemImage: "moon") {
+                                model.save { try $0.add(PlanDay(name: "", isRest: true)) }
+                            }
+                        }
                     }
-                    Section { days(model.setup.days.filter { !$0.day.isRest }) } header: { SectionTitle("Your trainings").listHeader() }
-                } else {
+                    .textStyle(.headline)
+                    if model.setup.days.contains(where: { !$0.slots.isEmpty }) {
+                        Section { PlanBalance() } header: { SectionTitle("Does everything get its turn?").listHeader() }
+                    }
                     Section {
-                        days(model.setup.days)
-                    } footer: {
-                        Hint(text: Text("Missed one? Nothing is lost, everything moves along by a day."))
-                    }
-                }
-                Section {
-                    Button("Add training day", systemImage: "plus", action: addTrainingDay)
-                    if !model.setup.hasFixedDays {
-                        Button("Add rest day", systemImage: "moon") {
-                            model.save { try $0.add(PlanDay(name: "", isRest: true)) }
+                        Button(action: takeTimeOff) {
+                            TwoLineLabel(
+                                title: model.timeOff == nil ? Text("Take time off") : Text("I am back"),
+                                detail: model.timeOff == nil ? Text("Holiday, ill, or no time") : Text("Ends your time off"))
+                        }
+                        Button { isOpeningPlan = true } label: {
+                            TwoLineLabel(title: Text("Open a plan"), detail: Text("A file from a friend"))
                         }
                     }
                 }
-                .textStyle(.headline)
-                if model.setup.days.contains(where: { !$0.slots.isEmpty }) {
-                    Section { PlanBalance() } header: { SectionTitle("Does everything get its turn?").listHeader() }
-                }
-                Section {
-                    Button(action: takeTimeOff) {
-                        TwoLineLabel(
-                            title: model.timeOff == nil ? Text("Take time off") : Text("I am back"),
-                            detail: model.timeOff == nil ? Text("Holiday, ill, or no time") : Text("Ends your time off"))
-                    }
-                    Button { isOpeningPlan = true } label: {
-                        TwoLineLabel(title: Text("Open a plan"), detail: Text("A file from a friend"))
-                    }
-                }
+                .listRowBackground(Palette.card)
             }
             .groundedList()
             .navigationTitle("Plan")
@@ -175,7 +178,7 @@ private struct WeekdayRow: View {
                     title: Text(day?.day.displayName ?? localized("Free")),
                     detail: day.map { Text(isToday ? "\($0.slots.count) exercises, today" : "\($0.slots.count) exercises") })
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.up.chevron.down").textStyle(.caption).foregroundStyle(Palette.darkSteel)
+                Image(systemName: "chevron.up.chevron.down").textStyle(.caption).foregroundStyle(Palette.line)
             }
             .foregroundStyle(Palette.ink)
             .contentShape(.rect)

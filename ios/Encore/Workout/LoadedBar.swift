@@ -1,7 +1,7 @@
 import SwiftUI
 import TrainingCore
 
-/// A workout as a loaded bar. Every exercise is a plate, wins are the large black ones.
+/// A workout as a loaded bar. Every exercise is a plate, wins are the large full ones.
 struct LoadedBar: View {
     let results: [SessionResult]
     /// While getting leaner, the same again is a large plate too.
@@ -39,7 +39,7 @@ struct LoadedBar: View {
                 RoundedRectangle(cornerRadius: Metrics.Radius.plate * 2)
                     .strokeBorder(Palette.ink, lineWidth: Metrics.selectionLine)
             }
-            .foregroundStyle(isLarge ? Palette.card : Palette.ink)
+            .foregroundStyle(isLarge ? Palette.onInk : Palette.ink)
     }
 }
 

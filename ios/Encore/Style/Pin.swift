@@ -7,10 +7,10 @@ struct Pin: View {
     var body: some View {
         HStack(spacing: 0) {
             Rectangle()
-                .fill(isFilled ? Palette.pin : Palette.darkSteel)
+                .fill(isFilled ? Palette.pin : Palette.line)
                 .frame(width: 16, height: isFilled ? 8 : 2)
             Circle()
-                .strokeBorder(isFilled ? Palette.pin : Palette.darkSteel, lineWidth: isFilled ? 11 : 2)
+                .strokeBorder(isFilled ? Palette.pin : Palette.line, lineWidth: isFilled ? 11 : 2)
                 .frame(width: isFilled ? 22 : 18, height: isFilled ? 22 : 18)
         }
     }
@@ -38,11 +38,11 @@ struct BarPlate: View {
             .minimumScaleFactor(0.5)
             .frame(minWidth: count > 1 ? 28 : 0, maxWidth: 32, maxHeight: .infinity)
             .background(color, in: shape)
-            .foregroundStyle(Palette.ink)
+            .foregroundStyle(isNew ? Palette.onPin : Palette.onPlate)
         }
         .frame(height: 64 + 88 * share)
     }
 
-    private var color: Color { isNew ? Palette.pin : Palette.steel }
+    private var color: Color { isNew ? Palette.pin : Palette.plate }
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: Metrics.Radius.plate) }
 }

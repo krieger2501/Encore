@@ -28,12 +28,12 @@ struct EquipmentCheck: View {
         TrainingQuestion(title: question, detail: hint) {
             HStack(spacing: 24) {
                 if !samples.isEmpty { SampleStack(labels: samples) }
-                ExerciseFigure(exerciseID: exercise.id, isOnDark: true, isMoving: true).frame(maxHeight: 200)
+                ExerciseFigure(exerciseID: exercise.id, isMoving: true).frame(maxHeight: 200)
             }
         } link: {
             if machine != nil { Button("There is no such machine here", action: remove).buttonStyle(.textLink) }
         } answers: {
-            Button("Adjust") { isEditing = true }.buttonStyle(.outlinedOnDark).frame(width: Metrics.menuWidth)
+            Button("Adjust") { isEditing = true }.buttonStyle(.trainingOutlined).frame(width: Metrics.menuWidth)
             Button("That's right", action: confirm).buttonStyle(.training)
         }
         .sheet(isPresented: $isEditing, onDismiss: onChange) {
@@ -46,7 +46,6 @@ struct EquipmentCheck: View {
                     FreeWeightsEditor(gym: gym)
                 }
             }
-            .preferredColorScheme(.light)
         }
     }
 
@@ -148,8 +147,8 @@ private struct SampleStack: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
                     .frame(width: 84, height: 30)
-                    .background(label == Self.gap ? .clear : Palette.steel, in: .rect(cornerRadius: Metrics.Radius.plate))
-                    .foregroundStyle(label == Self.gap ? Palette.steel : Palette.ink)
+                    .background(label == Self.gap ? .clear : Palette.plate, in: .rect(cornerRadius: Metrics.Radius.plate))
+                    .foregroundStyle(label == Self.gap ? Palette.quiet : Palette.onPlate)
             }
         }
         .accessibilityElement(children: .combine)

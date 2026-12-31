@@ -57,7 +57,7 @@ struct StrengthTrend: View {
         }
         .chartYAxis {
             AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) { value in
-                AxisGridLine().foregroundStyle(Palette.steel)
+                AxisGridLine().foregroundStyle(Palette.track)
                 AxisValueLabel {
                     if let change = value.as(Double.self) {
                         Text("\(Int(change)) %").textStyle(.caption).foregroundStyle(Palette.quiet)

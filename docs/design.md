@@ -22,46 +22,80 @@ Ask these questions about every screen, in this order:
 
 ## Color
 
-| Name | Value | Use |
-| --- | --- | --- |
-| `Palette.ground` | `#E4E7EA` | Background of light screens |
-| `Palette.card` | `#FFFFFF` | Cards, chips, tab bar. Text on `ink` |
-| `Palette.ink` | `#15181C` | Text, plates, selected controls, background of training screens |
-| `Palette.quiet` | `#4A525B` | Second line on light surfaces |
-| `Palette.steel` | `#C3CBD3` | Free plates, tracks, rest days. Second line on dark surfaces |
-| `Palette.darkSteel` | `#7F8B97` | Outlines, switched-off controls, older or other people's bars. **Never text** |
-| `Palette.raised` | `#2A3038` | Cards and controls on training screens |
-| `Palette.pin` | `#FFC81F` | The next action, or the current position |
-| `Palette.work` | `#3F5BFF` | Cardio, and the muscle that works |
-| `Palette.workText` | `#2340E0` | The same meaning as text on light surfaces |
+Encore follows the light or dark setting of the iPhone. There is no switch in the app, and no screen decides for itself.
+Every color is a **role** with one value for light and one for dark. A screen says what something is, never how it looks,
+and is right in both.
 
-Four exceptions exist: `Palette.target` (`#FFE9A3`) for the target range in the weight chart, `Palette.heart` (`#FF5A4F`) for the
-heart next to a pulse, `Palette.workLight` (`#A9B6FF`) for a muscle that got some work but not enough, and `Palette.danger`
-(`#B3261E`) for the words of a button that deletes something.
+**Surfaces**, from the back to the front:
+
+| Role | Light | Dark | Use |
+| --- | --- | --- | --- |
+| `ground` | `#E4E7EA` | `#15181C` | Background of every screen, and controls that lie on a card |
+| `card` | `#FFFFFF` | `#2A3038` | Cards, chips, controls that lie on `ground` |
+| `feature` | `#15181C` | `#3A434D` | The one card that counts. Only through `.featureCard()` |
+| `celebration` | `#FFC81F` | `#FFC81F` | Summary of a workout, week of a crew. Only through `.celebration()` |
+
+**Words:**
+
+| Role | Light | Dark | Use |
+| --- | --- | --- | --- |
+| `ink` | `#15181C` | `#FFFFFF` | Text. As a fill: whatever is full or selected |
+| `quiet` | `#4A525B` | `#C3CBD3` | Second line |
+| `onInk` | `#FFFFFF` | `#15181C` | On a fill of `ink` |
+| `onInkQuiet` | `#C3CBD3` | `#4A525B` | Second line on a fill of `ink` |
+| `onPin` | `#15181C` | `#15181C` | On yellow |
+| `pinText` | `#15181C` | `#FFC81F` | Words that belong to something yellow |
+| `workText` | `#2340E0` | `#A9B6FF` | Words about cardio |
+| `danger` | `#B3261E` | `#FF9A91` | Words of a button that deletes something |
+
+**Things:**
+
+| Role | Light | Dark | Use |
+| --- | --- | --- | --- |
+| `plate`, with `onPlate` | `#15181C` | `#C3CBD3` | A weight plate that is loaded, a finished set |
+| `track` | `#C3CBD3` | `#5A646F` | Free plates, tracks, rest days. Words on it are `ink` |
+| `rest` | `#C3CBD3` | `#4A525B` | What is left of the rest, with words on it |
+| `line` | `#7F8B97` | `#7F8B97` | Outlines, older or other people's bars, arrows. **Never text** |
+| `equipment` | `#7F8B97` | `#C3CBD3` | What moves in the picture of an exercise |
+| `switchOn` | `#15181C` | `#7F8B97` | A switch that is on |
+| `swipeDelete`, `swipeEnd` | `#B3261E`, `#15181C` | `#D03A30`, `#66727F` | Behind the white words of a swipe |
+| `pin` | `#FFC81F` | `#FFC81F` | The next action, or the current position |
+| `work` | `#3F5BFF` | `#6B82FF` | Cardio, and the muscle that works |
+| `workLight` | `#A9B6FF` | `#4655B8` | A muscle that got some work but not enough |
+| `target` | `#FFE9A3` | `#6B5A1C` | The target range in the weight chart |
+| `heart` | `#FF5A4F` | `#FF5A4F` | The heart next to a pulse |
+
+Adding something:
+
+1. Take the role that says what it is. `ink`, `quiet`, `card` and `ground` are enough for most screens.
+2. A fill brings its own color for words: `onInk`, `onPin`, `onPlate`. Never `card` or `ground` for words.
+3. On `.featureCard()` use the same roles as everywhere. The card gives everything on it the dark values.
+   `.celebration()` gives everything on it the light ones.
+4. Only if no role fits, add one to `Palette` with both values, to these tables and to the pairs in `check_design.py`.
+   The check fails if words have a contrast below 4.5 in light or in dark.
+5. Look at it in both. `DarkTests` takes the same pictures as `LookTests`.
 
 **Yellow means "now".** It is allowed for exactly these things:
 
 - the one primary button of a screen
 - the pin in a stack, the plate to add next, today in the strip of days, the latest point of a trend
-- the background of the summary after a workout and of the crew's week, where the primary button turns `ink`
+- the background of the summary after a workout and of the crew's week, where the primary button turns `ink`. They
+  are yellow in the dark, too: it is the sign that a workout is done
 
 Yellow is never text on a light surface (contrast 1.6), never a selection, a badge, a connection between two things, a
 warning or decoration. A badge wants nothing from the user, so it is grey. A list of
 choices without a primary button, like the exercise questions in the import, has no yellow at all.
 
 **Blue means cardio or a working muscle.** It is not a link color, not an accent and not "you" in a comparison.
-You are `ink`, others are `darkSteel`.
+You are `ink`, others are `line`.
 
 There is no green for good and no red for bad. A better value is shown as a number and in words. Red only appears
 on destructive buttons.
 
-### Light and dark
+### Where it is always dark
 
-This is a decision per screen, not the system's dark mode:
-
-- **Dark (`ink`)** while lifting or doing cardio: set, barbell, swap, cardio. Also the very first screen. Cards are `raised`, second lines `steel`.
-- **Light (`ground`)** for everything else.
-- **Black** on the Watch.
+The Watch, the card on the Lock Screen and the Dynamic Island are black or `#15181C` in both settings. They only know the
+dark values of the same roles.
 
 ## Type
 
@@ -86,7 +120,7 @@ size set on the iPhone.
 | `.numberHero`, `.numberHeroSmall` | 104 and 76 / 850 / 78 | The load of the current set, the small one if it has a decimal |
 
 - Wide is for words, narrow is for numbers. Never the other way round.
-- Units are smaller than their number and `quiet` or `steel`: **45** kg.
+- Units are smaller than their number and `quiet`: **45** kg.
 - German has long words. Names of exercises go through `Text.hyphenated(_:)`, so a word that does not fit breaks at a
   syllable with a hyphen and never just anywhere. VoiceOver and the search still get the plain name.
 - Left-aligned. Only buttons, plates and values under a bar are centered.
@@ -120,11 +154,11 @@ Use these before inventing something new.
 
 | Block | Rules |
 | --- | --- |
-| **Plate** | A rectangle with radius 4 stands for one unit of something real: a load step, a point, a session, a day. Full is `ink`, `steel` on dark screens. Free is `steel`, `raised` on dark screens. Never a plate as pure decoration |
-| **Stack** | Plates on top of each other, 44 high while training so each can be tapped. The pin marks the chosen load, a hollow steel pin the last one |
+| **Plate** | A rectangle with radius 4 stands for one unit of something real: a load step, a point, a session, a day. Full is `ink`, or `plate` where it is a real weight. Free is `track`, or `card` with its number on it. Never a plate as pure decoration |
+| **Stack** | Plates on top of each other, 44 high while training so each can be tapped. The pin marks the chosen load, a hollow grey pin the last one |
 | **Set controls** | On training screens weight, repetitions and the main button keep their place at the bottom, whatever happens above. Plus and minus are 72 wide |
-| **Set strip** | One field per set, 56 high: finished is `steel`, the current one has a white line, the rest is `raised`. Warm-up sets come with one field for what follows, and shrink to a narrow "Warm" with a tick |
-| **Line for now** (`SetNote`) | 64 high below the strip. During the rest it is filled with `quiet` from the left and drains. When the rest is over it is white until the set is done. The only white area on a training screen |
+| **Set strip** | One field per set, 56 high: finished is `plate`, the current one has a line in `ink`, the rest is `card`. Warm-up sets come with one field for what follows, and shrink to a narrow "Warm" with a tick |
+| **Line for now** (`SetNote`) | 64 high below the strip. During the rest it is filled with `rest` from the left and drains. When the rest is over it is a fill of `ink` until the set is done. The only one of that size on a training screen |
 | **Pair** (`PairDivider`, `PairLabel`) | Exercises in turns: the line between two rows carries a repeat sign and “Im Wechsel”. In the list of a running workout, where rows can be moved, their plates hang on one line |
 | **List of today** (`ExerciseList`) | The place for everything that only counts for today. Swipe deletes, holding moves, and only the exercise that is up has plus and minus for its sets |
 | **Three levels** (`LevelBar`) | Heavy, medium, light with their repetitions below, 60 high, like segments |
@@ -135,26 +169,26 @@ Use these before inventing something new.
 | **Text button** (`.buttonStyle(.textLink)`) | Underlined words for the way around: "Weniger Zeit?". 44 high like everything else, although only the words are visible |
 | **Delete button** (`.buttonStyle(.danger)`) | Red words over the whole width, 44 high, at the end of a page. Asks first if there is history behind it |
 | **Close button** (`CloseButton`) | A chip at the top left of everything that opens on top: "Abbrechen" if something would be lost, otherwise "Fertig". The same in sheets with and without a navigation bar |
-| **Badge** (`Badge`) | One or two words behind a name: "Heute dran", "3 Siege". Radius 4, `ground` on cards, `steel` on `ground`, `raised` on dark. Not to tap |
+| **Badge** (`Badge`) | One or two words behind a name: "Heute dran", "3 Siege". Radius 4, `ground` on cards, `track` on `ground`. Not to tap |
 | **Totals** (`StatRow`) | Two or three numbers in columns of the same width, so long ones never touch |
 | **Search field** (`SearchField`) | 52 high, magnifier on the left, one tap clears it. Appears from ten entries on |
 | **Next card** (`NextExerciseCard`) | After the last set of an exercise: figure, name, setup, load. It takes the place of the steppers, because there is nothing left to set |
 | **Question** (`TrainingQuestion`) | One question during a workout takes the whole screen below the name: picture, question, one sentence, two answers at the bottom. Never a second primary button next to it |
-| **Chip** (`.chip()`, `ChipButton`) | 44 high. White, selected `ink` with white text. On dark screens `raised`, selected white |
-| **Segments** | Two to four fixed views or modes in one bar, `steel` with an `ink` marker. More options become scrolling chips |
-| **Choice card** | A card that can be selected gets a 3 pt line, `ink` on light and white on dark. The first, recommended one is selected already. For the goal of the body that is always "Just train" |
+| **Chip** (`.chip()`, `ChipButton`) | 44 high. `card`, selected `ink` with `onInk` |
+| **Segments** | Two to four fixed views or modes in one bar, `track` with an `ink` marker. More options become scrolling chips |
+| **Choice card** | A card that can be selected gets a 3 pt line in `ink`. The first, recommended one is selected already. For the goal of the body that is always "Just train" |
 | **Hint** (`Hint`) | One or two sentences below a group of settings, never inside the card |
 | **Row** (`TwoLineLabel`) | Name, second line, value on the right. A chevron only if it opens another screen |
 | **Dumbbell** (`DumbbellPicker`) | One large dumbbell that grows with its load, below it the rack to scroll. The pin hangs under the choice |
-| **Loaded bar** (`BarbellPicture`, summary) | Plates in their real order and size. More than five are drawn as one block per size with its count, like “8 × 25”. The row never gets wider than the screen, and the figure next to it always has the same size: the person is as large on every machine. In the summary every exercise is a plate, wins are large and black |
+| **Loaded bar** (`BarbellPicture`, summary) | Plates in their real order and size. More than five are drawn as one block per size with its count, like “8 × 25”. The row never gets wider than the screen, and the figure next to it always has the same size: the person is as large on every machine. In the summary every exercise is a plate, wins are large and full |
 | **Figure tile** (`FigureTile`) | An exercise with its picture, two per row. For choosing exercises and machines |
 | **Kind tile** (`KindTile`) | A kind of machine, four per row, so a whole gym is one page. Solid with a line if it is here, faded if not, a number if there are several. A tap opens its versions in a sheet with one switch each |
 | **Dashed field** | Adds one more of what stands above it. Always last, never the main action of a screen |
 | **Weekly stack** | One stack per kind of training that fills up from below. Strength `ink`, cardio `work` |
 | **Disc** (`Disc`) | A round plate with a number: something to earn. Full when reached, a dashed outline before |
 | **Staircase** (`StairsChart`) | Loads of an exercise over time, one plate per step of the machine. The next step is dashed |
-| **Columns** (`PlateColumns`, `CrewColumns`) | Plates per day, month or person. In a crew you are `ink`, the others `darkSteel` |
-| **Muscle map** (`MuscleMap`) | Front and back of the body. `work` enough, `workLight` started, `steel` open |
+| **Columns** (`PlateColumns`, `CrewColumns`) | Plates per day, month or person. In a crew you are `ink`, the others `line` |
+| **Muscle map** (`MuscleMap`) | Front and back of the body. `work` enough, `workLight` started, `track` open |
 | **Avatar** (`Avatar`) | First letter of a name, 44 high. No photos of people |
 | **Step header** (`StepHeader`) | Headline and at most one sentence of a guided step |
 | **Switch** | The switch of iOS, tinted `ink` |
@@ -162,8 +196,8 @@ Use these before inventing something new.
 
 ### Figures and icons
 
-- Exercises are drawn figures in two poses, never photos or generated images: body `ink`, white on dark screens,
-  equipment `steel` and `darkSteel`, working muscle `work`. Always through `ExerciseFigure`.
+- Exercises are drawn figures in two poses, never photos or generated images: body `ink`,
+  equipment `track`, `line` and `equipment`, working muscle `work`. Always through `ExerciseFigure`.
 - Only the figure of the current exercise moves: 1.4 seconds per direction, five repetitions, then it rests. Never with
   Reduce Motion. Lists and grids show the start.
 - A new exercise needs a pose in `Resources/Figures.json`. The design check fails without one.
@@ -249,25 +283,25 @@ Numbers: `45 kg`, `2,5 kg`, `+15 kg` for extra weight, `45 kg × 7` for a set, `
 
 ## Accessibility
 
-- `LookTests` walks through the main screens with the accessibility audit of Xcode, also with large text and on the
+- `LookTests` walks through the main screens with the accessibility audit of Xcode, also in the dark, with large text and on the
   smallest iPhone. Look at its pictures after changing a layout.
 - The whole height of 44 reacts to a tap, not only the letters: `.contentShape(.rect)` on everything with room around it.
 - Placeholders in text fields are `quiet`, not the light grey of iOS.
-- Text contrast is at least 4.5. Allowed pairs: `ink` or `quiet` on `ground` and `card`, `ink` on `pin`, white or
-  `steel` on `ink` and `raised`, `workText` on `card`.
+- Text contrast is at least 4.5. The allowed pairs are the ones in `check_design.py`, which measures them in
+  light and in dark.
 - Meaning never depends on color alone: today is also called "Heute", a selected card also has a line.
 - Every layout has to work with the largest regular text size. Text wraps, numbers keep their line.
 - A row reads as one sentence with VoiceOver. A stack is one adjustable control, not ten buttons.
 
 ## Lock Screen
 
-- One card for the whole workout, `ink` background. During a set: name and load, one yellow button to finish it. During the
+- One card for the whole workout, always dark. During a set: name and load, one yellow button to finish it. During the
   rest: what comes next, the time, a yellow bar that fills up, and two quiet buttons.
 - Widgets cannot use Archivo. They use the system font, heavy, and narrow for numbers. Colors come from `SharedStyle/Palette`.
 
 ## Apple Watch
 
-- Black background, `raised` cards, one yellow button in the shape of a pill.
+- Black background, `card` cards, one yellow button in the shape of a pill.
 - One question per screen, at most two numbers. Every value works with the Digital Crown.
 - Pulse with the red heart, zones as three bars in `work`. Without a known age there is only the number.
 - Sizes belong to the 46 mm case. Smaller cases shrink everything alike (`WatchMetrics.scale`).

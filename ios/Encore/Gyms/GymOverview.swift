@@ -65,7 +65,7 @@ struct GymOverview: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .overlay {
                 RoundedRectangle(cornerRadius: Metrics.Radius.group)
-                    .strokeBorder(Palette.darkSteel, style: .init(lineWidth: 2, dash: [6]))
+                    .strokeBorder(Palette.line, style: .init(lineWidth: 2, dash: [6]))
             }
             .contentShape(.rect)
         }

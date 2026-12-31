@@ -122,7 +122,7 @@ struct DayChoiceSheet: View {
             .padding(.vertical, 12)
             .overlay {
                 RoundedRectangle(cornerRadius: Metrics.Radius.card)
-                    .strokeBorder(Palette.darkSteel, style: .init(lineWidth: 2, dash: [6]))
+                    .strokeBorder(Palette.line, style: .init(lineWidth: 2, dash: [6]))
             }
             .contentShape(.rect)
         }

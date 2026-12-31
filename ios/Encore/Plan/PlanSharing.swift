@@ -77,7 +77,7 @@ struct ReceivedPlanView: View {
                         detail: Text("Your history, gyms and machines stay. The file has no weights in it."))
                         .padding(16)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Palette.steel, in: .rect(cornerRadius: Metrics.Radius.card))
+                        .background(Palette.track, in: .rect(cornerRadius: Metrics.Radius.card))
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

@@ -8,8 +8,8 @@ struct WorkoutActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: WorkoutAttributes.self) { context in
             WorkoutBanner(context: context)
-                .activityBackgroundTint(Palette.ink)
-                .activitySystemActionForegroundColor(Palette.card)
+                .activityBackgroundTint(Palette.ground)
+                .activitySystemActionForegroundColor(Palette.ink)
         } dynamicIsland: { context in
             let rest = context.runningRest
             return DynamicIsland {
@@ -61,7 +61,7 @@ private struct WorkoutBanner: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .foregroundStyle(Palette.card)
+        .foregroundStyle(Palette.ink)
     }
 }
 
@@ -102,7 +102,7 @@ private struct Actions: View {
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .frame(maxWidth: .infinity, minHeight: 44)
-            .background(isMain ? Palette.pin : Palette.raised, in: .rect(cornerRadius: 16))
-            .foregroundStyle(isMain ? Palette.ink : Palette.card)
+            .background(isMain ? Palette.pin : Palette.card, in: .rect(cornerRadius: 16))
+            .foregroundStyle(isMain ? Palette.onPin : Palette.ink)
     }
 }

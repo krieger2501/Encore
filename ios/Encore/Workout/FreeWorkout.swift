@@ -121,7 +121,6 @@ struct FreeNext: View {
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Palette.ground)
-        .preferredColorScheme(.light)
         .task {
             let found = model.freeSuggestions(in: gym)
             suggestions = found.open + found.often
@@ -139,14 +138,13 @@ struct FreeNext: View {
         Button { model.focusID = exercise.id } label: {
             HStack(spacing: 12) {
                 Image(systemName: "checkmark").textStyle(.headline).accessibilityHidden(true)
-                TwoLineLabelOnDark(
+                TwoLineLabel(
                     title: .hyphenated(exercise.slot.name), detail: Text(setList(exercise.sets.map(\.record), of: exercise.slot.exercise)))
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
-            .foregroundStyle(Palette.card)
-            .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.card))
+            .featureCard()
         }
         .buttonStyle(.plain)
     }

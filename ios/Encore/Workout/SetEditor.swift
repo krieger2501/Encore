@@ -61,7 +61,7 @@ struct SetEditor: View {
                                     .background(
                                         draft.id == selectedID ? Palette.ink : Palette.ground,
                                         in: .rect(cornerRadius: Metrics.Radius.control))
-                                    .foregroundStyle(draft.id == selectedID ? Palette.card : Palette.ink)
+                                    .foregroundStyle(draft.id == selectedID ? Palette.onInk : Palette.ink)
                             }
                             .accessibilityAddTraits(draft.id == selectedID ? .isSelected : [])
                         }
@@ -119,7 +119,7 @@ struct SetEditor: View {
         _ value: String, _ unit: String, less: Text, more: Text, _ onLess: @escaping () -> Void, _ onMore: @escaping () -> Void
     ) -> some View {
         HStack {
-            RoundStepButton(systemImage: "minus", label: less, isOnDark: false, action: onLess)
+            RoundStepButton(systemImage: "minus", label: less, isOnCard: true, action: onLess)
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(value).textStyle(.numberLarge).contentTransition(.numericText())
                 Text(unit).textStyle(.number).foregroundStyle(Palette.quiet)
@@ -127,7 +127,7 @@ struct SetEditor: View {
             .lineLimit(1)
             .minimumScaleFactor(0.6)
             .frame(maxWidth: .infinity)
-            RoundStepButton(systemImage: "plus", label: more, isOnDark: false, action: onMore)
+            RoundStepButton(systemImage: "plus", label: more, isOnCard: true, action: onMore)
         }
     }
 

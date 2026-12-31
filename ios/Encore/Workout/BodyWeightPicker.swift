@@ -12,7 +12,7 @@ struct BodyWeightPicker: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            ExerciseFigure(exerciseID: exerciseID, isOnDark: true, isMoving: true).frame(height: isCompact ? 120 : 200)
+            ExerciseFigure(exerciseID: exerciseID, isMoving: true).frame(height: isCompact ? 120 : 200)
             if !isCompact { quickChoices }
         }
         .frame(maxWidth: .infinity)
@@ -28,9 +28,9 @@ struct BodyWeightPicker: View {
                             .frame(minWidth: 32, minHeight: Metrics.Height.touch)
                             .padding(.horizontal, 6)
                             .background(
-                                extra == load ? Palette.card : Palette.raised,
+                                extra == load ? Palette.ink : Palette.card,
                                 in: .rect(cornerRadius: Metrics.Radius.control))
-                            .foregroundStyle(extra == load ? Palette.ink : Palette.steel)
+                            .foregroundStyle(extra == load ? Palette.onInk : Palette.quiet)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(Text("Extra \(extra.formatted)"))

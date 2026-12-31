@@ -90,7 +90,7 @@ struct AimSection: View {
             HStack(spacing: 4) {
                 ForEach(1...aim.weeks, id: \.self) { index in
                     RoundedRectangle(cornerRadius: Metrics.Radius.plate)
-                        .fill(index == week ? Palette.pin : index < week ? Palette.ink : Palette.steel)
+                        .fill(index == week ? Palette.pin : index < week ? Palette.ink : Palette.track)
                 }
             }
             .frame(height: 34)
@@ -371,7 +371,7 @@ private struct WeightChart: View {
             ForEach(points) { point in
                 PointMark(x: .value("Date", point.date), y: .value("Weight", point.weight))
                     .symbolSize(30)
-                    .foregroundStyle(Palette.darkSteel)
+                    .foregroundStyle(Palette.line)
                 LineMark(x: .value("Date", point.date), y: .value("Average", point.average))
                     .foregroundStyle(Palette.ink)
                     .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))

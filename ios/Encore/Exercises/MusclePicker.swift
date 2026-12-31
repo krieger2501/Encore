@@ -79,7 +79,7 @@ private struct MuscleButtons: View {
     private func plate(_ part: MusclePart, side: CGFloat, _ scale: CGFloat) -> some View {
         Button { tap(part.muscle) } label: {
             RoundedRectangle(cornerRadius: part.radius * scale)
-                .fill(direct.contains(part.muscle) ? Palette.work : indirect.contains(part.muscle) ? Palette.workLight : Palette.steel)
+                .fill(direct.contains(part.muscle) ? Palette.work : indirect.contains(part.muscle) ? Palette.workLight : Palette.track)
                 .frame(width: part.width * scale, height: part.height * scale)
                 .rotationEffect(.degrees(part.tilt * side))
                 .padding(Self.slack)

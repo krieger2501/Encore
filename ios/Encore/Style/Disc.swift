@@ -11,16 +11,16 @@ struct Disc: View {
         ZStack {
             if isEarned {
                 Circle().fill(Palette.ink)
-                Circle().strokeBorder(Palette.darkSteel, lineWidth: 2).padding(size * 0.1)
+                Circle().strokeBorder(Palette.line, lineWidth: 2).padding(size * 0.1)
             } else {
-                Circle().strokeBorder(Palette.darkSteel, style: StrokeStyle(lineWidth: 3, dash: [6, 6]))
+                Circle().strokeBorder(Palette.line, style: StrokeStyle(lineWidth: 3, dash: [6, 6]))
             }
             VStack(spacing: 0) {
                 Text(value).textStyle(size > 80 ? .numberMedium : .number).lineLimit(1).minimumScaleFactor(0.5)
                 if let unit, size > 64 { Text(unit).textStyle(.caption) }
             }
             .padding(.horizontal, size * 0.16)
-            .foregroundStyle(isEarned ? Palette.card : Palette.quiet)
+            .foregroundStyle(isEarned ? Palette.onInk : Palette.quiet)
         }
         .frame(width: size, height: size)
         .accessibilityElement(children: .combine)

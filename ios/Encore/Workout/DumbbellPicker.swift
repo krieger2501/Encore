@@ -65,8 +65,8 @@ struct DumbbellPicker: View {
                     .minimumScaleFactor(0.6)
                     .frame(width: 44, height: 40 + 24 * share(of: load))
                     .background(
-                        load <= selection ? Palette.steel : Palette.raised, in: .rect(cornerRadius: Metrics.Radius.plate * 2))
-                    .foregroundStyle(load <= selection ? Palette.ink : Palette.steel)
+                        load <= selection ? Palette.plate : Palette.card, in: .rect(cornerRadius: Metrics.Radius.plate * 2))
+                    .foregroundStyle(load <= selection ? Palette.onPlate : Palette.quiet)
                 marker(load)
             }
             .contentShape(.rect)
@@ -81,7 +81,7 @@ struct DumbbellPicker: View {
             Rectangle().fill(isChosen ? Palette.pin : .clear).frame(width: 6, height: 8)
             Circle()
                 .strokeBorder(
-                    isChosen ? Palette.pin : load == last ? Palette.darkSteel : .clear, lineWidth: isChosen ? 8 : 2)
+                    isChosen ? Palette.pin : load == last ? Palette.line : .clear, lineWidth: isChosen ? 8 : 2)
                 .frame(width: 16, height: 16)
         }
     }
@@ -98,7 +98,7 @@ struct DumbbellDrawing: View {
         HStack(spacing: 4) {
             head(isOuter: true)
             head(isOuter: false)
-            Capsule().fill(Palette.darkSteel).frame(width: 104, height: 18).padding(.horizontal, -8)
+            Capsule().fill(Palette.line).frame(width: 104, height: 18).padding(.horizontal, -8)
             head(isOuter: false)
             head(isOuter: true)
         }
@@ -112,9 +112,9 @@ struct DumbbellDrawing: View {
             .textStyle(.plate)
             .lineLimit(1)
             .minimumScaleFactor(0.5)
-            .foregroundStyle(Palette.ink)
+            .foregroundStyle(Palette.onPlate)
             .frame(width: isOuter ? 24 : 36, height: (56 + 72 * share) * (isOuter ? 0.78 : 1))
-            .background(isOuter ? Palette.darkSteel : Palette.steel, in: .rect(cornerRadius: Metrics.Radius.plate * 2))
+            .background(isOuter ? Palette.line : Palette.plate, in: .rect(cornerRadius: Metrics.Radius.plate * 2))
             .zIndex(1)
     }
 }

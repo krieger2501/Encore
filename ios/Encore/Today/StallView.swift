@@ -78,7 +78,7 @@ struct StallView: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                     RoundedRectangle(cornerRadius: Metrics.Radius.plate)
-                        .fill(isRecord ? Palette.ink : Palette.darkSteel)
+                        .fill(isRecord ? Palette.ink : Palette.line)
                         .frame(height: 24 + 56 * max(0, (strengths[index] / best - 0.7) / 0.3))
                 }
                 .frame(maxWidth: .infinity)

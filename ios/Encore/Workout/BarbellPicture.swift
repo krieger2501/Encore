@@ -27,14 +27,14 @@ struct BarbellPicture<Figure: View>: View {
     private var drawing: some View {
         HStack(spacing: 2) {
             if load.isMachine {
-                RoundedRectangle(cornerRadius: Metrics.Radius.plate).fill(Palette.darkSteel).frame(width: 10, height: 110)
+                RoundedRectangle(cornerRadius: Metrics.Radius.plate).fill(Palette.line).frame(width: 10, height: 110)
             } else {
-                Capsule().fill(Palette.darkSteel).frame(width: 64, height: 12)
+                Capsule().fill(Palette.line).frame(width: 64, height: 12)
             }
-            RoundedRectangle(cornerRadius: Metrics.Radius.plate).fill(Palette.steel).frame(width: 10, height: 34)
+            RoundedRectangle(cornerRadius: Metrics.Radius.plate).fill(Palette.plate).frame(width: 10, height: 34)
             plates(stages[..<firstToAdd], isNew: false)
             plates(stages[firstToAdd..<shown + 1], isNew: true)
-            Rectangle().fill(Palette.darkSteel).frame(height: 18)
+            Rectangle().fill(Palette.line).frame(height: 18)
         }
         .frame(height: 152)
         .accessibilityHidden(true)
@@ -71,8 +71,8 @@ struct BarbellPicture<Figure: View>: View {
             .textStyle(.numberMedium)
             .lineLimit(1)
             .minimumScaleFactor(0.5)
-            .foregroundStyle(firstNew != nil ? Palette.pin : Palette.card)
-            Text(place).textStyle(.caption).foregroundStyle(Palette.steel)
+            .foregroundStyle(firstNew != nil ? Palette.pinText : Palette.ink)
+            Text(place).textStyle(.caption).foregroundStyle(Palette.quiet)
         }
     }
 

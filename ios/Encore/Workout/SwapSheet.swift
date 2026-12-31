@@ -22,20 +22,20 @@ struct SwapSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
-                Button { dismiss() } label: { Text("Cancel").darkChip() }
+                Button { dismiss() } label: { Text("Cancel").chip() }
                 Spacer(minLength: 0)
                 Button { isSearching = true } label: {
                     HStack(spacing: 8) {
                         Image(systemName: "magnifyingglass").imageScale(.small)
                         Text("All exercises")
                     }
-                    .darkChip()
+                    .chip()
                 }
             }
             .buttonStyle(.plain)
             VStack(alignment: .leading, spacing: 4) {
                 Text("What instead?").textStyle(.title).accessibilityAddTraits(.isHeader)
-                Text("Only for today").textStyle(.body).foregroundStyle(Palette.steel)
+                Text("Only for today").textStyle(.body).foregroundStyle(Palette.quiet)
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
@@ -43,7 +43,7 @@ struct SwapSheet: View {
                     if !further.isEmpty {
                         Text(close.isEmpty ? "Nothing here for exactly these muscles. Close to it:" : "Close to it")
                             .textStyle(.headline)
-                            .foregroundStyle(Palette.steel)
+                            .foregroundStyle(Palette.quiet)
                             .padding(.top, close.isEmpty ? 0 : 12)
                         ForEach(further) { card($0) }
                     }
@@ -65,7 +65,6 @@ struct SwapSheet: View {
             ExercisePicker(title: "Swap exercise", replacing: exercise.slot.exercise) { other in
                 swap(to: other.id, model.setup.machines(for: other.id, in: gym.id).first)
             }
-            .preferredColorScheme(.light)
         }
     }
 
@@ -73,17 +72,18 @@ struct SwapSheet: View {
         let isOn = option.id == (pickedID ?? options.first?.id)
         return Button { pickedID = option.id } label: {
             HStack(spacing: 12) {
-                ExerciseFigure(exerciseID: option.exercise.id, isOnDark: true).frame(width: 84, height: 70)
-                TwoLineLabelOnDark(title: .hyphenated(option.exercise.localizedName), detail: Text(detail(of: option)))
+                ExerciseFigure(exerciseID: option.exercise.id).frame(width: 84, height: 70)
+                TwoLineLabel(title: .hyphenated(option.exercise.localizedName), detail: Text(detail(of: option)))
                     .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
-                Text(suggestion(for: option)).textStyle(.number).foregroundStyle(Palette.card).fixedSize()
+                Text(suggestion(for: option)).textStyle(.number).foregroundStyle(Palette.ink).fixedSize()
             }
             .padding(12)
-            .background(Palette.raised, in: .rect(cornerRadius: Metrics.Radius.card))
+            .environment(\.surface, .card)
+            .background(Palette.card, in: .rect(cornerRadius: Metrics.Radius.card))
             .overlay {
                 RoundedRectangle(cornerRadius: Metrics.Radius.card)
-                    .strokeBorder(isOn ? Palette.card : .clear, lineWidth: Metrics.selectionLine)
+                    .strokeBorder(isOn ? Palette.ink : .clear, lineWidth: Metrics.selectionLine)
             }
         }
         .buttonStyle(.plain)

@@ -84,18 +84,17 @@ struct ExercisesSection: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .top, spacing: 8) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Your biggest jump").textStyle(.caption).foregroundStyle(Palette.steel)
+                        Text("Your biggest jump").textStyle(.caption).foregroundStyle(Palette.quiet)
                         Text.hyphenated(exerciseName(item.id)).textStyle(.section).multilineTextAlignment(.leading)
                         Text(changeLabel(item.change)).textStyle(.numberLarge).padding(.top, 8)
                     }
                     Spacer(minLength: 0)
-                    ExerciseFigure(exerciseID: item.id, isOnDark: true, isMoving: true).frame(width: 132, height: 114)
+                    ExerciseFigure(exerciseID: item.id, isMoving: true).frame(width: 132, height: 114)
                 }
-                PlateSpark(columns: item.columns, color: Palette.card)
+                PlateSpark(columns: item.columns)
             }
             .padding(16)
-            .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.card))
-            .foregroundStyle(Palette.card)
+            .featureCard()
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
@@ -119,7 +118,7 @@ struct ExercisesSection: View {
         VStack(alignment: .leading, spacing: 4) {
             ZStack {
                 if ExerciseCatalog.definition(id: item.id) == nil {
-                    Image(systemName: "dumbbell").textStyle(.numberTitle).foregroundStyle(Palette.steel).accessibilityHidden(true)
+                    Image(systemName: "dumbbell").textStyle(.numberTitle).foregroundStyle(Palette.track).accessibilityHidden(true)
                 }
                 ExerciseFigure(exerciseID: item.id)
             }

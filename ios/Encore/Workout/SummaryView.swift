@@ -92,6 +92,7 @@ struct SummaryView: View {
                     Text(caption).textStyle(.headline)
                     Text(headline)
                         .textStyle(.display)
+                        .foregroundStyle(Palette.ink)
                         .lineLimit(2)
                         .minimumScaleFactor(0.5)
                         .accessibilityAddTraits(.isHeader)
@@ -110,13 +111,13 @@ struct SummaryView: View {
                 StatRow(stats: stats)
                 VStack(spacing: 0) {
                     ForEach(summary.items) { item in
-                        if item.id != summary.items.first?.id { Palette.raised.frame(height: 1) }
+                        if item.id != summary.items.first?.id { Palette.card.frame(height: 1) }
                         ResultRow(item: item, isWin: summary.isWin(item), lighterBy: summary.lighterBy)
                     }
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 4)
-                .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.card))
+                .featureCard()
                 if let freeWorkout, !hasDecidedDay { newDay(freeWorkout) }
                 if let upNext { nextDay(upNext) }
             }
@@ -124,7 +125,6 @@ struct SummaryView: View {
             .padding(Metrics.screenMargin)
         }
         .scrollIndicators(.hidden)
-        .foregroundStyle(Palette.ink)
         .safeAreaInset(edge: .bottom) {
             HStack(spacing: 8) {
                 if let onCardio {
@@ -134,9 +134,9 @@ struct SummaryView: View {
             }
             .padding(.horizontal, Metrics.screenMargin)
             .padding(.vertical, 12)
-            .background(Palette.pin)
+            .background(Palette.celebration)
         }
-        .background(Palette.pin)
+        .celebration()
         .sensoryFeedback(.success, trigger: summary.wins.count, condition: { _, new in new > 0 })
     }
 
@@ -153,21 +153,20 @@ struct SummaryView: View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 title.textStyle(.headline)
-                if let detail { detail.textStyle(.caption).foregroundStyle(Palette.steel) }
+                if let detail { detail.textStyle(.caption).foregroundStyle(Palette.quiet) }
             }
             HStack(spacing: 8) {
                 Button(action: onDrop) {
-                    Text("Only today").frame(maxWidth: .infinity).darkChip()
+                    Text("Only today").frame(maxWidth: .infinity).chip()
                 }
                 Button(action: onKeep) {
-                    Text("Into the plan").frame(maxWidth: .infinity).darkChip(isOn: true)
+                    Text("Into the plan").frame(maxWidth: .infinity).chip(isOn: true)
                 }
             }
             .buttonStyle(.plain)
         }
-        .foregroundStyle(Palette.card)
         .padding(16)
-        .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.card))
+        .featureCard()
     }
 
     private func nextDay(_ day: TrainingSetup.Day) -> some View {
@@ -179,7 +178,7 @@ struct SummaryView: View {
             }
             Spacer(minLength: 0)
             if let first = day.slots.first {
-                ExerciseFigure(exerciseID: first.exerciseID, isOnYellow: true).frame(width: 112, height: 88)
+                ExerciseFigure(exerciseID: first.exerciseID).frame(width: 112, height: 88)
             }
         }
         .accessibilityElement(children: .combine)
@@ -213,11 +212,11 @@ private struct ResultRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            TwoLineLabelOnDark(title: .hyphenated(item.name), detail: Text(detail))
+            TwoLineLabel(title: .hyphenated(item.name), detail: Text(detail))
             Spacer(minLength: 0)
             Text(value)
                 .textStyle(isWin ? .numberMedium : .number)
-                .foregroundStyle(isWin ? Palette.card : Palette.steel)
+                .foregroundStyle(isWin ? Palette.ink : Palette.quiet)
                 .fixedSize()
         }
         .padding(.vertical, 8)

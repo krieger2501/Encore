@@ -28,7 +28,7 @@ struct HoldClock: View {
                     .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
-                    .foregroundStyle(seconds >= goal ? Palette.pin : Palette.card)
+                    .foregroundStyle(seconds >= goal ? Palette.pinText : Palette.ink)
                 HStack(spacing: 4) {
                     ForEach(0..<Self.steps, id: \.self) { step in
                         RoundedRectangle(cornerRadius: Metrics.Radius.plate)
@@ -37,7 +37,7 @@ struct HoldClock: View {
                     }
                 }
                 .accessibilityHidden(true)
-                Text(hint(seconds)).textStyle(.body).foregroundStyle(Palette.steel)
+                Text(hint(seconds)).textStyle(.body).foregroundStyle(Palette.quiet)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .sensoryFeedback(trigger: seconds) { _, new in
@@ -51,8 +51,8 @@ struct HoldClock: View {
     /// The bar that fills right now is yellow.
     private func color(of step: Int, after seconds: Int) -> Color {
         let filled = Double(max(0, seconds)) / Double(max(1, goal)) * Double(Self.steps)
-        if seconds >= goal || Double(step + 1) <= filled { return Palette.steel }
-        return seconds >= 0 && step == Int(filled) ? Palette.pin : Palette.raised
+        if seconds >= goal || Double(step + 1) <= filled { return Palette.plate }
+        return seconds >= 0 && step == Int(filled) ? Palette.pin : Palette.track
     }
 
     private func hint(_ seconds: Int) -> String {

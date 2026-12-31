@@ -10,14 +10,17 @@ struct GymsView: View {
     var body: some View {
         NavigationStack {
             List {
-                if !model.setup.gyms.isEmpty { Section {} header: { PageTitle(title: Text("Your gyms")).listHeader() } }
-                Section {
-                    ForEach(model.setup.gyms) { gym in
-                        NavigationLink(value: gym.id) {
-                            TwoLineLabel(title: Text(gym.name), detail: Text("\(model.setup.stationCount(in: gym.id)) machines"))
+                Group {
+                    if !model.setup.gyms.isEmpty { Section {} header: { PageTitle(title: Text("Your gyms")).listHeader() } }
+                    Section {
+                        ForEach(model.setup.gyms) { gym in
+                            NavigationLink(value: gym.id) {
+                                TwoLineLabel(title: Text(gym.name), detail: Text("\(model.setup.stationCount(in: gym.id)) machines"))
+                            }
                         }
                     }
                 }
+                .listRowBackground(Palette.card)
             }
             .groundedList()
             .overlay {
@@ -55,11 +58,14 @@ struct GymEditor: View {
     var body: some View {
         NavigationStack {
             Form {
-                TextField(text: $gym.name, prompt: Text("Name of the gym").foregroundStyle(Palette.quiet)) { Text("Name of the gym") }
-                    .textStyle(.headline)
-                    .focused($isFocused)
-                    .submitLabel(.done)
-                    .onSubmit(save)
+                Group {
+                    TextField(text: $gym.name, prompt: Text("Name of the gym").foregroundStyle(Palette.quiet)) { Text("Name of the gym") }
+                        .textStyle(.headline)
+                        .focused($isFocused)
+                        .submitLabel(.done)
+                        .onSubmit(save)
+                }
+                .listRowBackground(Palette.card)
             }
             .groundedList()
             .safeAreaInset(edge: .bottom) {

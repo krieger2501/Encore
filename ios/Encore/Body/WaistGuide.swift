@@ -77,10 +77,10 @@ struct WaistGuide: View {
             }
             .accessibilityElement(children: .combine)
             Spacer(minLength: 0)
-            RoundStepButton(systemImage: "minus", label: Text("Less"), isOnDark: false) {
+            RoundStepButton(systemImage: "minus", label: Text("Less"), isOnCard: true) {
                 value.wrappedValue = max(400, value.wrappedValue - 5)
             }
-            RoundStepButton(systemImage: "plus", label: Text("More"), isOnDark: false) {
+            RoundStepButton(systemImage: "plus", label: Text("More"), isOnCard: true) {
                 value.wrappedValue = min(2000, value.wrappedValue + 5)
             }
         }
@@ -147,7 +147,7 @@ private struct WaistFigure: View {
 
     private nonisolated func mark(_ path: Path, isCurrent: Bool, in context: GraphicsContext) {
         context.stroke(
-            path, with: .color(isCurrent ? Palette.card : Palette.darkSteel),
+            path, with: .color(isCurrent ? Palette.onInk : Palette.line),
             style: .init(lineWidth: isCurrent ? 9 : 4, lineCap: .round))
     }
 

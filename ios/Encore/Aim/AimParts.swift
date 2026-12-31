@@ -25,7 +25,7 @@ struct AimIcon: View {
                 VStack(spacing: 2) {
                     ForEach(0..<phase.columns[column], id: \.self) { _ in
                         RoundedRectangle(cornerRadius: Metrics.Radius.plate / 2)
-                            .fill(isOn ? Palette.ink : Palette.darkSteel)
+                            .fill(isOn ? Palette.ink : Palette.line)
                             .frame(width: 10, height: 7)
                     }
                 }
@@ -77,7 +77,7 @@ struct AimChip: View {
                 HStack(spacing: 2) {
                     ForEach(0..<6, id: \.self) { index in
                         RoundedRectangle(cornerRadius: Metrics.Radius.plate / 2)
-                            .fill(index < filled ? Palette.ink : Palette.steel)
+                            .fill(index < filled ? Palette.ink : Palette.track)
                             .frame(width: 6, height: 16)
                     }
                 }
@@ -130,10 +130,10 @@ struct ProteinCard: View {
                             .overlay {
                                 if !isDone {
                                     RoundedRectangle(cornerRadius: Metrics.Radius.group)
-                                        .strokeBorder(Palette.darkSteel, style: StrokeStyle(lineWidth: 2, dash: [6, 6]))
+                                        .strokeBorder(Palette.line, style: StrokeStyle(lineWidth: 2, dash: [6, 6]))
                                 }
                             }
-                            .foregroundStyle(isDone ? Palette.card : Palette.ink)
+                            .foregroundStyle(isDone ? Palette.onInk : Palette.ink)
                             .contentShape(.rect)
                     }
                     .buttonStyle(.plain)
@@ -165,28 +165,27 @@ struct SuggestionCard: View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(title).textStyle(.section)
-                Text(reason).textStyle(.body).foregroundStyle(Palette.steel)
+                Text(reason).textStyle(.body).foregroundStyle(Palette.quiet)
             }
             HStack(spacing: 8) {
                 if let action {
                     Button { animate { model.snooze(suggestion) } } label: {
-                        Text("Not now").frame(maxWidth: .infinity).darkChip()
+                        Text("Not now").frame(maxWidth: .infinity).chip()
                     }
                     Button { animate { model.accept(suggestion) } } label: {
-                        Text(action).frame(maxWidth: .infinity).darkChip(isOn: true)
+                        Text(action).frame(maxWidth: .infinity).chip(isOn: true)
                     }
                 } else {
                     Button { animate { model.snooze(suggestion) } } label: {
-                        Text("Got it").frame(maxWidth: .infinity).darkChip(isOn: true)
+                        Text("Got it").frame(maxWidth: .infinity).chip(isOn: true)
                     }
                 }
             }
             .buttonStyle(.plain)
         }
-        .foregroundStyle(Palette.card)
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.card))
+        .featureCard()
     }
 
     private var title: String {

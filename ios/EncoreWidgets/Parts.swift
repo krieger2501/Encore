@@ -13,7 +13,7 @@ struct Countdown: View {
             .font(.system(size: size, weight: .heavy).width(.condensed))
             .monospacedDigit()
             .multilineTextAlignment(.trailing)
-            .foregroundStyle(isOver ? Palette.pin : Palette.card)
+            .foregroundStyle(isOver ? Palette.pin : Palette.ink)
     }
 }
 
@@ -37,7 +37,7 @@ struct NameAndDetail: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(name).font(.headline.weight(.heavy)).lineLimit(2).minimumScaleFactor(0.8)
-            Text(detail).font(.subheadline).foregroundStyle(Palette.steel).lineLimit(1)
+            Text(detail).font(.subheadline).foregroundStyle(Palette.quiet).lineLimit(1)
         }
     }
 }

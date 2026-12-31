@@ -69,9 +69,9 @@ struct Bars: View {
                         .background(isOn ? Palette.ink : Palette.ground, in: .rect(cornerRadius: Metrics.Radius.plate * 2))
                         .overlay {
                             RoundedRectangle(cornerRadius: Metrics.Radius.plate * 2)
-                                .strokeBorder(isOn ? Palette.ink : Palette.darkSteel, style: .init(lineWidth: 2, dash: isOn ? [] : [5]))
+                                .strokeBorder(isOn ? Palette.ink : Palette.line, style: .init(lineWidth: 2, dash: isOn ? [] : [5]))
                         }
-                        .foregroundStyle(isOn ? Palette.card : Palette.quiet)
+                        .foregroundStyle(isOn ? Palette.onInk : Palette.quiet)
                         .frame(height: 124)
                         .contentShape(.rect)
                 }
@@ -115,10 +115,10 @@ private struct BarDrawing: View {
             default:
                 bar.addLines([CGPoint(x: 4, y: middle), CGPoint(x: width - 4, y: middle)])
             }
-            context.stroke(bar, with: .color(Palette.darkSteel), style: .init(lineWidth: 4, lineJoin: .round))
+            context.stroke(bar, with: .color(Palette.line), style: .init(lineWidth: 4, lineJoin: .round))
             if kind == .smith {
                 for x in [0.2, 0.8] {
-                    context.fill(Path(CGRect(x: width * x - 2, y: 0, width: 4, height: size.height)), with: .color(Palette.steel))
+                    context.fill(Path(CGRect(x: width * x - 2, y: 0, width: 4, height: size.height)), with: .color(Palette.track))
                 }
             }
             for x in [2, width - 8] {

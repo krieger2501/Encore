@@ -44,7 +44,7 @@ struct TechniqueSection: View {
                     HStack(alignment: .top, spacing: 12) {
                         Text("\(index + 1)")
                             .textStyle(.plate)
-                            .foregroundStyle(Palette.card)
+                            .foregroundStyle(Palette.onInk)
                             .frame(width: Metrics.iconWidth, height: Metrics.iconWidth)
                             .background(Palette.ink, in: .rect(cornerRadius: Metrics.Radius.plate))
                         Text(sentences[index]).textStyle(.headline).fixedSize(horizontal: false, vertical: true)

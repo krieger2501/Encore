@@ -10,7 +10,7 @@ struct PairBar: View {
     var body: some View {
         HStack(spacing: 0) {
             ForEach(exercises.indices, id: \.self) { index in
-                if index > 0 { Rectangle().fill(Palette.steel).frame(width: 12, height: 6) }
+                if index > 0 { Rectangle().fill(Palette.track).frame(width: 12, height: 6) }
                 link(exercises[index])
             }
         }
@@ -27,7 +27,7 @@ struct PairBar: View {
                     Text(exercise.slot.name).textStyle(.headline)
                     Text("\(min(exercise.sets.count + (isAhead ? 0 : 1), exercise.slot.sets)) of \(exercise.slot.sets)")
                         .textStyle(.caption)
-                        .foregroundStyle(Palette.steel)
+                        .foregroundStyle(Palette.quiet)
                 }
                 Spacer(minLength: 0)
                 if isAhead { Image(systemName: "checkmark").textStyle(.caption).accessibilityLabel(Text("Done")) }
@@ -35,10 +35,10 @@ struct PairBar: View {
             .lineLimit(1)
             .padding(.horizontal, 12)
             .frame(maxWidth: .infinity, minHeight: Metrics.Height.stepper)
-            .background(Palette.raised, in: .rect(cornerRadius: Metrics.Radius.control))
+            .background(Palette.card, in: .rect(cornerRadius: Metrics.Radius.control))
             .overlay {
                 RoundedRectangle(cornerRadius: Metrics.Radius.control)
-                    .strokeBorder(isCurrent ? Palette.card : .clear, lineWidth: Metrics.selectionLine)
+                    .strokeBorder(isCurrent ? Palette.ink : .clear, lineWidth: Metrics.selectionLine)
             }
         }
         .buttonStyle(.plain)

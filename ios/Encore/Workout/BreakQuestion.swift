@@ -14,7 +14,7 @@ struct BreakQuestion: View {
         ) {
             picture
         } answers: {
-            Button("As before") { session.comeBack(comeback, lighter: false) }.buttonStyle(.outlinedOnDark).frame(width: Metrics.menuWidth)
+            Button("As before") { session.comeBack(comeback, lighter: false) }.buttonStyle(.trainingOutlined).frame(width: Metrics.menuWidth)
             Button("A bit lighter") { session.comeBack(comeback, lighter: true) }.buttonStyle(.training)
         }
     }
@@ -23,7 +23,7 @@ struct BreakQuestion: View {
     private var picture: some View {
         let (lighter, before) = (session.plan?.load ?? .zero, session.sessionAsBefore.load)
         if lighter == before {
-            ExerciseFigure(exerciseID: session.definition.id, isOnDark: true, isMoving: true)
+            ExerciseFigure(exerciseID: session.definition.id, isMoving: true)
         } else {
             VStack(alignment: .leading, spacing: 4) {
                 ForEach(steps(around: lighter, before), id: \.self) { load in
@@ -31,14 +31,14 @@ struct BreakQuestion: View {
                         Text(load.number(in: session.loading.unit))
                             .textStyle(.plate)
                             .frame(width: Metrics.Stack.plateWidth, height: Metrics.Height.touch)
-                            .background(load <= lighter ? Palette.steel : Palette.raised, in: .rect(cornerRadius: Metrics.Radius.plate))
-                            .foregroundStyle(load <= lighter ? Palette.ink : Palette.steel)
+                            .background(load <= lighter ? Palette.plate : Palette.card, in: .rect(cornerRadius: Metrics.Radius.plate))
+                            .foregroundStyle(load <= lighter ? Palette.onPlate : Palette.quiet)
                         if load == lighter {
                             Pin(isFilled: true)
                             Text("A bit lighter").textStyle(.headline).padding(.leading, 12)
                         } else if load == before {
                             Pin(isFilled: false)
-                            Text("As before").textStyle(.headline).foregroundStyle(Palette.steel).padding(.leading, 12)
+                            Text("As before").textStyle(.headline).foregroundStyle(Palette.quiet).padding(.leading, 12)
                         }
                     }
                 }

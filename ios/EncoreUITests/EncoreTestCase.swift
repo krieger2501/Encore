@@ -14,9 +14,12 @@ class EncoreTestCase: XCTestCase {
     var aimDays: Int? { nil }
 
     var extraArguments: [String] { [] }
+    /// The app follows the iPhone.
+    var appearance: XCUIDevice.Appearance { .light }
 
     override func setUp() async throws {
         continueAfterFailure = false
+        XCUIDevice.shared.appearance = appearance
         app.launchArguments = ["-inMemory", "-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "-appLanguage", "de"]
         if startsReady { app.launchArguments.append("-ready") }
         if let aimDays { app.launchArguments += ["-aim", "\(aimDays)"] }

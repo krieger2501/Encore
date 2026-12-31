@@ -71,9 +71,8 @@ struct SetupGuide: View {
                 .padding(.horizontal, Metrics.screenMargin)
                 .padding(.vertical, 12)
         }
-        .background(step == .welcome ? Palette.ink : Palette.ground)
-        .foregroundStyle(step == .welcome ? Palette.card : Palette.ink)
-        .statusBarOnDark(step == .welcome)
+        .background(Palette.ground)
+        .foregroundStyle(Palette.ink)
         .onAppear(perform: prepare)
     }
 
