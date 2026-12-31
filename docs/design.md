@@ -183,7 +183,7 @@ Use these before inventing something new.
 | **Loaded bar** (`BarbellPicture`, summary) | Plates in their real order and size. More than five are drawn as one block per size with its count, like “8 × 25”. The row never gets wider than the screen, and the figure next to it always has the same size: the person is as large on every machine. In the summary every exercise is a plate, wins are large and full |
 | **Figure tile** (`FigureTile`) | An exercise with its picture, two per row. For choosing exercises and machines |
 | **Kind tile** (`KindTile`) | A kind of machine, four per row, so a whole gym is one page. Solid with a line if it is here, faded if not, a number if there are several. A tap opens its versions in a sheet with one switch each |
-| **Dashed field** | Adds one more of what stands above it. Always last, never the main action of a screen |
+| **Dashed field** | Adds one more of what stands above it. Always last, never the main action of a screen. Only a day without any exercise is one large dashed field, and the primary button does the same |
 | **Weekly stack** | One stack per kind of training that fills up from below. Strength `ink`, cardio `work` |
 | **Disc** (`Disc`) | A round plate with a number: something to earn. Full when reached, a dashed outline before |
 | **Staircase** (`StairsChart`) | Loads of an exercise over time, one plate per step of the machine. The next step is dashed |
@@ -250,7 +250,7 @@ A screen has to look finished. If there is room left, make its picture larger or
 - A switched-off module leaves no trace: no empty card, no hint, no notification.
 - Haptics: a light tap when a set is saved, success for a record, a warning when the pause ends. Nothing else vibrates.
 - Movement shows a change (the pin slides, a plate lands), takes at most 0.3 seconds, and is off with Reduce Motion.
-- Empty states say what goes here and offer the first step as the primary button.
+- Empty states say what goes here and offer the first step as the primary button. The way around it is a text button above.
 - Errors say what happened, that the data is safe, and what to do. No codes.
 
 ## Words
@@ -278,7 +278,7 @@ German first, English as the source language in code. Every text needs both.
 | Sichern | Speichern, OK |
 | Übung tauschen | Alternative, ersetzen |
 
-Numbers: `45 kg`, `2,5 kg`, `+15 kg` for extra weight, `45 kg × 7` for a set, `2 × 5–8` for a target, `1:48` for a timer,
+Numbers: `45 kg`, `2,5 kg`, `+15 kg` for extra weight, `45 kg × 7` for a set, `2 × 5–8` for a target (“2 Sätze, 5 bis 8 Wdh.” on Today while an exercise is new), `1:48` for a timer,
 `12 %` with a space. Always through the formatters, never typed by hand.
 
 ## Accessibility

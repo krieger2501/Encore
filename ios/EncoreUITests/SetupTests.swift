@@ -82,6 +82,45 @@ final class SetupTests: EncoreTestCase {
         capture("19g-corrected")
     }
 
+    /// An own plan starts empty, and every screen shows the way to the first exercise.
+    func testOwnPlan() {
+        tap("Los geht's")
+        tap("Weiter")
+        tap(app.buttons.matching(startsWith("Eigener Plan")).firstMatch)
+        tap("Weiter")
+        XCTAssertFalse(app.buttons["Zum ersten Training"].exists)
+        tap("Plan anlegen", on: "26-own-plan-gym")
+        XCTAssert(app.staticTexts["Noch keine Übung"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Training starten"].exists)
+        app.tabBars.buttons["Verlauf"].tap()
+        tap("Zum Training", on: "26b-history-empty")
+        tap("Übungen hinzufügen", on: "26c-today-empty")
+
+        // The day is open in the plan. With its first exercise the workout can start.
+        tap(app.buttons["add-exercise"], on: "26d-day")
+        tap("Brust")
+        tap(app.buttons.matching(startsWith("Brustpresse")).firstMatch, on: "26e-picker")
+        tap("Zu Tag 1 hinzufügen")
+        app.tabBars.buttons["Heute"].tap()
+        XCTAssert(app.buttons["Training starten"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Doch einen fertigen Plan nehmen"].exists)
+        XCTAssert(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Sätze, ' AND label CONTAINS 'Neu'")).firstMatch.exists)
+        capture("26f-today-new")
+    }
+
+    func testReadyPlanInsteadOfOwn() {
+        tap("Los geht's")
+        tap("Weiter")
+        tap(app.buttons.matching(startsWith("Eigener Plan")).firstMatch)
+        tap("Weiter")
+        tap("Plan anlegen")
+        tap("Doch einen fertigen Plan nehmen")
+        tap(app.buttons.matching(startsWith("Ganzkörper")).firstMatch, on: "27-ready-plan")
+        tap("Plan übernehmen")
+        tap("Training starten", on: "27b-today")
+        XCTAssert(app.buttons["exercise-list"].waitForExistence(timeout: 10))
+    }
+
     func testLanguageChangesWithoutRestart() {
         tap(app.buttons["English"])
         tap("Let's go", on: "23-welcome-english")

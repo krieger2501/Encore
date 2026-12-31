@@ -12,6 +12,7 @@ mockup is newer than the app: the screen works, but the change is not built yet.
 | [weights](setup-4-weights.png) and [machines](setup-5-machines.png) in the setup | Built. A new gym only asks for the machines of the plan |
 | [check a machine](machine-check.png) at the first set | Built. The question comes alone, before the set |
 | [today](today.png) | Built. Cardio is a card of its own |
+| [today, everything new](today-first-time.png), [an own plan without exercises](today-empty.png) | Built. The link below opens the choice of plans from the setup |
 | [another day](day-choice.png) | Built |
 | [today-done](today-done.png) | Built |
 | [time off](time-off.png), [today](time-off-today.png) | Built |
@@ -54,6 +55,7 @@ mockup is newer than the app: the screen works, but the change is not built yet.
 | [choose-gym](choose-gym.png) | Built |
 | [a gym](gym.png), [all machines](gym-all-machines.png), [versions of a kind](gym-kind.png), [one more of a kind](gym-one-more.png) | Built |
 | [settings](modules.png), [what Encore shows](settings-shown.png), [your data](settings-data.png) | Built |
+| [history before the first workout](history-empty.png) | Built |
 | [history-week](history-week.png) | Built. Steps and pulse need Apple Health |
 | [all workouts](history-all.png) | Built |
 | [history-exercises](history-exercises.png), [one exercise](history-exercise.png), [how to do it](exercise-technique.png), [one workout](history-workout.png) | Built |
