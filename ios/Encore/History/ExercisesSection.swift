@@ -15,7 +15,6 @@ struct ExercisesSection: View {
     }
 
     @Environment(AppModel.self) private var model
-    let onImport: () -> Void
     @State private var items: [Item] = []
     @State private var region: BodyRegion?
     @State private var search = ""
@@ -31,7 +30,7 @@ struct ExercisesSection: View {
         // Not a `Group`: an empty one would never appear and therefore never load.
         VStack(alignment: .leading, spacing: 0) {
             if isReady, items.isEmpty {
-                EmptyHistory(onImport: onImport)
+                EmptyHistory()
             } else if isReady {
                 VStack(alignment: .leading, spacing: 16) {
                     VStack(alignment: .leading, spacing: 8) {

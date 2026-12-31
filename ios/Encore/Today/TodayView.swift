@@ -154,6 +154,7 @@ struct TodayView: View {
             if !hasExercises {
                 Button("Take a ready-made plan instead") { isChoosingPlan = true }
                     .buttonStyle(.textLink)
+                    .multilineTextAlignment(.center)
                     .foregroundStyle(Palette.ink)
             }
         }

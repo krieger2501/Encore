@@ -17,9 +17,9 @@ struct HistoryView: View {
                     SegmentBar(options: options, selection: $model.historyPage)
                     switch model.historyPage {
                     case .aim: AimSection()
-                    case .week: WeekSection { isImporting = true }
-                    case .exercises: ExercisesSection { isImporting = true }
-                    case .year: YearSection { isImporting = true }
+                    case .week: WeekSection()
+                    case .exercises: ExercisesSection()
+                    case .year: YearSection()
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -27,13 +27,7 @@ struct HistoryView: View {
             }
             .onPreferenceChange(IsHistoryEmpty.self) { [$isEmpty] in $isEmpty.wrappedValue = $0 }
             .safeAreaInset(edge: .bottom) {
-                if isEmpty {
-                    Button("To your workout") { model.tab = .today }
-                        .buttonStyle(.primary)
-                        .padding(.horizontal, Metrics.screenMargin)
-                        .padding(.vertical, 8)
-                        .background(Palette.ground)
-                }
+                if isEmpty { firstSteps }
             }
             .background(Palette.ground)
             .toolbarVisibility(.hidden, for: .navigationBar)
@@ -44,6 +38,21 @@ struct HistoryView: View {
         }
         .fullScreenCover(isPresented: $isImporting) { ImportGuide() }
         .onChange(of: model.settings.showsBody) { _, isOn in if !isOn { model.historyPage = .week } }
+    }
+
+    /// Both stay in sight on the smallest iPhone.
+    private var firstSteps: some View {
+        VStack(spacing: 4) {
+            Button("Import history from another app") { isImporting = true }
+                .buttonStyle(.textLink)
+                .multilineTextAlignment(.center)
+                .foregroundStyle(Palette.ink)
+            Button("To your workout") { model.tab = .today }.buttonStyle(.primary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, Metrics.screenMargin)
+        .padding(.vertical, 8)
+        .background(Palette.ground)
     }
 
     private var options: [(value: AppModel.HistoryPage, title: String)] {
@@ -65,7 +74,6 @@ nonisolated private struct IsHistoryEmpty: PreferenceKey {
 /// Shown as long as there is nothing to look at.
 struct EmptyHistory: View {
     @Environment(AppModel.self) private var model
-    let onImport: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -78,9 +86,6 @@ struct EmptyHistory: View {
             .textStyle(.body)
             .foregroundStyle(Palette.quiet)
             stairs
-            Button("Import history from another app", action: onImport)
-                .buttonStyle(.textLink)
-                .frame(maxWidth: .infinity)
         }
         .foregroundStyle(Palette.ink)
         .preference(key: IsHistoryEmpty.self, value: true)
