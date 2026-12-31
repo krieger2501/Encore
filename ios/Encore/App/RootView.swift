@@ -46,6 +46,7 @@ struct RootView: View {
             guard scenePhase == .active, model.settings.showsCrew, (try? await Task.sleep(for: .seconds(1))) != nil else { return }
             await model.crew.sync()
         }
+        .sharesColorScheme()
     }
 
     /// Nothing a crew could see changes while a workout is open.

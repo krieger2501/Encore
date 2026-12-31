@@ -288,7 +288,38 @@ private struct FeatureCard: ViewModifier {
     }
 }
 
+extension EnvironmentValues {
+    /// What the iPhone is set to, also inside of a cover that chose its own look.
+    @Entry fileprivate var iPhoneColorScheme = ColorScheme.light
+}
+
+private struct ColorSchemeSource: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+
+    func body(content: Content) -> some View {
+        content.environment(\.iPhoneColorScheme, colorScheme)
+    }
+}
+
+private struct AfterCelebration: ViewModifier {
+    @Environment(\.iPhoneColorScheme) private var colorScheme
+
+    func body(content: Content) -> some View {
+        content.preferredColorScheme(colorScheme)
+    }
+}
+
 extension View {
+    /// Around the whole app, for `afterCelebration()`.
+    func sharesColorScheme() -> some View {
+        modifier(ColorSchemeSource())
+    }
+
+    /// For what follows a celebration in the same cover. The cover would stay light otherwise.
+    func afterCelebration() -> some View {
+        modifier(AfterCelebration())
+    }
+
     /// The line around whatever is chosen.
     func selectionLine(_ isOn: Bool, _ color: Color = Palette.ink, radius: CGFloat = Metrics.Radius.card) -> some View {
         overlay {
@@ -306,7 +337,7 @@ extension View {
     }
 
     /// A page to be proud of. It is yellow in both looks, so everything on it takes its light value, and so does the status bar.
-    /// Only for a page that covers the whole screen.
+    /// Only for a page that covers the whole screen. What replaces it there needs `afterCelebration()`.
     func celebration() -> some View {
         environment(\.surface, .celebration)
             .foregroundStyle(Palette.ink)

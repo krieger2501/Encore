@@ -14,7 +14,7 @@ struct WorkoutView: View {
     var body: some View {
         Group {
             if let finished = model.finishedWorkout, isLoggingCardio {
-                CardioView(context: finished.summary.name, onClose: { dismiss() })
+                CardioView(context: finished.summary.name, onClose: { dismiss() }).afterCelebration()
             } else if let finished = model.finishedWorkout {
                 SummaryView(
                     summary: finished.summary, goals: finished.goals,
