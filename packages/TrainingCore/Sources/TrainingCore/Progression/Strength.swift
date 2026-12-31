@@ -6,6 +6,19 @@ public enum Strength {
         load.kilograms * (1 + Double(reps) / 30)
     }
 
+    /// The repetitions that are as hard with `load` as `reps` are with `known`. For somebody who picks another load.
+    public static func equalReps(
+        at load: Weight, as reps: Int, with known: Weight, baseLoad: Weight = .zero
+    ) -> Int {
+        let total = (load + baseLoad).kilograms
+        guard total > 0, load != known else { return reps }
+        let exact = 30 * (estimatedOneRepMax(load: known + baseLoad, reps: reps) / total - 1)
+        return min(mostReps, max(1, Int((exact + 1e-9).rounded(.down))))
+    }
+
+    /// Beyond this the estimate says nothing any more.
+    static let mostReps = 20
+
     /// The repetitions needed at `load` before `nextLoad` is likely to allow `minimumReps`.
     ///
     /// `baseLoad` is moved in every repetition as well, for example body weight in a weighted pull-up.

@@ -123,8 +123,11 @@ Use these before inventing something new.
 | **Plate** | A rectangle with radius 4 stands for one unit of something real: a load step, a point, a session, a day. Full is `ink`, `steel` on dark screens. Free is `steel`, `raised` on dark screens. Never a plate as pure decoration |
 | **Stack** | Plates on top of each other, 44 high while training so each can be tapped. The pin marks the chosen load, a hollow steel pin the last one |
 | **Set controls** | On training screens weight, repetitions and the main button keep their place at the bottom, whatever happens above. Plus and minus are 72 wide |
-| **Set strip** | One field per set, 56 high: finished is `steel`, the current one has a white line, the rest is `raised` |
-| **Pair** (`PairDivider`, `PairLabel`) | Exercises in turns: the line between two rows carries a repeat sign and “Im Wechsel” |
+| **Set strip** | One field per set, 56 high: finished is `steel`, the current one has a white line, the rest is `raised`. Warm-up sets come with one field for what follows, and shrink to a narrow "Warm" with a tick |
+| **Line for now** (`SetNote`) | 64 high below the strip. During the rest it is filled with `quiet` from the left and drains. When the rest is over it is white until the set is done. The only white area on a training screen |
+| **Pair** (`PairDivider`, `PairLabel`) | Exercises in turns: the line between two rows carries a repeat sign and “Im Wechsel”. In the list of a running workout, where rows can be moved, their plates hang on one line |
+| **List of today** (`ExerciseList`) | The place for everything that only counts for today. Swipe deletes, holding moves, and only the exercise that is up has plus and minus for its sets |
+| **Three levels** (`LevelBar`) | Heavy, medium, light with their repetitions below, 60 high, like segments |
 | **Days** (`DayStrip`, `DayPlate`) | Seven real days with their weekday. Yellow is today, `ink` with a tick is done, an outline comes next, dashed was missed. A day without training is only a line, never a plate. In lists of the plan 14 high and without ticks |
 | **Primary button** (`.buttonStyle(.primary)`) | One per screen, at the bottom, full width. Says what happens: "Satz 1 fertig", not "OK" |
 | **Secondary button** (`.buttonStyle(.outlined)`) | 3 pt line in `ink`, no fill. At most one next to a primary button |
@@ -143,7 +146,7 @@ Use these before inventing something new.
 | **Hint** (`Hint`) | One or two sentences below a group of settings, never inside the card |
 | **Row** (`TwoLineLabel`) | Name, second line, value on the right. A chevron only if it opens another screen |
 | **Dumbbell** (`DumbbellPicker`) | One large dumbbell that grows with its load, below it the rack to scroll. The pin hangs under the choice |
-| **Loaded bar** (`BarbellPicture`, summary) | Plates in their real order and size. In the summary every exercise is a plate, wins are large and black |
+| **Loaded bar** (`BarbellPicture`, summary) | Plates in their real order and size. More than five are drawn as one block per size with its count, like “8 × 25”. The row never gets wider than the screen, and the figure next to it always has the same size: the person is as large on every machine. In the summary every exercise is a plate, wins are large and black |
 | **Figure tile** (`FigureTile`) | An exercise with its picture, two per row. For choosing exercises and machines |
 | **Kind tile** (`KindTile`) | A kind of machine, four per row, so a whole gym is one page. Solid with a line if it is here, faded if not, a number if there are several. A tap opens its versions in a sheet with one switch each |
 | **Dashed field** | Adds one more of what stands above it. Always last, never the main action of a screen |

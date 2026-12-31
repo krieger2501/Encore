@@ -2,6 +2,10 @@ import SwiftUI
 
 /// The one line for now, always in the same place and of the same height.
 struct SetNote<Content: View>: View {
+    /// How much of it is filled from the left, for time that runs out.
+    var filled = 0.0
+    /// White is the moment to go on.
+    var isBright = false
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -10,7 +14,51 @@ struct SetNote<Content: View>: View {
             .padding(.leading, 16)
             .padding(.trailing, 8)
             .frame(maxWidth: .infinity, minHeight: Metrics.Height.note)
-            .background(Palette.raised, in: .rect(cornerRadius: Metrics.Radius.group))
+            .background {
+                GeometryReader { space in
+                    Palette.quiet.frame(width: space.size.width * filled)
+                }
+                .background(isBright ? Palette.card : Palette.raised)
+                .clipShape(.rect(cornerRadius: Metrics.Radius.group))
+            }
+    }
+}
+
+/// The rest is over. It says so once more than the button, because nobody looks at a clock between two sets.
+struct GoNote: View {
+    /// "Go, set 2"
+    let title: String
+    let goal: GoalNote.Goal?
+    /// Without a goal
+    let detail: String
+    let onReset: (() -> Void)?
+
+    var body: some View {
+        SetNote(isBright: true) {
+            Button { onReset?() } label: {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(title).textStyle(.section)
+                        Text(goal.map { localized("Last time \($0.last)") } ?? detail).textStyle(.caption).foregroundStyle(Palette.quiet)
+                    }
+                    Spacer(minLength: 0)
+                    if let goal {
+                        VStack(alignment: .trailing, spacing: 0) {
+                            Text(goal.today).textStyle(.number)
+                            Text(verbatim: goal.change).textStyle(.caption).foregroundStyle(Palette.quiet)
+                        }
+                    }
+                }
+                .minimumScaleFactor(0.7)
+                .padding(.trailing, 8)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(Palette.ink)
+            .allowsHitTesting(onReset != nil)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("go")
+        }
     }
 }
 
@@ -24,6 +72,9 @@ struct GoalNote: View {
         /// "+5 kg"
         var gain: String
         var reason: String
+
+        /// "+1, more reps", or only "Like last time" when nothing changes
+        var change: String { gain == "=" ? reason : "\(gain), \(reason.lowercasedFirst)" }
     }
 
     let goal: Goal
@@ -88,11 +139,13 @@ struct TextNote: View {
 struct RestNote: View {
     let title: String
     let seconds: Int
+    /// What is left of it, between 0 and 1
+    let share: Double
     let next: String
     let onMore: () -> Void
 
     var body: some View {
-        SetNote {
+        SetNote(filled: share) {
             VStack(alignment: .leading, spacing: 0) {
                 Text(title).textStyle(.headline)
                 Text(next).textStyle(.caption).foregroundStyle(Palette.steel).lineLimit(1)

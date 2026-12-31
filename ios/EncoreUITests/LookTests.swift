@@ -135,7 +135,6 @@ class LookTests: EncoreTestCase {
         tap("Training starten")
         tap(app.buttons["exercise-list"])
         tap("Training verwerfen")
-        app.buttons.matching(NSPredicate(format: "label == %@", "Training verwerfen")).allElementsBoundByIndex.last?.tap()
         let cardio = app.buttons.matching(startsWith("Cardio")).firstMatch
         for _ in 0..<6 where !cardio.exists || !cardio.isHittable { app.swipeUp() }
         tap(cardio)

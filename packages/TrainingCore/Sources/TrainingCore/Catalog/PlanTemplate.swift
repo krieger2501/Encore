@@ -109,7 +109,7 @@ public struct PlanTemplate: Hashable, Identifiable, Sendable {
         name: "Push/Pull/Legs",
         days: [
             Day(name: "Push", slots: [
-                Slot("incline-dumbbell-press", reps: 6...10),
+                Slot("incline-dumbbell-press", reps: 5...8),
                 Slot("chest-press-machine", reps: 8...12),
                 Slot("pec-deck", reps: 10...15),
                 Slot("seated-dumbbell-press", reps: 8...12),
@@ -125,8 +125,8 @@ public struct PlanTemplate: Hashable, Identifiable, Sendable {
                 Slot("hammer-curl", reps: 8...12),
             ]),
             Day(name: "Legs", slots: [
-                Slot("hack-squat", reps: 6...10),
-                Slot("barbell-romanian-deadlift", reps: 6...10),
+                Slot("hack-squat", reps: 5...8),
+                Slot("barbell-romanian-deadlift", reps: 5...8),
                 Slot("leg-extension", reps: 10...15),
                 Slot("lying-leg-curl", reps: 8...12),
                 Slot("standing-calf-raise", reps: 8...12),

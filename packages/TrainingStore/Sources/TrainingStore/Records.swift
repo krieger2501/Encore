@@ -139,8 +139,6 @@ public struct PlanSlot: Codable, Hashable, Identifiable, Sendable {
     public var maxReps: Int
     /// Done in turns with the exercise behind it, with a rest only after both.
     public var pairsWithNext: Bool
-    /// Seconds between two sets. `nil` follows the settings.
-    public var restSeconds: Int?
 
     public init(
         id: UUID = UUID(), planDayID: UUID, position: Int = 0, exerciseID: String,
@@ -186,12 +184,8 @@ public struct WorkoutSlot: Codable, Hashable, Identifiable, Sendable {
     public var maxReps: Int
     /// Done in turns with the exercise behind it, with a rest only after both.
     public var pairsWithNext = false
-    /// Seconds between two sets. `nil` follows the settings.
-    public var restSeconds: Int?
     /// How the last set felt, if the app asked.
     public var effort: Effort?
-    /// Added during the workout, not part of the plan.
-    public var isExtra = false
 }
 
 /// One finished set. It remembers exercise and machine itself, because a slot can be swapped.

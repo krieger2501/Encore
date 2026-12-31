@@ -48,10 +48,12 @@ final class TrainingTests: EncoreTestCase {
         XCTAssert(heavier.waitForExistence(timeout: 5))
         for _ in 0..<32 { heavier.tap() }
         XCTAssert(app.staticTexts["100"].waitForExistence(timeout: 5))
-        // The first time nobody has to, but the light sets are there.
-        tap(app.buttons["warm-1"], on: "19-all-plates")
-        tap("Aufgewärmt, weiter", on: "20-warm-up")
-        tap("Aufgewärmt, weiter", on: "21-warm-up-2")
+        // The first time nobody has to, but the light set is there.
+        tap(app.buttons["warm"], on: "19-all-plates")
+        tap("Warm 1 fertig", on: "20-warm-up")
+        // A minute to breathe before the first real set.
+        XCTAssert(app.buttons["30 Sekunden länger ruhen"].waitForExistence(timeout: 5))
+        tap("Satz 1 starten", on: "21-rest-after-warm-up")
         tap("Satz 1 fertig", on: "22-barbell")
     }
 
@@ -72,25 +74,96 @@ final class TrainingTests: EncoreTestCase {
         tap("Zugabe fertig", on: "94-encore")
 
         tap(app.buttons["exercise-list"], on: "95-after-encore")
+        reveal(app.buttons["Übung hinzufügen"])
         tap("Übung hinzufügen", on: "96-list")
         tap("Arme")
         tap(app.buttons.matching(startsWith("Hammer Curls")).firstMatch)
         tap(app.buttons["take"])
+        Thread.sleep(forTimeInterval: 1)
+        reveal(app.buttons["today-hammer-curl"])
         tap(app.buttons["today-hammer-curl"], on: "97-added")
         tap("Satz 1 fertig")
         tap(app.buttons["exercise-list"])
         tap("Training beenden")
-        tap("In den Plan", on: "98-summary")
+        XCTAssert(app.staticTexts["Starker Anfang"].waitForExistence(timeout: 5))
+        // What was added counted for today. Nobody asks about the plan.
         XCTAssertFalse(app.buttons["In den Plan"].exists)
+        tap("Fertig", on: "98-summary")
+        app.tabBars.buttons["Plan"].tap()
+        tap(app.staticTexts["Torso A"].firstMatch)
+        XCTAssert(app.staticTexts.matching(startsWith("8 Übungen")).firstMatch.waitForExistence(timeout: 5))
+        tap(app.buttons["slot-pec-deck"])
+        XCTAssert(app.buttons["level-medium"].isSelected)
+        tap(app.buttons["level-heavy"], on: "99-level")
+        tap("Sichern", on: "99b-heavy")
+        XCTAssert(app.buttons["slot-pec-deck"].label.contains("2 × 5–8"))
+    }
+
+    /// Fewer sets, another order, one exercise less: all of it in the list, and only for today.
+    func testTodaysWorkoutCanBeChanged() {
+        tap("Training starten")
+        tap("Satz 1 fertig")
+        tap(app.buttons.matching(startsWith("2 bis 3")).firstMatch)
+        tap(app.buttons["exercise-list"])
+        tap("Ein Satz mehr", on: "104-list")
+        XCTAssert(app.staticTexts["3"].waitForExistence(timeout: 5))
+        for _ in 0..<3 { tap("Ein Satz weniger") }
+        // What is done stays done.
+        XCTAssert(app.staticTexts["1"].waitForExistence(timeout: 5))
+
+        let (dips, pullUps, butterfly) = (app.buttons["today-chest-dip"], app.buttons["today-pull-up-wide"], app.buttons["today-pec-deck"])
+        dips.swipeLeft()
+        tap("Löschen", on: "105-swiped")
+        XCTAssert(dips.waitForNonExistence(timeout: 5))
+        pullUps.press(
+            forDuration: 1.5, thenDragTo: app.buttons["today-chest-supported-row-wide"], withVelocity: .slow, thenHoldForDuration: 1)
+        Thread.sleep(forTimeInterval: 1)
+        capture("106-dropped")
+        XCTAssertGreaterThan(pullUps.frame.minY, butterfly.frame.minY)
+        tap("Fertig", on: "106b-moved")
+        XCTAssert(app.buttons["go-on"].waitForExistence(timeout: 5))
+        capture("107-one-set-is-enough")
+
+        // Giving up does not have to delete anything.
+        tap(app.buttons["exercise-list"])
+        tap("Training verwerfen")
+        XCTAssert(app.staticTexts["Was soll mit deinem Satz passieren?"].waitForExistence(timeout: 5))
+        tap("Weitertrainieren", on: "108-discard")
+        tap("Training verwerfen")
+        tap("Sichern und beenden")
+        XCTAssert(app.staticTexts["Starker Anfang"].waitForExistence(timeout: 5))
         tap("Fertig")
         app.tabBars.buttons["Plan"].tap()
         tap(app.staticTexts["Torso A"].firstMatch)
-        let curls = app.staticTexts["Hammer Curls"].firstMatch
-        for _ in 0..<6 where !curls.exists || !curls.isHittable { app.swipeUp() }
-        tap(curls)
-        tap(app.otherElements["rest"].buttons["Mehr"])
-        XCTAssert(app.staticTexts["1:45"].waitForExistence(timeout: 5))
-        capture("99-own-rest")
+        XCTAssert(app.buttons["slot-chest-dip"].waitForExistence(timeout: 5))
+    }
+
+    /// One question for all exercises, then the light sets with a minute of rest behind them.
+    func testBackAfterABreak() {
+        app.terminate()
+        app.launchArguments += ["-aim", "40", "-away"]
+        app.launch()
+        tap("Training starten")
+        Thread.sleep(forTimeInterval: 2)
+        capture("109-after-start")
+        XCTAssert(app.staticTexts["Womit steigst du wieder ein?"].waitForExistence(timeout: 5))
+        tap("Etwas leichter", on: "110-break")
+        tap("Warm 1 fertig", on: "111-warm-up")
+        if app.buttons["Warm 2 fertig"].waitForExistence(timeout: 2) { tap("Warm 2 fertig") }
+        XCTAssert(app.buttons["Satz 1 starten"].waitForExistence(timeout: 5))
+        capture("112-rest-after-warm-up")
+        XCTAssert(app.descendants(matching: .any)["go"].firstMatch.waitForExistence(timeout: 75))
+        capture("113-go")
+        Thread.sleep(forTimeInterval: 2)
+        // Another weight brings other repetitions.
+        tap("Leichter")
+        tap("Satz 1 fertig", on: "114-own-weight")
+        XCTAssert(app.buttons["set-1"].waitForExistence(timeout: 5))
+        // The next exercise does not ask again.
+        tap(app.buttons["exercise-list"])
+        tap(app.buttons["today-pec-deck"])
+        XCTAssertFalse(app.staticTexts["Womit steigst du wieder ein?"].waitForExistence(timeout: 2))
+        capture("115-no-second-question")
     }
 
     func testSetOnTheLockScreen() throws {

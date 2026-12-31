@@ -15,7 +15,6 @@ struct SharedPlanTests {
         try store.save(own)
         let day = try #require(store.setup().days.first)
         var slot = PlanSlot(planDayID: day.id, exerciseID: own.id, sets: 3, reps: 6...9, pairsWithNext: false)
-        slot.restSeconds = 75
         try store.add(slot)
         try store.useFixedDays(true)
 
@@ -80,7 +79,6 @@ struct SharedPlanTests {
             { $0.days[0].slots[0].sets = 0 },
             { $0.days[0].slots[0].sets = 11 },
             { $0.days[0].slots[0].minReps = 13 },
-            { $0.days[0].slots[0].restSeconds = -1 },
             { $0.days[0].slots[0].exerciseID = "own-unknown" },
             { $0.days = Array(repeating: $0.days[0], count: 29) },
             { plan in

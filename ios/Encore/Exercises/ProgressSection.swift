@@ -30,14 +30,16 @@ struct ProgressSection: View {
 
     private func nextCard(_ next: SessionPlanner.Session) -> some View {
         let isHeavier = next.reason == .heavier
-        let done = min(progress.target, progress.repsNow)
+        let (reps, goal) = progress.firstSet(at: next.load)
+        let missing = max(1, goal - reps)
         return HStack(spacing: 12) {
             TwoLineLabel(
                 title: Text(isHeavier ? "Next time: \(progress.label(next.load))" : "Next step: \(progress.label(progress.stepAfter ?? next.load))"),
-                detail: Text(isHeavier ? "You have earned it." : "\(max(1, progress.target - done)) more reps in total until then"))
+                detail: isHeavier ? Text("You have earned it.")
+                    : next.reason == .moreReps ? Text("\(missing) more reps in the first set until then") : Text(next.reason.explanation))
             Spacer(minLength: 0)
             PlateProgress(
-                filled: isHeavier ? 8 : max(0, min(7, 8 - Int((Double(progress.target - done) / Double(max(1, progress.target)) * 24).rounded(.up)))),
+                filled: isHeavier ? 8 : max(0, min(7, 8 - Int((Double(missing) / Double(max(1, goal)) * 24).rounded(.up)))),
                 total: 8, height: 32
             )
             .frame(width: 116)

@@ -10,6 +10,8 @@ struct ExerciseFigure: View {
     var isOnYellow = false
     /// Shows a few repetitions, then stops. A tap starts them again.
     var isMoving = false
+    /// Points per unit of the drawing. The pictures are cut differently, so without it the person is larger in some of them.
+    var scale: CGFloat?
 
     @State private var start = Date.now
     @State private var isPaused = false
@@ -30,6 +32,7 @@ struct ExerciseFigure: View {
                 FigureCanvas(figure: figure, muscles: muscles, t: t, isOnDark: isOnDark, isOnYellow: isOnYellow)
             }
             .aspectRatio(figure.bounds.width / figure.bounds.height, contentMode: .fit)
+            .frame(maxWidth: scale.map { figure.bounds.width * $0 })
             .contentShape(.rect)
             .task(id: start) {
                 guard isMoving, !Self.isStill else { return }

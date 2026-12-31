@@ -67,7 +67,7 @@ struct TimeOffSheet: View {
             model.aim == nil ? nil : localized("The weeks of your goal stand still"),
             model.crew.crews.contains(where: \.hasDuel) ? localized("You are not part of the weekly duel") : nil,
             localized("Weeks in a row are not lost"),
-            localized("From ten days on you start one step lighter"),
+            localized("After ten days Encore asks if you want to start lighter"),
         ].compactMap(\.self)
     }
 }

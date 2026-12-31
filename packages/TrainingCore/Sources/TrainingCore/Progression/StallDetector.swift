@@ -1,7 +1,6 @@
 /// Tells whether an exercise has stopped moving forward on one machine.
 public enum StallDetector {
     public static let sessionLimit = 3
-    public static let longBreakInDays = 10
 
     /// In the phase "leaner", holding strength is a success, so only a real drop counts.
     /// - Parameter sessions: Working sets per session on this machine, newest first.
@@ -22,10 +21,5 @@ public enum StallDetector {
             }
         }
         return (phase == .leaner ? belowBest : withoutProgress) >= sessionLimit
-    }
-
-    /// After a long break the first session starts one step lighter.
-    public static func restartLoad(after days: Int, lastLoad: Weight, ladder: LoadLadder) -> Weight {
-        days >= longBreakInDays ? ladder.previous(before: lastLoad) ?? lastLoad : lastLoad
     }
 }

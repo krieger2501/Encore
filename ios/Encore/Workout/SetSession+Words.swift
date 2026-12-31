@@ -33,15 +33,8 @@ extension SetSession {
     // MARK: - The sets
 
     var fields: [SetStrip.Field] {
-        let currentStage: Int? = if case .warmsUp(let stage) = phase { stage } else { nil }
+        if case .warmsUp(let stage) = phase { return warmUpFields(at: stage) }
         let editedSet: SetEntry? = if case .edits(let set) = phase { set } else { nil }
-        let light = warmUps.enumerated().map { index, stage in
-            SetStrip.Field(
-                id: "warm-\(index + 1)", title: localized("Warm \(index + 1)"),
-                value: label(SetRecord(load: stage.load, reps: stage.reps)),
-                state: index == currentStage ? .current : index < currentStage ?? (isWarm ? warmUps.count : 0) ? .done : .open,
-                hint: localized("Warm up with this"), onTap: exercise.sets.isEmpty ? { self.warmUp(with: index) } : nil)
-        }
         let planned = exercise.slot.sets
         let real = (0..<max(planned, exercise.sets.count + (isEncore ? 1 : 0))).map { index in
             let title = index < planned ? localized("Set \(index + 1)") : localized("Encore")
@@ -52,19 +45,59 @@ extension SetSession {
                     id: "set-\(index + 1)", title: title, value: label(isEdited ? record : set.record),
                     state: isEdited ? .current : .done, hint: localized("Change set \(index + 1)"), onTap: { self.edit(set) })
             }
-            let isNext = index == exercise.sets.count && editedSet == nil && currentStage == nil
+            let isNext = index == exercise.sets.count && editedSet == nil
             return SetStrip.Field(
                 id: "open-\(index + 1)", title: title,
                 value: label(SetRecord(load: plannedLoad, reps: isNext ? reps : target(for: index))), state: isNext ? .current : .open)
         }
-        return light + real
+        return warmUpChip + real
+    }
+
+    /// The light sets, and in one field what they lead to.
+    private func warmUpFields(at current: Int) -> [SetStrip.Field] {
+        let count = exercise.slot.sets
+        return warmUps.enumerated().map { index, stage in
+            SetStrip.Field(
+                id: "warm-\(index + 1)", title: localized("Warm \(index + 1)"),
+                value: label(SetRecord(load: stage.load, reps: stage.reps)),
+                state: index == current ? .current : index < current ? .done : .open,
+                hint: localized("Warm up with this"), onTap: { self.warmUp(with: index) })
+        } + [
+            SetStrip.Field(id: "then", title: localized("Then \(count) sets"), value: definition.label(for: plannedLoad, in: unit), state: .open)
+        ]
+    }
+
+    /// Afterwards the light sets need no more than a tick. Before the first set a tap brings them back.
+    private var warmUpChip: [SetStrip.Field] {
+        guard !warmUps.isEmpty, isWarm || exercise.sets.isEmpty else { return [] }
+        return [
+            SetStrip.Field(
+                id: "warm", title: localized("Warm"), value: "", state: isWarm ? .done : .open, isMark: true,
+                hint: localized("Warm up with this"), onTap: exercise.sets.isEmpty ? { self.warmUp(with: 0) } : nil)
+        ]
+    }
+
+    /// "Set 2", or the encore
+    var nextTitle: String { isEncore ? localized("Encore") : localized("Set \(exercise.sets.count + 1)") }
+
+    /// "45 kg × 6"
+    private var nextLabel: String {
+        let load = plannedLoad
+        if definition.isTimed || load == .zero { return label(record) }
+        return definition.label(for: load, in: unit) + " × \(reps)"
+    }
+
+    /// What follows a light set.
+    var afterWarmUp: String {
+        guard case .warmsUp(let stage) = phase, stage + 1 < warmUps.count else { return localized("Then rest for a minute") }
+        return localized("Warm \(stage + 2) right after it")
     }
 
     // MARK: - The line below them
 
     /// What comes when the rest is over.
     func afterRest(next: WorkoutLog.Exercise?, isFree: Bool) -> String {
-        if phase != .finished { return isEncore ? localized("Then the encore") : localized("Then set \(exercise.sets.count + 1)") }
+        if phase != .finished { return localized("Then \(nextLabel)") }
         if next != nil { return localized("Then it goes on") }
         return isFree ? localized("Then you choose what comes next") : localized("That was the last one")
     }
@@ -75,14 +108,21 @@ extension SetSession {
         else { return nil }
         let index = exercise.sets.count
         let last = sets.indices.contains(index) ? sets[index] : final
-        let today = SetRecord(load: plan.load, reps: target(for: index))
         let isOwn = currentLoad != plan.load
+        let today = SetRecord(load: currentLoad, reps: target(for: index))
         return GoalNote.Goal(
             last: label(last), today: label(today),
-            gain: isOwn ? localized("Your weight today") : gain(from: last, to: today) + (definition.isTimed ? " s" : ""),
+            gain: isOwn ? localized("Your weight") : gain(from: last, to: today) + (definition.isTimed ? " s" : ""),
             reason: isOwn
                 ? localized("Tap for \(plan.load.formatted(in: unit))")
-                : definition.isTimed && plan.reason == .moreReps ? localized("Hold longer") : plan.reason.brief)
+                : reason(of: plan, isSame: today == last))
+    }
+
+    /// Why this set. The first one gets the extra repetition, the ones after it stay as they were.
+    private func reason(of plan: SessionPlanner.Session, isSame: Bool) -> String {
+        guard plan.reason == .moreReps else { return plan.reason.brief }
+        if isSame { return SessionPlanner.Reason.lastTime.brief }
+        return definition.isTimed ? localized("Hold longer") : plan.reason.brief
     }
 
     private func gain(from last: SetRecord, to today: SetRecord) -> String {
