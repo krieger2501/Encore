@@ -65,6 +65,8 @@ final class CrewTests: EncoreTestCase {
         XCTAssert(app.buttons.matching(startsWith("Uni-Gym")).firstMatch.waitForExistence(timeout: 5))
         tap(app.buttons.matching(startsWith("Mein Gym")).firstMatch, on: "94-gyms")
         let sharing = app.switches["Kellerkinder"].firstMatch
+        // The machines of the plan come first.
+        for _ in 0..<4 where !sharing.exists || !sharing.isHittable { app.swipeUp(velocity: .slow) }
         XCTAssert(sharing.waitForExistence(timeout: 5))
         flip(sharing)
         capture("95-share-gym")

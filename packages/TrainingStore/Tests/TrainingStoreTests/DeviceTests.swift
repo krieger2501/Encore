@@ -1,0 +1,91 @@
+import Foundation
+import Testing
+import TrainingCore
+
+@testable import TrainingStore
+
+struct DeviceTests {
+    private let store: TrainingStore
+    private let gym = Gym(name: "North")
+
+    init() throws {
+        store = try .inMemory()
+        try store.save(gym)
+    }
+
+    private func machine(_ exerciseID: String, _ name: String) -> Machine {
+        Machine(
+            gymID: gym.id, exerciseID: exerciseID, name: name, lightest: .kilograms(5), heaviest: .kilograms(100),
+            step: .kilograms(5))
+    }
+
+    private func add(_ exerciseIDs: [String], _ name: String) throws {
+        for id in exerciseIDs { try store.save(machine(id, name)) }
+    }
+
+    @Test func oneDeviceForAllExercisesOfAStation() throws {
+        let tower = try #require(Station.all.first { $0.id == "cable-tower" })
+        try add(tower.exerciseIDs, "Cable tower")
+        let devices = try store.setup().devices(in: gym.id)
+        #expect(devices.count == 1 && devices[0].machines.count == 18)
+    }
+
+    @Test func twoOfAKindStayApart() throws {
+        try add(["chest-press-machine"], "Flat")
+        try add(["chest-press-machine"], "By the mirror")
+        // The same name at another station is another device.
+        try add(["leg-press"], "Flat")
+        let setup = try store.setup()
+        #expect(setup.devices(in: gym.id).count == 3)
+        let press = try #require(setup.machines.first { $0.exerciseID == "leg-press" })
+        #expect(setup.device(of: press)?.machines.count == 1)
+    }
+
+    @Test func aRemovedDeviceComesBackWithItsMachines() throws {
+        let station = try #require(Station.all.first { $0.id == "lat-pulldown" })
+        #expect(try store.restoreDevice(at: station, in: gym.id) == false)
+        try add(station.exerciseIDs, "Lat pulldown")
+        let before = try store.setup().devices(in: gym.id)
+        try store.archive(before[0].machines)
+        #expect(try store.setup().devices(in: gym.id).isEmpty)
+        #expect(try store.setup().absent[gym.id] == Set(station.exerciseIDs))
+        #expect(try store.restoreDevice(at: station, in: gym.id))
+        #expect(try store.setup().devices(in: gym.id) == before)
+        #expect(try store.setup().absent[gym.id]?.isEmpty != false)
+    }
+
+    @Test func theMachineUsedLastComesFirst() throws {
+        try add(["pec-deck"], "A")
+        try add(["pec-deck"], "B")
+        let day = PlanDay(name: "Test")
+        try store.add(day)
+        try store.add(PlanSlot(planDayID: day.id, exerciseID: "pec-deck"))
+        #expect(try store.setup().machines(for: "pec-deck", in: gym.id).map(\.name) == ["A", "B"])
+        try store.startWorkout(on: day, in: gym)
+        let slot = try #require(store.setup().activeWorkout?.exercises.first).slot
+        let other = try #require(store.setup().machines.first { $0.name == "B" })
+        try store.swap(slot, to: "pec-deck", machineID: other.id)
+        let swapped = try #require(store.setup().activeWorkout?.exercises.first).slot
+        try store.logSet(SetRecord(load: .kilograms(40), reps: 8), in: swapped)
+        #expect(try store.setup().machines(for: "pec-deck", in: gym.id).map(\.name) == ["B", "A"])
+    }
+
+    @Test func aWorkoutReplacesWhatTheGymDoesNotHave() throws {
+        let day = PlanDay(name: "Test")
+        try store.add(day)
+        for id in ["pec-deck", "leg-extension"] { try store.add(PlanSlot(planDayID: day.id, exerciseID: id)) }
+        try add(["pec-deck"], "Pec deck")
+        try store.archive(store.setup().machines)
+
+        let setup = try store.setup()
+        let replacements = setup.replacements(in: setup.days[0].slots, at: gym.id)
+        // Nobody said anything about the leg extension, so Encore still asks for it.
+        #expect(replacements.count == 1)
+        try store.startWorkout(on: day, in: gym)
+        let ids = try #require(store.setup().activeWorkout).exercises.map(\.slot.exerciseID)
+        #expect(ids == [replacements[setup.days[0].slots[0].id], "leg-extension"])
+        #expect(ids[0] != "pec-deck")
+        // The plan keeps what it had, other gyms may have the machine.
+        #expect(try store.setup().days[0].slots[0].exerciseID == "pec-deck")
+    }
+}

@@ -6,6 +6,10 @@ What changed for people who use Encore, and what changed underneath. Newest on t
 
 ### Flows that are shorter or clearer now
 
+- **A new gym** only asks for the machines of the plan. Tap what is missing, and Encore says what it takes instead.
+- **All machines of a gym** are one page of pictures instead of a list with one line per exercise. Behind each kind are its
+  versions, and a second machine of the same kind takes a few taps. What is switched off can be switched on again, with its history.
+- **A machine that this gym does not have** no longer stops a workout: Encore takes the closest exercise, the plan stays as it is.
 - **First set on a new machine:** the question about its weights comes alone, with the stack as a picture and two answers. Before, it
   sat above a second main button, and on a small iPhone its answers were cut off.
 - **Between two exercises:** after the last set the lower half shows the next one with machine, setup and load. The greyed-out

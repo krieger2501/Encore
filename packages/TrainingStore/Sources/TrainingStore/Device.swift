@@ -1,0 +1,57 @@
+import Foundation
+import TrainingCore
+
+/// One thing that stands in a gym. There is a `Machine` for every exercise that is done at it, because each has a history and a
+/// seat position of its own. People see the device.
+public struct Device: Equatable, Identifiable, Sendable {
+    /// `nil` for a machine of an own exercise.
+    public let station: Station?
+    /// Never empty.
+    public let machines: [Machine]
+
+    /// The machine that stands for all of them.
+    public var machine: Machine { machines[0] }
+    public var name: String { machine.name }
+    public var id: String { "\(station?.id ?? machine.exerciseID)|\(name)" }
+}
+
+extension TrainingSetup {
+    /// Everything that stands in a gym, each once, by name.
+    public func devices(in gymID: UUID) -> [Device] {
+        var order: [String] = []
+        var found: [String: Device] = [:]
+        for machine in machines(in: gymID) {
+            let single = Device(station: .station(for: machine.exerciseID), machines: [machine])
+            if let known = found[single.id] {
+                found[single.id] = Device(station: known.station, machines: known.machines + [machine])
+            } else {
+                order.append(single.id)
+                found[single.id] = single
+            }
+        }
+        return order.compactMap { found[$0] }
+    }
+
+    /// The device that a machine is part of.
+    public func device(of machine: Machine) -> Device? {
+        devices(in: machine.gymID).first { device in device.machines.contains { $0.id == machine.id } }
+    }
+
+    /// What to do instead of exercises whose machine somebody removed from the gym. Machines that nobody has entered yet are
+    /// something else, Encore asks for those.
+    /// - Returns: The exercise per plan slot.
+    public func replacements(in slots: [PlanSlot], at gymID: UUID) -> [PlanSlot.ID: String] {
+        guard let absent = absent[gymID], !absent.isEmpty else { return [:] }
+        var taken = Set(slots.map(\.exerciseID))
+        var result: [PlanSlot.ID: String] = [:]
+        for slot in slots where absent.contains(slot.exerciseID) {
+            guard let exercise = ExerciseCatalog.definition(id: slot.exerciseID),
+                let other = ExerciseCatalog.substitute(
+                    for: exercise, excluding: taken, isAvailable: { !$0.needsMachine || !machines(for: $0.id, in: gymID).isEmpty })
+            else { continue }
+            taken.insert(other.id)
+            result[slot.id] = other.id
+        }
+        return result
+    }
+}

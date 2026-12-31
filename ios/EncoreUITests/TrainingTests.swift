@@ -246,8 +246,9 @@ final class TrainingTests: EncoreTestCase {
         tap(app.cells.staticTexts["Mein Gym"].firstMatch)
         tap("Kurzhanteln und Scheiben", on: "26-gym")
         tap("Sichern", on: "27-free-weights")
-        app.swipeUp()
-        tap(app.staticTexts["Latzug weit"].firstMatch)
+        let pulldown = app.buttons["planned-lat-pulldown"].firstMatch
+        for _ in 0..<4 where !pulldown.exists || !pulldown.isHittable { app.swipeUp(velocity: .slow) }
+        tap(pulldown)
         app.swipeUp()
         XCTAssert(app.staticTexts["Gleiche Gewichte für die ganze Station"].waitForExistence(timeout: 5))
         tap("Gerät sichern", on: "28-machine")

@@ -11,7 +11,7 @@ final class SetupTests: EncoreTestCase {
         // Weights and machines can wait, but a look is possible.
         tap(app.buttons.matching(startsWith("Geräte und Gewichte ansehen")).firstMatch, on: "03-gym")
         tap("Weiter", on: "04-weights")
-        tap("Fertig", on: "05-machines")
+        tap("Alles da", on: "05-machines")
         tap("Zum ersten Training")
     }
 

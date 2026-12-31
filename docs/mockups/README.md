@@ -9,7 +9,7 @@ mockup is newer than the app: the screen works, but the change is not built yet.
 | Mockup | State in the app |
 | --- | --- |
 | [setup-1-welcome](setup-1-welcome.png), [2](aim-choose.png), [3](setup-2-plan.png), [4](setup-3-gym.png) | Built |
-| [weights](setup-4-weights.png) and [machines](setup-5-machines.png) in the setup | Built |
+| [weights](setup-4-weights.png) and [machines](setup-5-machines.png) in the setup | Built. A new gym only asks for the machines of the plan |
 | [check a machine](machine-check.png) at the first set | Built. The question comes alone, before the set |
 | [today](today.png) | Built. Cardio is a card of its own |
 | [another day](day-choice.png) | Built |
@@ -52,6 +52,7 @@ mockup is newer than the app: the screen works, but the change is not built yet.
 | [find-exercise](find-exercise.png) | Built |
 | [machine](machine.png) | Built. The number follows with the collection of the crew |
 | [choose-gym](choose-gym.png) | Built |
+| [a gym](gym.png), [all machines](gym-all-machines.png), [versions of a kind](gym-kind.png), [one more of a kind](gym-one-more.png) | Built |
 | [settings](modules.png), [what Encore shows](settings-shown.png), [your data](settings-data.png) | Built |
 | [history-week](history-week.png) | Built. Steps and pulse need Apple Health |
 | [all workouts](history-all.png) | Built |

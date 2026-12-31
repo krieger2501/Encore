@@ -58,6 +58,32 @@ public final class TrainingStore: Sendable {
         try writer.write { [machine] db in try machine.save(db) }
     }
 
+    /// Removes a device: one machine per exercise that is done at it.
+    public func archive(_ machines: [Machine]) throws {
+        try writer.write { db in
+            for var machine in machines {
+                machine.archivedAt = .now
+                try machine.save(db)
+            }
+        }
+    }
+
+    /// Brings back the device of a station that was removed last, with its weights and its history.
+    /// - Returns: `false` if there never was one.
+    public func restoreDevice(at station: Station, in gymID: UUID) throws -> Bool {
+        try writer.write { db in
+            let removed = try Machine.filter(Column("gymID") == gymID && Column("archivedAt") != nil)
+                .order(Column("archivedAt").desc).fetchAll(db).filter { station.exerciseIDs.contains($0.exerciseID) }
+            guard let last = removed.first else { return false }
+            var seen: Set<String> = []
+            for var machine in removed where machine.name == last.name && seen.insert(machine.exerciseID).inserted {
+                machine.archivedAt = nil
+                try machine.save(db)
+            }
+            return true
+        }
+    }
+
     /// Exercises at one station share the machine. After an update there can be new ones, so they get a copy of it.
     /// Machines that somebody removed stay away.
     public func completeStations() throws {
