@@ -146,6 +146,8 @@ class LookTests: EncoreTestCase {
         look("another-plan")
         tap("Abbrechen")
         for _ in 0..<4 where !app.staticTexts["Torso A"].exists { app.swipeDown() }
+        // A tap only stops a list that still scrolls.
+        Thread.sleep(forTimeInterval: 2)
         tap(app.staticTexts["Torso A"].firstMatch)
         look("plan-day")
         tap(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'slot-'")).firstMatch)
