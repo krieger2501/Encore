@@ -16,9 +16,11 @@ struct DoneToday: View {
                     .minimumScaleFactor(0.5)
                     .accessibilityAddTraits(.isHeader)
                 if let log {
-                    Text(cardioMinutes > 0 ? localized("\(log.workout.name) and \(cardioMinutes) minutes of cardio") : log.workout.name)
-                        .textStyle(.body)
-                        .foregroundStyle(Palette.quiet)
+                    WithStreak {
+                        Text(cardioMinutes > 0 ? localized("\(log.workout.name) and \(cardioMinutes) minutes of cardio") : log.workout.name)
+                            .textStyle(.body)
+                            .foregroundStyle(Palette.quiet)
+                    }
                 }
             }
             DayStrip(days: model.strip())

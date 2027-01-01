@@ -16,7 +16,7 @@ struct Disc: View {
                 Circle().strokeBorder(Palette.line, style: StrokeStyle(lineWidth: 3, dash: [6, 6]))
             }
             VStack(spacing: 0) {
-                Text(value).textStyle(size > 80 ? .numberMedium : .number).lineLimit(1).minimumScaleFactor(0.5)
+                Text(value).textStyle(size > 160 ? .numberHero : size > 80 ? .numberMedium : .number).lineLimit(1).minimumScaleFactor(0.5)
                 if let unit, size > 64 { Text(unit).textStyle(.caption) }
             }
             .padding(.horizontal, size * 0.16)

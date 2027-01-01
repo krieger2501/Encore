@@ -140,11 +140,7 @@ extension AppModel {
     }
 
     /// Training days that fit into seven days of the plan.
-    var plannedPerWeek: Int {
-        if setup.hasFixedDays { return max(1, (0..<7).count { setup.day(on: $0) != nil }) }
-        guard !setup.days.isEmpty else { return 1 }
-        return max(1, setup.days.count { !$0.day.isRest } * 7 / setup.days.count)
-    }
+    var plannedPerWeek: Int { setup.plannedPerWeek }
 
     /// Sets per muscle in seven days of the plan.
     var plannedVolumePerWeek: [Muscle: Double] {

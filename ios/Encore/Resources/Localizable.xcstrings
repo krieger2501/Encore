@@ -1723,6 +1723,17 @@
         }
       }
     },
+    "%lld of %lld this week" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld diese Woche"
+          }
+        }
+      }
+    },
     "%lld of %lld were active this week" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2275,6 +2286,47 @@
         }
       }
     },
+    "%lld weeks" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Woche"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Wochen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld weeks"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld weeks are over" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2286,6 +2338,47 @@
         }
       }
     },
+    "%lld weeks in a row" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Woche in Folge"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Wochen in Folge"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld week in a row"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld weeks in a row"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld weeks of %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2293,6 +2386,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld Wochen %2$@"
+          }
+        }
+      }
+    },
+    "%lld weeks, saved by your joker" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Woche, vom Joker gerettet"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Wochen, vom Joker gerettet"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld week, saved by your joker"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld weeks, saved by your joker"
+                }
+              }
+            }
           }
         }
       }
@@ -2694,6 +2828,47 @@
         }
       }
     },
+    "%lld workouts, as planned" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ein Training, wie geplant"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Trainings, wie geplant"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "One workout, as planned"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld workouts, as planned"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld workouts, one plate each" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2950,6 +3125,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gleichstand ganz oben"
+          }
+        }
+      }
+    },
+    "A week counts when you train as often as in your plan. For you that is %lld workouts." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Eine Woche zählt, wenn du so oft trainierst wie im Plan. Bei dir ist das ein Training."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Eine Woche zählt, wenn du so oft trainierst wie im Plan. Bei dir sind das %lld Trainings."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A week counts when you train as often as in your plan. For you that is one workout."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A week counts when you train as often as in your plan. For you that is %lld workouts."
+                }
+              }
+            }
           }
         }
       }
@@ -4302,6 +4518,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kellerkinder"
+          }
+        }
+      }
+    },
+    "Best run" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beste Serie"
           }
         }
       }
@@ -6117,6 +6344,17 @@
         }
       }
     },
+    "Everything waits" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles wartet"
+          }
+        }
+      }
+    },
     "Everything waits for you" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6758,6 +6996,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ganzkörper C"
+          }
+        }
+      }
+    },
+    "full week" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "volle Woche"
           }
         }
       }
@@ -7609,6 +7858,17 @@
         }
       }
     },
+    "Ill or on holiday? Time off in the plan keeps your weeks." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krank oder im Urlaub? Mit einer Auszeit im Plan bleiben deine Wochen stehen."
+          }
+        }
+      }
+    },
     "Import" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7638,6 +7898,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verlauf aus anderer App importieren"
+          }
+        }
+      }
+    },
+    "in %lld weeks" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "in %lld Woche"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "in %lld Wochen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "in %lld week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "in %lld weeks"
+                }
+              }
+            }
           }
         }
       }
@@ -7973,6 +8274,17 @@
         }
       }
     },
+    "It saves one missed week on its own." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er rettet von selbst eine verpasste Woche."
+          }
+        }
+      }
+    },
     "Its sets no longer count for your next weights." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8002,6 +8314,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Komm in meine Crew %1$@ in Encore. Der Code ist %2$@."
+          }
+        }
+      }
+    },
+    "Joker" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Joker"
           }
         }
       }
@@ -9556,6 +9879,17 @@
         }
       }
     },
+    "New run" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Serie"
+          }
+        }
+      }
+    },
     "New step" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10209,6 +10543,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mitteilungen"
+          }
+        }
+      }
+    },
+    "Now" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt"
           }
         }
       }
@@ -11423,6 +11768,17 @@
         }
       }
     },
+    "ready" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bereit"
+          }
+        }
+      }
+    },
     "Ready when you are" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12133,6 +12489,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gespeichert: %@"
+          }
+        }
+      }
+    },
+    "Saves one missed week" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rettet eine verpasste Woche"
           }
         }
       }
@@ -12997,6 +13364,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld-Pfund-Schritte, auf kg gerundet"
+          }
+        }
+      }
+    },
+    "Still going" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läuft noch"
           }
         }
       }
@@ -14352,6 +14730,17 @@
         }
       }
     },
+    "Until %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bis %@"
+          }
+        }
+      }
+    },
     "Until a date" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14594,6 +14983,17 @@
         }
       }
     },
+    "Week complete" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Woche voll"
+          }
+        }
+      }
+    },
     "Weekly duel" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14611,7 +15011,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wochen am Stück"
+            "value" : "Wochen in Folge"
           }
         }
       }
@@ -14622,7 +15022,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wochen am Stück gehen nicht verloren"
+            "value" : "Wochen in Folge gehen nicht verloren"
           }
         }
       }
@@ -15079,6 +15479,17 @@
         }
       }
     },
+    "Which days is up to you" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An welchen Tagen, ist egal"
+          }
+        }
+      }
+    },
     "Which dumbbells are there?" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -15229,6 +15640,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trainings"
+          }
+        }
+      }
+    },
+    "Workouts of the last %lld weeks" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Trainings der letzten Woche"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Trainings der letzten %lld Wochen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Workouts of the last week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Workouts of the last %lld weeks"
+                }
+              }
+            }
           }
         }
       }
@@ -15560,6 +16012,17 @@
         }
       }
     },
+    "You earned a joker" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Joker verdient"
+          }
+        }
+      }
+    },
     "You eat about %@ kcal less than you need" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -15758,6 +16221,28 @@
         }
       }
     },
+    "Your %lld weeks wait for you." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine %lld Wochen warten auf dich."
+          }
+        }
+      }
+    },
+    "Your %lld weeks wait, until %@." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine %1$lld Wochen warten, bis %2$@."
+          }
+        }
+      }
+    },
     "Your app is missing?" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -15776,6 +16261,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dein bester Monat: %@"
+          }
+        }
+      }
+    },
+    "Your best so far: %lld weeks" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deine beste bisher: %lld Woche"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deine beste bisher: %lld Wochen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your best so far: %lld week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your best so far: %lld weeks"
+                }
+              }
+            }
           }
         }
       }
@@ -15842,6 +16368,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deine Übungen halten ihr Niveau"
+          }
+        }
+      }
+    },
+    "Your first full week" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erste volle Woche"
           }
         }
       }
@@ -16106,6 +16643,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deine Woche ist voll"
+          }
+        }
+      }
+    },
+    "Your weeks wait" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Wochen warten"
           }
         }
       }

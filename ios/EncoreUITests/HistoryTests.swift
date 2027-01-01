@@ -78,6 +78,41 @@ final class HistoryTests: EncoreTestCase {
         capture("42-back-after-round")
     }
 
+    /// Seven full weeks, one of them saved by a joker. The workout of today makes the eighth.
+    func testWeeksInARow() {
+        app.terminate()
+        app.launchArguments.append("-streak")
+        app.launch()
+        let streak = app.buttons["streak"]
+        XCTAssert(streak.waitForExistence(timeout: 10))
+        XCTAssertEqual(streak.label, "7 Wochen in Folge")
+        tap(streak, on: "43-today-streak")
+        XCTAssert(app.staticTexts["7 Wochen in Folge"].waitForExistence(timeout: 5))
+        capture("44-streak")
+        tap("Fertig")
+
+        tap("Training starten")
+        tap(app.buttons.matching(NSPredicate(format: "label ENDSWITH 'fertig'")).firstMatch)
+        tap(app.buttons["exercise-list"])
+        tap("Training beenden")
+        // The summary comes first, the full week has a page of its own.
+        tap("Fertig", on: "45-summary")
+        XCTAssert(app.staticTexts["Woche voll"].waitForExistence(timeout: 5))
+        XCTAssert(app.staticTexts["Joker verdient"].exists)
+        tap("Weiter", on: "46-full-week")
+        XCTAssert(streak.waitForExistence(timeout: 5))
+        XCTAssertEqual(streak.label, "8 Wochen in Folge")
+        capture("47-today-done")
+    }
+
+    func testWidget() {
+        app.terminate()
+        app.launchArguments += ["-streak", "-widgets"]
+        app.launch()
+        XCTAssert(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '7 Wochen in Folge'")).firstMatch.waitForExistence(timeout: 10))
+        capture("48-widgets")
+    }
+
     func testOpenSetsAreAskedAtTheMachine() {
         app.tabBars.buttons["Verlauf"].tap()
         tap("Verlauf aus anderer App importieren")

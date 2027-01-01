@@ -48,6 +48,8 @@ struct RootView: View {
         .task { await model.observe() }
         .task(id: scenePhase) {
             guard scenePhase == .active else { return }
+            // The day may have changed since the last look.
+            model.refreshLockScreen()
             await model.detectGym()
         }
         .task(id: "\(scenePhase) \(crewState)") {

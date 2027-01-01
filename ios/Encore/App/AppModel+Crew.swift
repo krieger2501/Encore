@@ -4,8 +4,10 @@ import TrainingCore
 import TrainingStore
 
 extension AppModel {
-    /// A tapped invitation, or a file with a plan.
+    /// A tapped invitation, the widget, or a file with a plan.
     func open(_ url: URL) {
+        // A tap on the widget. A running workout is what somebody wants to see then.
+        if HomeState.isLink(url) { return tab = .today }
         guard let code = InvitationLink.code(in: url) else { return openPlan(at: url) }
         guard crew.isAvailable else { return }
         // Whoever taps an invitation wants crews. A running workout just waits, and the setup comes first.
@@ -69,17 +71,9 @@ extension AppModel {
     /// How far each kind of plate is.
     func medalValues() -> [Medal.Kind: Int] {
         let sets = read { try $0.loggedSets() } ?? []
-        func week(of date: Date) -> Int {
-            let start = Calendar.current.dateInterval(of: .weekOfYear, for: date)?.start ?? date
-            return Int((start.timeIntervalSinceReferenceDate / (7 * 86_400)).rounded())
-        }
-        let weeks = Set(sets.map { week(of: $0.date) })
-        let paused = setup.timeOffs.reduce(into: Set<Int>()) { paused, timeOff in
-            paused.formUnion(week(of: timeOff.startedAt)...week(of: max(timeOff.startedAt, min(timeOff.end ?? .now, .now))))
-        }
         let kilograms = sets.reduce(0) { $0 + moved($1.exerciseID, $1.load, $1.reps) }
         var values: [Medal.Kind: Int] = [
-            .workouts: Set(sets.map(\.workoutID)).count, .weeksInARow: Medals.longestStreak(weeks: weeks, paused: paused),
+            .workouts: Set(sets.map(\.workoutID)).count, .weeksInARow: streak.best,
             .tonnes: Int(kilograms / 1000),
         ]
         for kind in Medal.Kind.allCases where !kind.exerciseIDs.isEmpty {

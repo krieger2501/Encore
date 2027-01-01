@@ -9,19 +9,22 @@ struct WorkoutView: View {
 
     @State private var isLoggingCardio = false
     @State private var isShowingList = false
+    @State private var isShowingWeek = false
     @State private var swapped: WorkoutLog.Exercise?
 
     var body: some View {
         Group {
-            if let finished = model.finishedWorkout, isLoggingCardio {
-                CardioView(context: finished.summary.name, onClose: { dismiss() }).afterCelebration()
+            if let week = model.finishedWorkout?.week, isShowingWeek {
+                FullWeekView(week: week) { dismiss() }
+            } else if let finished = model.finishedWorkout, isLoggingCardio {
+                CardioView(context: finished.summary.name, onClose: close).afterCelebration()
             } else if let finished = model.finishedWorkout {
                 SummaryView(
                     summary: finished.summary, goals: finished.goals, duel: finished.duel,
                     // Without a plan nothing moved on, so today's training is still up.
                     upNext: finished.planDayID == nil ? model.nextTrainingDay : model.tomorrow,
                     freeWorkout: finished.planDayID == nil ? finished.log : nil,
-                    onCardio: model.settings.showsCardio ? { isLoggingCardio = true } : nil, onClose: { dismiss() })
+                    onCardio: model.settings.showsCardio ? { isLoggingCardio = true } : nil, onClose: close)
             } else if let log = model.setup.activeWorkout, let exercise = current(in: log), let gym = model.gym(of: log) {
                 VStack(spacing: 16) {
                     topBar(log, exercise)
@@ -54,6 +57,11 @@ struct WorkoutView: View {
             UIApplication.shared.isIdleTimerDisabled = false
             model.finishedWorkout = nil
         }
+    }
+
+    /// A full week has a page of its own, after everything about the workout.
+    private func close() {
+        if model.finishedWorkout?.week == nil { dismiss() } else { isShowingWeek = true }
     }
 
     private func topBar(_ log: WorkoutLog, _ exercise: WorkoutLog.Exercise) -> some View {

@@ -164,6 +164,7 @@ final class AppModel {
 
     func observe() async {
         do {
+            try store.notePlanTarget()
             for try await setup in store.setupUpdates() {
                 self.setup = setup
                 guard !isLoaded else { continue }
@@ -186,6 +187,7 @@ final class AppModel {
     func save(_ change: (TrainingStore) throws -> Void) -> Bool {
         do {
             try change(store)
+            try store.notePlanTarget()
             // The observation follows a moment later. Screens that open now already need the new state.
             setup = try store.setup()
             let latest = try store.latestBodyWeight()
@@ -230,6 +232,18 @@ final class AppModel {
         let result = (try? store.history(of: exerciseID, machineID: machine?.id)) ?? []
         sessions.known[key] = result
         return result
+    }
+
+    /// Worked out once for each change and each day, because several screens ask for it.
+    @ObservationIgnored private var knownStreak: (key: String, streak: WeekStreak)?
+
+    /// Weeks in a row with as many training days as planned.
+    var streak: WeekStreak {
+        let key = "\(revision) \(isLoaded) \(Calendar.current.startOfDay(for: .now))"
+        if let knownStreak, knownStreak.key == key { return knownStreak.streak }
+        let streak = streak(at: .now)
+        knownStreak = (key, streak)
+        return streak
     }
 
     /// Screens that read the history load again.
