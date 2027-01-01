@@ -17,7 +17,7 @@ struct WorkoutView: View {
                 CardioView(context: finished.summary.name, onClose: { dismiss() }).afterCelebration()
             } else if let finished = model.finishedWorkout {
                 SummaryView(
-                    summary: finished.summary, goals: finished.goals,
+                    summary: finished.summary, goals: finished.goals, duel: finished.duel,
                     // Without a plan nothing moved on, so today's training is still up.
                     upNext: finished.planDayID == nil ? model.nextTrainingDay : model.tomorrow,
                     freeWorkout: finished.planDayID == nil ? finished.log : nil,

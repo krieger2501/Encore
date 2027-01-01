@@ -28,7 +28,7 @@ extension AppModel {
                 let day = calendar.dateComponents([.day], from: start, to: calendar.startOfDay(for: date)).day ?? 0
                 if (0..<7).contains(day) { days.insert(.day(day)) }
             }
-            let plates = CrewScore.plates(wins: logs.map { wins(in: $0, withFirstTimes: true) }, planned: plannedPerWeek)
+            let plates = duelPlates(of: logs)
             // Only that there is a break, not why or until when.
             let isAway = offset == 0 && timeOff != nil
             return CrewProgress.Week(starting: start, plates: plates, days: days, isAway: isAway)
@@ -47,6 +47,16 @@ extension AppModel {
             .filter { $0.reachedAt != nil && ExerciseCatalog.isBuiltIn($0.exerciseID) }
             .map { CrewNews.goal(id: $0.id, exerciseID: $0.exerciseID) }
         return (CrewProgress(weeks: weeks, months: months), medals + goals)
+    }
+
+    /// Plates of this week so far. Without a crew nobody has to count them.
+    func duelPlates() -> Int {
+        guard crew.current != nil else { return 0 }
+        return duelPlates(of: read { try $0.finishedWorkouts(since: Calendar.crew.monday(of: .now), until: .distantFuture) } ?? [])
+    }
+
+    private func duelPlates(of logs: [WorkoutLog]) -> Int {
+        CrewScore.plates(wins: logs.map { wins(in: $0, withFirstTimes: true) }, planned: plannedPerWeek)
     }
 
     /// How far each kind of plate is.

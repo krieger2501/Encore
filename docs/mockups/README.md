@@ -48,6 +48,7 @@ mockup is newer than the app: the screen works, but the change is not built yet.
 | [cardio-intervals](cardio-intervals.png), [running](cardio-intervals-running.png) | Built |
 | [summary of a free workout](summary-free.png) | Built |
 | [summary](summary.png), [summary-first-time](summary-first-time.png) | Built. Goals and plates reach the crew by themselves, if shared |
+| [summary with a crew](summary-crew.png) | Built. Only with a weekly duel, and only if the workout brought plates |
 | [plan in order](plan.png), [with fixed days](plan-days.png) | Built |
 | [rest](rest.png) | Built |
 | [find-exercise](find-exercise.png) | Built |

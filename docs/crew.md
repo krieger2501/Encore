@@ -36,6 +36,9 @@ The duel has to be fair between two and five workouts a week, and between beginn
 
 A tap on the columns explains this in three lines. In the first week one sentence below them says what brings plates.
 
+After a workout the summary says what it brought: the plates, and one sentence about the next person. With several duels it is the
+crew where the most happened. A workout that brings nothing is not mentioned.
+
 `CrewScore` in `TrainingCore` calculates this on the iPhone. The server only stores the result.
 
 ## What the server knows

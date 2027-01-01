@@ -108,6 +108,19 @@ final class CrewTests: EncoreTestCase {
         XCTAssertEqual(sharing.value as? String, "1")
     }
 
+    /// One new exercise is done: two plates, and Max has four.
+    func testJoinedDuelAfterWorkout() {
+        tap("Training starten")
+        tap("Satz 1 fertig")
+        tap(app.buttons["exercise-list"])
+        tap("Training beenden")
+        XCTAssert(app.staticTexts["Starker Anfang"].waitForExistence(timeout: 5))
+        let gain = app.descendants(matching: .any)["duel-gain"].firstMatch
+        XCTAssert(gain.waitForExistence(timeout: 5))
+        capture("96-duel-gain")
+        XCTAssertEqual(gain.label, "2 Scheiben geholt, Noch 2 Scheiben bis Max.")
+    }
+
     private func fill(_ field: String, _ text: String) {
         let element = app.textFields[field].firstMatch
         XCTAssert(element.waitForExistence(timeout: 5))

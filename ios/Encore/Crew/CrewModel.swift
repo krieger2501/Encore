@@ -35,6 +35,7 @@ final class CrewModel {
         static let name = "crewName"
         static let news = "crewNews"
         static let seenWeeks = "crewSeenWeeks"
+        static let answeredWeek = "crewAnsweredWeek"
         static let duelHint = "crewDuelHint"
     }
 
@@ -82,6 +83,7 @@ final class CrewModel {
             let month = Calendar.crew.firstOfMonth(of: .now)
             crews = try await connection.service.crews(monday: Calendar.crew.crewDay(monday), month: Calendar.crew.crewDay(month))
             connection.writeCache(crews)
+            answeredWeek = thisWeek
             isOffline = false
         } catch CrewError.noAccount {
             forget()
@@ -268,6 +270,23 @@ final class CrewModel {
     }
 
     func markDuelRulesRead() { duelHint = "read" }
+
+    // MARK: - After a workout
+
+    /// What a workout brought in the duel, in the crew where the most happened.
+    func gain(before: Int, after: Int) -> DuelGain? {
+        let knowsOthers = answeredWeek == thisWeek
+        let gains = crews.compactMap { DuelGain(in: $0, before: before, after: after, knowsOthers: knowsOthers) }
+        return DuelGain.best(of: gains)
+    }
+
+    var hasSeveralDuels: Bool { crews.count(where: \.hasDuel) > 1 }
+
+    /// The week of the last answer. Plates from an older one say nothing about this week.
+    private var answeredWeek: String? {
+        get { UserDefaults.standard.string(forKey: Keys.answeredWeek) }
+        set { UserDefaults.standard.set(newValue, forKey: Keys.answeredWeek) }
+    }
 
     // MARK: - The result of last week
 

@@ -1,3 +1,4 @@
+import CrewKit
 import Foundation
 import OSLog
 import TrainingCore
@@ -34,6 +35,8 @@ struct FinishedWorkout {
     let goals: [Goal]
     let planDayID: UUID?
     let log: WorkoutLog
+    /// What it brought in the weekly duel.
+    let duel: DuelGain?
 }
 
 /// The set that comes next in the running workout.
@@ -152,6 +155,7 @@ extension AppModel {
             before[exercise.id] = history(of: id, on: machine(of: exercise)).first.flatMap { SessionMark($0.sets) }
         }
         let gym = gym(of: log)
+        let platesBefore = duelPlates()
         var goals: [Goal] = []
         guard save({ goals = try $0.finish(log.workout) }) else { return }
         dayChoice = nil
@@ -168,7 +172,9 @@ extension AppModel {
                 reps: exercise.slot.minReps...exercise.slot.maxReps)
         }
         guard !summary.isEmpty else { return }
-        finishedWorkout = FinishedWorkout(summary: summary, goals: goals, planDayID: log.workout.planDayID, log: log)
+        let duel = timeOff == nil ? crew.gain(before: platesBefore, after: duelPlates()) : nil
+        finishedWorkout = FinishedWorkout(
+            summary: summary, goals: goals, planDayID: log.workout.planDayID, log: log, duel: settings.showsCrew ? duel : nil)
         // Finished on the Watch: the summary waits on the iPhone.
         isTraining = true
     }

@@ -1857,6 +1857,108 @@
         }
       }
     },
+    "%lld plates earned" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Eine Scheibe geholt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Scheiben geholt"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "One plate earned"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld plates earned"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld plates to %@." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch %#@m@ bis %2$@."
+          },
+          "substitutions" : {
+            "m" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "eine Scheibe"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg Scheiben"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@m@ to %2$@."
+          },
+          "substitutions" : {
+            "m" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "One plate"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg plates"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld reps" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7528,6 +7630,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Im Wochenduell, ohne Gewichte"
+          }
+        }
+      }
+    },
+    "In the weekly duel." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Wochenduell."
           }
         }
       }
@@ -14997,6 +15110,17 @@
         }
       }
     },
+    "You are ahead of %@ now." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du liegst jetzt vor %@."
+          }
+        }
+      }
+    },
     "You are here right now" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -15030,6 +15154,17 @@
         }
       }
     },
+    "You are level with %@ now." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du liegst jetzt gleichauf mit %@."
+          }
+        }
+      }
+    },
     "You are not part of the weekly duel" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -15037,6 +15172,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Im Wochenduell zählst du nicht mit"
+          }
+        }
+      }
+    },
+    "You are still ahead." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du liegst weiter vorn."
           }
         }
       }
