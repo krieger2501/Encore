@@ -24,8 +24,8 @@ struct SharedPlanTests {
 
         let friend = try TrainingStore.inMemory()
         try friend.usePlan(.fullBody)
-        try friend.use(read)
-        #expect(try friend.sharedPlan() == plan)
+        let id = try friend.add(read)
+        #expect(try friend.sharedPlan(id) == plan)
         #expect(try friend.setup().ownExercises.map(\.name) == ["Sled Push"])
     }
 
@@ -47,9 +47,10 @@ struct SharedPlanTests {
         try store.finish(workout)
         let other = try TrainingStore.inMemory()
         try other.usePlan(.fullBody)
-        try store.use(try #require(try other.sharedPlan()))
+        try store.add(try #require(try other.sharedPlan()))
         #expect(try store.finishedWorkoutCount() == 1)
-        #expect(try store.setup().days.count == PlanTemplate.fullBody.days.count)
+        // The own plan stays the active one.
+        #expect(try store.setup().plans.map(\.days.count) == [PlanTemplate.torsoLimbs, .fullBody].map(\.days.count))
     }
 
     @Test func emptyPlanCannotBeShared() throws {

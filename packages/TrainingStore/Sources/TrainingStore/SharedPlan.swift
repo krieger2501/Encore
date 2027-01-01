@@ -143,11 +143,11 @@ extension SharedPlan.Exercise {
 }
 
 extension TrainingStore {
-    /// The current plan, ready to be sent. `nil` without a training day.
-    public func sharedPlan() throws -> SharedPlan? {
+    /// A plan ready to be sent, the active one if nothing else is said. `nil` without an exercise.
+    public func sharedPlan(_ planID: TrainingPlan.ID? = nil) throws -> SharedPlan? {
         let setup = try setup()
-        guard setup.days.contains(where: { !$0.slots.isEmpty }) else { return nil }
-        let days = setup.days.map { day in
+        guard let plan = planID == nil ? setup.plan : setup.plans.first(where: { $0.id == planID }), plan.hasExercises else { return nil }
+        let days = plan.days.map { day in
             SharedPlan.Day(
                 name: day.day.name, isRest: day.day.isRest, weekdays: day.day.weekdays,
                 slots: day.slots.map {
@@ -160,8 +160,9 @@ extension TrainingStore {
         return SharedPlan(days: days, exercises: setup.ownExercises.filter { used.contains($0.id) }.map(SharedPlan.Exercise.init))
     }
 
-    /// Replaces the plan with one from somebody else. The history and the gyms stay.
-    public func use(_ plan: SharedPlan) throws {
+    /// Adds a plan from somebody else. The own plans, the history and the gyms stay.
+    @discardableResult
+    public func add(_ plan: SharedPlan, named name: String = "", at date: Date = .now) throws -> TrainingPlan.ID {
         try writer.write { db in
             for exercise in plan.exercises {
                 if var known = try OwnExercise.fetchOne(db, key: exercise.id) {
@@ -172,9 +173,9 @@ extension TrainingStore {
                     try exercise.own.insert(db)
                 }
             }
-            try PlanDay.deleteAll(db)
+            let planID = try Self.insertPlan(named: name, db)
             for (position, shared) in plan.days.enumerated() {
-                var day = PlanDay(position: position, name: shared.name, isRest: shared.isRest)
+                var day = PlanDay(planID: planID, position: position, name: shared.name, isRest: shared.isRest)
                 day.weekdays = shared.weekdays
                 try day.insert(db)
                 for (position, slot) in shared.slots.enumerated() {
@@ -184,6 +185,8 @@ extension TrainingStore {
                     ).insert(db)
                 }
             }
+            try Self.activateIfFirst(planID, at: date, db)
+            return planID
         }
     }
 
@@ -193,8 +196,9 @@ extension TrainingStore {
         let done = log.exercises.filter { !$0.sets.isEmpty }
         guard !done.isEmpty else { throw TrainingStoreError.nothingToTrain }
         return try writer.write { db in
-            let last = try PlanDay.select(max(Column("position")), as: Int.self).fetchOne(db)
-            let day = PlanDay(position: last.map { $0 + 1 } ?? 0, name: name)
+            let planID = try Self.activePlan(db)?.id ?? Self.insertPlan(named: "", isActive: true, db)
+            let last = try Self.days(of: planID).select(max(Column("position")), as: Int.self).fetchOne(db)
+            let day = PlanDay(planID: planID, position: last.map { $0 + 1 } ?? 0, name: name)
             try day.insert(db)
             for (position, exercise) in done.enumerated() {
                 let slot = exercise.slot

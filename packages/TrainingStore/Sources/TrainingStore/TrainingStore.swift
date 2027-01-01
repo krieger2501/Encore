@@ -140,38 +140,21 @@ public final class TrainingStore: Sendable {
     public func setUp(plan: PlanTemplate?, gym: Gym, machines: [Machine]) throws {
         guard gym.equipment.isValid, machines.allSatisfy(\.hasValidLoads) else { throw TrainingStoreError.invalidLoads }
         try writer.write { db in
-            if let plan { try Self.replacePlan(with: plan, db) }
+            if let plan { try Self.activate(Self.insert(plan, db), db) }
             try gym.save(db)
             for machine in machines { try machine.save(db) }
         }
     }
 
-    // MARK: - Plan
-
-    /// Replaces the whole plan.
-    public func usePlan(_ template: PlanTemplate) throws {
-        try writer.write { db in try Self.replacePlan(with: template, db) }
-    }
-
-    static func replacePlan(with template: PlanTemplate, _ db: Database) throws {
-        try PlanDay.deleteAll(db)
-        for (position, templateDay) in template.days.enumerated() {
-            let day = PlanDay(position: position, name: templateDay.name, isRest: templateDay.slots.isEmpty)
-            try day.insert(db)
-            for (position, slot) in templateDay.slots.enumerated() {
-                try PlanSlot(
-                    planDayID: day.id, position: position, exerciseID: slot.exerciseID,
-                    sets: slot.sets, reps: slot.reps, pairsWithNext: slot.pairsWithNext
-                ).insert(db)
-            }
-        }
-    }
+    // MARK: - Days of a plan
 
     /// Adds a day at the end of the rhythm.
     public func add(_ day: PlanDay) throws {
         try writer.write { db in
             var day = day
-            day.position = try PlanDay.nextPosition(in: PlanDay.all(), db)
+            let planID = try day.planID ?? Self.activePlan(db)?.id ?? Self.insertPlan(named: "", isActive: true, db)
+            day.planID = planID
+            day.position = try PlanDay.nextPosition(in: Self.days(of: planID), db)
             try day.insert(db)
         }
     }
@@ -186,24 +169,31 @@ public final class TrainingStore: Sendable {
 
     /// Gives a weekday to a training day, or frees it.
     /// - Parameter weekday: 0 is Monday.
-    public func assign(_ day: PlanDay?, to weekday: Int) throws {
+    public func assign(_ day: PlanDay?, to weekday: Int, in planID: TrainingPlan.ID? = nil) throws {
         try writer.write { db in
-            for var other in try PlanDay.fetchAll(db) where other.isOn(weekday: weekday) != (other.id == day?.id) {
+            guard let planID = try planID ?? Self.activePlan(db)?.id else { return }
+            for var other in try Self.days(of: planID).fetchAll(db) where other.isOn(weekday: weekday) != (other.id == day?.id) {
                 other.weekdays ^= 1 << weekday
                 try other.update(db)
             }
         }
     }
 
-    /// Switches between days that follow each other and days with a weekday.
-    public func useFixedDays(_ isOn: Bool) throws {
+    /// Switches between days that follow each other and days with a weekday, in the active plan if nothing else is said.
+    public func useFixedDays(_ isOn: Bool, in planID: TrainingPlan.ID? = nil, at date: Date = .now) throws {
         try writer.write { db in
-            let days = try PlanDay.order(Column("position")).fetchAll(db)
+            guard let planID = try planID ?? Self.activePlan(db)?.id else { return }
+            let days = try Self.days(of: planID).order(Column("position")).fetchAll(db)
             let spread = WeekPlan.spread(days.count { !$0.isRest })
             var weekdays = spread.makeIterator()
             for var day in days {
                 day.weekdays = isOn && !day.isRest ? weekdays.next().map { 1 << $0 } ?? 0 : 0
                 try day.update(db)
+            }
+            // A planned change waits for the end of what is a round from now on.
+            if try Self.activePlan(db)?.id == planID, var next = try TrainingPlan.filter(Column("plannedAt") != nil).fetchOne(db) {
+                next.plannedAt = date
+                try next.update(db)
             }
         }
     }

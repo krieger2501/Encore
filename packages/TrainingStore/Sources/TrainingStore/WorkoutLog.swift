@@ -91,6 +91,8 @@ public struct PastSession: Equatable, Sendable {
     public var date: Date
     public var sets: [SetRecord]
     public var effort: Effort?
+    /// The repetitions it was planned with. `nil` for a workout from another app.
+    public var range: ClosedRange<Int>?
 }
 
 extension TrainingStore {
@@ -347,12 +349,14 @@ extension TrainingStore {
     }
 
     /// Sessions of finished workouts, newest first. Without a machine, free weights of all gyms count.
+    /// - Parameter limit: How many of each level, so that weeks at one level do not hide the numbers of another.
     public func history(of exerciseID: String, machineID: UUID?, limit: Int = 8) throws -> [PastSession] {
         try writer.read { db in
             let rows = try Row.fetchAll(
                 db,
                 sql: """
-                    SELECT workout.id AS workoutID, workout.startedAt, setEntry.load, setEntry.reps, workoutSlot.effort
+                    SELECT workout.id AS workoutID, workout.startedAt, setEntry.load, setEntry.reps, workoutSlot.effort,
+                        workoutSlot.minReps, workoutSlot.maxReps, workout.importID IS NOT NULL AS isImported
                     FROM setEntry
                     JOIN workoutSlot ON workoutSlot.id = setEntry.workoutSlotID
                     JOIN workout ON workout.id = workoutSlot.workoutID
@@ -361,16 +365,23 @@ extension TrainingStore {
                     """,
                 arguments: [exerciseID, machineID])
             var sessions: [PastSession] = []
+            var known: [RepLevel?: Int] = [:]
             for row in rows {
                 let workoutID: UUID = row["workoutID"]
                 let record = SetRecord(load: row["load"], reps: row["reps"])
                 if sessions.last?.workoutID == workoutID {
                     sessions[sessions.count - 1].sets.append(record)
                     sessions[sessions.count - 1].effort = row["effort"]
-                } else if sessions.count < limit {
-                    sessions.append(PastSession(workoutID: workoutID, date: row["startedAt"], sets: [record], effort: row["effort"]))
-                } else {
-                    break
+                    continue
+                }
+                let range = Self.plannedRange(row)
+                let level = range.map(RepLevel.init(closestTo:))
+                if known[level, default: 0] < limit {
+                    known[level, default: 0] += 1
+                    sessions.append(
+                        PastSession(
+                            workoutID: workoutID, date: row["startedAt"], sets: [record], effort: row["effort"],
+                            range: range))
                 }
             }
             return sessions

@@ -20,7 +20,7 @@ extension TrainingSetup {
     /// Training days that fit into seven days of the plan.
     public var plannedPerWeek: Int { Self.perWeek(days.map(\.day)) }
 
-    fileprivate static func perWeek(_ days: [PlanDay]) -> Int {
+    static func perWeek(_ days: [PlanDay]) -> Int {
         if days.contains(where: { $0.weekdays != 0 }) {
             return max(1, (0..<7).count { weekday in days.contains { $0.isOn(weekday: weekday) } })
         }
@@ -72,11 +72,18 @@ extension TrainingSetup {
     }
 }
 
+extension TrainingSetup {
+    /// How often the plan at the start of a week asked for training, so that a change never counts for weeks before it.
+    public func planned(inWeekFrom start: Date) -> Int {
+        (targets.last { $0.startedAt <= start } ?? targets.first)?.perWeek ?? plannedPerWeek
+    }
+}
+
 extension TrainingStore {
     /// Remembers how often the plan asks for training, if that changed. Trying out plans on one day leaves one row.
     public func notePlanTarget(at now: Date = .now, calendar: Calendar = .current) throws {
         try writer.write { db in
-            let days = try PlanDay.fetchAll(db)
+            let days = try Self.activePlan(db).map { try Self.days(of: $0.id).fetchAll(db) } ?? []
             guard !days.isEmpty else { return }
             let target = PlanTarget(startedAt: now, perWeek: TrainingSetup.perWeek(days))
             var known = try PlanTarget.order(Column("startedAt")).fetchAll(db)

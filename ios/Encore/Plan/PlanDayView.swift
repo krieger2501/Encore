@@ -13,7 +13,7 @@ struct PlanDayView: View {
     @State private var editedSlot: PlanSlot?
 
     private var day: TrainingSetup.Day? {
-        model.setup.days.first { $0.id == dayID }
+        model.setup.day(dayID)
     }
 
     private var slots: [PlanSlot] { day?.slots ?? [] }

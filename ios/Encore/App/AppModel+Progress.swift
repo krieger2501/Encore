@@ -67,9 +67,15 @@ extension AppModel {
         return SetRecord(load: load, reps: test.nextReps(at: load, after: set))
     }
 
+    /// The last session at this level, or at any other if there was none.
+    func lastSession(of exerciseID: String, on machine: Machine?, reps: ClosedRange<Int>) -> PastSession? {
+        let sessions = history(of: exerciseID, on: machine)
+        return sessions.first { $0.range.fits(reps) } ?? sessions.first
+    }
+
     func pastSessions(of exercise: ExerciseDefinition, on machine: Machine?) -> [SessionPlanner.PastSession] {
         history(of: exercise.id, on: machine).map {
-            SessionPlanner.PastSession(sets: $0.sets, effort: $0.effort)
+            SessionPlanner.PastSession(sets: $0.sets, effort: $0.effort, range: $0.range)
         }
     }
 
@@ -84,11 +90,12 @@ extension AppModel {
     func isStalled(_ exerciseID: String, on machine: Machine?) -> Bool {
         guard settings.showsSuggestions else { return false }
         let snoozed = UserDefaults.standard.dictionary(forKey: Self.stallsKey)?[stallKey(exerciseID, machine)] as? Date
-        let sessions = history(of: exerciseID, on: machine).filter { $0.date > snoozed ?? .distantPast }
+        let known = history(of: exerciseID, on: machine)
+        // Another level is another weight, and no step back.
+        let sessions = known.filter { $0.date > snoozed ?? .distantPast && $0.range.fits(known.first?.range) }
         var sets = sessions.map(\.sets)
-        if sessions.count == history(of: exerciseID, on: machine).count, let first = sets.last,
-            let exercise = ExerciseCatalog.definition(id: exerciseID) {
-            sets[sets.count - 1] = FirstTest.settled(first, range: RepLevel.usual(for: exercise).range)
+        if let first = sessions.last, first == known.last, let exercise = ExerciseCatalog.definition(id: exerciseID) {
+            sets[sets.count - 1] = FirstTest.settled(first.sets, range: first.range ?? RepLevel.usual(for: exercise).range)
         }
         return StallDetector.isStalled(sets, phase: phase)
     }
@@ -187,17 +194,19 @@ extension AppModel {
         log.exercises.flatMap(\.sets).reduce(0) { $0 + moved($1.exerciseID, $1.load, $1.reps) }
     }
 
-    /// The last session with this exercise on the same machine before a point in time.
+    /// The last session with this exercise at the same level and on the same machine before a point in time. Less weight for
+    /// more repetitions is no step back, and the other way round it is no win.
     func sets(before date: Date, like exercise: WorkoutLog.Exercise) -> [SetRecord] {
         guard let first = exercise.sets.first else { return [] }
         let earlier = (read { try $0.sessions(of: first.exerciseID) } ?? [])
             .filter { $0.date < date && $0.machineID == first.machineID }
-        return settled(earlier.last?.sets ?? [], isFirst: earlier.count == 1, like: exercise)
+        guard let last = earlier.last(where: { $0.range.fits(exercise.slot.range) }) else { return [] }
+        return settled(last.sets, isFirst: last == earlier.first, like: exercise)
     }
 
     /// Without the test at the beginning, if this was the first session.
     func settled(_ sets: [SetRecord], isFirst: Bool, like exercise: WorkoutLog.Exercise) -> [SetRecord] {
-        isFirst ? FirstTest.settled(sets, range: exercise.slot.minReps...exercise.slot.maxReps) : sets
+        isFirst ? FirstTest.settled(sets, range: exercise.slot.range) : sets
     }
 
     /// Exercises that went better than the last time on the same machine.
@@ -210,5 +219,17 @@ extension AppModel {
             let result = SessionResult(today: mark, before: SessionMark(sets(before: log.workout.startedAt, like: exercise)))
             return result.isWin(countsHeld: countsHeld) || withFirstTimes && result == .first
         }
+    }
+}
+
+extension WorkoutSlot {
+    var range: ClosedRange<Int> { minReps...max(minReps, maxReps) }
+}
+
+extension ClosedRange<Int>? {
+    /// Whether both are the same level. A workout from another app has no range and fits every level.
+    func fits(_ range: ClosedRange<Int>?) -> Bool {
+        guard let range, let own = self else { return true }
+        return RepLevel(closestTo: own) == RepLevel(closestTo: range)
     }
 }

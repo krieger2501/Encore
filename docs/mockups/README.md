@@ -56,6 +56,7 @@ mockup is newer than the app: the screen works, but the change is not built yet.
 | [summary with a crew](summary-crew.png) | Built. Only with a weekly duel, and only if the workout brought plates |
 | [plan in order](plan.png), [with fixed days](plan-days.png) | Built |
 | [another plan](plan-another.png) | Built |
+| [several plans](plans.png), [one that waits](plans-waiting.png), [when to switch](plans-when.png), [the change is planned](plans-planned.png), [on Today](plans-today.png) | Built. Only from the second plan on |
 | [close a gap](plan-gap.png), [in another training](plan-gap-day.png) | Built |
 | [rest](rest.png) | Built |
 | [find-exercise](find-exercise.png) | Built |
