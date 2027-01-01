@@ -1,14 +1,12 @@
 import CrewKit
 import SwiftUI
 
-/// Names a new crew and picks what it does. Ends with the code for the others.
+/// Names a new crew. It starts with duel and goal, its settings switch them off. Ends with the code for the others.
 struct CrewCreator: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State private var name = ""
     @State private var myName = ""
-    @State private var hasDuel = true
-    @State private var hasGoal = true
     @State private var newCrew: UUID?
 
     var body: some View {
@@ -21,83 +19,15 @@ struct CrewCreator: View {
                     CrewField(title: "Name of the crew", prompt: "Basement crew", text: $name)
                     CrewField(title: "Your name here", prompt: "Name", text: $myName)
                 }
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("What do you do together?").textStyle(.section).accessibilityAddTraits(.isHeader)
-                    VStack(spacing: 8) {
-                        CrewKindCards(hasDuel: $hasDuel, hasGoal: $hasGoal)
-                    }
-                    Hint(text: Text("Both together works too. You can change it later."))
-                }
+                Hint(text: Text("You start with the weekly duel and a common goal. Both can be switched off in the settings."))
             } action: {
                 CrewAction(title: "Start the crew", isEnabled: !name.trimmed.isEmpty && !myName.trimmed.isEmpty) {
-                    guard await model.crew.create(
-                        name: name.trimmed, hasDuel: hasDuel, hasGoal: hasGoal, myName: myName.trimmed)
-                    else { return }
+                    guard await model.crew.create(name: name.trimmed, myName: myName.trimmed) else { return }
                     newCrew = model.crew.current?.id
                 }
             }
             .onAppear { myName = model.crew.lastName }
         }
-    }
-}
-
-/// Duel and goal can be combined, only being there is the choice without both.
-struct CrewKindCards: View {
-    @Binding var hasDuel: Bool
-    @Binding var hasGoal: Bool
-
-    var body: some View {
-        card("Weekly duel", "Everybody against their own last time", hasDuel) { duel } action: { hasDuel.toggle() }
-        card("Common goal", "Move something heavy together", hasGoal) { goal } action: { hasGoal.toggle() }
-        card("Just being there", "See who trained, without points", !hasDuel && !hasGoal) { days } action: {
-            (hasDuel, hasGoal) = (false, false)
-        }
-    }
-
-    private func card(
-        _ title: LocalizedStringKey, _ detail: LocalizedStringKey, _ isOn: Bool, @ViewBuilder picture: () -> some View,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            HStack(spacing: 16) {
-                picture().frame(width: 56).accessibilityHidden(true)
-                TwoLineLabel(title: Text(title), detail: Text(detail)).multilineTextAlignment(.leading)
-                Spacer(minLength: 0)
-            }
-            .padding(16)
-            .card()
-            .selectionLine(isOn)
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isOn ? .isSelected : [])
-    }
-
-    private var duel: some View {
-        HStack(alignment: .bottom, spacing: 4) {
-            PlateStack(plates: 5, height: 7, color: Palette.line)
-            PlateStack(plates: 4, height: 7)
-            PlateStack(plates: 2, height: 7, color: Palette.line)
-        }
-    }
-
-    private var goal: some View {
-        HStack(spacing: 2) {
-            ForEach(0..<7, id: \.self) { square(isFull: $0 < 5).frame(height: 16) }
-        }
-    }
-
-    private var days: some View {
-        VStack(spacing: 4) {
-            ForEach(0..<2, id: \.self) { row in
-                HStack(spacing: 4) {
-                    ForEach(0..<4, id: \.self) { square(isFull: [0, 1, 3, 6].contains(row * 4 + $0)).frame(height: 11) }
-                }
-            }
-        }
-    }
-
-    private func square(isFull: Bool) -> some View {
-        RoundedRectangle(cornerRadius: Metrics.Radius.plate / 2).fill(isFull ? Palette.ink : Palette.track)
     }
 }
 
@@ -146,7 +76,7 @@ struct CrewInvite: View {
                 }
                 Group {
                     if let code = crew.code {
-                        ShareLink(item: localized("Join my crew \(crew.name) in Encore. The code is \(code.text).")) {
+                        ShareLink(item: message(crew, code)) {
                             Text("Send the invitation")
                         }
                     } else {
@@ -160,6 +90,12 @@ struct CrewInvite: View {
             .background(Palette.ground)
             .foregroundStyle(Palette.ink)
         }
+    }
+
+    /// The link, and the code for everybody whose link does not open the app.
+    private func message(_ crew: Crew, _ code: Crew.Code) -> String {
+        let text = localized("Join my crew \(crew.name) in Encore. The code is \(code.text).")
+        return [text, model.crew.link(for: code)?.absoluteString].compactMap(\.self).joined(separator: "\n")
     }
 
     private func codeCard(_ crew: Crew) -> some View {
@@ -222,6 +158,16 @@ struct CrewJoiner: View {
             }
         }
         .onAppear { myName = model.crew.lastName }
+        .task(id: model.crew.invitedCode) { await openInvitation() }
+    }
+
+    /// A link brings the code along. If it is too old, the reason stands below the code.
+    private func openInvitation() async {
+        guard let invited = model.crew.invitedCode else { return }
+        (code, invitation) = (invited, nil)
+        invitation = await model.crew.invitation(code: invited)
+        // Another link may have come in meanwhile.
+        if model.crew.invitedCode == invited { model.crew.invitedCode = nil }
     }
 
     @ViewBuilder
@@ -235,7 +181,7 @@ struct CrewJoiner: View {
             .accessibilityLabel(Text("Code"))
             .padding(16)
             .card()
-            .onAppear { isTyping = true }
+            .onAppear { isTyping = model.crew.invitedCode == nil }
     }
 
     @ViewBuilder

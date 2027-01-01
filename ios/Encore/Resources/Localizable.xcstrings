@@ -1825,13 +1825,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Eine Scheibe ist für dich noch drin."
+                  "value" : "Eine Scheibe ist noch drin."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Scheiben sind für dich noch drin."
+                  "value" : "%lld Scheiben sind noch drin."
                 }
               }
             }
@@ -4273,17 +4273,6 @@
         }
       }
     },
-    "Both together works too. You can change it later." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beides zusammen geht auch. Ihr könnt es später ändern."
-          }
-        }
-      }
-    },
     "Breathe out, then read" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5875,6 +5864,28 @@
         }
       }
     },
+    "Every planned one brings plates" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jedes geplante bringt Scheiben"
+          }
+        }
+      }
+    },
+    "Every planned workout brings plates." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jedes geplante Training bringt Scheiben."
+          }
+        }
+      }
+    },
     "Every set" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5893,17 +5904,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alle zwei Wochen, beim Ziel"
-          }
-        }
-      }
-    },
-    "Everybody against their own last time" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jeder gegen sein eigenes letztes Mal"
           }
         }
       }
@@ -7334,6 +7334,17 @@
         }
       }
     },
+    "How plates work" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So gibt es Scheiben"
+          }
+        }
+      }
+    },
     "How to" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7837,17 +7848,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Komm in meine Crew %1$@ in Encore. Der Code ist %2$@."
-          }
-        }
-      }
-    },
-    "Just being there" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nur dabei sein"
           }
         }
       }
@@ -9094,6 +9094,17 @@
         }
       }
     },
+    "More weight or more repetitions" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr Gewicht oder mehr Wiederholungen"
+          }
+        }
+      }
+    },
     "Mostly %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9101,17 +9112,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Meist %@"
-          }
-        }
-      }
-    },
-    "Move something heavy together" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zusammen etwas Schweres bewegen"
           }
         }
       }
@@ -9354,6 +9354,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Neue Crew"
+          }
+        }
+      }
+    },
+    "New exercises count as well" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Übungen zählen mit"
           }
         }
       }
@@ -10196,6 +10207,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ein Tag an, einer aus"
+          }
+        }
+      }
+    },
+    "One exercise better" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Übung besser"
           }
         }
       }
@@ -11992,17 +12014,6 @@
         }
       }
     },
-    "See who trained, without points" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sehen, wer trainiert hat, ohne Punkte"
-          }
-        }
-      }
-    },
     "Send the invitation" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13547,6 +13558,17 @@
         }
       }
     },
+    "Three better exercises in every planned workout bring all %lld. It does not matter if you plan two workouts or five." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit drei besseren Übungen in jedem geplanten Training holst du alle %lld. Egal, ob du zwei Trainings planst oder fünf."
+          }
+        }
+      }
+    },
     "Three days on, one off" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13554,6 +13576,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Drei Tage an, einer aus"
+          }
+        }
+      }
+    },
+    "Three exercises better" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drei Übungen besser"
           }
         }
       }
@@ -14427,17 +14460,6 @@
         }
       }
     },
-    "What do you do together?" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Was macht ihr zusammen?"
-          }
-        }
-      }
-    },
     "What do you start with?" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14853,6 +14875,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ohne Ziel für deinen Körper"
+          }
+        }
+      }
+    },
+    "Workout done" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Training geschafft"
           }
         }
       }
@@ -15334,6 +15367,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ihr teilt euch den Sieg"
+          }
+        }
+      }
+    },
+    "You start with the weekly duel and a common goal. Both can be switched off in the settings." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ihr startet mit Wochenduell und gemeinsamem Ziel. Beides lässt sich in den Einstellungen abschalten."
           }
         }
       }

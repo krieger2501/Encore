@@ -7,6 +7,7 @@ import { hashToken, newToken, readCode } from "./codes.ts";
 import * as crews from "./crews.ts";
 import type { Database } from "./database.ts";
 import * as input from "./input.ts";
+import { invitationPage, linkedApp, pagePolicy } from "./invitation.ts";
 import { Limit } from "./limits.ts";
 
 type Env = { Variables: { person: string } };
@@ -14,6 +15,8 @@ type Env = { Variables: { person: string } };
 export type Options = {
   /** Where the caller comes from. Behind a proxy this is in a header, and only then the header can be trusted. */
   address: (context: Context) => string;
+  /** The app that opens invitations, as team and bundle identifier. Without it, iOS asks the page. */
+  app?: string;
 };
 
 const id = (c: Context, name: string) => {
@@ -56,6 +59,16 @@ export function createApp(sql: Database, options: Options) {
     await sql`select 1`;
     return c.json({ ok: true });
   });
+
+  app.get("/join/:code", (c) => {
+    const { html, status } = invitationPage(c.req.param("code"), c.req.header("accept-language"));
+    c.header("Content-Security-Policy", pagePolicy);
+    c.header("Vary", "Accept-Language");
+    return c.html(html, status);
+  });
+  app.get("/.well-known/apple-app-site-association", (c) =>
+    options.app ? c.json(linkedApp(options.app)) : c.json({ reason: "notFound" }, 404),
+  );
 
   /** An account is only a token. The app keeps it in the keychain, the server only knows its hash. */
   app.post("/v1/people", async (c) => {
