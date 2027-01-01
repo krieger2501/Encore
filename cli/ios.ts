@@ -106,9 +106,13 @@ export const isWorthReading = (line: string) => /^Test [Cc]ase .*(passed|failed)
 async function runTests(testClasses: string[]): Promise<boolean> {
   const phone = await phoneFor(testClasses.includes("SmallPhoneTests"));
   await step(`Start ${phone.name}`, () => boot(phone));
-  // Setting it from the test alone left the simulator light.
-  const look = testClasses.includes("DarkTests") ? "dark" : "light";
-  if (!(await simctl(["ui", phone.udid, "appearance", look]))) throw new Problem(`${phone.name} did not turn ${look}.`);
+  // Setting it from the test alone left the simulator light. The machines of GitHub are new every time, so they start light.
+  const isDark = testClasses.includes("DarkTests");
+  if (isDark || !isOnGitHub) {
+    const look = isDark ? "dark" : "light";
+    if (!(await simctl(["ui", phone.udid, "appearance", look], 300)))
+      throw new Problem(`${phone.name} did not turn ${look}.`);
+  }
   const folder = emptyFolder(`${output}/tests`);
   const result = `${folder}/result.xcresult`;
   const [testRun] = globSync(`${products}/*.xctestrun`);
