@@ -192,7 +192,7 @@ private struct PlanPage: View {
                 .textStyle(.headline)
                 .foregroundStyle(Palette.danger)
                 .confirmationDialog("Delete \(plan?.displayName ?? "")?", isPresented: $isDeleting, titleVisibility: .visible) {
-                    Button("Delete plan", role: .destructive, action: deletePlan)
+                    Button("Delete", role: .destructive, action: deletePlan)
                 } message: {
                     Text("Your workouts and weights stay.")
                 }
