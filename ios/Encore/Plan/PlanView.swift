@@ -87,6 +87,8 @@ private struct PlanPage: View {
             .listRowBackground(Palette.card)
         }
         .groundedList()
+        // A change is chosen from the end of the page, and its answer stands on top.
+        .id([plan?.id, isActive ? model.setup.nextPlan?.id : nil])
         .navigationTitle("Plan")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(removing: .title)
