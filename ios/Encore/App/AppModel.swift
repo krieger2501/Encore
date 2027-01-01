@@ -103,8 +103,6 @@ final class AppModel {
     var comeback: Comeback? {
         didSet { UserDefaults.standard.encode(comeback, forKey: Keys.comeback) }
     }
-    /// How the first set on a new machine felt.
-    var firstEfforts: [WorkoutSlot.ID: Effort] = [:]
     /// Exercises of this workout that need no warm-up any more.
     var warmedUp: Set<WorkoutSlot.ID> = []
     @ObservationIgnored var lockScreenTask: Task<Void, Never>?
@@ -246,7 +244,7 @@ final class AppModel {
         let keepsDue = !setup.hasFixedDays && choice?.dayID == day.id && choice?.keepsDue == true
         guard save({ try $0.startWorkout(on: day.day, in: gym, sets: sets, pairs: pairs, keepsDue: keepsDue) }) else { return false }
         lightSlotIDs.subtract(slots.map(\.id))
-        (focusID, draft, restChange, warmUpRest, firstEfforts, warmedUp) = (nil, nil, nil, nil, [:], [])
+        (focusID, draft, restChange, warmUpRest, warmedUp) = (nil, nil, nil, nil, [])
         learnPlace(of: gym)
         isTraining = true
         watch?.openOnWatch(isCardio: false)

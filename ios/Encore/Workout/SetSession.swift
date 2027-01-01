@@ -26,11 +26,6 @@ final class SetSession {
         case finished
     }
 
-    /// How hard was it? Either finds the weight of a new machine, or decides about a large step.
-    enum EffortQuestion {
-        case firstSet, largeStep
-    }
-
     let id: WorkoutLog.Exercise.ID
     let definition: ExerciseDefinition
     let model: AppModel
@@ -47,6 +42,8 @@ final class SetSession {
     // What was read when the exercise came up.
     private(set) var plan: SessionPlanner.Session?
     private(set) var lastSession: PastSession?
+    /// What today is compared with, set by set.
+    private(set) var setsBefore: [SetRecord] = []
     /// Never done before, on no machine and in no import.
     private var isNew = false
     /// Plates that fit the history better than the ones the machine has.
@@ -98,14 +95,20 @@ final class SetSession {
     /// One more set than planned. If the plan of today grew in the meantime, it is just the next one.
     var isEncore: Bool { startedEncore && exercise.isDone }
 
-    var effortQuestion: EffortQuestion? {
-        guard edited == nil else { return nil }
-        // Nobody knows a new machine. After the first set one question finds the right weight.
-        if plan?.reason == .firstTime, exercise.sets.count == 1, !exercise.isDone, model.firstEfforts[id] == nil,
-            exercise.sets[0].load != .zero {
-            return .firstSet
-        }
-        return phase == .finished && asksAboutLargeStep ? .largeStep : nil
+    /// How hard was it? Decides about a large step next time.
+    var asksEffort: Bool { edited == nil && phase == .finished && asksAboutLargeStep }
+
+    /// Nobody knows how much is possible here, so the first set finds out. Whoever picks a weight of their own knows it.
+    var test: FirstTest? {
+        guard let plan, plan.reason == .firstTime, phase == .lifts, exercise.sets.isEmpty, currentLoad == plan.load,
+            FirstTest.isPossible(for: definition, with: plan.load)
+        else { return nil }
+        return model.firstTest(of: definition, range: exercise.slot.minReps...exercise.slot.maxReps)
+    }
+
+    /// What the first set says about the next one.
+    var afterTest: SetRecord? {
+        plan.flatMap { model.nextSet(afterTest: exercise, of: definition, on: loading.ladder, planned: $0) }
     }
 
     /// The very first set of this exercise is up, so how to do it has to be easy to find.
@@ -153,6 +156,12 @@ final class SetSession {
 
     func target(for index: Int) -> Int {
         guard let plan, !plan.reps.isEmpty else { return exercise.slot.minReps }
+        if plan.reason == .firstTime, index > 0, let afterTest {
+            return Strength.equalReps(
+                at: plannedLoad, as: afterTest.reps, with: afterTest.load, baseLoad: definition.bodyLoad(of: model.bodyWeight))
+        }
+        // The long first set is only for the load that Encore picked.
+        if plan.reason == .firstTime, plannedLoad != plan.load { return exercise.slot.minReps }
         let planned = plan.reps[min(index, plan.reps.count - 1)]
         // Whoever picks another load gets the repetitions that fit it.
         guard !definition.isTimed, plan.reason != .firstTime, plan.reason != .lastTime else { return planned }
@@ -172,14 +181,14 @@ final class SetSession {
             of: definition, on: machine, in: gym, sets: exercise.slot.sets, reps: exercise.slot.minReps...exercise.slot.maxReps)
         plan = session
         stackSuggestion = machine.flatMap(model.stackSuggestion)
-        lastSession = model.history(of: definition.id, on: machine).first
+        let history = model.history(of: definition.id, on: machine)
+        lastSession = history.first
+        setsBefore = model.settled(lastSession?.sets ?? [], isFirst: history.count == 1, like: exercise)
         let earlier = model.read { try $0.sessions(of: definition.id) } ?? []
         isNew = earlier.isEmpty
         bestBefore = earlier.filter { $0.machineID == machine?.id }.flatMap(\.sets).map { model.strength(of: definition.id, $0) }.max()
         // Coming back to a started exercise continues with the load that was used.
-        let afterFirst = exercise.sets.count == 1
-            ? model.firstEfforts[id]?.nextLoad(after: exercise.sets[0].load, on: loading.ladder) : nil
-        use(afterFirst ?? exercise.sets.last?.load ?? session.load)
+        use((exercise.sets.count == 1 ? afterTest?.load : nil) ?? exercise.sets.last?.load ?? session.load)
         nextSet()
         planWarmUp()
         // Whoever starts with a bar or is warm already can still tap a light set.
@@ -203,6 +212,7 @@ final class SetSession {
         if new > old {
             model.hold = nil
             isBest = isLastSetTheBest
+            if new == 1, let afterTest { use(afterTest.load) }
             nextSet()
         }
         warmUpStage = nil
@@ -273,22 +283,7 @@ final class SetSession {
     }
 
     func answer(_ effort: Effort) {
-        switch effortQuestion {
-        case .firstSet:
-            guard let last = exercise.sets.last else { return }
-            model.firstEfforts[id] = effort
-            animate { use(effort.nextLoad(after: last.load, on: loading.ladder)) }
-        case .largeStep:
-            if model.save({ try $0.setEffort(effort, of: exercise.slot) }) { asksAboutLargeStep = false }
-        case nil:
-            break
-        }
-    }
-
-    /// Goes on without an answer. "Just right" changes nothing.
-    func startNextSet() {
-        if effortQuestion == .firstSet { answer(.right) }
-        model.endRest()
+        if model.save({ try $0.setEffort(effort, of: exercise.slot) }) { asksAboutLargeStep = false }
     }
 
     // MARK: - After a break
@@ -353,9 +348,16 @@ final class SetSession {
     }
 
     func save(_ set: SetEntry) {
+        // Another result of the test means another load, unless the user has picked one since.
+        let followsTest = exercise.sets.count == 1 && afterTest?.load == beforeEdit.load
         var set = set
         (set.load, set.reps) = (currentLoad, reps)
-        if model.save({ try $0.update(set) }) { stopEditing() }
+        guard model.save({ try $0.update(set) }) else { return }
+        stopEditing()
+        if followsTest, let afterTest {
+            use(afterTest.load)
+            nextSet()
+        }
     }
 
     /// The deleted set is next, with what it had.

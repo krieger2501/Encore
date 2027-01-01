@@ -138,7 +138,8 @@ extension AppModel {
         var before: [WorkoutLog.Exercise.ID: SessionMark] = [:]
         for exercise in log.exercises {
             guard let id = exercise.sets.first?.exerciseID else { continue }
-            before[exercise.id] = history(of: id, on: machine(of: exercise)).first.flatMap { SessionMark($0.sets) }
+            let earlier = history(of: id, on: machine(of: exercise))
+            before[exercise.id] = earlier.first.flatMap { SessionMark(settled($0.sets, isFirst: earlier.count == 1, like: exercise)) }
         }
         let gym = gym(of: log)
         var goals: [Goal] = []
@@ -185,7 +186,9 @@ extension AppModel {
             let session = nextSession(
                 of: definition, on: machine, in: gym, sets: exercise.slot.sets, reps: exercise.slot.minReps...exercise.slot.maxReps)
             let reps = session.reps.indices.contains(done) ? session.reps[done] : session.reps.last
-            record = SetRecord(load: exercise.sets.last?.load ?? session.load, reps: reps ?? exercise.slot.minReps)
+            let ladder = Loading(exercise: definition, machine: machine, equipment: gym.equipment).ladder
+            let tested = done == 1 ? nextSet(afterTest: exercise, of: definition, on: ladder, planned: session) : nil
+            record = tested ?? SetRecord(load: exercise.sets.last?.load ?? session.load, reps: reps ?? exercise.slot.minReps)
         }
         return NextSet(
             exercise: exercise, machine: machine, number: done + 1, record: record,
@@ -210,9 +213,12 @@ extension AppModel {
         let machine = machine(of: exercise)
         let loading = Loading(exercise: definition, machine: machine, equipment: gym.equipment)
         let reps = exercise.slot.minReps...exercise.slot.maxReps
+        let past = pastSessions(of: definition, on: machine)
+        // A test has just shown what is possible.
+        if past.isEmpty, loading.firstLoad != .zero, exercise.sets.first?.load == loading.firstLoad { return false }
         let today = SessionPlanner.PastSession(sets: exercise.sets.map(\.record))
         let next = planner(for: definition, loading, sets: exercise.slot.sets, reps: reps)
-            .session(after: [today] + pastSessions(of: definition, on: machine), firstLoad: loading.firstLoad)
+            .session(after: [today] + past, firstLoad: loading.firstLoad)
         let base = definition.bodyLoad(of: bodyWeight)
         return next.reason == .heavier && Effort.isLargeStep(from: load, to: next.load, baseLoad: base)
     }

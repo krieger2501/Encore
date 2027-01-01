@@ -51,7 +51,7 @@ final class SetupTests: EncoreTestCase {
         tap("Stimmt", on: "11b-check")
         app.steppers["stack"].coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.8)).tap()
         tap("Satz 1 fertig", on: "12-stack")
-        tap(app.buttons.matching(startsWith("2 bis 3")).firstMatch, on: "12b-first-weight")
+        XCTAssertFalse(app.staticTexts["Wie viele gingen noch?"].exists)
         tap(app.buttons["set-1"])
         tap("Löschen", on: "12c-change-set")
         XCTAssert(app.buttons["Satz 1 fertig"].waitForExistence(timeout: 5))

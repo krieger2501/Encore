@@ -29,7 +29,7 @@ extension AppModel {
         }
         guard isSaved, let slot else { return }
         if running == nil {
-            (draft, restChange, warmUpRest, firstEfforts, warmedUp) = (nil, nil, nil, [:], [])
+            (draft, restChange, warmUpRest, warmedUp) = (nil, nil, nil, [])
             learnPlace(of: gym)
             watch?.openOnWatch(isCardio: false)
         }

@@ -32,7 +32,7 @@ struct SetControls: View {
 
     /// The sets and one line. A question covers both, so nothing below it moves.
     private func now(secondsLeft: Int) -> some View {
-        let asks = session.effortQuestion != nil
+        let asks = session.asksEffort
         return VStack(spacing: 8) {
             SetStrip(fields: session.fields)
             note(secondsLeft: secondsLeft)
@@ -59,9 +59,11 @@ struct SetControls: View {
             TextNote(title: localized("Take it easy"), detail: session.afterWarmUp, action: localized("I am warm already")) {
                 session.endWarmUp(isWarm: false)
             }
-        } else if session.isFirstEver {
+        } else if session.isFirstEver || session.test != nil {
             // Also when a rest just ended. How it is done matters more than being quick.
-            TextNote(title: session.explanation, detail: session.firstHint, action: localized("Show me how"), onAction: onInfo)
+            TextNote(
+                title: session.explanation, detail: session.firstHint,
+                action: session.isFirstEver ? localized("Show me how") : nil, onAction: onInfo)
         } else if rest != nil, session.phase == .lifts {
             GoNote(title: localized("Go, \(session.nextTitle)"), goal: session.goal, detail: session.explanation, onReset: resetLoad)
         } else if session.isEncore {
@@ -133,8 +135,8 @@ struct SetControls: View {
         case .holds(let hold):
             Button("Done") { session.finish(hold) }.buttonStyle(.training)
         default:
-            if isResting || session.effortQuestion == .firstSet {
-                Button(session.isEncore ? "Start the encore" : "Start set \(number)", action: session.startNextSet).buttonStyle(.training)
+            if isResting {
+                Button(session.isEncore ? "Start the encore" : "Start set \(number)", action: model.endRest).buttonStyle(.training)
             } else if session.definition.isTimed {
                 Button("Go", action: session.startHold).buttonStyle(.training)
             } else {

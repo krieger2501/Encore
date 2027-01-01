@@ -59,9 +59,13 @@ final class TrainingTests: EncoreTestCase {
 
     func testEncoreCorrectionAndExtraExercise() {
         tap("Training starten")
+        // The first set finds the weight. Nobody is asked.
+        XCTAssert(app.descendants(matching: .any).matching(startsWith("Bis zu 15 Wdh.")).firstMatch.waitForExistence(timeout: 5))
+        capture("90-first-set-is-a-test")
+        for _ in 0..<5 { app.buttons["Eine Wiederholung mehr"].tap() }
         tap("Satz 1 fertig")
-        // A new machine or dumbbell asks once.
-        tap(app.buttons.matching(startsWith("Viele")).firstMatch, on: "90-first-weight")
+        XCTAssert(app.buttons["set-1"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Wie viele gingen noch?"].exists)
         tap("30 Sekunden länger ruhen", on: "91-heavier")
         tap("Satz 2 starten")
         tap("Satz 2 fertig")
@@ -103,7 +107,6 @@ final class TrainingTests: EncoreTestCase {
     func testTodaysWorkoutCanBeChanged() {
         tap("Training starten")
         tap("Satz 1 fertig")
-        tap(app.buttons.matching(startsWith("2 bis 3")).firstMatch)
         tap(app.buttons["exercise-list"])
         tap("Ein Satz mehr", on: "104-list")
         XCTAssert(app.staticTexts["3"].waitForExistence(timeout: 5))
@@ -195,7 +198,6 @@ final class TrainingTests: EncoreTestCase {
         capture("101-lock-screen-rest")
         XCUIDevice.shared.press(.home)
         app.activate()
-        tap(app.buttons.matching(startsWith("2 bis 3")).firstMatch)
         XCTAssert(app.buttons["set-1"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["set-2"].exists)
         capture("103-back-in-app")

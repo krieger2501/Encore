@@ -946,6 +946,39 @@
         }
       }
     },
+    "%lld done, now heavier" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld geschafft, jetzt schwerer"
+          }
+        }
+      }
+    },
+    "%lld done, now lighter" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld geschafft, jetzt leichter"
+          }
+        }
+      }
+    },
+    "%lld done, that fits" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld geschafft, das passt"
+          }
+        }
+      }
+    },
     "%lld elephants in %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3906,6 +3939,17 @@
         }
       }
     },
+    "As many as you can do cleanly" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So viele du sauber schaffst"
+          }
+        }
+      }
+    },
     "As strong as in %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5552,17 +5596,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zugabe"
-          }
-        }
-      }
-    },
-    "Encore asks after the first set" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Danach fragt Encore einmal"
           }
         }
       }
@@ -10569,6 +10602,17 @@
         }
       }
     },
+    "Open" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offen"
+          }
+        }
+      }
+    },
     "Open a plan" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11422,6 +11466,17 @@
         }
       }
     },
+    "rep" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wdh."
+          }
+        }
+      }
+    },
     "Repetitions" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12042,39 +12097,6 @@
         }
       }
     },
-    "Set 2, a bit heavier" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Satz 2, etwas schwerer"
-          }
-        }
-      }
-    },
-    "Set 2, clearly lighter" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Satz 2, deutlich leichter"
-          }
-        }
-      }
-    },
-    "Set 2, the same again" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Satz 2, noch einmal genauso"
-          }
-        }
-      }
-    },
     "Set a goal" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12532,17 +12554,6 @@
         }
       }
     },
-    "Start light" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fang leicht an"
-          }
-        }
-      }
-    },
     "Start set %lld" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12715,6 +12726,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diese Woche noch offen"
+          }
+        }
+      }
+    },
+    "Stop before it gets shaky" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hör auf, bevor es wackelt"
           }
         }
       }
@@ -13989,6 +14011,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Als Nächstes"
+          }
+        }
+      }
+    },
+    "Up to %lld reps" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bis zu %lld Wdh."
           }
         }
       }

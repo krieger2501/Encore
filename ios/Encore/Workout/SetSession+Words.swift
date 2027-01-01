@@ -48,7 +48,8 @@ extension SetSession {
             let isNext = index == exercise.sets.count && editedSet == nil
             return SetStrip.Field(
                 id: "open-\(index + 1)", title: title,
-                value: label(SetRecord(load: plannedLoad, reps: isNext ? reps : target(for: index))), state: isNext ? .current : .open)
+                value: !isNext && test != nil
+                    ? localized("Open") : label(SetRecord(load: plannedLoad, reps: isNext ? reps : target(for: index))), state: isNext ? .current : .open)
         }
         return warmUpChip + real
     }
@@ -102,27 +103,23 @@ extension SetSession {
         return isFree ? localized("Then you choose what comes next") : localized("That was the last one")
     }
 
-    /// Last time and today, for the set that is next.
+    /// Last time, and what is new today. The set itself already stands above and below this line.
     var goal: GoalNote.Goal? {
-        guard let plan, plan.reason != .firstTime, plan.reason != .lastTime, let sets = lastSession?.sets, let final = sets.last
-        else { return nil }
+        guard let plan, plan.reason != .firstTime, plan.reason != .lastTime, let final = setsBefore.last else { return nil }
         let index = exercise.sets.count
-        let last = sets.indices.contains(index) ? sets[index] : final
-        let isOwn = currentLoad != plan.load
+        let last = setsBefore.indices.contains(index) ? setsBefore[index] : final
+        if currentLoad != plan.load {
+            return GoalNote.Goal(
+                last: label(last), gain: localized("Your weight"), reason: localized("Tap for \(plan.load.formatted(in: unit))"))
+        }
         let today = SetRecord(load: currentLoad, reps: target(for: index))
+        guard today != last else {
+            // Mostly there is nothing to explain about the same again.
+            return GoalNote.Goal(last: label(last), gain: plan.reason == .moreReps ? "" : plan.reason.brief)
+        }
+        // "+1 rep" needs no reason.
         return GoalNote.Goal(
-            last: label(last), today: label(today),
-            gain: isOwn ? localized("Your weight") : gain(from: last, to: today) + (definition.isTimed ? " s" : ""),
-            reason: isOwn
-                ? localized("Tap for \(plan.load.formatted(in: unit))")
-                : reason(of: plan, isSame: today == last))
-    }
-
-    /// Why this set. The first one gets the extra repetition, the ones after it stay as they were.
-    private func reason(of plan: SessionPlanner.Session, isSame: Bool) -> String {
-        guard plan.reason == .moreReps else { return plan.reason.brief }
-        if isSame { return SessionPlanner.Reason.lastTime.brief }
-        return definition.isTimed ? localized("Hold longer") : plan.reason.brief
+            last: label(last), gain: gain(from: last, to: today), reason: plan.reason == .moreReps ? "" : plan.reason.brief)
     }
 
     private func gain(from last: SetRecord, to today: SetRecord) -> String {
@@ -130,24 +127,22 @@ extension SetSession {
             let step = today.load - last.load
             return (step > .zero ? "+" : "") + step.formatted(in: unit)
         }
-        return today.reps == last.reps ? "=" : today.reps > last.reps ? "+\(today.reps - last.reps)" : "−\(last.reps - today.reps)"
+        let more = today.reps - last.reps
+        return (more > 0 ? "+" : "−") + "\(abs(more)) \(abs(more) == 1 && !definition.isTimed ? localized("rep") : definition.countUnit)"
     }
 
     /// For the first time, when there is nothing to compare with.
     var explanation: String {
         guard let plan else { return "" }
-        if let effort = model.firstEfforts[id], exercise.sets.count == 1,
-            currentLoad == effort.nextLoad(after: exercise.sets[0].load, on: loading.ladder) {
-            switch effort {
-            case .easy: return localized("Set 2, a bit heavier")
-            case .right: return localized("Set 2, the same again")
-            case .hard: return localized("Set 2, clearly lighter")
+        if let test { return localized("Up to \(test.limit) reps") }
+        if plan.reason == .firstTime {
+            if exercise.sets.count == 1, let afterTest, currentLoad == afterTest.load {
+                let (done, load) = (exercise.sets[0].reps, exercise.sets[0].load)
+                if currentLoad > load { return localized("\(done) done, now heavier") }
+                return currentLoad < load ? localized("\(done) done, now lighter") : localized("\(done) done, that fits")
             }
-        }
-        if plan.reason == .firstTime, exercise.sets.isEmpty {
             if mayBeTooHard { return localized("Can't do \(exercise.slot.minReps)?") }
-            // On an assisted machine a small number is the hard one.
-            if currentLoad != .zero, !definition.isAssisted { return localized("Start light") }
+            if currentLoad != plan.load { return localized("Your weight") }
         }
         return plan.reason.explanation
     }
@@ -159,8 +154,8 @@ extension SetSession {
 
     var firstHint: String {
         if mayBeTooHard { return localized("Then swap the exercise") }
-        return exercise.sets.isEmpty && exercise.slot.sets > 1 && currentLoad != .zero
-            ? localized("Encore asks after the first set") : exercise.slot.target
+        guard let test else { return exercise.slot.target }
+        return test.isCareful ? localized("Stop before it gets shaky") : localized("As many as you can do cleanly")
     }
 
     /// "40 × 8, 7", the sets with the heaviest load.
@@ -174,7 +169,7 @@ extension SetSession {
     /// The load of the last time, marked in the picture.
     var lastLoad: Weight? {
         guard warmUp == nil else { return loading.plates.closest(notAbove: plate) }
-        guard let load = lastSession?.sets.map(\.load).max() else { return nil }
+        guard let load = setsBefore.map(\.load).max() else { return nil }
         return loading.plates.closest(notAbove: load)
     }
 
