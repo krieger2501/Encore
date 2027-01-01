@@ -131,7 +131,7 @@ struct PlanStep: View {
         case PlanTemplate.fullBodyTwice.id: localized("Everything, twice a week")
         case PlanTemplate.fullBody.id: localized("Everything, every other day")
         case PlanTemplate.fiveDays.id: localized("Push, pull, legs, then upper and lower body")
-        case PlanTemplate.pushPullLegs.id: localized("Push, pull, legs, each of them twice")
+        case PlanTemplate.pushPullLegs.id: localized("Each day twice, with other exercises")
         default: localized("Upper body, then arms and legs")
         }
     }

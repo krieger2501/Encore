@@ -263,6 +263,7 @@ German first, English as the source language in code. Every text needs both.
 - At most two sentences in a row. If it needs more, the screen is wrong.
 - No exclamation marks, no emoji, no dashes between clauses.
 - Never blame: "Etwas zu niedrig", not "Ziel verfehlt". Holding strength while getting leaner is a success.
+- Words that people in a German gym say in English stay English: Push, Pull, Legs, Preacher Curls. Do not translate them.
 - Claims stay honest. A calmer pulse is "ein gutes Zeichen", not proof. No calories from the Watch.
 
 | Say | Not |
@@ -277,6 +278,7 @@ German first, English as the source language in code. Every text needs both.
 | Zugabe (one more set than planned) | Extrasatz, Bonussatz |
 | Sichern | Speichern, OK |
 | Übung tauschen | Alternative, ersetzen |
+| Push, Pull, Legs (names of training days) | Drücken, Ziehen, Beine |
 
 Numbers: `45 kg`, `2,5 kg`, `+15 kg` for extra weight, `45 kg × 7` for a set, `2 × 5–8` for a target (“2 Sätze, 5 bis 8 Wdh.” on Today while an exercise is new), `1:48` for a timer,
 `12 %` with a space. Always through the formatters, never typed by hand.

@@ -160,7 +160,7 @@ public struct PlanTemplate: Hashable, Identifiable, Sendable {
                 "lat-pulldown-wide", "chest-supported-row-wide", "cable-row-narrow", "reverse-pec-deck",
                 "preacher-curl-machine", "hammer-curl"),
             day(
-                "Legs",
+                "Leg Day",
                 "hack-squat", "barbell-romanian-deadlift", "leg-extension", "lying-leg-curl",
                 "standing-calf-raise", "kneeling-cable-crunch"),
             rest,

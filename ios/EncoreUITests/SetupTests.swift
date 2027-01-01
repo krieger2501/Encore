@@ -110,7 +110,7 @@ final class SetupTests: EncoreTestCase {
         tap("5-mal", on: "28-plan-usual")
         XCTAssert(app.buttons.matching(startsWith("5er-Split")).firstMatch.isSelected)
         tap("6-mal", on: "28-plan-five")
-        XCTAssert(app.buttons.matching(startsWith("Push/Pull/Beine")).firstMatch.isSelected)
+        XCTAssert(app.buttons.matching(startsWith("Push/Pull/Legs")).firstMatch.isSelected)
         XCTAssertFalse(app.buttons.matching(startsWith("5er-Split")).firstMatch.exists)
         tap("2-mal", on: "28-plan-six")
         XCTAssert(app.buttons.matching(startsWith("Ganzkörper")).firstMatch.isSelected)

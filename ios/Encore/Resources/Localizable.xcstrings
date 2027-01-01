@@ -5424,6 +5424,17 @@
         }
       }
     },
+    "Each day twice, with other exercises" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeder Tag zweimal, mit anderen Übungen"
+          }
+        }
+      }
+    },
     "Each side on its own" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8402,6 +8413,17 @@
         }
       }
     },
+    "Leg Day" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legs"
+          }
+        }
+      }
+    },
     "Leg extension" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8452,7 +8474,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beine A"
+            "value" : "Legs A"
           }
         }
       }
@@ -8463,7 +8485,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beine B"
+            "value" : "Legs B"
           }
         }
       }
@@ -10905,7 +10927,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Curls am Pult"
+            "value" : "Preacher Curls"
           }
         }
       }
@@ -11053,24 +11075,13 @@
         }
       }
     },
-    "Push, pull, legs, each of them twice" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Drücken, ziehen, Beine, alles zweimal"
-          }
-        }
-      }
-    },
     "Push, pull, legs, then upper and lower body" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drücken, ziehen, Beine, dann Ober- und Unterkörper"
+            "value" : "Push, Pull, Legs, dann Ober- und Unterkörper"
           }
         }
       }
@@ -11081,7 +11092,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Push/Pull/Beine"
+            "value" : "Push/Pull/Legs"
           }
         }
       }
