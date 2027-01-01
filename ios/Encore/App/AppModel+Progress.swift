@@ -41,9 +41,30 @@ extension AppModel {
                 after: past, sets: sets, ladder: loading.ladder, isRestarting: isRestarting, isSuggesting: settings.showsSuggestions)
         }
         let planner = planner(for: exercise, loading, sets: sets, reps: reps)
-        return settings.showsSuggestions
+        var session = settings.showsSuggestions
             ? planner.session(after: past, firstLoad: loading.firstLoad, isRestarting: isRestarting)
             : planner.repetition(of: past, firstLoad: loading.firstLoad)
+        if session.reason == .firstTime, !session.reps.isEmpty, FirstTest.isPossible(for: exercise, with: session.load) {
+            session.reps[0] = firstTest(of: exercise, range: reps).usualReps
+        }
+        return session
+    }
+
+    func firstTest(of exercise: ExerciseDefinition, range: ClosedRange<Int>) -> FirstTest {
+        FirstTest(exercise, range: range, baseLoad: exercise.bodyLoad(of: bodyWeight))
+    }
+
+    /// What the first set ever says about the next one. `nil` if it was no test, for example because the user knows the load
+    /// and picked it.
+    func nextSet(
+        afterTest exercise: WorkoutLog.Exercise, of definition: ExerciseDefinition, on ladder: LoadLadder, planned: SessionPlanner.Session
+    ) -> SetRecord? {
+        guard planned.reason == .firstTime, let set = exercise.sets.first?.record, set.load == planned.load,
+            FirstTest.isPossible(for: definition, with: planned.load)
+        else { return nil }
+        let test = firstTest(of: definition, range: exercise.slot.minReps...exercise.slot.maxReps)
+        let load = test.nextLoad(after: set, on: ladder)
+        return SetRecord(load: load, reps: test.nextReps(at: load, after: set))
     }
 
     func pastSessions(of exercise: ExerciseDefinition, on machine: Machine?) -> [SessionPlanner.PastSession] {
@@ -64,7 +85,12 @@ extension AppModel {
         guard settings.showsSuggestions else { return false }
         let snoozed = UserDefaults.standard.dictionary(forKey: Self.stallsKey)?[stallKey(exerciseID, machine)] as? Date
         let sessions = history(of: exerciseID, on: machine).filter { $0.date > snoozed ?? .distantPast }
-        return StallDetector.isStalled(sessions.map(\.sets), phase: phase)
+        var sets = sessions.map(\.sets)
+        if sessions.count == history(of: exerciseID, on: machine).count, let first = sets.last,
+            let exercise = ExerciseCatalog.definition(id: exerciseID) {
+            sets[sets.count - 1] = FirstTest.settled(first, range: RepLevel.usual(for: exercise).range)
+        }
+        return StallDetector.isStalled(sets, phase: phase)
     }
 
     func snoozeStall(of exerciseID: String, on machine: Machine?) {
@@ -140,11 +166,7 @@ extension AppModel {
     }
 
     /// Training days that fit into seven days of the plan.
-    var plannedPerWeek: Int {
-        if setup.hasFixedDays { return max(1, (0..<7).count { setup.day(on: $0) != nil }) }
-        guard !setup.days.isEmpty else { return 1 }
-        return max(1, setup.days.count { !$0.day.isRest } * 7 / setup.days.count)
-    }
+    var plannedPerWeek: Int { setup.plannedPerWeek }
 
     /// Sets per muscle in seven days of the plan.
     var plannedVolumePerWeek: [Muscle: Double] {
@@ -168,8 +190,14 @@ extension AppModel {
     /// The last session with this exercise on the same machine before a point in time.
     func sets(before date: Date, like exercise: WorkoutLog.Exercise) -> [SetRecord] {
         guard let first = exercise.sets.first else { return [] }
-        return (read { try $0.sessions(of: first.exerciseID) } ?? [])
-            .last { $0.date < date && $0.machineID == first.machineID }?.sets ?? []
+        let earlier = (read { try $0.sessions(of: first.exerciseID) } ?? [])
+            .filter { $0.date < date && $0.machineID == first.machineID }
+        return settled(earlier.last?.sets ?? [], isFirst: earlier.count == 1, like: exercise)
+    }
+
+    /// Without the test at the beginning, if this was the first session.
+    func settled(_ sets: [SetRecord], isFirst: Bool, like exercise: WorkoutLog.Exercise) -> [SetRecord] {
+        isFirst ? FirstTest.settled(sets, range: exercise.slot.minReps...exercise.slot.maxReps) : sets
     }
 
     /// Exercises that went better than the last time on the same machine.

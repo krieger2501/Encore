@@ -17,7 +17,7 @@
 - **Without `CREW_SERVER` there is no crew in the app.** Everybody can build Encore without running a server.
 - **`CrewService` has two versions:** the client for the server and one in memory for UI tests. The client is also tested against the real server, see `server.yml`.
 - **No analytics.**
-- **Exercises are drawn from poses.** Joints in `Figures.json`, limbs calculated with fixed lengths. All 135 figures together are smaller than one photo, and they can move.
+- **Exercises are drawn from poses.** Joints in `Figures.json`, limbs calculated with fixed lengths. All 139 figures together are smaller than one photo, and they can move.
 - **Two languages inside the app.** Texts go through `localized(_:)` or `Text`, so the language can change without a restart.
 - **Backups are the whole database in one file.** An older backup is updated while it is read, a newer one is refused.
 - **Apple Health is a mirror, not the storage.** Everything is saved in the app first. With the switch on, workouts, cardio, weight and waist are also written there, steps, pulse and values from the scale are read. Only `Health.swift` talks to it, and every call may fail without consequences. Body data never goes to the server.
@@ -28,13 +28,19 @@
 - **The rest is calculated, not stored.** It starts with the last set, its length follows from the exercise. Only what the user changed (`RestChange`) is kept, so a killed app and the Lock Screen always agree. `AppModel.rest(in:)` is the only place that knows.
 - **The Lock Screen card carries everything its button needs** (`WorkoutAttributes.NextSet`). The button runs inside the app, also if iOS starts the app just for it. The set number protects against a second tap.
 - **When the rest ends, iOS draws the card again by itself**, because that moment is its stale date. Then the next set shows. No push, no background task.
-- **The effort of a set is one of three answers and belongs to the exercise of a workout.** The answer for a new machine only changes the second set and is not stored.
+- **The effort of a set is one of three answers and belongs to the exercise of a workout.** It is only asked before a large step.
+- **The test at the beginning is not stored.** It is the first set ever with the load that Encore suggested, so `FirstTest` can calculate its result again at any time, also on the Lock Screen. `FirstTest.settled` leaves it out of comparisons.
 - **A goal for the body is called `Aim` in code**, because `Goal` already is a load to reach. Every aim is a row with start and end, so the history knows on which days holding counted as a win.
 - **Energy comes from the slope of the weight** (7700 kcal per kilogram) with twice its standard error as the range, but at least 150 kcal. More exact numbers would only pretend.
 - **Food is only read from one app at a time**, the one with the most days, because two apps would count the same meal twice.
 - **The rhythm is played through, not stored.** `Rhythm` goes through the latest workouts and ends where the plan is today, so a deleted or corrected workout needs no repair. The only thing a workout remembers is `keepsDue`: it was done instead of the day that was up, and that day still comes.
 - **Fixed weekdays are bits on the plan day.** As long as no day has one, the days follow each other. There is no second setting that could disagree.
 - **Time off is a row with a start and an end** (`TimeOff`). Goals, streaks and the crew subtract its days instead of being paused one by one.
+- **Weeks in a row are played through, not stored** (`WeekStreak`), like the rhythm. Only the number of workouts a plan asks for is kept
+  with its date (`PlanTarget`), because a week is measured by the plan of its time and plans leave no history.
+- **The widget reads a small file, not the database** (`HomeState`). The app writes the next two weeks in advance into the folder of an App
+  Group, texts included, so the widget needs no package and no clock of its own. Free Apple accounts should support App Groups, which still
+  has to be proven on an iPhone. Without one everything else works.
 - **Weights nobody has seen are a guess** (`checkedAt` on machines and gyms). They come from the setup with common values, and `EquipmentCheck` asks at the first set.
 - **The Watch is a second screen, not a second app.** The iPhone sends one `WatchState` with everything to show, the Watch sends back what was tapped (`WatchAction`) and gets the new state as the answer. No data lives there, so nothing has to be merged. Each tap says which set it means, so one that arrives twice counts once.
 - **The Watch measures the pulse in a workout session but does not save it.** The iPhone writes the workout into Apple Health as before, otherwise it would be there twice.

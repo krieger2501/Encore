@@ -2,6 +2,7 @@ import type { z } from "zod";
 import { newCode } from "./codes.ts";
 import type { Database } from "./database.ts";
 import type * as input from "./input.ts";
+import { allowNotices, forgetDevices, stopNotices } from "./notices.ts";
 
 /** A small group of people who know each other, not a network. */
 export const mostMembers = 12;
@@ -143,6 +144,7 @@ export async function removeMember(sql: Database, person: string, crew: string, 
     if (!gone) throw new Refusal(404, "noMember");
     // Whoever was removed still knows the code, so it must not open the door again.
     if (me.id !== member) await tx`update crew set code = null, code_expires_at = null where id = ${crew}`;
+    await forgetDevices(tx as unknown as Database);
     await settleOwners(tx as unknown as Database);
   });
 }
@@ -240,6 +242,13 @@ export async function setCheer(sql: Database, person: string, crew: string, even
   else await sql`delete from cheer where event_id = ${event} and member_id = ${me.id}`;
 }
 
+/** `null` turns notices off. */
+export async function setNotices(sql: Database, person: string, crew: string, device: string | null) {
+  const me = await membership(sql, person, crew);
+  if (device) await allowNotices(sql, person, me.id, device);
+  else await stopNotices(sql, me.id);
+}
+
 // Gyms
 
 export async function shareGym(
@@ -282,13 +291,49 @@ export async function unshareGym(sql: Database, person: string, crew: string, gy
   await sql`delete from event where crew_id = ${crew} and kind = 'gym' and subject = ${gym}`;
 }
 
+// Plans
+
+/** One plan per person and crew. Sending the same one again is no news. */
+export async function sharePlan(sql: Database, person: string, crew: string, wish: z.infer<typeof input.sharedPlan>) {
+  await sql.begin(async (tx) => {
+    const me = await membership(tx as unknown as Database, person, crew);
+    const trainings = wish.days.filter((day) => day.slots.length > 0).length;
+    const [changed] = await tx`
+      insert into plan (member_id, content, trainings) values (${me.id}, ${tx.json(wish)}, ${trainings})
+      on conflict (member_id) do update
+        set content = excluded.content, trainings = excluded.trainings, updated_at = now()
+        where plan.content <> excluded.content
+      returning member_id`;
+    if (!changed) return;
+    await tx`delete from event where member_id = ${me.id} and kind = 'plan'`;
+    await tx`insert into event (crew_id, member_id, kind, key) values (${crew}, ${me.id}, 'plan', 'plan')`;
+  });
+}
+
+export async function readPlan(sql: Database, person: string, crew: string, member: string) {
+  await membership(sql, person, crew);
+  const [found] = await sql`
+    select content from plan join member on member.id = member_id where member_id = ${member} and crew_id = ${crew}`;
+  if (!found) throw new Refusal(404, "noPlan");
+  return found.content;
+}
+
+export async function unsharePlan(sql: Database, person: string, crew: string) {
+  await sql.begin(async (tx) => {
+    const me = await membership(tx as unknown as Database, person, crew);
+    const [gone] = await tx`delete from plan where member_id = ${me.id} returning member_id`;
+    if (!gone) throw new Refusal(404, "noPlan");
+    await tx`delete from event where member_id = ${me.id} and kind = 'plan'`;
+  });
+}
+
 // Reading
 
 /** Everything the app shows about all crews of a person, in one answer. */
-export async function snapshot(sql: Database, person: string, monday: string, first: string) {
-  const [crews, members, weeks, months, events, gyms] = await Promise.all([
+export async function snapshot(sql: Database, person: string, monday: string, first: string, hasNotices = false) {
+  const [crews, members, weeks, months, events, gyms, plans] = await Promise.all([
     sql`
-      select crew.*, member.id as me from crew join member on member.crew_id = crew.id
+      select crew.*, member.id as me, member.wants_notices from crew join member on member.crew_id = crew.id
       where member.person_id = ${person} order by member.joined_at`,
     sql`
       select m.* from member m join member me on me.crew_id = m.crew_id
@@ -312,6 +357,9 @@ export async function snapshot(sql: Database, person: string, monday: string, fi
     sql`
       select gym.id, gym.crew_id, gym.member_id, gym.name, gym.machine_count from gym join member me on me.crew_id = gym.crew_id
       where me.person_id = ${person} order by gym.name`,
+    sql`
+      select m.crew_id, plan.member_id, plan.trainings from plan join member m on m.id = plan.member_id
+      join member me on me.crew_id = m.crew_id where me.person_id = ${person} order by m.joined_at`,
   ]);
   const at = (member: string, isLast: boolean) =>
     weeks.find((week) => week.member_id === member && (week.monday === monday) !== isLast);
@@ -325,6 +373,8 @@ export async function snapshot(sql: Database, person: string, monday: string, fi
       hasDuel: crew.has_duel,
       hasGoal: crew.has_goal,
       me: crew.me,
+      // Nothing to offer without a key from Apple.
+      notices: hasNotices ? crew.wants_notices : null,
       code: crew.code_expires_at > new Date() ? { text: crew.code, expiresAt: crew.code_expires_at } : null,
       members: members
         .filter((member) => member.crew_id === crew.id)
@@ -364,6 +414,9 @@ export async function snapshot(sql: Database, person: string, monday: string, fi
       gyms: gyms
         .filter((gym) => gym.crew_id === crew.id)
         .map((gym) => ({ id: gym.id, member: gym.member_id, name: gym.name, machineCount: gym.machine_count })),
+      plans: plans
+        .filter((plan) => plan.crew_id === crew.id)
+        .map((plan) => ({ member: plan.member_id, trainings: plan.trainings })),
     })),
   };
 }

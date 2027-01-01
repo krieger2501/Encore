@@ -39,12 +39,16 @@ Off means off: no cards, no notifications, no health queries, no influence on su
 - **Shared trend:** a new machine joins at the current level of the exercise. After that only its own change counts.
 - **A gym has kinds of machines**, not one entry per exercise. A cable tower is one machine, no matter how many exercises
   are done on it. Flat and incline are versions of the same kind, and a gym can have two of the same.
+- **One cable tower has one set of weights**, for every exercise and on both sides. A second tower is a machine of its own, with its
+  own name, weights and history.
+- **The way to a gym:** with one gym its name on Today opens its page. With several it opens one list: a tap takes the gym, "Edit"
+  opens its page.
 - **Missing in this gym:** the workout takes the closest exercise that works here. The plan stays as it is.
 - **Several machines for one exercise:** Encore takes the one that was used last.
 - **Swap:** for a machine that is taken or an exercise that does not suit. "Swap" at the top shows other machines for the same
   exercise first, then the closest exercises this gym has. A swap counts for today. The plan is changed in the plan.
 - **Gym by location:** optional. The app learns the place at a workout and later chooses the gym when it is opened. Encore
-  offers it once, when the second gym is saved. With one gym it has no use.
+  offers it once, when the second gym is saved. With one gym it has no use, so there is no switch and no look at the location.
 - **Plates:** for barbells the app draws one side of the bar. Yellow is what goes on next. It takes as few
   plates as possible, rather four of 20 than a mix. The warm-ups follow from that, so plates are only ever added.
   Plates of one size are counted: "4 × 20 + 2.5 + 1.25".
@@ -66,7 +70,7 @@ Off means off: no cards, no notifications, no health queries, no influence on su
 - **One side at a time:** left and right together are one set, logged once.
 - **Own exercises:** when the search finds nothing, the name is taken over. One taps the muscles on the body, picks the
   equipment and the closest figure. After that it counts like any other.
-- **Which exercises:** 135 in total, compared with public lists of what people log most. Left out on purpose: Olympic
+- **Which exercises:** 139 in total, compared with public lists of what people log most. Left out on purpose: Olympic
   lifts, jumps, sleds and bands. They can be added as an own exercise.
 - **Forearms and adductors** are shown on the body for an exercise, but do not count as open in the week. They work along
   in many exercises anyway.
@@ -91,7 +95,7 @@ Examples for 2 sets of 5 to 8:
 | 40 kg × 8, 7 | 45 kg | 40 kg until the first set has 10 | The jump is too large |
 | 40 kg × 10, 8 | 45 kg | 45 kg × 5–8 | Now the jump fits |
 | Twice below 5 | – | One step back | Too heavy right now |
-| New machine | – | A light start, then one question | Nothing to compare with yet |
+| New machine | – | A light start, the first set is a test | Nothing to compare with yet |
 
 Expected repetitions come from the Epley formula: load × (1 + reps ÷ 30). The step back is a rule of our own.
 
@@ -122,7 +126,8 @@ Expected repetitions come from the Epley formula: load × (1 + reps ÷ 30). The 
   and in every state: weight, repetitions, then the button. Nothing moves when a set is done or the rest begins. The picture
   above shows what to set up.
 - **One strip for all sets:** warm-up, planned sets and encore side by side. A tap on a finished one corrects it.
-- **One line for now:** below the strip stands why this weight is suggested and what it was last time. During the rest the
+- **One line for now:** below the strip stands what it was last time and what is new, "+1 rep". What to do today is not repeated
+  there, it stands in the strip and in large numbers below. If nothing is new it only says "Like last time". During the rest the
   same place shows the time and what comes next, "Then 45 kg × 6". When the rest is over it turns white: "Go, set 2". For a
   moment the button ignores taps, so nobody logs a set that was not done.
 - **One question at a time:** a question (does the stack fit, was it this machine) comes alone, before the exercise is shown.
@@ -138,10 +143,20 @@ Expected repetitions come from the Epley formula: load × (1 + reps ÷ 30). The 
 - **The very first set of an exercise** has a button for how to do it in the line below the sets, also when a rest just ended. It is
   gone after that set, the "i" at the figure stays. With the body alone nothing can be made lighter, so Encore says instead: swap
   the exercise if the lower end of the range is too much.
-- **A new machine** starts light. After the first set Encore asks once how many more would have been possible, and the
-  second set follows: many means clearly heavier, two or three the same, none clearly lighter.
-- **Before a large step** (more than 10 %) the same question comes after the last set. "None" repeats the load once more.
-  Otherwise nobody is asked for effort.
+- **A new machine** starts light, and the first set is a test: as many clean repetitions as possible, 15 at most. The number finds the
+  load of the second set, so nobody has to guess how many more would have been possible. In the range means the same load, more or
+  fewer a load that fits by the Epley formula. At 15 nobody knows how many were left, so the next load is the one where somebody with
+  nothing left still gets into the range. A step is never much more than a third.
+  - **No number stands there before the set**, because a beginner would take it for the goal and stop: "20 × ?". The line says "As many
+    as you can do cleanly", below it "15 at most, then enter them". The first tap on plus or minus shows a number to count from.
+    "Set 1 done" without one asks "How many did you do?" and saves nothing. The Lock Screen has no button until then, and on the Watch
+    the crown has to be turned first.
+  - **With a bar, squats and dumbbells for the legs** the test ends at 10 and asks for as many as are safe. The range is not shown.
+  - **The body alone and time** are no test, there is nothing to make lighter.
+  - **Whoever picks another weight** knows theirs: a normal set, and the weight stays.
+  - **The test does not count afterwards.** If it led to another load, the next workout builds on the second set and is compared with that.
+- **Before a large step** (more than 10 %) Encore asks after the last set how many more would have been possible. "None" repeats the
+  load once more. Otherwise nobody is asked for effort, also not right after a test.
 - **Encore:** one more set after the planned ones, as often as wanted. It counts like every other set, but never
   holds the next suggestion back.
 - **Every set can be corrected**, today and long after the workout. Suggestions, records and goals follow.
@@ -164,6 +179,8 @@ Expected repetitions come from the Epley formula: load × (1 + reps ÷ 30). The 
 - **A suggestion with an opinion:** the setup says openly that this is how we would train. Two sets everywhere, the third one is the
   encore. Large exercises are heavy, small ones lighter. No plan leaves out a muscle, and from three workouts on every muscle gets
   at least four sets a week. Everything can be changed.
+- **Another plan later:** the page of the plan leads to the same question and the same suggestions, and to the file of a friend. It
+  starts with how often one trains now, and says what gets lost. Fixed days stay fixed.
 - **No weekdays in the setup:** the days follow each other. Fixed weekdays are on the page of the plan, for those who want them.
 
 ## For advanced lifters, later
@@ -178,11 +195,14 @@ settings, so nobody else has to understand them.
 - **In order** is the start: the days of the plan follow each other, whatever the weekday. A missed day waits, and everything
   behind it moves along.
 - **Fixed days** give every training a weekday. A missed one stays open until the end of the week and can be caught up on any day.
+  The plan shows the week once: a tap opens the training, the arrows change the day. Below are only trainings without a day.
 - **Something else today:** a tap on the name of the day shows all trainings. In order, one question decides about the day that
   was up: it comes afterwards, or it is left out. The strip shows what that means before anything is chosen. After a finished
   training the next one is selected, not the one that was just done.
 - **Does everything get its turn?** The plan shows the body with the sets of a week. Four sets are enough, less than one is a gap,
-  and a tap on a missing muscle leads to exercises for it.
+  and a tap on a missing muscle suggests an exercise and the training it fits into: one with a lot for the same part of the
+  body, rather one that leaves the muscle out so far, then the shorter one. This is only on the page of the plan, because it is
+  about the whole week.
 
 ## The first minutes
 
@@ -217,6 +237,9 @@ Whoever likes can look at machines and weights right away.
 
 ## Cardio and body
 
+- The first time Encore asks what it is, with a picture for each of the seven kinds. Afterwards it opens with the last one, and
+  "Other kind" leads back to the pictures. Steady or intervals comes after that and is small, because most people never need it.
+- Nothing is noted for later. Cardio has its card on Today, and the week only looks back: how many of the 150 minutes are done.
 - Cardio follows the last set or fills a rest day. It runs with a clock or is entered afterwards: duration, speed, incline
   and how it felt. Easy means a small step up, too hard a small step down.
 - Intervals: warm-up, fast and easy parts in rounds, cool-down. Sounds and the Lock Screen say what comes next. The goal is 150 minutes of moderate activity per week.
@@ -256,6 +279,18 @@ Whoever likes can look at machines and weights right away.
   away but not why, and weeks in a row are not lost. After ten days Encore asks if the weights should start one step lighter.
   All sets stay: about three weeks off cost hardly any strength or muscle.
 
+## Weeks in a row
+
+- **A week counts, not a day.** It is full with as many training days as the plan has in seven days, on whichever days. A rest day costs
+  nothing, and more training than planned brings nothing. Cardio alone does not count.
+- **A joker** is earned with four full weeks, one at most. It saves one missed week on its own and does not count as a week.
+- Time off ends nothing. The running week cannot end anything either, and a week in which the plan changed needs the smaller number.
+- Nobody knows the plan of the time before Encore, so there one workout makes a week. That way an import brings its weeks along.
+- **Small on Today, large once a week:** one word next to the headline from two weeks on, and a page of its own after the workout that
+  makes the week full. When a run ends, Encore says nothing. The next full week is a new run, with the best one so far to beat.
+- **On the Home Screen** a widget shows the next workout, the week and the weeks in a row. It never says that something is missing.
+- No levels, points or leagues.
+
 ## Crew
 
 Small groups with an invitation code, not a public network. One person can be in several, each with its own rules and its
@@ -264,7 +299,7 @@ own view of that person. [Crew](crew.md) has all rules and what the server knows
 - **Shared gyms:** if one person sets up a machine, everyone has it. Photos, personal setups and what somebody lifts stay
   private.
 - **Weekly duel:** points for beating your own last time, so beginners can win. Extra sessions give no extra points.
-- **Shared goal, cheering.** No streaks: a rest day counts as done.
+- **Shared goal, cheering.** No streak in the crew: a rest day counts as done, and nobody lets others down.
 - Body weight, goal, protein and notes never leave the iPhone.
 
 ## Apple Watch and Apple Health

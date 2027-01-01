@@ -44,6 +44,7 @@ public struct Station: Hashable, Identifiable, Sendable {
             "chest-supported-row", "Row with chest pad", .back,
             ["chest-supported-row-wide", "chest-supported-row-narrow"], to: 120),
         Station("lat-pulldown-machine", "Lat pulldown machine", .back, ["lat-pulldown-machine"], to: 120),
+        Station("pullover", "Pullover machine", .back, ["pullover-machine"]),
         Station(
             "assisted-dip-chin", "Assisted dips and pull-ups", .back, ["assisted-pull-up-wide", "assisted-chest-dip"],
             to: 80),
@@ -54,20 +55,23 @@ public struct Station: Hashable, Identifiable, Sendable {
         Station("lateral-raise", "Lateral raise machine", .shoulders, ["lateral-raise-machine"]),
         Station("preacher-curl", "Preacher curl machine", .arms, ["preacher-curl-machine"], to: 80),
         Station("triceps-press", "Triceps press machine", .arms, ["triceps-press-machine"], to: 120),
+        Station("triceps-extension", "Triceps extension machine", .arms, ["triceps-extension-machine"], to: 80),
         Station("leg-press", "Leg press", .legs, ["leg-press", "leg-press-calf-raise"], from: 20, to: 300, step: 10),
         Station("leg-press-dual", "Leg press, independent legs", .legs, ["leg-press-dual"], from: 10, to: 250, step: 10),
-        Station("hack-squat", "Hack squat", .legs, ["hack-squat"], to: 200),
+        Station("hack-squat", "Hack squat", .legs, ["hack-squat"], usesPlates: true),
         Station("pendulum-squat", "Pendulum squat", .legs, ["pendulum-squat"], usesPlates: true),
+        Station("belt-squat", "Belt squat", .legs, ["belt-squat"], usesPlates: true),
         Station("leg-extension", "Leg extension", .legs, ["leg-extension", "leg-curl-on-extension"], to: 120),
         Station("lying-leg-curl", "Lying leg curl", .legs, ["lying-leg-curl"]),
         Station("seated-leg-curl", "Seated leg curl", .legs, ["seated-leg-curl"]),
         Station("standing-leg-curl", "Standing leg curl", .legs, ["standing-leg-curl-machine"], to: 80),
         Station("hip-abduction", "Abductor machine", .legs, ["hip-abduction-machine"], to: 120),
         Station("hip-adduction", "Adductor machine", .legs, ["hip-adduction-machine"], to: 120),
+        Station("standing-hip-abduction", "Standing abductor machine", .legs, ["standing-hip-abduction-machine"], usesPlates: true),
         Station("hip-thrust", "Hip thrust machine", .legs, ["hip-thrust-machine"], usesPlates: true),
         Station("glute-kickback", "Glute machine", .legs, ["glute-kickback-machine"]),
         Station("standing-calf", "Standing calf raise", .legs, ["standing-calf-raise"], to: 200),
-        Station("seated-calf", "Seated calf raise", .legs, ["seated-calf-raise"]),
+        Station("seated-calf", "Seated calf raise", .legs, ["seated-calf-raise"], usesPlates: true),
         Station("ab-crunch", "Ab machine", .core, ["ab-crunch-machine"]),
         Station("rotary-torso", "Rotary torso machine", .core, ["rotary-torso-machine"]),
         Station(
@@ -103,6 +107,7 @@ public struct GymPreset: Hashable, Identifiable, Sendable {
         equipment: GymEquipment(),
         stationIDs: Set(Station.all.map(\.id)).subtracting([
             "lat-pulldown-machine", "leg-press-dual", "decline-chest-press", "standing-leg-curl", "pendulum-squat", "hip-thrust",
+            "belt-squat", "pullover", "standing-hip-abduction",
         ]),
         listsEverything: false
     )

@@ -49,7 +49,9 @@ public struct SessionPlanner: Sendable {
     ///   - firstLoad: Where to begin without any history.
     ///   - isRestarting: The first time after a long break, and the user wants to start lighter.
     public func session(after history: [PastSession], firstLoad: Weight, isRestarting: Bool = false) -> Session {
-        let history = history.filter { !$0.sets.isEmpty }
+        var history = history.filter { !$0.sets.isEmpty }
+        let isSecondTime = history.count == 1
+        if isSecondTime { history[0].sets = FirstTest.settled(history[0].sets, range: advisor.range) }
         let low = advisor.range.lowerBound
 
         guard let last = history.first, let lastLoad = advisor.topLoad(of: last.sets) else {
@@ -68,7 +70,11 @@ public struct SessionPlanner: Sendable {
             let reps = last.sets.filter { $0.load == lastLoad }.map(\.reps)
             return Session(load: available(lastLoad), reps: targets(reps, fill: low), reason: .onceMore)
         case .increaseLoad(let load):
-            return Session(load: load, reps: targets([], fill: low), reason: .heavier)
+            // One session says little about a load that was still far too light, so the way up can be a longer one.
+            let first = last.sets.first { $0.load == lastLoad }
+            let found = isSecondTime && last.effort != .hard
+                ? first.map { FirstTest(range: advisor.range, baseLoad: advisor.baseLoad).nextLoad(after: $0, on: advisor.ladder) } : nil
+            return Session(load: max(load, found ?? load), reps: targets([], fill: low), reason: .heavier)
         case .addReps(let load, let reps, _):
             return Session(load: available(load), reps: targets(reps, fill: low), reason: .moreReps)
         case .completeSets(let load):

@@ -104,7 +104,12 @@ def figure_problems():
     for exercise in sorted(exercises ^ figures.keys()):
         yield f"Figures.json: '{exercise}' needs a figure and a catalog entry"
     needed = {"side": {"hip", "lean", "hand", "foot"}, "front": {"y", "el", "hand", "kn", "foot"}}
-    for name, figure in figures.items():
+    cardio = (IOS.parent / "packages/TrainingCore/Sources/TrainingCore/Progression/Cardio.swift").read_text()
+    kinds = set(re.search(r"enum CardioKind.*?case ([^\n]+)", cardio, re.DOTALL)[1].split(", "))
+    cardio_figures = json.loads((APP / "Resources" / "CardioFigures.json").read_text())
+    for kind in sorted(kinds ^ cardio_figures.keys()):
+        yield f"CardioFigures.json: '{kind}' needs a figure and a kind of cardio"
+    for name, figure in [*figures.items(), *cardio_figures.items()]:
         if missing := needed[figure["view"]] - figure["a"].keys():
             yield f"Figures.json: '{name}' misses {sorted(missing)}"
 

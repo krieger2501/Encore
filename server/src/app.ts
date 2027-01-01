@@ -9,6 +9,7 @@ import type { Database } from "./database.ts";
 import * as input from "./input.ts";
 import { invitationPage, linkedApp, pagePolicy } from "./invitation.ts";
 import { Limit } from "./limits.ts";
+import type { Notices } from "./notices.ts";
 
 type Env = { Variables: { person: string } };
 
@@ -17,6 +18,8 @@ export type Options = {
   address: (context: Context) => string;
   /** The app that opens invitations, as team and bundle identifier. Without it, iOS asks the page. */
   app?: string;
+  /** Sends notices to iPhones. Without it, the app does not offer them. */
+  notices?: Notices;
 };
 
 const id = (c: Context, name: string) => {
@@ -103,7 +106,7 @@ export function createApp(sql: Database, options: Options) {
 
   app.get("/v1/crews", async (c) => {
     const { monday, month } = z.object({ monday: z.iso.date(), month: z.iso.date() }).parse(c.req.query());
-    return c.json(await crews.snapshot(sql, c.var.person, monday, month));
+    return c.json(await crews.snapshot(sql, c.var.person, monday, month, !!options.notices));
   });
   app.post("/v1/crews", async (c) => {
     const crew = await crews.createCrew(sql, c.var.person, input.newCrew.parse(await c.req.json()));
@@ -133,6 +136,17 @@ export function createApp(sql: Database, options: Options) {
     return c.body(null, 204);
   });
 
+  app.put("/v1/crews/:crew/notices", async (c) => {
+    if (!options.notices) throw new crews.Refusal(404, "noNotices");
+    const { device } = input.allowedNotices.parse(await c.req.json());
+    await crews.setNotices(sql, c.var.person, id(c, "crew"), device);
+    return c.body(null, 204);
+  });
+  app.delete("/v1/crews/:crew/notices", async (c) => {
+    await crews.setNotices(sql, c.var.person, id(c, "crew"), null);
+    return c.body(null, 204);
+  });
+
   app.put("/v1/progress", async (c) => {
     await crews.saveProgress(sql, c.var.person, input.progress.parse(await c.req.json()));
     return c.body(null, 204);
@@ -143,6 +157,10 @@ export function createApp(sql: Database, options: Options) {
   });
   app.put("/v1/crews/:crew/events/:event/cheer", async (c) => {
     await crews.setCheer(sql, c.var.person, id(c, "crew"), id(c, "event"), true);
+    // Nobody waits for Apple.
+    options.notices
+      ?.cheer(c.var.person, id(c, "crew"), id(c, "event"))
+      .catch(() => console.error("Telling about a cheer failed"));
     return c.body(null, 204);
   });
   app.delete("/v1/crews/:crew/events/:event/cheer", async (c) => {
@@ -160,6 +178,18 @@ export function createApp(sql: Database, options: Options) {
   });
   app.delete("/v1/crews/:crew/gyms/:gym", async (c) => {
     await crews.unshareGym(sql, c.var.person, id(c, "crew"), id(c, "gym"));
+    return c.body(null, 204);
+  });
+
+  app.get("/v1/crews/:crew/plans/:member", async (c) =>
+    c.json(await crews.readPlan(sql, c.var.person, id(c, "crew"), id(c, "member"))),
+  );
+  app.put("/v1/crews/:crew/plan", async (c) => {
+    await crews.sharePlan(sql, c.var.person, id(c, "crew"), input.sharedPlan.parse(await c.req.json()));
+    return c.body(null, 204);
+  });
+  app.delete("/v1/crews/:crew/plan", async (c) => {
+    await crews.unsharePlan(sql, c.var.person, id(c, "crew"));
     return c.body(null, 204);
   });
 

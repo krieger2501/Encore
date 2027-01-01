@@ -61,21 +61,4 @@ public enum Medals {
         }
         .sorted { $0.progress > $1.progress }
     }
-
-    /// The longest run without a gap.
-    /// - Parameters:
-    ///   - weeks: Numbers of the weeks with training, in any order.
-    ///   - paused: Weeks with time off. They count for nothing, but they do not end a run either.
-    public static func longestStreak(weeks: some Sequence<Int>, paused: Set<Int> = []) -> Int {
-        var longest = 0
-        var current = 0
-        var last: Int?
-        for week in Set(weeks).sorted() {
-            let isRun = last.map { ($0 + 1..<week).allSatisfy(paused.contains) } ?? false
-            current = isRun ? current + 1 : 1
-            longest = max(longest, current)
-            last = week
-        }
-        return longest
-    }
 }

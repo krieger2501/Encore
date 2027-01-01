@@ -26,7 +26,6 @@ extension AppModel {
     }
 
     func saved(_ entry: CardioEntry) {
-        if cardioPlan != nil { cardioPlan = nil }
         guard settings.usesHealth else { return }
         Task {
             await Health.save(entry)
@@ -99,9 +98,9 @@ extension AppModel {
         }
     }
 
-    /// Chooses the gym the user is in. Never during a workout.
+    /// Chooses the gym the user is in. Never during a workout, and with one gym nobody has to know where it is.
     func detectGym() async {
-        guard settings.detectsGym, setup.activeWorkout == nil, read({ try $0.places() })?.isEmpty == false,
+        guard settings.detectsGym, setup.gyms.count > 1, setup.activeWorkout == nil, read({ try $0.places() })?.isEmpty == false,
             let here = await Location.current(), setup.activeWorkout == nil
         else { return }
         detectedGymID = read { try $0.gym(nearLatitude: here.latitude, longitude: here.longitude) } ?? nil
@@ -110,7 +109,9 @@ extension AppModel {
 
     /// Whoever starts a workout is in the gym. That is the moment to learn where it is.
     func learnPlace(of gym: Gym) {
-        guard settings.detectsGym, read({ try $0.places() })?.contains(where: { $0.gymID == gym.id }) == false else { return }
+        guard settings.detectsGym, setup.gyms.count > 1,
+            read({ try $0.places() })?.contains(where: { $0.gymID == gym.id }) == false
+        else { return }
         Task { await setPlace(of: gym) }
     }
 

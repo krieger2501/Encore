@@ -5,10 +5,13 @@ import TrainingStore
 /// What to do and how fast. From here it starts, or it is only written down.
 struct CardioSetup: View {
     @Environment(AppModel.self) private var model
-    @Binding var kind: CardioKind
+    let kind: CardioKind
     @Binding var load: CardioLoad
-    let context: String?
+    /// What the bar on top says, like the day of an entry.
+    let bar: String
+    let closeLabel: LocalizedStringKey
     let entry: CardioEntry?
+    let onOtherKind: () -> Void
     let onStart: () -> Void
     let onDone: () -> Void
     let onClose: () -> Void
@@ -21,15 +24,20 @@ struct CardioSetup: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     topBar
+                    header
                     SegmentBar(
                         options: [(false, localized("Steady")), (true, localized("Intervals"))],
-                        selection: Binding { load.intervals != nil } set: { change(toIntervals: $0) })
-                    header
+                        selection: Binding { load.intervals != nil } set: { change(toIntervals: $0) }
+                    )
+                    .frame(maxWidth: 260)
                     if load.intervals != nil {
                         IntervalBars(load: load).frame(height: 118)
                         shapes
-                    } else if kind == .treadmill {
-                        TreadmillFigure(incline: load.incline ?? 0)
+                    } else {
+                        // Without speed and incline there is room for a larger one.
+                        CardioFigure(kind: kind, incline: load.incline ?? 0)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: kind.hasSpeed ? 156 : 264)
                     }
                     dials
                 }
@@ -59,32 +67,12 @@ struct CardioSetup: View {
     }
 
     private var topBar: some View {
-        HStack(spacing: 8) {
-            Button(action: onClose) {
-                Image(systemName: "chevron.down").textStyle(.section).frame(
-                    width: Metrics.Height.touch, height: Metrics.Height.touch).contentShape(.rect)
-            }
-            .accessibilityLabel(Text(context == nil ? "Cancel" : "Skip"))
-            Text(entry?.endedAt.shortDay ?? context.map { localized("After \($0)") } ?? localized("Cardio for today"))
-                .textStyle(.body)
-                .foregroundStyle(Palette.quiet)
-                .lineLimit(1)
-            Spacer(minLength: 0)
+        CardioBar(title: bar, icon: "chevron.down", label: closeLabel, action: onClose) {
             if entry != nil {
                 Button { isConfirmingRemoval = true } label: { Image(systemName: "trash").chip() }
                     .accessibilityLabel(Text("Delete"))
-            } else if context == nil {
-                Button {
-                    model.cardioPlan = CardioPlan(kind: kind, load: load, day: .now)
-                    onClose()
-                } label: {
-                    Text("Do it later").chip()
-                }
-                .accessibilityHint(Text("Keeps it on the Today tab"))
             }
         }
-        .buttonStyle(.plain)
-        .padding(.leading, -12)
     }
 
     private var header: some View {
@@ -92,18 +80,7 @@ struct CardioSetup: View {
             HStack(spacing: 8) {
                 Text(kind.name).textStyle(.title).lineLimit(1).minimumScaleFactor(0.5).accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
-                Menu {
-                    Picker("Kind", selection: Binding { kind } set: { change(to: $0) }) {
-                        ForEach(CardioKind.allCases, id: \.self) { Text($0.name).tag($0) }
-                    }
-                } label: {
-                    HStack(spacing: 8) {
-                        Text("Other kind")
-                        Image(systemName: "chevron.down").imageScale(.small)
-                    }
-                    .chip()
-                }
-                .buttonStyle(.plain)
+                Button(action: onOtherKind) { Text("Other kind").chip() }.buttonStyle(.plain)
             }
             Text(subtitle).textStyle(.body).foregroundStyle(Palette.quiet)
         }
@@ -182,12 +159,6 @@ struct CardioSetup: View {
             less: { set(max(15, seconds - 15)) }, more: { set(min(900, seconds + 15)) })
     }
 
-    private func change(to kind: CardioKind) {
-        self.kind = kind
-        last = model.lastCardio(kind)
-        load = model.nextLoad(for: kind, after: last)
-    }
-
     private func change(toIntervals isOn: Bool) {
         animate { load = model.nextLoad(for: kind, after: last, withIntervals: isOn) }
     }
@@ -217,33 +188,5 @@ private struct Dial: View {
         }
         .padding(.vertical, 8)
         .overlay(alignment: .bottom) { Palette.card.frame(height: 1) }
-    }
-}
-
-/// A treadmill that rises with the incline.
-private struct TreadmillFigure: View {
-    /// Tenths of a percent.
-    let incline: Int
-
-    var body: some View {
-        Canvas { context, size in
-            let scale = size.width / 350
-            let front = 126 - CGFloat(min(incline, 200)) * 0.22
-            func line(_ points: [(CGFloat, CGFloat)], _ color: Color, _ width: CGFloat) {
-                var path = Path()
-                path.addLines(points.map { CGPoint(x: $0.0 * scale, y: $0.1 * scale) })
-                let style = StrokeStyle(lineWidth: width * scale, lineCap: .round, lineJoin: .round)
-                context.stroke(path, with: .color(color), style: style)
-            }
-            line([(0, 142), (350, 142)], Palette.track, 3)
-            line([(52, 130), (52, 140)], Palette.line, 7)
-            line([(262, front), (262, 140)], Palette.line, 7)
-            line([(262, front), (286, front - 76)], Palette.quiet, 8)
-            line([(276, front - 44), (214, front - 44)], Palette.quiet, 8)
-            line([(40, 126), (262, front)], Palette.work, 20)
-            line([(280, front - 84), (292, front - 66)], Palette.ink, 14)
-        }
-        .aspectRatio(350 / 146, contentMode: .fit)
-        .accessibilityHidden(true)
     }
 }

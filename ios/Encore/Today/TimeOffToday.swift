@@ -1,4 +1,5 @@
 import SwiftUI
+import TrainingCore
 import TrainingStore
 
 /// The Today tab during time off. Nothing here asks for anything.
@@ -40,8 +41,12 @@ struct TimeOffToday: View {
     }
 
     private var detail: String {
-        guard let end = timeOff.end else { return localized("Everything waits for you.") }
+        let weeks = model.streak.count
+        let isWorthAWord = weeks >= WeekStreak.worthShowing
+        guard let end = timeOff.end else {
+            return isWorthAWord ? localized("Your \(weeks) weeks wait for you.") : localized("Everything waits for you.")
+        }
         let day = end.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguage.current.locale))
-        return localized("Everything waits for you, until \(day).")
+        return isWorthAWord ? localized("Your \(weeks) weeks wait, until \(day).") : localized("Everything waits for you, until \(day).")
     }
 }

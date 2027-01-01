@@ -3,6 +3,7 @@ import XCTest
 /// Everything about crews, with a server that only exists in memory.
 final class CrewTests: EncoreTestCase {
     override var crews: String? { name.contains("Joined") ? "examples" : "empty" }
+    override var extraArguments: [String] { name.contains("Notices") ? ["-notices"] : [] }
 
     func testFirstCrew() {
         app.tabBars.buttons["Crew"].tap()
@@ -98,7 +99,7 @@ final class CrewTests: EncoreTestCase {
         tap("Einstellungen")
         tap(app.buttons.matching(startsWith("Gyms und Geräte")).firstMatch)
         XCTAssert(app.buttons.matching(startsWith("Uni-Gym")).firstMatch.waitForExistence(timeout: 5))
-        tap(app.buttons.matching(startsWith("Mein Gym")).firstMatch, on: "94-gyms")
+        tap("Mein Gym bearbeiten", on: "94-gyms")
         let sharing = app.switches["Kellerkinder"].firstMatch
         // The machines of the plan come first.
         for _ in 0..<4 where !sharing.exists || !sharing.isHittable { app.swipeUp(velocity: .slow) }
@@ -106,6 +107,69 @@ final class CrewTests: EncoreTestCase {
         flip(sharing)
         capture("95-share-gym")
         XCTAssertEqual(sharing.value as? String, "1")
+    }
+
+    /// One new exercise is done: two plates, and Max has four.
+    func testJoinedDuelAfterWorkout() {
+        tap("Training starten")
+        finishFirstSet()
+        tap(app.buttons["exercise-list"])
+        tap("Training beenden")
+        XCTAssert(app.staticTexts["Starker Anfang"].waitForExistence(timeout: 5))
+        let gain = app.descendants(matching: .any)["duel-gain"].firstMatch
+        XCTAssert(gain.waitForExistence(timeout: 5))
+        capture("96-duel-gain")
+        XCTAssertEqual(gain.label, "2 Scheiben geholt, Noch 2 Scheiben bis Max.")
+    }
+
+    func testJoinedCrewSharesPlans() {
+        app.tabBars.buttons["Plan"].tap()
+        tap(app.buttons["share-plan"])
+        tap("Mit Kellerkinder teilen", on: "97-share-plan")
+        XCTAssert(app.staticTexts["Plan teilen?"].waitForExistence(timeout: 5))
+        capture("97-share-plan-question")
+        tap(app.buttons.matching(identifier: "Mit Kellerkinder teilen").allElementsBoundByIndex.last ?? app.buttons["Mit Kellerkinder teilen"])
+
+        // The crew opens with it on top, after the result of last week.
+        tap("Neue Woche")
+        XCTAssert(app.staticTexts["Du teilst deinen Plan"].waitForExistence(timeout: 10))
+        reveal(app.buttons["crew-plan"].firstMatch)
+        tap(app.buttons["crew-plan"].firstMatch, on: "98-crew-with-plans")
+        XCTAssert(app.staticTexts["Dein geteilter Plan"].waitForExistence(timeout: 5))
+        tap("Nicht mehr teilen", on: "98-own-plan")
+        XCTAssert(app.staticTexts["Du teilst deinen Plan"].waitForNonExistence(timeout: 5))
+
+        // The one from Max is the only one left.
+        reveal(app.buttons["crew-plan"].firstMatch)
+        tap(app.buttons["crew-plan"].firstMatch)
+        XCTAssert(app.staticTexts["Der Plan von Max"].waitForExistence(timeout: 5))
+        tap("Plan übernehmen", on: "99-plan-of-max")
+        app.tabBars.buttons["Plan"].tap()
+        XCTAssert(app.staticTexts["Pull"].firstMatch.waitForExistence(timeout: 5))
+    }
+
+    func testJoinedCrewNotices() {
+        app.tabBars.buttons["Crew"].tap()
+        tap("Neue Woche")
+        reveal(app.buttons["Ja, gern"].firstMatch)
+        tap("Ja, gern", on: "100-notice-question")
+        XCTAssert(app.buttons["Ja, gern"].waitForNonExistence(timeout: 5))
+        app.swipeDown(velocity: .fast)
+        tap("Crew einstellen")
+        let notices = app.switches.matching(startsWith("Mitteilungen")).firstMatch
+        reveal(notices)
+        capture("101-notice-switch")
+        XCTAssertEqual(notices.value as? String, "1")
+        flip(notices)
+        expectation(for: NSPredicate(format: "value == '0'"), evaluatedWith: notices)
+        waitForExpectations(timeout: 5)
+        app.navigationBars.buttons.firstMatch.tap()
+
+        // Every crew asks for itself, and a no stays a no.
+        tap("Familie")
+        reveal(app.buttons["Nein, danke"].firstMatch)
+        tap("Nein, danke", on: "102-notice-question-family")
+        XCTAssert(app.buttons["Nein, danke"].waitForNonExistence(timeout: 5))
     }
 
     private func fill(_ field: String, _ text: String) {

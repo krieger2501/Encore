@@ -1,7 +1,8 @@
 import CoreGraphics
 import Foundation
 
-/// Start and end position of an exercise and the equipment around it. The data is in `Figures.json`.
+/// Start and end position of an exercise and the equipment around it. The data is in `Figures.json`, for cardio in
+/// `CardioFigures.json`.
 ///
 /// All numbers live in a box of about 160 by 120 with the floor at y = 112. Side views look to the right,
 /// front views are symmetric around x = 80.
@@ -76,19 +77,51 @@ nonisolated struct Figure: Decodable, Sendable {
     var tilt: Double?
     var pads: [[CGPoint]]?
     var frame: [[CGPoint]]?
+    /// Circles of the equipment: the middle and the radius.
+    var wheels: [[Double]]?
     var move: [[Anchor]]?
 
     var bounds: CGRect { CGRect(x: box[0], y: box[1], width: box[2], height: box[3]) }
 
-    static let all: [String: Figure] = {
-        guard let url = Bundle.main.url(forResource: "Figures", withExtension: "json"),
+    /// By the ID of the exercise.
+    static let all = read("Figures")
+    /// By the raw value of the `CardioKind`. They only have a start position.
+    static let cardio = read("CardioFigures")
+
+    private static func read(_ file: String) -> [String: Figure] {
+        guard let url = Bundle.main.url(forResource: file, withExtension: "json"),
             let data = try? Data(contentsOf: url)
         else { return [:] }
         do {
             return try JSONDecoder().decode([String: Figure].self, from: data)
         } catch {
-            assertionFailure("Figures.json: \(error)")
+            assertionFailure("\(file).json: \(error)")
             return [:]
         }
-    }()
+    }
+
+    /// The same on a treadmill that rises towards the front. Everything on it moves up, the floor stays.
+    ///
+    /// - Parameter incline: 0.1 is ten percent.
+    func rising(by incline: Double) -> Figure {
+        let (back, floor) = (36.0, 110.0)
+        func up(_ point: CGPoint) -> CGPoint {
+            guard point.y < floor else { return point }
+            return CGPoint(x: point.x, y: point.y - max(0, point.x - back) * incline)
+        }
+        func up(_ anchor: Anchor) -> Anchor {
+            guard case .fixed(let point) = anchor else { return anchor }
+            return .fixed(up(point))
+        }
+        var figure = self
+        figure.a.hip = a.hip.map(up)
+        figure.a.hand = a.hand.map(up)
+        figure.a.hand2 = a.hand2.map(up)
+        figure.a.foot = a.foot.map(up)
+        figure.a.foot2 = a.foot2.map(up)
+        figure.pads = pads?.map { $0.map(up) }
+        figure.frame = frame?.map { $0.map(up) }
+        figure.move = move?.map { $0.map(up) }
+        return figure
+    }
 }

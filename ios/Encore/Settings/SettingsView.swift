@@ -10,7 +10,7 @@ struct SettingsView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State private var path: [Page] = []
-    @State private var isManagingGyms = false
+    @State private var isShowingGyms = false
     @State private var isSettingUp = false
     @State private var isSettingRest = false
 
@@ -20,7 +20,7 @@ struct SettingsView: View {
         NavigationStack(path: $path) {
             SettingsPage(title: "Settings") {
                 SettingsCard {
-                    SettingsRow(title: "Gyms and machines", icon: "dumbbell", value: gyms) { isManagingGyms = true }
+                    SettingsRow(title: "Gyms and machines", icon: "dumbbell", value: gyms) { isShowingGyms = true }
                     Divider()
                     SettingsRow(title: "Rest between sets", icon: "timer", value: rest) { isSettingRest = true }
                     Divider()
@@ -67,7 +67,7 @@ struct SettingsView: View {
             }
         }
         .sheet(isPresented: $isSettingRest) { RestSettings() }
-        .sheet(isPresented: $isManagingGyms) { GymsView() }
+        .sheet(isPresented: $isShowingGyms) { GymsView(gyms: model.setup.gyms) }
         .fullScreenCover(isPresented: $isSettingUp) { SetupGuide(mode: .again) }
     }
 

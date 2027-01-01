@@ -1,50 +1,55 @@
 import SwiftUI
 import TrainingStore
 
-/// All gyms, opened from the gym menu on the Today screen.
+/// The gyms, opened from the gym chip on the Today screen and from the settings. With a single gym there is nothing to choose,
+/// so its page opens right away.
 struct GymsView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    /// Decided when it opens. The page does not change into a list while a second gym is added.
+    @State private var onlyGymID: UUID?
     @State private var isAdding = false
+    @State private var countBefore = 0
+
+    init(gyms: [Gym]) {
+        _onlyGymID = State(initialValue: gyms.count == 1 ? gyms[0].id : nil)
+    }
 
     var body: some View {
         NavigationStack {
-            List {
-                Group {
-                    if !model.setup.gyms.isEmpty { Section {} header: { PageTitle(title: Text("Your gyms")).listHeader() } }
-                    Section {
-                        ForEach(model.setup.gyms) { gym in
-                            NavigationLink(value: gym.id) {
-                                TwoLineLabel(title: Text(gym.name), detail: Text("\(model.setup.stationCount(in: gym.id)) machines"))
-                            }
-                        }
-                    }
-                }
-                .listRowBackground(Palette.card)
-            }
-            .groundedList()
-            .overlay {
-                if model.isLoaded, model.setup.gyms.isEmpty {
-                    ContentUnavailableView(
-                        "No gym yet", systemImage: "dumbbell",
-                        description: Text("Every gym has its own machines, and every machine its own history."))
-                }
-            }
-            .safeAreaInset(edge: .bottom) {
-                if model.isLoaded, model.setup.gyms.isEmpty {
-                    Button("Set up your gym") { isAdding = true }.buttonStyle(.primary).padding(Metrics.screenMargin)
-                }
-            }
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                CloseItem { dismiss() }
-                ToolbarItem(placement: .primaryAction) {
-                    Button("New gym", systemImage: "plus") { isAdding = true }
-                }
-            }
-            .navigationDestination(for: UUID.self) { GymView(gymID: $0) }
-            .fullScreenCover(isPresented: $isAdding) { SetupGuide(mode: .newGym) }
+            root
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar { CloseItem { dismiss() } }
+                .navigationDestination(for: UUID.self) { GymView(gymID: $0) }
         }
+        // The new gym is selected already, so the way leads back to where it came from.
+        .fullScreenCover(isPresented: $isAdding, onDismiss: { if model.setup.gyms.count > countBefore { dismiss() } }) {
+            SetupGuide(mode: .newGym)
+        }
+    }
+
+    @ViewBuilder
+    private var root: some View {
+        if let onlyGymID {
+            GymView(gymID: onlyGymID, onNewGym: add)
+        } else if model.setup.gyms.isEmpty {
+            ContentUnavailableView(
+                "No gym yet", systemImage: "dumbbell",
+                description: Text("Every gym has its own machines, and every machine its own history.")
+            )
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Palette.ground)
+            .safeAreaInset(edge: .bottom) {
+                Button("Set up your gym", action: add).buttonStyle(.primary).padding(Metrics.screenMargin)
+            }
+        } else {
+            GymChoice(onPick: { dismiss() }, onNewGym: add)
+        }
+    }
+
+    private func add() {
+        countBefore = model.setup.gyms.count
+        isAdding = true
     }
 }
 

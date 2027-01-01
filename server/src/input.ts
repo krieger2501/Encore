@@ -33,6 +33,9 @@ export const joining = z.strictObject({ code: z.string().max(40), myName: name(2
 
 export const changedMe = z.strictObject({ name: name(20), shares });
 
+/** The address of an iPhone at Apple. */
+export const allowedNotices = z.strictObject({ device: z.string().regex(/^[0-9a-f]{64,200}$/) });
+
 /** Counts and sums. There is no field for a single set, on purpose. */
 export const progress = z.strictObject({
   weeks: z
@@ -62,6 +65,33 @@ export const newEvent = z.discriminatedUnion("kind", [
     subject: z.string().regex(/^[a-z0-9-]{1,60}$/),
   }),
 ]);
+
+/** Exercises from the catalog only. What somebody added has a name of their own and stays on the iPhone. */
+const planSlot = z
+  .strictObject({
+    exerciseID: z.string().regex(/^(?!own-)[a-z0-9-]{1,60}$/),
+    sets: z.int().min(1).max(10),
+    minReps: z.int().min(1),
+    maxReps: z.int().max(600),
+    pairsWithNext: z.boolean(),
+  })
+  .refine((slot) => slot.minReps <= slot.maxReps);
+
+export const sharedPlan = z.strictObject({
+  days: z
+    .array(
+      z.strictObject({
+        /** A rest day has none. */
+        name: z.union([z.literal(""), name(60)]),
+        isRest: z.boolean(),
+        weekdays: z.int().min(0).max(127),
+        slots: z.array(planSlot).max(30),
+      }),
+    )
+    .min(1)
+    .max(28)
+    .refine((days) => days.some((day) => day.slots.length > 0), "nothing to train"),
+});
 
 const unit = z.enum(["kg", "lb"]);
 

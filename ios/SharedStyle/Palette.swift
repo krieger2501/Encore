@@ -65,6 +65,17 @@ nonisolated enum Palette {
     static let heart = Color(light: Swatch.coral, dark: Swatch.coral)
 }
 
+#if !os(watchOS)
+/// The roles for the Home Screen. It follows the iPhone, while everything else a widget can be is always dark.
+nonisolated enum HomePalette {
+    static let card = Color(following: Swatch.white, Swatch.slate)
+    static let ink = Color(following: Swatch.coal, Swatch.white)
+    static let quiet = Color(following: Swatch.iron, Swatch.silver)
+    static let track = Color(following: Swatch.silver, Swatch.zinc)
+    static let pin = Color(following: Swatch.yellow, Swatch.yellow)
+}
+#endif
+
 /// The paint itself. Nothing outside of this file knows it.
 nonisolated private enum Swatch {
     static let white: UInt32 = 0xFFFFFF
@@ -99,9 +110,16 @@ extension Color {
         #if os(watchOS) || ALWAYS_DARK
         self.init(hex: dark)
         #else
-        self.init(uiColor: UIColor { UIColor(hex: $0.userInterfaceStyle == .dark ? dark : light) })
+        self.init(following: light, dark)
         #endif
     }
+
+    #if !os(watchOS)
+    /// The first one in light, the second one in dark.
+    nonisolated fileprivate init(following light: UInt32, _ dark: UInt32) {
+        self.init(uiColor: UIColor { UIColor(hex: $0.userInterfaceStyle == .dark ? dark : light) })
+    }
+    #endif
 
     #if os(watchOS) || ALWAYS_DARK
     nonisolated private init(hex: UInt32) {
@@ -114,7 +132,7 @@ extension Color {
     #endif
 }
 
-#if !os(watchOS) && !ALWAYS_DARK
+#if !os(watchOS)
 extension UIColor {
     nonisolated fileprivate convenience init(hex: UInt32) {
         self.init(

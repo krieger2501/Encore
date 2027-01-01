@@ -358,6 +358,18 @@ struct FreedomTests {
         #expect(!machines.contains { $0.exerciseID == "leg-press" })
     }
 
+    @Test func newExercisesJoinEveryTower() throws {
+        for name in ["Tower", "Tower 2"] {
+            var tower = machine("triceps-pushdown")
+            tower.name = name
+            try store.save(tower)
+        }
+        try store.completeStations()
+        try store.completeStations()
+        let curls = try store.setup().machines.filter { $0.exerciseID == "cable-curl" }
+        #expect(curls.map(\.name) == ["Tower", "Tower 2"])
+    }
+
     @Test func ownExercisesAreKnownEverywhere() throws {
         let own = OwnExercise(name: "Zercher Squat", equipment: .barbell, direct: [.quads, .glutes], indirect: [.abs], figure: "front-squat")
         try store.save(own)

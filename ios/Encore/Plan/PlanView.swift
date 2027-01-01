@@ -5,7 +5,7 @@ import TrainingStore
 struct PlanView: View {
     @Environment(AppModel.self) private var model
     @State private var isTakingTimeOff = false
-    @State private var isOpeningPlan = false
+    @State private var isChoosingPlan = false
 
     var body: some View {
         @Bindable var model = model
@@ -30,10 +30,19 @@ struct PlanView: View {
                         } footer: {
                             Hint(text: Text("Missed one? It stays open this week, and you can catch up whenever you like."))
                         }
-                        Section { days(model.setup.days.filter { !$0.day.isRest }) } header: { SectionTitle("Your trainings").listHeader() }
+                        if !withoutWeekday.isEmpty {
+                            Section {
+                                ForEach(withoutWeekday) { day in NavigationLink(value: day.id) { row(for: day) } }
+                                    .onDelete { delete($0, of: withoutWeekday) }
+                            } header: {
+                                SectionTitle("No day yet").padding(.top, 12).listHeader()
+                            } footer: {
+                                Hint(text: Text("Tap a free day above to put it there."))
+                            }
+                        }
                     } else {
                         Section {
-                            days(model.setup.days)
+                            rhythm
                         } footer: {
                             Hint(text: Text("Missed one? Nothing is lost, everything moves along by a day."))
                         }
@@ -51,13 +60,14 @@ struct PlanView: View {
                         Section { PlanBalance() } header: { SectionTitle("Does everything get its turn?").listHeader() }
                     }
                     Section {
+                        Button { isChoosingPlan = true } label: {
+                            TwoLineLabel(title: Text("Take another plan"), detail: Text("From us or from a friend"))
+                        }
+                        .accessibilityIdentifier("another-plan")
                         Button(action: takeTimeOff) {
                             TwoLineLabel(
                                 title: model.timeOff == nil ? Text("Take time off") : Text("I am back"),
                                 detail: model.timeOff == nil ? Text("Holiday, ill, or no time") : Text("Ends your time off"))
-                        }
-                        Button { isOpeningPlan = true } label: {
-                            TwoLineLabel(title: Text("Open a plan"), detail: Text("A file from a friend"))
                         }
                     }
                 }
@@ -71,11 +81,12 @@ struct PlanView: View {
                 if model.setup.days.contains(where: { !$0.slots.isEmpty }) {
                     ToolbarItem(placement: .topBarLeading) { SharePlanButton() }
                 }
-                ToolbarItem(placement: .primaryAction) { EditToggle() }
+                // The week itself is changed with its arrows.
+                if !model.setup.hasFixedDays || !withoutWeekday.isEmpty {
+                    ToolbarItem(placement: .primaryAction) { EditToggle() }
+                }
             }
-            .fileImporter(isPresented: $isOpeningPlan, allowedContentTypes: [.encorePlan, .json]) { result in
-                if case .success(let url) = result { model.openPlan(at: url) }
-            }
+            .fullScreenCover(isPresented: $isChoosingPlan) { ReadyPlanSheet() }
             .fullScreenCover(isPresented: $isTakingTimeOff) { TimeOffSheet() }
             .navigationDestination(for: UUID.self) { PlanDayView(dayID: $0) }
         }
@@ -85,18 +96,22 @@ struct PlanView: View {
         if model.timeOff == nil { isTakingTimeOff = true } else { model.endTimeOff() }
     }
 
-    private func days(_ days: [TrainingSetup.Day]) -> some View {
-        ForEach(days) { day in
+    /// All days in their order, rest days included.
+    private var rhythm: some View {
+        ForEach(model.setup.days) { day in
             if day.day.isRest {
                 row(for: day)
             } else {
                 NavigationLink(value: day.id) { row(for: day) }
             }
         }
-        .onMove { move(days, from: $0, to: $1) }
-        .onDelete { offsets in
-            model.save { store in try offsets.forEach { try store.delete(days[$0].day) } }
-        }
+        .onMove(perform: move)
+        .onDelete { delete($0, of: model.setup.days) }
+    }
+
+    /// With fixed days: trainings that are not in the week.
+    private var withoutWeekday: [TrainingSetup.Day] {
+        model.setup.days.filter { !$0.day.isRest && $0.day.weekdays == 0 }
     }
 
     /// "Two days on, one off" if the rhythm is even, otherwise the number of training days.
@@ -142,51 +157,83 @@ struct PlanView: View {
         if model.save({ try $0.add(day) }) { model.planPath.append(day.id) }
     }
 
-    /// With fixed weekdays the rest days are not on the screen. They stay where they are, at the end.
-    private func move(_ days: [TrainingSetup.Day], from source: IndexSet, to destination: Int) {
-        var shown = days.map(\.day)
-        shown.move(fromOffsets: source, toOffset: destination)
-        let hidden = model.setup.days.map(\.day).filter { day in !shown.contains { $0.id == day.id } }
-        model.save { try $0.reorder(shown + hidden) }
+    private func move(from source: IndexSet, to destination: Int) {
+        var days = model.setup.days.map(\.day)
+        days.move(fromOffsets: source, toOffset: destination)
+        model.save { try $0.reorder(days) }
+    }
+
+    private func delete(_ offsets: IndexSet, of days: [TrainingSetup.Day]) {
+        model.save { store in try offsets.forEach { try store.delete(days[$0].day) } }
     }
 }
 
-/// One weekday and what is trained on it.
+/// One weekday and what is trained on it. A tap opens the training, the arrows put another one there.
 private struct WeekdayRow: View {
     @Environment(AppModel.self) private var model
     let weekday: Int
 
     var body: some View {
         let day = model.setup.day(on: weekday)
-        let isToday = weekday == AppModel.weekday(of: .now)
-        Menu {
-            ForEach(model.setup.days.filter { !$0.day.isRest }) { option in
-                Button { assign(option) } label: {
-                    if option.id == day?.id {
-                        Label(option.day.displayName, systemImage: "checkmark")
-                    } else {
-                        Text(option.day.displayName)
+        HStack(spacing: 0) {
+            if let day {
+                Button { model.planPath.append(day.id) } label: { content(day) }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text(verbatim: "\(name(.wide)): \(day.day.displayName)"))
+                    .accessibilityValue(Text("\(day.slots.count) exercises"))
+                    .accessibilityIdentifier("weekday-\(weekday)")
+                Menu { options(day) } label: { arrows }
+                    .accessibilityLabel(Text("Change \(name(.wide))"))
+                    .accessibilityIdentifier("change-weekday-\(weekday)")
+            } else {
+                Menu { options(nil) } label: {
+                    HStack(spacing: 0) {
+                        content(nil)
+                        arrows
                     }
                 }
+                .accessibilityLabel(Text(verbatim: "\(name(.wide)): \(localized("Free"))"))
+                .accessibilityIdentifier("weekday-\(weekday)")
             }
-            Divider()
-            // The last one stays, otherwise there would be no fixed days any more.
-            Button("Free") { assign(nil) }.disabled(day == nil || model.plannedPerWeek == 1)
-        } label: {
-            HStack(spacing: 12) {
-                Text(shortName).textStyle(.headline).frame(width: Metrics.iconWidth + 8, alignment: .leading)
-                DayPlate(look: day == nil ? .rest : isToday && !model.isDoneForToday ? .today : .training).frame(width: 34)
-                TwoLineLabel(
-                    title: Text(day?.day.displayName ?? localized("Free")),
-                    detail: day.map { Text(isToday ? "\($0.slots.count) exercises, today" : "\($0.slots.count) exercises") })
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.up.chevron.down").textStyle(.caption).foregroundStyle(Palette.line)
-            }
-            .foregroundStyle(Palette.ink)
-            .contentShape(.rect)
         }
-        .accessibilityLabel(Text(verbatim: "\(name(.wide)): \(day?.day.displayName ?? localized("Free"))"))
-        .accessibilityIdentifier("weekday-\(weekday)")
+        .foregroundStyle(Palette.ink)
+    }
+
+    private func content(_ day: TrainingSetup.Day?) -> some View {
+        let isToday = weekday == AppModel.weekday(of: .now)
+        return HStack(spacing: 12) {
+            Text(shortName).textStyle(.headline).frame(width: Metrics.iconWidth + 8, alignment: .leading)
+            DayPlate(look: day == nil ? .rest : isToday && !model.isDoneForToday ? .today : .training).frame(width: 34)
+            TwoLineLabel(
+                title: Text(day?.day.displayName ?? localized("Free")),
+                detail: day.map { Text(isToday ? "\($0.slots.count) exercises, today" : "\($0.slots.count) exercises") })
+            Spacer(minLength: 0)
+        }
+        .contentShape(.rect)
+    }
+
+    private var arrows: some View {
+        Image(systemName: "chevron.up.chevron.down")
+            .textStyle(.caption)
+            .foregroundStyle(Palette.line)
+            .frame(width: Metrics.Height.touch, height: Metrics.Height.touch, alignment: .trailing)
+            .contentShape(.rect)
+    }
+
+    @ViewBuilder
+    private func options(_ day: TrainingSetup.Day?) -> some View {
+        ForEach(model.setup.days.filter { !$0.day.isRest }) { option in
+            Button { assign(option) } label: {
+                if option.id == day?.id {
+                    Label(option.day.displayName, systemImage: "checkmark")
+                } else {
+                    Text(option.day.displayName)
+                }
+            }
+        }
+        Divider()
+        // The last one stays, otherwise there would be no fixed days any more.
+        Button("Free") { assign(nil) }.disabled(day == nil || model.plannedPerWeek == 1)
     }
 
     private func assign(_ day: TrainingSetup.Day?) {

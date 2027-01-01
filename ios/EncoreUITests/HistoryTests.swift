@@ -69,13 +69,48 @@ final class HistoryTests: EncoreTestCase {
         XCTAssert(goal.label.contains("Letztes Mal"))
 
         // In turns: straight on to the partner, the rest comes after both.
-        tap("Satz 1 fertig")
+        finishFirstSet()
         XCTAssert(app.staticTexts["Seitheben am Kabelzug"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["Satz 2 starten"].exists)
-        tap("Satz 1 fertig", on: "41-partner")
+        finishFirstSet(on: "41-partner")
         XCTAssert(app.buttons["Satz 2 starten"].waitForExistence(timeout: 5))
         XCTAssert(app.staticTexts["Butterfly"].exists)
         capture("42-back-after-round")
+    }
+
+    /// Seven full weeks, one of them saved by a joker. The workout of today makes the eighth.
+    func testWeeksInARow() {
+        app.terminate()
+        app.launchArguments.append("-streak")
+        app.launch()
+        let streak = app.buttons["streak"]
+        XCTAssert(streak.waitForExistence(timeout: 10))
+        XCTAssertEqual(streak.label, "7 Wochen in Folge")
+        tap(streak, on: "43-today-streak")
+        XCTAssert(app.staticTexts["7 Wochen in Folge"].waitForExistence(timeout: 5))
+        capture("44-streak")
+        tap("Fertig")
+
+        tap("Training starten")
+        tap(app.buttons.matching(NSPredicate(format: "label ENDSWITH 'fertig'")).firstMatch)
+        tap(app.buttons["exercise-list"])
+        tap("Training beenden")
+        // The summary comes first, the full week has a page of its own.
+        tap("Fertig", on: "45-summary")
+        XCTAssert(app.staticTexts["Woche voll"].waitForExistence(timeout: 5))
+        XCTAssert(app.staticTexts["Joker verdient"].exists)
+        tap("Weiter", on: "46-full-week")
+        XCTAssert(streak.waitForExistence(timeout: 5))
+        XCTAssertEqual(streak.label, "8 Wochen in Folge")
+        capture("47-today-done")
+    }
+
+    func testWidget() {
+        app.terminate()
+        app.launchArguments += ["-streak", "-widgets"]
+        app.launch()
+        XCTAssert(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '7 Wochen in Folge'")).firstMatch.waitForExistence(timeout: 10))
+        capture("48-widgets")
     }
 
     func testOpenSetsAreAskedAtTheMachine() {
@@ -103,6 +138,10 @@ final class HistoryTests: EncoreTestCase {
 
     func testCardioAndBodyWeight() {
         tap(app.buttons.matching(startsWith("Cardio")).firstMatch, on: "50-today-cardio")
+        // The first time Encore asks what it is, afterwards it remembers.
+        tap(app.buttons["cardio-bike"], on: "50b-cardio-kinds")
+        XCTAssert(app.staticTexts["Fahrrad"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Später machen"].exists)
         app.buttons["Mehr"].firstMatch.tap()
         tap("Schon gemacht? Nur eintragen", on: "51-cardio")
         tap("Leicht")
@@ -111,6 +150,12 @@ final class HistoryTests: EncoreTestCase {
         // Intervals with the clock.
         tap(app.buttons.matching(startsWith("Cardio")).firstMatch)
         tap("Noch einmal Cardio", on: "52-again")
+        XCTAssert(app.staticTexts["Fahrrad"].waitForExistence(timeout: 5))
+        tap("Anderes")
+        tap(app.buttons["cardio-treadmill"], on: "52-other-kind")
+        XCTAssert(app.staticTexts["Laufband"].waitForExistence(timeout: 5))
+        for _ in 0..<12 { app.buttons.matching(identifier: "Mehr").element(boundBy: 2).tap() }
+        capture("52-incline")
         tap("Intervalle")
         tap("Starten", on: "52a-intervals")
         XCTAssert(app.staticTexts["Aufwärmen"].waitForExistence(timeout: 5))
@@ -125,8 +170,8 @@ final class HistoryTests: EncoreTestCase {
         tap("Sichern", on: "52d-finished")
         app.tabBars.buttons["Verlauf"].tap()
         app.swipeUp()
-        tap("Für morgen vormerken", on: "53-cardio-week")
-        XCTAssert(app.staticTexts.matching(startsWith("Vorgemerkt")).firstMatch.waitForExistence(timeout: 5))
+        capture("53-cardio-week")
+        XCTAssertFalse(app.buttons["Für morgen vormerken"].exists)
 
         tap("Ziel")
         tap("Gewicht eintragen", on: "54-body-empty")

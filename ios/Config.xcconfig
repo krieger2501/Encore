@@ -7,16 +7,25 @@
 //
 //   ENCORE_ENTITLEMENTS =
 //
+// If it does not support App Groups, these two help. Only the widget on the Home Screen stays empty then:
+//
+//   WIDGET_ENTITLEMENTS =
+//   ENCORE_ENTITLEMENTS = EncoreBasic.entitlements
+//
 // The crew needs a server, see infra/README.md. Without this line the app hides everything about crews:
 //
 //   CREW_SERVER = crew.example.org
 
-// Some things only work with the paid Apple Developer Program, such as links that open the app right away.
+// Some things only work with the paid Apple Developer Program, such as links that open the app right away
+// and notices from a crew.
 // With such an account, add this line:
 //
 //   PAID_ACCOUNT = YES
 
 BUNDLE_ID = com.krieger2501.encore
+// The folder that the app shares with its widget on the Home Screen
+APP_GROUP = group.$(BUNDLE_ID)
+WIDGET_ENTITLEMENTS = EncoreWidgets.entitlements
 ENCORE_ENTITLEMENTS = Encore.entitlements
 PAID_ACCOUNT = NO
 APP_ENTITLEMENTS_NO = $(ENCORE_ENTITLEMENTS)

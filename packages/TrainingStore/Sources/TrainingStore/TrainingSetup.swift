@@ -36,6 +36,9 @@ public struct TrainingSetup: Equatable, Sendable {
     /// Newest first.
     public var timeOffs: [TimeOff] = []
 
+    /// How often the plan asked for training, oldest first.
+    public var targets: [PlanTarget] = []
+
     /// Exercises of the user, by name. The definitions are in `ExerciseCatalog`, too.
     public var ownExercises: [OwnExercise] = []
     /// One per exercise at most.
@@ -115,6 +118,7 @@ public struct TrainingSetup: Equatable, Sendable {
             .filter(Column("finishedAt") != nil && Column("planDayID") != nil && Column("importID") == nil)
             .order(Column("finishedAt").desc).limit(max(14, 2 * setup.days.count)).fetchAll(db)
         setup.timeOffs = try TimeOff.order(Column("startedAt").desc).fetchAll(db)
+        setup.targets = try PlanTarget.order(Column("startedAt")).fetchAll(db)
         setup.aims = try Aim.order(Column("startedAt").desc).fetchAll(db)
         return setup
     }

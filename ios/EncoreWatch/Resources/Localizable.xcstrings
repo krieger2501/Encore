@@ -177,13 +177,13 @@
         }
       }
     },
-    "Next: %@ × %lld" : {
+    "Next: %@ × %@" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gleich: %1$@ × %2$lld"
+            "value" : "Gleich: %1$@ × %2$@"
           }
         }
       }
