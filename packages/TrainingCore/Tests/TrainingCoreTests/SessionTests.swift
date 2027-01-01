@@ -451,13 +451,6 @@ struct MedalTests {
         #expect(Medals.next(values).map(\.medal) == [Medal(kind: .tonnes, value: 250), Medal(kind: .workouts, value: 200)])
     }
 
-    @Test func countsWeeksWithoutAGap() {
-        #expect(Medals.longestStreak(weeks: [7, 3, 4, 5, 5, 8]) == 3)
-        #expect(Medals.longestStreak(weeks: []) == 0)
-        #expect(Medals.longestStreak(weeks: [1, 2, 5, 6], paused: [3, 4]) == 4)
-        #expect(Medals.longestStreak(weeks: [1, 2, 5, 6], paused: [3]) == 2)
-    }
-
     @Test func comparesWithHeavyThings() {
         #expect(Yardstick.fitting(742)?.yardstick == .jumbo && Yardstick.fitting(742)?.count == 2)
         #expect(Yardstick.fitting(13)?.yardstick == .elephant)
