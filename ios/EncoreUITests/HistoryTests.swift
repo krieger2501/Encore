@@ -168,9 +168,14 @@ final class HistoryTests: EncoreTestCase {
         tap("Zurück zu Heute")
         tap(app.buttons.matching(startsWith("Cardio")).firstMatch, on: "52c-today-running")
         tap("Beenden")
+        XCTAssert(app.buttons["Sichern"].waitForExistence(timeout: 5))
+        // It is a session of its own, not a change of the first one.
+        XCTAssertFalse(app.buttons["Noch einmal Cardio"].exists)
         tap("Sichern", on: "52d-finished")
         app.tabBars.buttons["Verlauf"].tap()
         app.swipeUp()
+        // 25 on the bike and the five of the warm-up.
+        XCTAssert(app.staticTexts.matching(NSPredicate(format: "label MATCHES '3[0-9] Minuten Cardio'")).firstMatch.waitForExistence(timeout: 5))
         capture("53-cardio-week")
         XCTAssertFalse(app.buttons["Für morgen vormerken"].exists)
 
