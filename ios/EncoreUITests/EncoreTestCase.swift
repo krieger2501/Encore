@@ -67,7 +67,9 @@ class EncoreTestCase: XCTestCase {
         guard app.buttons["Warm 1 fertig"].waitForExistence(timeout: 2) else { return }
         tap("Warm 1 fertig")
         if app.buttons["Warm 2 fertig"].waitForExistence(timeout: 2) { tap("Warm 2 fertig") }
-        tap("Satz 1 starten")
+        // After a minute of rest the set comes by itself, and a slow machine can take that long.
+        let start = app.buttons["Satz 1 starten"]
+        if start.waitForExistence(timeout: 2) { start.tap() }
     }
 
     /// Late in the week the first plan asks for a single workout, so a full week can follow the summary.
