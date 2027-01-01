@@ -92,7 +92,8 @@ final class HistoryTests: EncoreTestCase {
         tap("Fertig")
 
         tap("Training starten")
-        tap(app.buttons.matching(NSPredicate(format: "label ENDSWITH 'fertig'")).firstMatch)
+        finishWarmUp()
+        tap("Satz 1 fertig")
         tap(app.buttons["exercise-list"])
         tap("Training beenden")
         // The summary comes first, the full week has a page of its own.

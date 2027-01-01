@@ -75,7 +75,8 @@ class LookTests: EncoreTestCase {
         look("streak")
         tap("Fertig")
         tap("Training starten")
-        tap(app.buttons.matching(NSPredicate(format: "label ENDSWITH 'fertig'")).firstMatch)
+        finishWarmUp()
+        tap("Satz 1 fertig")
         tap(app.buttons["exercise-list"])
         tap("Training beenden")
         tap("Fertig")
@@ -109,7 +110,7 @@ class LookTests: EncoreTestCase {
         tap(app.buttons["exercise-list"])
         tap("Training beenden")
         look("summary")
-        tap("Fertig")
+        closeSummary()
         look("today-done")
     }
 

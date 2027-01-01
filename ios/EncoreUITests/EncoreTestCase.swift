@@ -62,6 +62,20 @@ class EncoreTestCase: XCTestCase {
         tap("Satz 1 fertig", on: screen)
     }
 
+    /// The light sets in front of an exercise with a history.
+    func finishWarmUp() {
+        guard app.buttons["Warm 1 fertig"].waitForExistence(timeout: 2) else { return }
+        tap("Warm 1 fertig")
+        if app.buttons["Warm 2 fertig"].waitForExistence(timeout: 2) { tap("Warm 2 fertig") }
+        tap("Satz 1 starten")
+    }
+
+    /// Late in the week the first plan asks for a single workout, so a full week can follow the summary.
+    func closeSummary(on screen: String? = nil) {
+        tap("Fertig", on: screen)
+        if app.buttons["Weiter"].waitForExistence(timeout: 2) { tap("Weiter") }
+    }
+
     func waited(_ element: XCUIElement) -> XCUIElement {
         XCTAssert(element.waitForExistence(timeout: 10), "\(element) is missing")
         return element
