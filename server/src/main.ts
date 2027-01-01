@@ -13,6 +13,7 @@ await migrate(sql);
 const app = createApp(sql, {
   address: (c) =>
     callerAddress(getConnInfo(c).remote.address ?? "", c.req.header("x-forwarded-for"), config.TRUSTED_PROXY),
+  app: config.APP_ID,
 });
 const server = serve({ fetch: app.fetch, port: config.PORT }, ({ port }) => {
   console.log(`Encore server listens on port ${port}`);

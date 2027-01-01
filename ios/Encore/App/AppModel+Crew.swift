@@ -4,6 +4,16 @@ import TrainingCore
 import TrainingStore
 
 extension AppModel {
+    /// A tapped invitation, or a file with a plan.
+    func open(_ url: URL) {
+        guard let code = InvitationLink.code(in: url) else { return openPlan(at: url) }
+        guard crew.isAvailable else { return }
+        // Whoever taps an invitation wants crews. A running workout just waits, and the setup comes first.
+        settings.showsCrew = true
+        (isTraining, tab) = (false, .crew)
+        crew.invitedCode = code
+    }
+
     /// This and the last week, this and the last month, and everything reached so far. Only sums, see `docs/crew.md`.
     func crewNumbers() -> (progress: CrewProgress, news: [CrewNews]) {
         let calendar = Calendar.crew

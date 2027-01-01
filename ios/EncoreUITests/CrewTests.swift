@@ -18,6 +18,19 @@ final class CrewTests: EncoreTestCase {
         XCTAssert(app.staticTexts["Noch bist du allein hier"].waitForExistence(timeout: 5))
         capture("83-crew-alone")
 
+        // Without duel and goal, the days are what is left.
+        tap("Crew einstellen")
+        let days = app.switches.matching(startsWith("Trainingstage")).firstMatch
+        XCTAssert(app.switches["Wochenduell"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(days.exists)
+        flip(app.switches["Gemeinsames Ziel"].firstMatch)
+        XCTAssert(app.switches.matching(startsWith("Bewegte Tonnen")).firstMatch.waitForNonExistence(timeout: 5))
+        flip(app.switches["Wochenduell"].firstMatch)
+        XCTAssert(days.waitForExistence(timeout: 5))
+        capture("83-only-days")
+        XCTAssertEqual(days.value as? String, "1")
+        app.navigationBars.buttons.firstMatch.tap()
+
         // A second one, by code. The name is known by now.
         tap("Neue Crew")
         tap("Ich habe einen Code")
@@ -33,17 +46,37 @@ final class CrewTests: EncoreTestCase {
         capture("86-joined")
     }
 
+    func testInvitationLink() throws {
+        app.open(try XCTUnwrap(URL(string: "encore://join/HANTEL-482719")))
+        XCTAssert(app.staticTexts["Schon da: Jonas, Lea und Max"].waitForExistence(timeout: 10))
+        capture("86-from-link")
+        fill("So heißt du hier", "Alex")
+        tap("Beitreten")
+        XCTAssert(app.staticTexts["Neuigkeiten"].waitForExistence(timeout: 10))
+
+        // An old one says so, with the code still there to correct.
+        app.open(try XCTUnwrap(URL(string: "encore://join/SATZ-111111")))
+        XCTAssert(app.staticTexts["Diesen Code gibt es nicht, oder er ist zu alt."].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.textFields["Code"].firstMatch.value as? String, "SATZ-111111")
+        capture("86-old-link")
+    }
+
     func testJoinedCrews() {
         app.tabBars.buttons["Crew"].tap()
         XCTAssert(app.staticTexts["Lea holt die Woche"].waitForExistence(timeout: 10))
         tap("Neue Woche", on: "87-week-result")
         XCTAssert(app.staticTexts["Jonas liegt eine Scheibe vorn"].waitForExistence(timeout: 5))
+        tap(app.buttons.matching(startsWith("Jedes geplante Training bringt Scheiben")).firstMatch, on: "88-duel-first-time")
+        XCTAssert(app.staticTexts["So gibt es Scheiben"].waitForExistence(timeout: 5))
+        tap("Fertig", on: "88-duel-rules")
+        XCTAssertFalse(app.buttons.matching(startsWith("Jedes geplante Training")).firstMatch.exists)
         tap("Anfeuern", on: "88-crew")
         tap("Ansehen")
         tap("Gym übernehmen", on: "89-shared-gym")
         tap("Crew einstellen")
         XCTAssert(app.staticTexts["Das sehen die anderen von dir"].waitForExistence(timeout: 5))
         capture("90-crew-settings")
+        XCTAssertFalse(app.switches.matching(startsWith("Trainingstage")).firstMatch.exists)
         flip(app.switches.matching(startsWith("Deine Scheiben")).firstMatch)
         app.swipeUp()
         capture("91-crew-settings-end")
@@ -53,6 +86,8 @@ final class CrewTests: EncoreTestCase {
         XCTAssert(app.staticTexts["2 von 3 waren diese Woche aktiv"].waitForExistence(timeout: 5))
         tap("Crew einstellen", on: "92-family")
         XCTAssert(app.staticTexts["Gilt für alle in der Crew"].waitForExistence(timeout: 5))
+        XCTAssert(app.switches.matching(startsWith("Trainingstage")).firstMatch.exists)
+        XCTAssertFalse(app.switches.matching(startsWith("Deine Scheiben")).firstMatch.exists)
         app.swipeUp()
         tap("Crew verlassen", on: "93-family-settings")
         tap(app.buttons.matching(identifier: "Crew verlassen").allElementsBoundByIndex.last ?? app.buttons["Crew verlassen"])

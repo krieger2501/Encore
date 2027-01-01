@@ -34,6 +34,18 @@ struct TrainingQuestion<Picture: View, Link: View, Answers: View>: View {
     }
 }
 
+/// The small "i" on something that explains itself after a tap.
+struct InfoMark: View {
+    var body: some View {
+        Image(systemName: "info")
+            .textStyle(.caption)
+            .foregroundStyle(Palette.ink)
+            .frame(width: Metrics.iconWidth, height: Metrics.iconWidth)
+            .background(Palette.card, in: .circle)
+            .accessibilityHidden(true)
+    }
+}
+
 /// A figure that opens the page of its exercise. The small "i" says so.
 struct InfoFigure: View {
     /// Room for the figure next to a stack or plates. In it, the person has the same size on every machine.
@@ -49,11 +61,7 @@ struct InfoFigure: View {
         Button(action: action) {
             ExerciseFigure(exerciseID: exerciseID, isMoving: true, scale: scale)
                 .overlay(alignment: .bottomTrailing) {
-                    Image(systemName: "info")
-                        .textStyle(.caption)
-                        .foregroundStyle(Palette.ink)
-                        .frame(width: Metrics.iconWidth, height: Metrics.iconWidth)
-                        .background(Palette.card, in: .circle)
+                    InfoMark()
                 }
                 .contentShape(.rect)
         }
