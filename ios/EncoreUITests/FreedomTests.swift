@@ -177,8 +177,11 @@ final class FreedomTests: EncoreTestCase {
         let planned = app.buttons["planned-pec-deck"]
         reveal(planned)
         tap(planned)
-        reveal(app.buttons["one-more"])
-        tap(app.buttons["one-more"], on: "199e-machine-one-more")
+        // It counts as visible behind the button at the bottom, too.
+        let (oneMore, bottom) = (app.buttons["one-more"], app.buttons["Gerät sichern"])
+        XCTAssert(bottom.waitForExistence(timeout: 5))
+        for _ in 0..<5 where !oneMore.exists || oneMore.frame.maxY > bottom.frame.minY { app.swipeUp(velocity: .slow) }
+        tap(oneMore, on: "199e-machine-one-more")
         tap("Gerät hinzufügen")
         tap("Abbrechen")
         XCTAssert(planned.waitForExistence(timeout: 5))
