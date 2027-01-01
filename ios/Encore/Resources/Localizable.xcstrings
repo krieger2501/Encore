@@ -1533,28 +1533,6 @@
         }
       }
     },
-    "%lld minutes of brisk walking are a good next step" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Minuten zügig gehen sind ein guter nächster Schritt"
-          }
-        }
-      }
-    },
-    "%lld minutes of brisk walking complete your week" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Minuten zügig gehen machen die Woche voll"
-          }
-        }
-      }
-    },
     "%lld minutes of cardio" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3538,17 +3516,6 @@
         }
       }
     },
-    "After the workout or whenever it suits you." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nach dem Training oder wann es dir passt."
-          }
-        }
-      }
-    },
     "After three weeks with about eight values, Encore can tell whether you eat more or less than you need." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5126,17 +5093,6 @@
         }
       }
     },
-    "Do it later" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Später machen"
-          }
-        }
-      }
-    },
     "Do that" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5673,6 +5629,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Encore merkt sich jedes Gerät in jedem Gym und sagt dir, was als Nächstes dran ist."
+          }
+        }
+      }
+    },
+    "Encore remembers it for the next time." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encore merkt es sich fürs nächste Mal."
           }
         }
       }
@@ -7918,17 +7885,6 @@
         }
       }
     },
-    "Keeps it on the Today tab" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bleibt auf dem Tab Heute stehen"
-          }
-        }
-      }
-    },
     "kg bench press" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7991,17 +7947,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kilogramm"
-          }
-        }
-      }
-    },
-    "Kind" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Art"
           }
         }
       }
@@ -9866,28 +9811,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notiz zur Übung"
-          }
-        }
-      }
-    },
-    "Note for tomorrow" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Für morgen vormerken"
-          }
-        }
-      }
-    },
-    "Noted: %lld minutes tomorrow" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vorgemerkt: morgen %lld Minuten"
           }
         }
       }
@@ -13624,17 +13547,6 @@
         }
       }
     },
-    "Today: %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Heute: %@"
-          }
-        }
-      }
-    },
     "Together it is more fun" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13653,17 +13565,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Morgen"
-          }
-        }
-      }
-    },
-    "Tomorrow is a rest day, that fits." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Morgen ist Ruhetag, das passt gut."
           }
         }
       }
@@ -14350,6 +14251,17 @@
         }
       }
     },
+    "What are you doing today?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was machst du heute?"
+          }
+        }
+      }
+    },
     "What comes closest?" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14633,6 +14545,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Das heißt für dein Training"
+          }
+        }
+      }
+    },
+    "What was it?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was war es?"
           }
         }
       }

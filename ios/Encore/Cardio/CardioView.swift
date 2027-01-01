@@ -2,10 +2,10 @@ import SwiftUI
 import TrainingCore
 import TrainingStore
 
-/// Cardio from the plan to the end: set it up, do it with a clock, say how it was. Also changes an entry.
+/// Cardio from the choice to the end: say what it is, set it up, do it with a clock, say how it was. Also changes an entry.
 struct CardioView: View {
     private enum Step {
-        case setup, running, done
+        case kinds, setup, running, done
     }
 
     @Environment(AppModel.self) private var model
@@ -20,6 +20,8 @@ struct CardioView: View {
     /// Another session on the same day, so the entry stays as it is.
     @State private var isAgain = false
     @State private var step = Step.setup
+    /// Nothing was ever done, so there is no kind to start with.
+    @State private var isFirst = false
     @State private var kind = CardioKind.treadmill
     @State private var load = CardioLoad.start(for: .treadmill)
     /// Set when it was shorter or longer than planned.
@@ -32,10 +34,14 @@ struct CardioView: View {
     var body: some View {
         Group {
             switch step {
+            case .kinds:
+                CardioKinds(
+                    bar: bar, closeLabel: isFirst ? closeLabel : "Back", isPast: edited != nil, selection: isFirst ? nil : kind,
+                    onPick: pick, onClose: isFirst ? onClose : { step = .setup })
             case .setup:
                 CardioSetup(
-                    kind: $kind, load: $load, context: context, entry: edited, onStart: start, onDone: { step = .done },
-                    onClose: onClose)
+                    kind: kind, load: $load, bar: bar, closeLabel: closeLabel, entry: edited, onOtherKind: { step = .kinds },
+                    onStart: start, onDone: { step = .done }, onClose: onClose)
             case .running:
                 if let running = model.runningCardio {
                     CardioRunning(running: running, onFinish: finish, onClose: onClose)
@@ -63,7 +69,22 @@ struct CardioView: View {
             step = .running
         } else {
             (kind, load) = model.nextCardio()
+            isFirst = model.lastCardio() == nil
+            if isFirst { step = .kinds }
         }
+    }
+
+    private var bar: String {
+        edited?.endedAt.shortDay ?? context.map { localized("After \($0)") } ?? localized("Cardio for today")
+    }
+
+    private var closeLabel: LocalizedStringKey { context == nil ? "Cancel" : "Skip" }
+
+    /// The numbers stay if it is the same kind again.
+    private func pick(_ picked: CardioKind) {
+        if picked != kind { (kind, load) = (picked, model.nextLoad(for: picked, after: model.lastCardio(picked))) }
+        isFirst = false
+        step = .setup
     }
 
     private func again() {

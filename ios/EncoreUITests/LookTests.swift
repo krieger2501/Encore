@@ -160,6 +160,12 @@ class LookTests: EncoreTestCase {
         let cardio = app.buttons.matching(startsWith("Cardio")).firstMatch
         for _ in 0..<6 where !cardio.exists || !cardio.isHittable { app.swipeUp() }
         tap(cardio)
+        XCTAssert(app.buttons["cardio-treadmill"].waitForExistence(timeout: 5))
+        look("cardio-kinds")
+        tap(app.buttons["cardio-bike"])
+        look("cardio-bike")
+        tap("Anderes")
+        tap(app.buttons["cardio-treadmill"])
         look("cardio")
         tap("Intervalle")
         look("intervals")
@@ -189,6 +195,7 @@ final class DarkTests: LookTests {
         capture("yellow-summary")
         XCTAssertGreaterThan(try pageBrightness(), 0.6, "The summary is not yellow")
         tap("Cardio")
+        tap(app.buttons["cardio-treadmill"])
         XCTAssert(app.buttons["Starten"].waitForExistence(timeout: 10))
         Thread.sleep(forTimeInterval: 1)
         capture("cardio-after-summary")

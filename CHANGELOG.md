@@ -27,6 +27,9 @@ What changed for people who use Encore, and what changed underneath. Newest on t
 - **Between two exercises:** after the last set the lower half shows the next one with machine, setup and load. The greyed-out
   controls are gone.
 - **During the effort question** the rest keeps running where you can see it.
+- **Cardio asks what you do**, the first time and with a picture for each of the seven kinds. Before, it always opened with the
+  treadmill. Steady or intervals comes below the kind, and the person on the treadmill goes uphill with the incline.
+- **"Do it later" and the walking card in the week are gone.** Cardio stands on Today anyway, and the week only looks back.
 - **The weekly duel explains itself.** A tap on the columns says what brings plates, and in the first week one sentence below them.
 - **A new crew** only asks for two names. Duel and goal are on and can be switched off in its settings.
 - **An invitation is a link** now. It opens a page with a button for Encore, and the code stays in the message.

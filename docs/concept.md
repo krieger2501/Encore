@@ -216,6 +216,9 @@ Whoever likes can look at machines and weights right away.
 
 ## Cardio and body
 
+- The first time Encore asks what it is, with a picture for each of the seven kinds. Afterwards it opens with the last one, and
+  "Other kind" leads back to the pictures. Steady or intervals comes after that and is small, because most people never need it.
+- Nothing is noted for later. Cardio has its card on Today, and the week only looks back: how many of the 150 minutes are done.
 - Cardio follows the last set or fills a rest day. It runs with a clock or is entered afterwards: duration, speed, incline
   and how it felt. Easy means a small step up, too hard a small step down.
 - Intervals: warm-up, fast and easy parts in rounds, cool-down. Sounds and the Lock Screen say what comes next. The goal is 150 minutes of moderate activity per week.

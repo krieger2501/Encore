@@ -65,9 +65,6 @@ final class AppModel {
     }
     /// The gym around the user, as far as the location says.
     var detectedGymID: UUID?
-    var cardioPlan: CardioPlan? {
-        didSet { UserDefaults.standard.encode(cardioPlan, forKey: Keys.cardioPlan) }
-    }
     var runningCardio: RunningCardio? {
         didSet {
             UserDefaults.standard.encode(runningCardio, forKey: Keys.runningCardio)
@@ -129,7 +126,6 @@ final class AppModel {
         static let fixedDays = "fixedDaysSince"
         static let light = "lightSlotIDs"
         static let weightsRead = "weightsReadUntil"
-        static let cardioPlan = "cardioPlan"
         static let runningCardio = "runningCardio"
     }
 
@@ -143,7 +139,6 @@ final class AppModel {
         warmUpRest = defaults.decoded(forKey: Keys.warmUpRest)
         comeback = defaults.decoded(forKey: Keys.comeback)
         weightsReadUntil = defaults.object(forKey: Keys.weightsRead) as? Date
-        cardioPlan = defaults.decoded(forKey: Keys.cardioPlan)
         runningCardio = defaults.decoded(forKey: Keys.runningCardio)
         lightSlotIDs = Set((defaults.stringArray(forKey: Keys.light) ?? []).compactMap(UUID.init))
         dayChoice = defaults.decoded(forKey: Keys.dayChoice)

@@ -48,10 +48,7 @@ struct WeekSection: View {
                     if offset == 0, let next = model.nextTrainingDay { nextCard(next) }
                     if !wins.isEmpty { winCard }
                     tiles
-                    if model.settings.showsCardio, offset == 0 {
-                        if let pulse, pulse.now < pulse.before { PulseCard(change: pulse) }
-                        CardioIdea(missing: Self.cardioGoal - minutes)
-                    }
+                    if model.settings.showsCardio, offset == 0, let pulse, pulse.now < pulse.before { PulseCard(change: pulse) }
                 }
             }
         }
