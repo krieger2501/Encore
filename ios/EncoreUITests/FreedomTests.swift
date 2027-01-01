@@ -144,8 +144,9 @@ final class FreedomTests: EncoreTestCase {
         tap(tower("Kabelzug 2"))
         let name = app.textFields["Name"].firstMatch
         XCTAssert(name.waitForExistence(timeout: 5))
-        // Behind the last letter.
+        // A tap puts the cursor next to the last word, the arrows behind it.
         name.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.5)).tap()
+        name.typeText(String(repeating: XCUIKeyboardKey.rightArrow.rawValue, count: 3))
         name.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 2) + "\n")
         XCTAssertEqual(name.value as? String, "Kabelzug")
         tap("Gerät sichern")
