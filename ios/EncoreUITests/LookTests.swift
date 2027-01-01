@@ -145,10 +145,11 @@ class LookTests: EncoreTestCase {
         tap("3-mal")
         look("another-plan")
         tap("Abbrechen")
-        for _ in 0..<4 where !app.staticTexts["Torso A"].exists { app.swipeDown() }
-        // A tap only stops a list that still scrolls.
+        // A row above the screen exists, too. A tap would scroll to it on its own and then miss it.
+        let day = app.staticTexts["Torso A"].firstMatch
+        for _ in 0..<4 where !day.exists || !day.isHittable { app.swipeDown() }
         Thread.sleep(forTimeInterval: 2)
-        tap(app.staticTexts["Torso A"].firstMatch)
+        tap(day)
         look("plan-day")
         tap(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'slot-'")).firstMatch)
         look("plan-exercise")
