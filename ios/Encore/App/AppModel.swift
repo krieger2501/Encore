@@ -237,16 +237,12 @@ final class AppModel {
 
     // MARK: - Training
 
-    /// - Parameters:
-    ///   - slots: Only these exercises, for a shorter workout.
-    ///   - pairs: The ones of them that are done in turns with the next. `nil` keeps the pairs of the plan.
     @discardableResult
-    func start(_ day: TrainingSetup.Day, in gym: Gym, only slots: [PlanSlot]? = nil, pairs: Set<PlanSlot.ID>? = nil) -> Bool {
-        let slots = slots ?? day.slots
-        let sets = Dictionary(uniqueKeysWithValues: slots.map { ($0.id, setsToday(of: $0)) })
+    func start(_ day: TrainingSetup.Day, in gym: Gym) -> Bool {
+        let sets = Dictionary(uniqueKeysWithValues: day.slots.map { ($0.id, setsToday(of: $0)) })
         let keepsDue = !setup.hasFixedDays && choice?.dayID == day.id && choice?.keepsDue == true
-        guard save({ try $0.startWorkout(on: day.day, in: gym, sets: sets, pairs: pairs, keepsDue: keepsDue) }) else { return false }
-        lightSlotIDs.subtract(slots.map(\.id))
+        guard save({ try $0.startWorkout(on: day.day, in: gym, sets: sets, keepsDue: keepsDue) }) else { return false }
+        lightSlotIDs.subtract(day.slots.map(\.id))
         (focusID, draft, restChange, warmUpRest, firstEfforts, warmedUp) = (nil, nil, nil, nil, [:], [])
         learnPlace(of: gym)
         isTraining = true

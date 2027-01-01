@@ -251,12 +251,10 @@ struct TwoLineLabel: View {
 
 /// Marks exercises that are done in turns.
 struct PairLabel: View {
-    var text = Text("In turns")
-
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: "repeat").imageScale(.small).accessibilityHidden(true)
-            text
+            Text("In turns")
         }
         .textStyle(.caption)
     }

@@ -18,7 +18,7 @@ raises.
 - **Warm up without thinking.** Light sets before the first exercise for a muscle, one tap to skip them.
 - **Feeling strong? Add an encore.** One more set, as often as you like.
 - **Machine taken?** Encore offers what this gym has for the same muscle.
-- **Little time?** Tell it 30, 45 or 60 minutes and it keeps what matters most.
+- **Little time?** Swipe exercises away in the list. It only counts for today.
 - **Your days, or whichever day it is.** Trainings follow each other or have fixed weekdays. Miss one and nothing is lost.
 - **No plan today?** Start with any exercise, and Encore suggests what your week still needs.
 - **How does it go again?** Two sentences and a moving figure for every exercise, one tap away.

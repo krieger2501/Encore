@@ -79,6 +79,7 @@ Adding something:
 
 - the one primary button of a screen
 - the pin in a stack, the plate to add next, today in the strip of days, the latest point of a trend
+- the dot that says Encore has an idea for the goal, on the tab Verlauf and there on Ziel. Nothing else gets a dot
 - the background of the summary after a workout and of the crew's week, where the primary button turns `ink`. They
   are yellow in the dark, too: it is the sign that a workout is done
 
@@ -166,7 +167,7 @@ Use these before inventing something new.
 | **Primary button** (`.buttonStyle(.primary)`) | One per screen, at the bottom, full width. Says what happens: "Satz 1 fertig", not "OK" |
 | **Secondary button** (`.buttonStyle(.outlined)`) | 3 pt line in `ink`, no fill. At most one next to a primary button |
 | **Quiet main button** (`.buttonStyle(.quiet)`) | `ink` with white text, for body data. The app never pushes anyone to enter their weight |
-| **Text button** (`.buttonStyle(.textLink)`) | Underlined words for the way around: "Weniger Zeit?". 44 high like everything else, although only the words are visible |
+| **Text button** (`.buttonStyle(.textLink)`) | Underlined words for the way around: "Ich wähle selbst". 44 high like everything else, although only the words are visible |
 | **Delete button** (`.buttonStyle(.danger)`) | Red words over the whole width, 44 high, at the end of a page. Asks first if there is history behind it |
 | **Close button** (`CloseButton`) | A chip at the top left of everything that opens on top: "Abbrechen" if something would be lost, otherwise "Fertig". The same in sheets with and without a navigation bar |
 | **Badge** (`Badge`) | One or two words behind a name: "Heute dran", "3 Siege". Radius 4, `ground` on cards, `track` on `ground`. Not to tap |
@@ -192,6 +193,7 @@ Use these before inventing something new.
 | **Training day** (`DayFigure`) | The same body from one side, in `work` what the day trains. A day for the back is seen from behind |
 | **Avatar** (`Avatar`) | First letter of a name, 44 high. No photos of people |
 | **Step header** (`StepHeader`) | Headline and at most one sentence of a guided step |
+| **Dot** (`HintDot`) | 12 wide, `pin`, without a number. Leads from the tab to the segment and is gone when the idea was answered. VoiceOver says it in words |
 | **Switch** | The switch of iOS, tinted `ink` |
 | **Progress of steps** (`StepBar`) | One short bar per step at the top next to the back arrow |
 

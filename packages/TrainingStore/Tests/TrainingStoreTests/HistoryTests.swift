@@ -176,7 +176,7 @@ struct BodyWeightTests {
     }
 }
 
-struct ShortWorkoutStoreTests {
+struct TodayOnlyTests {
     @Test func changesOnlyToday() throws {
         let store = try TrainingStore.inMemory()
         let gym = Gym(name: "North")
@@ -327,10 +327,6 @@ struct PairTests {
     @Test func aShortDayKeepsOnlyWholePairs() throws {
         try store.startWorkout(on: day.day, in: gym, sets: [day.slots[1].id: 2, day.slots[3].id: 2])
         #expect(try log().exercises.map(\.slot.pairsWithNext) == [false, false])
-        try store.discard(try log().workout)
-        try store.startWorkout(
-            on: day.day, in: gym, sets: [day.slots[1].id: 2, day.slots[3].id: 2], pairs: [day.slots[1].id])
-        #expect(try log().exercises.map(\.slot.pairsWithNext) == [true, false])
     }
 
     @Test func aSwappedExerciseStaysInItsPair() throws {

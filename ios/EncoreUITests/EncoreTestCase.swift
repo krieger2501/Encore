@@ -21,6 +21,8 @@ class EncoreTestCase: XCTestCase {
         continueAfterFailure = false
         XCUIDevice.shared.appearance = appearance
         app.launchArguments = ["-inMemory", "-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "-appLanguage", "de"]
+        // Every test starts like a new iPhone, also the second time on the same simulator.
+        app.launchArguments += ["-wasOfferedDetection", "NO"]
         if startsReady { app.launchArguments.append("-ready") }
         if let aimDays { app.launchArguments += ["-aim", "\(aimDays)"] }
         if let crews { app.launchArguments += ["-crew", crews] }
