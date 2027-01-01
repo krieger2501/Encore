@@ -7,9 +7,10 @@
 //
 //   ENCORE_ENTITLEMENTS =
 //
-// If it does not support App Groups, this one helps. Only the widget on the Home Screen stays empty then:
+// If it does not support App Groups, these two help. Only the widget on the Home Screen stays empty then:
 //
 //   WIDGET_ENTITLEMENTS =
+//   ENCORE_ENTITLEMENTS = EncoreBasic.entitlements
 //
 // The crew needs a server, see infra/README.md. Without this line the app hides everything about crews:
 //

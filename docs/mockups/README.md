@@ -47,7 +47,8 @@ mockup is newer than the app: the screen works, but the change is not built yet.
 | [all exercises of today](workout-list.png) | Built. Sets, order, delete and add, all just for today |
 | [Lock Screen](lock-screen.png) | Built |
 | [swap](swap.png), [a second machine for the exercise](swap-one-more.png), [its name in the set](set-second-machine.png) | Built. Only for today. Of two machines the one used last comes first next time |
-| [cardio](cardio.png), [running](cardio-running.png), [done](cardio-done.png) | Built. Sounds and the Lock Screen need a real iPhone to judge |
+| [choose the kind of cardio](cardio-kinds.png), [all figures](cardio-figures.png) | Built. Asked the first time, later behind "Anderes" |
+| [cardio](cardio.png), [on a bike](cardio-bike.png), [running](cardio-running.png), [done](cardio-done.png) | Built. Sounds and the Lock Screen need a real iPhone to judge |
 | [cardio of today, looked at again](cardio-today.png) | Built |
 | [cardio-intervals](cardio-intervals.png), [running](cardio-intervals-running.png) | Built |
 | [summary of a free workout](summary-free.png) | Built |

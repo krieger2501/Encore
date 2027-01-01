@@ -112,7 +112,7 @@ final class CrewTests: EncoreTestCase {
     /// One new exercise is done: two plates, and Max has four.
     func testJoinedDuelAfterWorkout() {
         tap("Training starten")
-        tap("Satz 1 fertig")
+        finishFirstSet()
         tap(app.buttons["exercise-list"])
         tap("Training beenden")
         XCTAssert(app.staticTexts["Starker Anfang"].waitForExistence(timeout: 5))

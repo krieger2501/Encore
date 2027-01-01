@@ -138,6 +138,10 @@ final class HistoryTests: EncoreTestCase {
 
     func testCardioAndBodyWeight() {
         tap(app.buttons.matching(startsWith("Cardio")).firstMatch, on: "50-today-cardio")
+        // The first time Encore asks what it is, afterwards it remembers.
+        tap(app.buttons["cardio-bike"], on: "50b-cardio-kinds")
+        XCTAssert(app.staticTexts["Fahrrad"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Später machen"].exists)
         app.buttons["Mehr"].firstMatch.tap()
         tap("Schon gemacht? Nur eintragen", on: "51-cardio")
         tap("Leicht")
@@ -146,6 +150,12 @@ final class HistoryTests: EncoreTestCase {
         // Intervals with the clock.
         tap(app.buttons.matching(startsWith("Cardio")).firstMatch)
         tap("Noch einmal Cardio", on: "52-again")
+        XCTAssert(app.staticTexts["Fahrrad"].waitForExistence(timeout: 5))
+        tap("Anderes")
+        tap(app.buttons["cardio-treadmill"], on: "52-other-kind")
+        XCTAssert(app.staticTexts["Laufband"].waitForExistence(timeout: 5))
+        for _ in 0..<12 { app.buttons["Mehr"].element(boundBy: 2).tap() }
+        capture("52-incline")
         tap("Intervalle")
         tap("Starten", on: "52a-intervals")
         XCTAssert(app.staticTexts["Aufwärmen"].waitForExistence(timeout: 5))
@@ -160,8 +170,8 @@ final class HistoryTests: EncoreTestCase {
         tap("Sichern", on: "52d-finished")
         app.tabBars.buttons["Verlauf"].tap()
         app.swipeUp()
-        tap("Für morgen vormerken", on: "53-cardio-week")
-        XCTAssert(app.staticTexts.matching(startsWith("Vorgemerkt")).firstMatch.waitForExistence(timeout: 5))
+        capture("53-cardio-week")
+        XCTAssertFalse(app.buttons["Für morgen vormerken"].exists)
 
         tap("Ziel")
         tap("Gewicht eintragen", on: "54-body-empty")

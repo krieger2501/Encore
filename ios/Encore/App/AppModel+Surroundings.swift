@@ -26,7 +26,6 @@ extension AppModel {
     }
 
     func saved(_ entry: CardioEntry) {
-        if cardioPlan != nil { cardioPlan = nil }
         guard settings.usesHealth else { return }
         Task {
             await Health.save(entry)
