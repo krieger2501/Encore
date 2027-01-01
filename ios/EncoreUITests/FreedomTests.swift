@@ -144,11 +144,10 @@ final class FreedomTests: EncoreTestCase {
         tap(tower("Kabelzug 2"))
         let name = app.textFields["Name"].firstMatch
         XCTAssert(name.waitForExistence(timeout: 5))
-        // A tap puts the cursor next to the last word, the arrows behind it.
-        name.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.5)).tap()
-        name.typeText(String(repeating: XCUIKeyboardKey.rightArrow.rawValue, count: 3))
-        name.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 2) + "\n")
-        XCTAssertEqual(name.value as? String, "Kabelzug")
+        // Two taps select the last word, the "2". Encore cuts off the space that may be left.
+        name.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.5)).doubleTap()
+        name.typeText(XCUIKeyboardKey.delete.rawValue + "\n")
+        XCTAssertEqual((name.value as? String)?.trimmingCharacters(in: .whitespaces), "Kabelzug")
         tap("Gerät sichern")
         XCTAssert(tower("Kabelzug 2").waitForExistence(timeout: 5))
         XCTAssertEqual(tower("Kabelzug").label, first)
