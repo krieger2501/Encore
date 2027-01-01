@@ -548,21 +548,6 @@ struct InTheGymTests {
         #expect(!WarmUp.isUseful(for: try exercise("ab-crunch-machine"), after: []))
     }
 
-    @Test func findsTheFirstLoad() {
-        #expect(Effort.easy.nextLoad(after: .kilograms(30), on: stack) == .kilograms(40))
-        #expect(Effort.easy.nextLoad(after: .kilograms(5), on: stack) == .kilograms(10))
-        #expect(Effort.right.nextLoad(after: .kilograms(30), on: stack) == .kilograms(30))
-        // None left goes down by a third at least, and never below the lightest plate.
-        #expect(Effort.hard.nextLoad(after: .kilograms(30), on: stack) == .kilograms(15))
-        #expect(Effort.hard.nextLoad(after: .kilograms(80), on: stack) == .kilograms(50))
-        #expect(Effort.hard.nextLoad(after: .kilograms(5), on: stack) == .kilograms(5))
-        #expect(Effort.easy.nextLoad(after: .kilograms(100), on: stack) == .kilograms(100))
-        // Less help is harder.
-        let help = LoadLadder(from: .kilograms(5), through: .kilograms(80), step: .kilograms(5)).asAssistance
-        #expect(Effort.easy.nextLoad(after: .kilograms(-40), on: help) == .kilograms(-30))
-        #expect(Effort.hard.nextLoad(after: .kilograms(-40), on: help) == .kilograms(-55))
-    }
-
     @Test func effortChangesTheNextStep() {
         let planner = SessionPlanner(advisor: ProgressionAdvisor(range: 8...12, plannedSets: 2, ladder: stack))
         func next(_ load: Double, _ reps: Int, _ effort: Effort?) -> SessionPlanner.Session {

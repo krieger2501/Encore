@@ -69,10 +69,10 @@ final class HistoryTests: EncoreTestCase {
         XCTAssert(goal.label.contains("Letztes Mal"))
 
         // In turns: straight on to the partner, the rest comes after both.
-        tap("Satz 1 fertig")
+        finishFirstSet()
         XCTAssert(app.staticTexts["Seitheben am Kabelzug"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["Satz 2 starten"].exists)
-        tap("Satz 1 fertig", on: "41-partner")
+        finishFirstSet(on: "41-partner")
         XCTAssert(app.buttons["Satz 2 starten"].waitForExistence(timeout: 5))
         XCTAssert(app.staticTexts["Butterfly"].exists)
         capture("42-back-after-round")

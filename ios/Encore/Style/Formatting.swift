@@ -66,6 +66,11 @@ func setLabel(_ set: SetRecord, of exercise: ExerciseDefinition?, in unit: Weigh
     setLabel(set.load, counts: [set.reps], of: exercise, in: unit)
 }
 
+/// "20 × ?": a test, because a number would look like a goal
+func testLabel(_ load: Weight, of exercise: ExerciseDefinition?, in unit: WeightUnit) -> String {
+    "\(exercise?.movesBodyWeight == true && load > .zero ? "+" : "")\(load.number(in: unit)) × ?"
+}
+
 /// "45 × 8, 7": several sets with the same load
 func setLabel(_ load: Weight, counts: [Int], of exercise: ExerciseDefinition?, in unit: WeightUnit = .current) -> String {
     let isOnBody = exercise?.movesBodyWeight == true

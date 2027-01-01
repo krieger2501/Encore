@@ -39,15 +39,10 @@ struct GoNote: View {
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(title).textStyle(.section)
-                        Text(goal.map { localized("Last time \($0.last)") } ?? detail).textStyle(.caption).foregroundStyle(Palette.onInkQuiet)
+                        Text(goal.map(\.before) ?? detail).textStyle(.caption).foregroundStyle(Palette.onInkQuiet)
                     }
                     Spacer(minLength: 0)
-                    if let goal {
-                        VStack(alignment: .trailing, spacing: 0) {
-                            Text(goal.today).textStyle(.number)
-                            Text(verbatim: goal.change).textStyle(.caption).foregroundStyle(Palette.onInkQuiet)
-                        }
-                    }
+                    if let goal { Change(goal: goal, quiet: Palette.onInkQuiet) }
                 }
                 .minimumScaleFactor(0.7)
                 .padding(.trailing, 8)
@@ -62,19 +57,19 @@ struct GoNote: View {
     }
 }
 
-/// What it was last time, what it should be today, and what is new about it.
+/// What it was last time and what is new today. What to do today is not repeated here, it stands in the strip and in large
+/// numbers below.
 struct GoalNote: View {
     struct Goal: Equatable {
         /// "40 × 10"
         var last: String
-        /// "45 × 7"
-        var today: String
-        /// "+5 kg"
+        /// "+5 kg", or nothing if it is the same again
         var gain: String
-        var reason: String
+        /// Only if the gain does not speak for itself
+        var reason = ""
 
-        /// "+1, more reps", or only "Like last time" when nothing changes
-        var change: String { gain == "=" ? reason : "\(gain), \(reason.lowercasedFirst)" }
+        /// "Last time 40 × 10", or "Like last time" when nothing changes
+        var before: String { gain.isEmpty ? localized("Like last time") : localized("Last time \(last)") }
     }
 
     let goal: Goal
@@ -85,14 +80,18 @@ struct GoalNote: View {
         SetNote {
             Button { onReset?() } label: {
                 HStack(spacing: 12) {
-                    value(Text("Last time"), goal.last).foregroundStyle(Palette.quiet)
-                    Image(systemName: "chevron.right").textStyle(.caption).foregroundStyle(Palette.quiet).accessibilityHidden(true)
-                    value(Text("Today"), goal.today)
-                    Spacer(minLength: 0)
-                    VStack(alignment: .trailing, spacing: 0) {
-                        Text(goal.gain).textStyle(.headline)
-                        Text(goal.reason).textStyle(.caption).foregroundStyle(Palette.quiet)
+                    if goal.gain.isEmpty {
+                        Text(goal.before).textStyle(.headline)
+                    } else {
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text("Last time").textStyle(.caption)
+                            Text(goal.last).textStyle(.number)
+                        }
+                        .foregroundStyle(Palette.quiet)
+                        .layoutPriority(1)
                     }
+                    Spacer(minLength: 0)
+                    Change(goal: goal, quiet: Palette.quiet)
                 }
                 .minimumScaleFactor(0.7)
                 .padding(.trailing, 8)
@@ -104,13 +103,20 @@ struct GoalNote: View {
             .accessibilityIdentifier("goal")
         }
     }
+}
 
-    private func value(_ title: Text, _ number: String) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            title.textStyle(.caption)
-            Text(number).textStyle(.number)
+/// "+5 kg, new step" at the end of the line.
+private struct Change: View {
+    let goal: GoalNote.Goal
+    let quiet: Color
+
+    var body: some View {
+        if !goal.gain.isEmpty {
+            VStack(alignment: .trailing, spacing: 0) {
+                Text(goal.gain).textStyle(.section)
+                if !goal.reason.isEmpty { Text(goal.reason).textStyle(.caption).foregroundStyle(quiet) }
+            }
         }
-        .layoutPriority(1)
     }
 }
 

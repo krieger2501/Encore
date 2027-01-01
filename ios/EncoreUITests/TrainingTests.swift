@@ -27,7 +27,7 @@ final class TrainingTests: EncoreTestCase {
         XCTAssert(app.staticTexts["So geht die Übung"].exists || app.staticTexts.matching(startsWith("1, ")).firstMatch.exists
             || app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Brusthöhe'")).firstMatch.waitForExistence(timeout: 5))
         tap("Fertig", on: "65-technique")
-        tap("Satz 1 fertig")
+        finishFirstSet()
         tap("Satz 2 starten")
         tap("Satz 2 fertig")
         XCTAssert(app.buttons["go-on"].waitForExistence(timeout: 5))
@@ -55,9 +55,22 @@ final class TrainingTests: EncoreTestCase {
 
     func testEncoreCorrectionAndExtraExercise() {
         tap("Training starten")
+        // The first set finds the weight. Nobody is asked.
+        XCTAssert(app.descendants(matching: .any).matching(startsWith("So viele du sauber schaffst")).firstMatch.waitForExistence(timeout: 5))
+        capture("90-first-set-is-a-test")
+        // No number looks like a goal, and none is saved that nobody entered.
+        XCTAssert(app.staticTexts["?"].exists)
         tap("Satz 1 fertig")
-        // A new machine or dumbbell asks once.
-        tap(app.buttons.matching(startsWith("Viele")).firstMatch, on: "90-first-weight")
+        XCTAssert(app.descendants(matching: .any).matching(startsWith("Wie viele waren es?")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Satz 1 fertig"].isEnabled)
+        XCTAssertFalse(app.buttons["set-1"].exists)
+        capture("90b-how-many")
+        // The first tap shows 10.
+        for _ in 0..<6 { app.buttons["Eine Wiederholung mehr"].tap() }
+        XCTAssert(app.staticTexts["15"].waitForExistence(timeout: 5))
+        tap("Satz 1 fertig")
+        XCTAssert(app.buttons["set-1"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Wie viele gingen noch?"].exists)
         tap("30 Sekunden länger ruhen", on: "91-heavier")
         tap("Satz 2 starten")
         tap("Satz 2 fertig")
@@ -78,7 +91,7 @@ final class TrainingTests: EncoreTestCase {
         Thread.sleep(forTimeInterval: 1)
         reveal(app.buttons["today-hammer-curl"])
         tap(app.buttons["today-hammer-curl"], on: "97-added")
-        tap("Satz 1 fertig")
+        finishFirstSet()
         tap(app.buttons["exercise-list"])
         tap("Training beenden")
         XCTAssert(app.staticTexts["Starker Anfang"].waitForExistence(timeout: 5))
@@ -98,8 +111,7 @@ final class TrainingTests: EncoreTestCase {
     /// Fewer sets, another order, one exercise less: all of it in the list, and only for today.
     func testTodaysWorkoutCanBeChanged() {
         tap("Training starten")
-        tap("Satz 1 fertig")
-        tap(app.buttons.matching(startsWith("2 bis 3")).firstMatch)
+        finishFirstSet()
         tap(app.buttons["exercise-list"])
         tap("Ein Satz mehr", on: "104-list")
         XCTAssert(app.staticTexts["3"].waitForExistence(timeout: 5))
@@ -168,6 +180,8 @@ final class TrainingTests: EncoreTestCase {
         app.launch()
         tap("Training starten")
         XCTAssert(app.buttons["Satz 1 fertig"].waitForExistence(timeout: 5))
+        // Without the result of the test there is nothing to save on the Lock Screen.
+        tap("Eine Wiederholung mehr")
         // The very first card takes the simulator a while.
         Thread.sleep(forTimeInterval: 10)
         // XCTest has no public way to lock the iPhone.
@@ -191,7 +205,6 @@ final class TrainingTests: EncoreTestCase {
         capture("101-lock-screen-rest")
         XCUIDevice.shared.press(.home)
         app.activate()
-        tap(app.buttons.matching(startsWith("2 bis 3")).firstMatch)
         XCTAssert(app.buttons["set-1"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["set-2"].exists)
         capture("103-back-in-app")

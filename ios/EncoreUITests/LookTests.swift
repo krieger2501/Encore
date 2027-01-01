@@ -72,7 +72,7 @@ class LookTests: EncoreTestCase {
         tap("Abbrechen")
         tap("Training starten")
         look("set")
-        tap("Satz 1 fertig")
+        finishFirstSet()
         look("set-question")
         tap("Satz 2 starten")
         tap("Satz 2 fertig")
@@ -181,7 +181,7 @@ final class DarkTests: LookTests {
     /// The summary is yellow in the dark, too, and what comes after it is dark again.
     func testYellowSummary() throws {
         tap("Training starten")
-        tap("Satz 1 fertig")
+        finishFirstSet()
         tap(app.buttons["exercise-list"])
         tap("Training beenden")
         XCTAssert(app.buttons["Cardio"].waitForExistence(timeout: 10))

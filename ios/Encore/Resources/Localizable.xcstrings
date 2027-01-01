@@ -679,6 +679,17 @@
         }
       }
     },
+    "%lld at most, then enter them" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höchstens %lld, dann eintragen"
+          }
+        }
+      }
+    },
     "%lld blue whales in %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -931,6 +942,39 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "%lld done, now heavier" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld geschafft, jetzt schwerer"
+          }
+        }
+      }
+    },
+    "%lld done, now lighter" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld geschafft, jetzt leichter"
+          }
+        }
+      }
+    },
+    "%lld done, that fits" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld geschafft, das passt"
           }
         }
       }
@@ -3834,6 +3878,28 @@
         }
       }
     },
+    "As many as you can do cleanly" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So viele du sauber schaffst"
+          }
+        }
+      }
+    },
+    "As many as you can do safely" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So viele du sicher schaffst"
+          }
+        }
+      }
+    },
     "As strong as in %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5473,17 +5539,6 @@
         }
       }
     },
-    "Encore asks after the first set" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Danach fragt Encore einmal"
-          }
-        }
-      }
-    },
     "Encore asks at the first set" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5678,6 +5733,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Genug"
+          }
+        }
+      }
+    },
+    "Enter it below with plus or minus" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unten mit Plus oder Minus eintragen"
           }
         }
       }
@@ -7192,6 +7258,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wie lange bist du weg?"
+          }
+        }
+      }
+    },
+    "How many did you do?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie viele waren es?"
           }
         }
       }
@@ -10491,6 +10568,17 @@
         }
       }
     },
+    "Open" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offen"
+          }
+        }
+      }
+    },
     "Open a plan" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11344,6 +11432,17 @@
         }
       }
     },
+    "rep" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wdh."
+          }
+        }
+      }
+    },
     "Repetitions" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11953,39 +12052,6 @@
         }
       }
     },
-    "Set 2, a bit heavier" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Satz 2, etwas schwerer"
-          }
-        }
-      }
-    },
-    "Set 2, clearly lighter" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Satz 2, deutlich leichter"
-          }
-        }
-      }
-    },
-    "Set 2, the same again" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Satz 2, noch einmal genauso"
-          }
-        }
-      }
-    },
     "Set a goal" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12450,17 +12516,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Crew gründen"
-          }
-        }
-      }
-    },
-    "Start light" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fang leicht an"
           }
         }
       }
