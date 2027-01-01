@@ -87,6 +87,17 @@ extension AppModel {
         return log.lastSet.map { $0.completedAt < rest.startedAt } ?? true
     }
 
+    /// How long a day takes, in minutes. Exercises that Encore does not know are left out.
+    func minutes(for slots: [PlanSlot]) -> Int {
+        let exercises = slots.compactMap { slot in
+            slot.exercise.map {
+                WorkoutTime.Exercise(
+                    definition: $0, sets: slot.sets, pairsWithNext: slot.pairsWithNext, rest: rest(of: slot.exerciseID))
+            }
+        }
+        return WorkoutTime.total(WorkoutTime.blocks(of: exercises, restInTurns: restInTurns))
+    }
+
     func startWarmUpRest(of slotID: WorkoutSlot.ID) {
         warmUpRest = WarmUpRest(slotID: slotID, startedAt: .now)
     }

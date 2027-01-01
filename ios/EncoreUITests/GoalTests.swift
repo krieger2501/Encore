@@ -5,16 +5,14 @@ final class GoalTests: EncoreTestCase {
     override var aimDays: Int? { name.contains("Review") ? 86 : 37 }
 
     func testSixthWeekOfGettingLeaner() {
-        let chip = app.buttons["Ziel: Leaner"]
-        XCTAssert(chip.waitForExistence(timeout: 10))
-        XCTAssertEqual(chip.value as? String, "Woche 6 von 12")
+        XCTAssert(app.buttons["day"].waitForExistence(timeout: 10))
         capture("110-today")
         app.swipeUp()
         tap("Portion 2")
         XCTAssert(app.staticTexts["2 von 4"].waitForExistence(timeout: 5))
         capture("111-protein")
 
-        chip.tap()
+        openGoal()
         XCTAssert(app.staticTexts["Leichter, und die Kraft bleibt"].waitForExistence(timeout: 5))
         tap(app.buttons.matching(startsWith("Energie")).firstMatch, on: "112-goal")
         XCTAssert(app.staticTexts.matching(startsWith("Du isst etwa")).firstMatch.waitForExistence(timeout: 5))
@@ -48,6 +46,11 @@ final class GoalTests: EncoreTestCase {
         tap("Fertig", on: "117-summary")
     }
 
+    private func openGoal() {
+        tap(app.tabBars.buttons["Verlauf"])
+        tap("Ziel")
+    }
+
     /// The history of this person has more exercises than fit on a screen.
     func testFindingAnExerciseInTheHistory() {
         app.terminate()
@@ -68,7 +71,13 @@ final class GoalTests: EncoreTestCase {
         app.terminate()
         app.launchArguments.append("-aimStill")
         app.launch()
-        tap(app.buttons["Ziel: Leaner"], on: "118-idea-on-today")
+        XCTAssert(app.buttons["day"].waitForExistence(timeout: 10))
+        let history = app.tabBars.buttons["Verlauf"]
+        let hasHint = expectation(for: NSPredicate(format: "value CONTAINS 'Idee'"), evaluatedWith: history)
+        wait(for: [hasHint], timeout: 5)
+        capture("118-idea-on-today")
+        history.tap()
+        tap("Ziel", on: "118b-idea-in-the-history")
         XCTAssert(app.staticTexts["Cardio 3 Mal pro Woche"].waitForExistence(timeout: 5))
         tap("So machen", on: "119-suggestion")
         XCTAssert(app.staticTexts["Cardio 3 Mal pro Woche"].waitForNonExistence(timeout: 5))
@@ -76,7 +85,7 @@ final class GoalTests: EncoreTestCase {
     }
 
     func testReviewAfterTwelveWeeks() {
-        tap(app.buttons["Ziel: Leaner"], on: "120-today")
+        openGoal()
         tap("Rückblick ansehen", on: "121-weeks-are-over")
         XCTAssert(app.staticTexts["12 Wochen Leaner"].waitForExistence(timeout: 5))
         tap("So machen wir es", on: "122-review")

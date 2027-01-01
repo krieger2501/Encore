@@ -82,6 +82,8 @@ final class FreedomTests: EncoreTestCase {
         tap(app.buttons["planned-pec-deck"], on: "186-what-is-missing")
         XCTAssert(app.buttons["planned-pec-deck"].label.contains("Stattdessen"))
         tap("So trainieren", on: "187-instead")
+        XCTAssert(app.staticTexts["Soll Encore dein Gym erkennen?"].waitForExistence(timeout: 5))
+        tap("Ich wähle selbst", on: "187b-recognise")
         tap("Hier trainieren")
         XCTAssert(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Statt Butterfly'")).firstMatch.waitForExistence(timeout: 5))
         capture("188-today-instead")
