@@ -12,17 +12,18 @@ struct GymOverview: View {
     @State private var pickedExercise: ExerciseDefinition?
     @State private var newMachine: NewMachine?
     @State private var editedMachine: Machine?
-    @State private var isEditingBars = false
+    @State private var isShowingSmith = false
 
     var body: some View {
         let devices = model.setup.devices(in: gym.id)
+        let count = model.setup.stationCount(in: gym.id)
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(alignment: .firstTextBaseline) {
                     StepHeader(title: "All machines", text: "Outlined is what your gym has. Tap anything to change it.")
                     Spacer(minLength: 0)
-                    Text("\(devices.count)").textStyle(.numberTitle).contentTransition(.numericText())
-                        .accessibilityLabel(Text("\(devices.count) machines"))
+                    Text("\(count)").textStyle(.numberTitle).contentTransition(.numericText())
+                        .accessibilityLabel(Text("\(count) machines"))
                 }
                 LazyVGrid(columns: Array(repeating: GridItem(spacing: 8), count: 4), spacing: 8) {
                     ForEach(MachineKind.all) { kind in
@@ -50,7 +51,7 @@ struct GymOverview: View {
         .navigationTitle(gym.name)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $openedKind) { KindSheet(kind: $0, gym: gym) }
-        .sheet(isPresented: $isEditingBars) { BarsEditor(gym: gym) }
+        .sheet(isPresented: $isShowingSmith) { SmithSheet(gym: gym) }
         .sheet(isPresented: $isPicking, onDismiss: openEditor) {
             ExercisePicker(title: "What is it for?", action: localized("Continue"), onlyMachines: true) { pickedExercise = $0 }
         }
@@ -60,8 +61,8 @@ struct GymOverview: View {
 
     /// It has exercises of its own and only its bar has a weight, so it is no kind. People look for it here anyway.
     private var smithMachine: some View {
-        Button { isEditingBars = true } label: {
-            KindTile(exerciseID: "smith-squat", title: localized("Smith machine"), count: 1)
+        Button { isShowingSmith = true } label: {
+            KindTile(exerciseID: "smith-squat", title: localized("Smith machine"), count: model.setup.hasSmithMachine(in: gym.id) ? 1 : 0)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("kind-of-smith")

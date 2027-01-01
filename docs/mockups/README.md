@@ -53,7 +53,7 @@ mockup is newer than the app: the screen works, but the change is not built yet.
 | [find-exercise](find-exercise.png) | Built |
 | [machine](machine.png) | Built. The number follows with the collection of the crew |
 | [choose-gym](choose-gym.png), [recognise it](gym-recognise.png), [recognised](today-recognised.png) | Built. Offered once, with the second gym |
-| [the only gym](gym-only.png), [one of several](gym.png), [all machines](gym-all-machines.png), [versions of a kind](gym-kind.png), [one more of a kind](gym-one-more.png), [two cable towers](gym-two-towers.png), [one more from the machine itself](gym-machine.png), [new machines in a kind](gym-new-machines.png) | Built |
+| [the only gym](gym-only.png), [one of several](gym.png), [all machines](gym-all-machines.png), [versions of a kind](gym-kind.png), [one more of a kind](gym-one-more.png), [two cable towers](gym-two-towers.png), [one more from the machine itself](gym-machine.png), [new machines in a kind](gym-new-machines.png), [Smith machine](gym-smith.png) | Built |
 | [settings](modules.png), [what Encore shows](settings-shown.png), [your data](settings-data.png) | Built |
 | [history before the first workout](history-empty.png) | Built |
 | [history-week](history-week.png) | Built. Steps and pulse need Apple Health |

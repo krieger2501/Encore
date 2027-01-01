@@ -13192,6 +13192,17 @@
         }
       }
     },
+    "The bar weighs %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Stange wiegt %@"
+          }
+        }
+      }
+    },
     "The code works for seven days and up to twelve people. A new one replaces it at any time." : {
       "extractionState" : "manual",
       "localizations" : {

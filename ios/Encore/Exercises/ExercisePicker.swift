@@ -200,8 +200,7 @@ struct ExercisePicker: View {
     private var offered: [ExerciseDefinition] { model.setup.exercises.filter { !onlyMachines || $0.needsMachine } }
 
     private func isHere(_ exercise: ExerciseDefinition) -> Bool {
-        guard let gym, exercise.needsMachine else { return true }
-        return !model.setup.machines(for: exercise.id, in: gym.id).isEmpty
+        gym.map { model.setup.has(exercise, in: $0.id) } ?? true
     }
 
     /// One part of the body, the closest matches first.

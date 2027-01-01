@@ -21,7 +21,8 @@ What changed for people who use Encore, and what changed underneath. Newest on t
 - **A second machine of the same kind** can be added where it is noticed: below the suggestions of "Swap", where it is used right away, and
   on the page of the machine in the gym. With two of them the set always says which one it is.
 - **New machines:** belt squat, triceps extension, pullover and standing abduction, each with its figure and two sentences. The Smith
-  machine has a tile among all machines. New hack squats and seated calf raises start with plates.
+  machine has a tile among all machines and can be switched off for a gym that has none. New hack squats and
+  seated calf raises start with plates.
 - **A machine that this gym does not have** no longer stops a workout: Encore takes the closest exercise, the plan stays as it is.
 - **First set on a new machine:** the question about its weights comes alone, with the stack as a picture and two answers. Before, it
   sat above a second main button, and on a small iPhone its answers were cut off.

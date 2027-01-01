@@ -120,4 +120,22 @@ struct DeviceTests {
         // The plan keeps what it had, other gyms may have the machine.
         #expect(try store.setup().days[0].slots[0].exerciseID == "pec-deck")
     }
+
+    @Test func aGymCanHaveNoSmithMachine() throws {
+        let day = PlanDay(name: "Test")
+        try store.add(day)
+        try store.add(PlanSlot(planDayID: day.id, exerciseID: "smith-squat"))
+        // It is there until somebody says otherwise.
+        #expect(try store.setup().hasSmithMachine(in: gym.id))
+
+        try store.setSmithMachine(isHere: false, in: gym.id)
+        let without = try store.setup()
+        #expect(!without.hasSmithMachine(in: gym.id) && without.devices(in: gym.id).isEmpty)
+        let replacement = try #require(without.replacements(in: without.days[0].slots, at: gym.id).values.first)
+        #expect(ExerciseCatalog.definition(id: replacement)?.equipment != .smith)
+
+        try store.setSmithMachine(isHere: true, in: gym.id)
+        let again = try store.setup()
+        #expect(again.hasSmithMachine(in: gym.id) && again.replacements(in: again.days[0].slots, at: gym.id).isEmpty)
+    }
 }

@@ -84,6 +84,16 @@ public final class TrainingStore: Sendable {
         }
     }
 
+    /// Says whether a gym has a Smith machine. The weight of its bar stays as it is.
+    public func setSmithMachine(isHere: Bool, in gymID: UUID) throws {
+        try writer.write { db in
+            let ids = ExerciseCatalog.onSmithMachine.map(\.id)
+            try Machine.filter(Column("gymID") == gymID && ids.contains(Column("exerciseID"))).deleteAll(db)
+            guard !isHere else { return }
+            for machine in Machine.missingSmithMachine(in: gymID) { try machine.insert(db) }
+        }
+    }
+
     /// Exercises at one station share the machine. After an update there can be new ones, so they get a copy of it,
     /// and with two cable towers one of each.
     /// Machines that somebody removed stay away.

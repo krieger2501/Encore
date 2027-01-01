@@ -184,12 +184,20 @@ final class FreedomTests: EncoreTestCase {
         XCTAssert(planned.label.contains("2 hier"), planned.label)
         capture("199f-two-in-the-gym")
 
-        // The Smith machine stands between the others, a tap shows what its bar weighs.
+        // The Smith machine stands between the others and can be switched off like them.
         for _ in 0..<8 where !app.buttons["all-machines"].isHittable { app.swipeDown() }
         tap(app.buttons["all-machines"])
         tap(app.buttons["kind-of-smith"], on: "199g-all-machines")
-        XCTAssert(app.staticTexts["Multipresse"].firstMatch.waitForExistence(timeout: 5))
-        capture("199h-smith")
+        tap(app.buttons["edit-smith"], on: "199h-smith")
+        tap("Abbrechen", on: "199i-bars")
+        let smith = app.switches["has-smith"].firstMatch
+        XCTAssert(smith.waitForExistence(timeout: 5))
+        smith.tap()
+        tap("Fertig")
+        let tile = app.buttons["kind-of-smith"]
+        XCTAssert(tile.waitForExistence(timeout: 5))
+        XCTAssertEqual(tile.value as? String, "Gibt es hier nicht")
+        capture("199j-no-smith")
     }
 
     func testMixedRackAndPounds() {

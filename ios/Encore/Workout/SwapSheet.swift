@@ -134,10 +134,8 @@ struct SwapSheet: View {
     /// What this gym has and what is not part of today anyway.
     private func available(_ exercises: [ExerciseDefinition]) -> [Option] {
         let today = Set(model.setup.activeWorkout?.exercises.map(\.slot.exerciseID) ?? [])
-        return exercises.filter { !today.contains($0.id) }.compactMap { other in
-            let machine = model.setup.machines(for: other.id, in: gym.id).first
-            return other.needsMachine && machine == nil ? nil : Option(exercise: other, machine: machine)
-        }
+        return exercises.filter { !today.contains($0.id) && model.setup.has($0, in: gym.id) }
+            .map { Option(exercise: $0, machine: model.setup.machines(for: $0.id, in: gym.id).first) }
     }
 
     private func detail(of option: Option) -> String {
