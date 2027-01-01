@@ -233,16 +233,12 @@ struct SetupDraft {
         return equipment
     }
 
-    /// The plans to choose from. The one that fits is spread over the week the way it was asked for.
-    var templates: [PlanTemplate] {
-        PlanTemplate.all.map { $0.id == fitting.id ? fitting : $0 }
-    }
-
-    var fitting: PlanTemplate { .fitting(timesPerWeek: timesPerWeek) }
+    /// What Encore suggests for this many workouts a week. Whoever wants another rhythm makes an own plan.
+    var suggestion: PlanTemplate { .fitting(timesPerWeek: timesPerWeek) }
 
     mutating func train(_ timesPerWeek: Int) {
         self.timesPerWeek = timesPerWeek
-        plan = .template(fitting)
+        plan = .template(suggestion)
     }
 
     /// The template with day names in the language of the app.

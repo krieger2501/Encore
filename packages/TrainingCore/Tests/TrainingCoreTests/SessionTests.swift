@@ -261,12 +261,13 @@ struct MuscleVolumeTests {
         #expect(WeekBalance.work(planned: planned)[.lowerBack] == .open)
     }
 
-    @Test func theFirstPlanLeavesNothingOut() {
-        let template = PlanTemplate.torsoLimbs
+    @Test(arguments: PlanTemplate.all) func noSuggestionLeavesAMuscleOut(plan: PlanTemplate) {
         let sets = MuscleVolume.sets(
-            template.days.flatMap(\.slots).compactMap { slot in ExerciseCatalog.definition(id: slot.exerciseID).map { ($0, slot.sets) } })
-        let gaps = WeekBalance.gaps(planned: sets.mapValues { $0 * 7 / Double(template.days.count) })
+            plan.days.flatMap(\.slots).compactMap { slot in ExerciseCatalog.definition(id: slot.exerciseID).map { ($0, slot.sets) } })
+        let gaps = WeekBalance.gaps(planned: sets.mapValues { $0 * 7 / Double(plan.days.count) })
         #expect(gaps.missing.isEmpty)
+        // Two workouts are too few to give every small muscle its four sets.
+        if plan != .fullBodyTwice { #expect(gaps.little.isEmpty, "\(plan.id)") }
     }
 
     @Test func helpersCountHalf() throws {

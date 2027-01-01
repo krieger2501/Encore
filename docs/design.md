@@ -175,7 +175,7 @@ Use these before inventing something new.
 | **Next card** (`NextExerciseCard`) | After the last set of an exercise: figure, name, setup, load. It takes the place of the steppers, because there is nothing left to set |
 | **Question** (`TrainingQuestion`) | One question during a workout takes the whole screen below the name: picture, question, one sentence, two answers at the bottom. Never a second primary button next to it |
 | **Chip** (`.chip()`, `ChipButton`) | 44 high. `card`, selected `ink` with `onInk` |
-| **Segments** | Two to four fixed views or modes in one bar, `track` with an `ink` marker. More options become scrolling chips |
+| **Segments** | Two to four fixed views or modes in one bar, five if they are as short as "3-mal", `track` with an `ink` marker. More options become scrolling chips |
 | **Choice card** | A card that can be selected gets a 3 pt line in `ink`. The first, recommended one is selected already. For the goal of the body that is always "Just train" |
 | **Hint** (`Hint`) | One or two sentences below a group of settings, never inside the card |
 | **Row** (`TwoLineLabel`) | Name, second line, value on the right. A chevron only if it opens another screen |
