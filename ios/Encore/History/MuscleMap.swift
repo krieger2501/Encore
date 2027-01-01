@@ -27,7 +27,8 @@ struct MuscleMap: View {
     }
 }
 
-private struct MuscleFigure: View {
+/// One side of the body.
+struct MuscleFigure: View {
     let work: [Muscle: MuscleWork]
     let isBack: Bool
 

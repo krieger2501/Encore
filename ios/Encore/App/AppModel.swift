@@ -18,7 +18,8 @@ final class AppModel {
     /// Waits here until its summary was closed.
     var finishedWorkout: FinishedWorkout?
     /// Opens the import from anywhere, for example at the end of the setup guide.
-    var isImporting = false
+    /// An import during the setup can bring a plan before there is a gym. The setup stays until it is through.
+    var isSettingUp = false
     /// A plan from somebody else that was opened and not decided about yet.
     var receivedPlan: ReceivedPlan?
 
@@ -154,7 +155,7 @@ final class AppModel {
     }
 
     var needsSetup: Bool {
-        isLoaded && setup.days.isEmpty && setup.gyms.isEmpty
+        isLoaded && setup.gyms.isEmpty && (setup.days.isEmpty || isSettingUp)
     }
 
     var currentGym: Gym? {
