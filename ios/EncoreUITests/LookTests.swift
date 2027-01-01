@@ -65,6 +65,29 @@ class LookTests: EncoreTestCase {
         look("today-new")
     }
 
+    func testWeeksInARow() {
+        app.terminate()
+        app.launchArguments = app.launchArguments.filter { $0 != "-aim" && $0 != "\(aimDays ?? 0)" } + ["-streak"]
+        app.launch()
+        XCTAssert(app.buttons["streak"].waitForExistence(timeout: 10))
+        look("streak-today")
+        tap(app.buttons["streak"])
+        look("streak")
+        tap("Fertig")
+        tap("Training starten")
+        tap(app.buttons.matching(NSPredicate(format: "label ENDSWITH 'fertig'")).firstMatch)
+        tap(app.buttons["exercise-list"])
+        tap("Training beenden")
+        tap("Fertig")
+        XCTAssert(app.buttons["Weiter"].waitForExistence(timeout: 5))
+        look("full-week")
+        app.terminate()
+        app.launchArguments.append("-widgets")
+        app.launch()
+        Thread.sleep(forTimeInterval: 2)
+        look("widgets")
+    }
+
     func testTraining() {
         look("today")
         tap(app.buttons["day"])

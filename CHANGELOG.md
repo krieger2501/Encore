@@ -4,6 +4,13 @@ What changed for people who use Encore, and what changed underneath. Newest on t
 
 ## Unreleased: the overhaul
 
+### New: weeks in a row, and a widget
+
+- **Weeks in a row** stand on Today from two weeks on. A week counts with as many training days as the plan has, so rest days cost nothing.
+  Time off keeps them, and four full weeks earn a joker that saves one missed week. The workout that fills the week gets a page of its own.
+- **A widget for the Home Screen** in two sizes: the next workout, the week, and the weeks in a row.
+- Older and imported weeks count with one workout, as before.
+
 ### Flows that are shorter or clearer now
 
 - **Another plan** can be taken on the page of the plan: how often, our suggestion for it, or the file of a friend. The history stays.
@@ -40,6 +47,10 @@ What changed for people who use Encore, and what changed underneath. Newest on t
   controls are gone.
 - **During the effort question** the rest keeps running where you can see it.
 - **The weekly duel explains itself.** A tap on the columns says what brings plates, and in the first week one sentence below them.
+- **The summary of a workout** says what it brought in the weekly duel: "3 plates earned. You are ahead of Kim now."
+- **Share your plan with a crew** in two taps. The others look at it and can use it as their own. Weights are never in it.
+- **Notices from a crew**, if you want them: when somebody cheers, and on Sunday when somebody is only a few plates ahead. Asked once per
+  crew. They need a paid Apple account behind the app.
 - **A new crew** only asks for two names. Duel and goal are on and can be switched off in its settings.
 - **An invitation is a link** now. It opens a page with a button for Encore, and the code stays in the message.
 - **Crew settings** only show the switches that do something in this crew. What a crew has no use for is not kept on the server.

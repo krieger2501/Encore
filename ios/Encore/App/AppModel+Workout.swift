@@ -1,3 +1,4 @@
+import CrewKit
 import Foundation
 import OSLog
 import TrainingCore
@@ -36,6 +37,10 @@ struct FinishedWorkout {
     let goals: [Goal]
     let planDayID: UUID?
     let log: WorkoutLog
+    /// What it brought in the weekly duel.
+    let duel: DuelGain?
+    /// Set if it was the one that made the week full.
+    let week: FullWeek?
 }
 
 /// The set that comes next in the running workout.
@@ -164,6 +169,8 @@ extension AppModel {
             before[exercise.id] = earlier.first.flatMap { SessionMark(settled($0.sets, isFirst: earlier.count == 1, like: exercise)) }
         }
         let gym = gym(of: log)
+        let platesBefore = duelPlates()
+        let streakBefore = streak
         var goals: [Goal] = []
         guard save({ goals = try $0.finish(log.workout) }) else { return }
         dayChoice = nil
@@ -180,7 +187,10 @@ extension AppModel {
                 reps: exercise.slot.minReps...exercise.slot.maxReps)
         }
         guard !summary.isEmpty else { return }
-        finishedWorkout = FinishedWorkout(summary: summary, goals: goals, planDayID: log.workout.planDayID, log: log)
+        let duel = timeOff == nil ? crew.gain(before: platesBefore, after: duelPlates()) : nil
+        finishedWorkout = FinishedWorkout(
+            summary: summary, goals: goals, planDayID: log.workout.planDayID, log: log, duel: settings.showsCrew ? duel : nil,
+            week: fullWeek(since: streakBefore))
         // Finished on the Watch: the summary waits on the iPhone.
         isTraining = true
     }
@@ -257,6 +267,7 @@ extension AppModel {
             guard (try? await Task.sleep(for: .milliseconds(150))) != nil else { return }
             await updateLockScreen()
             watch?.show(watchState)
+            showOnHomeScreen()
         }
     }
 

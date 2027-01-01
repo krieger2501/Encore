@@ -534,6 +534,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = "$(WIDGET_ENTITLEMENTS)";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "EncoreWidgets-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Encore;
@@ -550,6 +551,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = "$(WIDGET_ENTITLEMENTS)";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "EncoreWidgets-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Encore;

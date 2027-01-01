@@ -236,6 +236,13 @@ enum Schema {
             }
         }
 
+        migrator.registerMigration("14-plan-targets") { db in
+            try db.create(table: "planTarget") { table in
+                table.primaryKey("startedAt", .datetime)
+                table.column("perWeek", .integer).notNull()
+            }
+        }
+
         return migrator
     }
 }

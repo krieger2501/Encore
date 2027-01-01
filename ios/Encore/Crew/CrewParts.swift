@@ -13,6 +13,37 @@ struct CrewDuel: View {
     }
 }
 
+/// What a workout brought in the duel, as plates that were just earned.
+struct DuelGainRow: View {
+    @Environment(AppModel.self) private var model
+    let gain: DuelGain
+
+    var body: some View {
+        HStack(spacing: 16) {
+            PlateStack(plates: gain.plates, height: gain.plates > 4 ? 5 : 9).frame(width: Metrics.Height.touch)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("\(gain.plates) plates earned").textStyle(.section)
+                Text(verbatim: detail).textStyle(.body)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(minHeight: Metrics.Height.touch)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("duel-gain")
+    }
+
+    private var detail: String {
+        let sentence = switch gain.standing {
+        case .passed(let name): localized("You are ahead of \(name) now.")
+        case .level(let name): localized("You are level with \(name) now.")
+        case .behind(let name, let plates): localized("\(plates) plates to \(name).")
+        case .stillAhead: localized("You are still ahead.")
+        case nil: localized("In the weekly duel.")
+        }
+        return model.crew.hasSeveralDuels ? "\(gain.crew): \(sentence)" : sentence
+    }
+}
+
 /// What brings plates, in the words of `CrewScore`.
 struct CrewDuelRules: View {
     @Environment(\.dismiss) private var dismiss
@@ -316,11 +347,12 @@ struct CrewAction: View {
 
 extension View {
     /// A small button inside of a card.
-    func smallAction(isOn: Bool = false) -> some View {
+    /// - Parameter fills: Shares the whole width with the buttons next to it.
+    func smallAction(isOn: Bool = false, fills: Bool = false) -> some View {
         textStyle(.headline)
-            .fixedSize()
+            .fixedSize(horizontal: !fills, vertical: true)
             .padding(.horizontal, 12)
-            .frame(minHeight: Metrics.Height.touch)
+            .frame(maxWidth: fills ? .infinity : nil, minHeight: Metrics.Height.touch)
             .background(isOn ? Palette.ink : Palette.ground, in: .rect(cornerRadius: Metrics.Radius.control))
             .foregroundStyle(isOn ? Palette.onInk : Palette.ink)
     }

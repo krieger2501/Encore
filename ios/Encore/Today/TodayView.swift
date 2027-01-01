@@ -87,7 +87,7 @@ struct TodayView: View {
             .accessibilityAddTraits(.isHeader)
             .accessibilityHint(Text("Choose another day"))
             .accessibilityIdentifier("day")
-            Text(detail(of: day)).textStyle(.body).foregroundStyle(Palette.quiet)
+            WithStreak { Text(detail(of: day)).textStyle(.body).foregroundStyle(Palette.quiet) }
         }
         .foregroundStyle(Palette.ink)
     }

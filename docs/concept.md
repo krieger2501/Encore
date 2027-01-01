@@ -276,6 +276,18 @@ Whoever likes can look at machines and weights right away.
   away but not why, and weeks in a row are not lost. After ten days Encore asks if the weights should start one step lighter.
   All sets stay: about three weeks off cost hardly any strength or muscle.
 
+## Weeks in a row
+
+- **A week counts, not a day.** It is full with as many training days as the plan has in seven days, on whichever days. A rest day costs
+  nothing, and more training than planned brings nothing. Cardio alone does not count.
+- **A joker** is earned with four full weeks, one at most. It saves one missed week on its own and does not count as a week.
+- Time off ends nothing. The running week cannot end anything either, and a week in which the plan changed needs the smaller number.
+- Nobody knows the plan of the time before Encore, so there one workout makes a week. That way an import brings its weeks along.
+- **Small on Today, large once a week:** one word next to the headline from two weeks on, and a page of its own after the workout that
+  makes the week full. When a run ends, Encore says nothing. The next full week is a new run, with the best one so far to beat.
+- **On the Home Screen** a widget shows the next workout, the week and the weeks in a row. It never says that something is missing.
+- No levels, points or leagues.
+
 ## Crew
 
 Small groups with an invitation code, not a public network. One person can be in several, each with its own rules and its
@@ -284,7 +296,7 @@ own view of that person. [Crew](crew.md) has all rules and what the server knows
 - **Shared gyms:** if one person sets up a machine, everyone has it. Photos, personal setups and what somebody lifts stay
   private.
 - **Weekly duel:** points for beating your own last time, so beginners can win. Extra sessions give no extra points.
-- **Shared goal, cheering.** No streaks: a rest day counts as done.
+- **Shared goal, cheering.** No streak in the crew: a rest day counts as done, and nobody lets others down.
 - Body weight, goal, protein and notes never leave the iPhone.
 
 ## Apple Watch and Apple Health

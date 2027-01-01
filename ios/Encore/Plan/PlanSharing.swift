@@ -19,16 +19,22 @@ struct PlanFile: Transferable {
     }
 }
 
-/// Sends the plan over any app. No server is involved.
+/// Sends the plan over any app, without a server. With a crew it can go there as well.
 struct SharePlanButton: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
         if let plan = model.read({ try $0.sharedPlan() }) ?? nil {
             let file = PlanFile(plan: plan, name: localized("Training plan"))
-            ShareLink(item: file, preview: SharePreview(file.name)) { Image(systemName: "square.and.arrow.up") }
-                .accessibilityLabel(Text("Share the plan"))
-                .accessibilityIdentifier("share-plan")
+            Group {
+                if model.crewsForPlans.isEmpty {
+                    ShareLink(item: file, preview: SharePreview(file.name)) { Image(systemName: "square.and.arrow.up") }
+                } else {
+                    SharePlanMenu(plan: plan, file: file)
+                }
+            }
+            .accessibilityLabel(Text("Share the plan"))
+            .accessibilityIdentifier("share-plan")
         }
     }
 }
@@ -71,16 +77,19 @@ struct ReceivedPlanView: View {
     let plan: SharedPlan
     /// Closes what it was opened from as well.
     var onUse: (() -> Void)?
+    var title = Text("A plan for you")
+    /// Set for the own plan in a crew: it can only be taken back.
+    var onStopSharing: (() -> Void)?
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                CloseButton(kind: .cancel) { dismiss() }
-                PageTitle(title: Text("A plan for you"), detail: Text(summary))
+                CloseButton(kind: onStopSharing == nil ? .cancel : .done) { dismiss() }
+                PageTitle(title: title, detail: Text(summary))
                 VStack(spacing: 8) {
                     ForEach(Array(plan.days.enumerated().filter { !$0.element.isRest }), id: \.offset) { _, day in card(day) }
                 }
-                if model.setup.days.contains(where: { !$0.slots.isEmpty }) {
+                if onStopSharing == nil, model.setup.days.contains(where: { !$0.slots.isEmpty }) {
                     ReplacesPlanNote(detail: Text("Your history, gyms and machines stay. The file has no weights in it."))
                 }
             }
@@ -89,13 +98,19 @@ struct ReceivedPlanView: View {
         }
         .scrollIndicators(.hidden)
         .safeAreaInset(edge: .bottom) {
-            Button("Use this plan") {
-                if model.save({ try $0.use(plan) }) {
-                    model.planReplaced()
-                    if let onUse { onUse() } else { dismiss() }
+            Group {
+                if let onStopSharing {
+                    Button("Stop sharing", role: .destructive, action: onStopSharing).buttonStyle(.danger)
+                } else {
+                    Button("Use this plan") {
+                        if model.save({ try $0.use(plan) }) {
+                            model.planReplaced()
+                            if let onUse { onUse() } else { dismiss() }
+                        }
+                    }
+                    .buttonStyle(.primary)
                 }
             }
-            .buttonStyle(.primary)
             .padding(.horizontal, Metrics.screenMargin)
             .padding(.vertical, 12)
             .background(Palette.ground)
