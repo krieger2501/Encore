@@ -210,7 +210,10 @@ struct SetupGuide: View {
             name: draft.trimmedGymName, equipment: draft.equipment, checkedAt: draft.hasSeenWeights ? .now : nil)
         let needsFirstDay = draft.plan == .own
         let isAnotherGym = mode == .newGym && !model.setup.gyms.isEmpty
+        // Whoever trains on a Smith machine already has one.
+        let usesSmith = draft.plan == .keep && model.setup.days.flatMap(\.slots).contains { $0.exercise?.equipment == .smith }
         let machines = draft.machines(in: gym) + draft.missingMachines(of: plannedMachines, in: gym)
+            + (draft.hasSmithMachine || usesSmith ? [] : Machine.missingSmithMachine(in: gym.id))
         let isSaved = model.save { store in
             try store.setUp(plan: draft.localizedTemplate, gym: gym, machines: machines)
             if needsFirstDay { try store.add(PlanDay(name: localized("Day \(1)"))) }
@@ -296,6 +299,9 @@ struct SetupDraft {
             missingOwn.formSymmetricDifference([machine.id])
         }
     }
+
+    /// A small gym rarely has one.
+    var hasSmithMachine: Bool { !preset.listsEverything }
 
     func machines(in gym: Gym) -> [Machine] {
         Station.all.filter { stationIDs.contains($0.id) }.flatMap { $0.machines(in: gym) }

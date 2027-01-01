@@ -178,7 +178,7 @@ struct CatalogTests {
     @Test("Every exercise has its own id and trains something")
     func complete() {
         #expect(Set(ExerciseCatalog.all.map(\.id)).count == ExerciseCatalog.all.count)
-        #expect(ExerciseCatalog.all.count == 135)
+        #expect(ExerciseCatalog.all.count == 139)
         for exercise in ExerciseCatalog.all {
             #expect(!exercise.direct.isEmpty, "\(exercise.id)")
             #expect(exercise.direct.isDisjoint(with: exercise.indirect), "\(exercise.id)")

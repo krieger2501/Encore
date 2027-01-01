@@ -17,7 +17,7 @@
 - **Without `CREW_SERVER` there is no crew in the app.** Everybody can build Encore without running a server.
 - **`CrewService` has two versions:** the client for the server and one in memory for UI tests. The client is also tested against the real server, see `server.yml`.
 - **No analytics.**
-- **Exercises are drawn from poses.** Joints in `Figures.json`, limbs calculated with fixed lengths. All 135 figures together are smaller than one photo, and they can move.
+- **Exercises are drawn from poses.** Joints in `Figures.json`, limbs calculated with fixed lengths. All 139 figures together are smaller than one photo, and they can move.
 - **Two languages inside the app.** Texts go through `localized(_:)` or `Text`, so the language can change without a restart.
 - **Backups are the whole database in one file.** An older backup is updated while it is read, a newer one is refused.
 - **Apple Health is a mirror, not the storage.** Everything is saved in the app first. With the switch on, workouts, cardio, weight and waist are also written there, steps, pulse and values from the scale are read. Only `Health.swift` talks to it, and every call may fail without consequences. Body data never goes to the server.

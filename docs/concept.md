@@ -39,12 +39,16 @@ Off means off: no cards, no notifications, no health queries, no influence on su
 - **Shared trend:** a new machine joins at the current level of the exercise. After that only its own change counts.
 - **A gym has kinds of machines**, not one entry per exercise. A cable tower is one machine, no matter how many exercises
   are done on it. Flat and incline are versions of the same kind, and a gym can have two of the same.
+- **One cable tower has one set of weights**, for every exercise and on both sides. A second tower is a machine of its own, with its
+  own name, weights and history.
+- **The way to a gym:** with one gym its name on Today opens its page. With several it opens one list: a tap takes the gym, "Edit"
+  opens its page.
 - **Missing in this gym:** the workout takes the closest exercise that works here. The plan stays as it is.
 - **Several machines for one exercise:** Encore takes the one that was used last.
 - **Swap:** for a machine that is taken or an exercise that does not suit. "Swap" at the top shows other machines for the same
   exercise first, then the closest exercises this gym has. A swap counts for today. The plan is changed in the plan.
 - **Gym by location:** optional. The app learns the place at a workout and later chooses the gym when it is opened. Encore
-  offers it once, when the second gym is saved. With one gym it has no use.
+  offers it once, when the second gym is saved. With one gym it has no use, so there is no switch and no look at the location.
 - **Plates:** for barbells the app draws one side of the bar. Yellow is what goes on next. It takes as few
   plates as possible, rather four of 20 than a mix. The warm-ups follow from that, so plates are only ever added.
   Plates of one size are counted: "4 × 20 + 2.5 + 1.25".
@@ -66,7 +70,7 @@ Off means off: no cards, no notifications, no health queries, no influence on su
 - **One side at a time:** left and right together are one set, logged once.
 - **Own exercises:** when the search finds nothing, the name is taken over. One taps the muscles on the body, picks the
   equipment and the closest figure. After that it counts like any other.
-- **Which exercises:** 135 in total, compared with public lists of what people log most. Left out on purpose: Olympic
+- **Which exercises:** 139 in total, compared with public lists of what people log most. Left out on purpose: Olympic
   lifts, jumps, sleds and bands. They can be added as an own exercise.
 - **Forearms and adductors** are shown on the body for an exercise, but do not count as open in the week. They work along
   in many exercises anyway.

@@ -7,6 +7,8 @@ struct GymView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     let gymID: UUID
+    /// Only for a single gym. Otherwise the list of gyms offers it.
+    var onNewGym: (() -> Void)?
 
     @State private var hasSetPlace = false
     @State private var isRenaming = false
@@ -50,7 +52,7 @@ struct GymView: View {
                 if model.settings.showsCrew, !model.crew.crews.isEmpty, let gym {
                     Section { SharingRows(gym: gym) } header: { SectionTitle("Crews that can use this gym").listHeader() }
                 }
-                if model.settings.detectsGym, let gym {
+                if model.settings.detectsGym, model.setup.gyms.count > 1, let gym {
                     Section {
                         Button("I am here right now", systemImage: "location") {
                             Task { hasSetPlace = await model.setPlace(of: gym) }
@@ -65,6 +67,13 @@ struct GymView: View {
                     Button("Remove gym", systemImage: "archivebox", role: .destructive) { isConfirmingRemoval = true }
                 }
                 .textStyle(.headline)
+                if let onNewGym {
+                    Section {
+                        NewGymField(action: onNewGym)
+                            .listRowInsets(EdgeInsets())
+                            .listRowBackground(Palette.ground)
+                    }
+                }
             }
             .listRowBackground(Palette.card)
         }
@@ -78,7 +87,7 @@ struct GymView: View {
         .sheet(isPresented: $isRenaming) { if let gym { GymEditor(gym: gym) } }
         .sheet(isPresented: $isEditingWeights) { if let gym { FreeWeightsEditor(gym: gym) } }
         .sheet(item: $newMachine) { MachineEditor(gym: $0.gym, exercise: $0.exercise) }
-        .sheet(item: $editedMachine) { MachineEditor(machine: $0) }
+        .sheet(item: $editedMachine) { MachineEditor(machine: $0, offersAnother: true) }
         .sheet(item: $openedKind) { kind in if let gym { KindSheet(kind: kind, gym: gym) } }
     }
 
@@ -99,7 +108,7 @@ struct GymView: View {
     /// One machine opens right away. If there are several or none, its kind shows what else there is.
     private func open(_ planned: PlannedMachine, _ devices: [Device]) {
         guard let gym else { return }
-        let kind = MachineKind.all.first { $0.variants.contains { $0.station == planned.station } }
+        let kind = planned.station.flatMap(MachineKind.kind)
         if devices.count == 1 {
             editedMachine = devices[0].machine
         } else if let kind {

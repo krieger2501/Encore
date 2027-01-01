@@ -1081,47 +1081,6 @@
         }
       }
     },
-    "%lld exercises use it" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Übung nutzt sie"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Übungen nutzen sie"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld exercise uses it"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld exercises use it"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld exercises, %lld min" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2849,6 +2808,17 @@
         }
       }
     },
+    "Abductors, standing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abduktoren stehend"
+          }
+        }
+      }
+    },
     "About as much as %lld blue whales" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4168,6 +4138,17 @@
         }
       }
     },
+    "Belt squat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belt Squat"
+          }
+        }
+      }
+    },
     "Best set" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5098,6 +5079,17 @@
         }
       }
     },
+    "Dip machine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dip-Maschine"
+          }
+        }
+      }
+    },
     "Dips and pull-ups" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5535,6 +5527,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bearbeiten"
+          }
+        }
+      }
+    },
+    "Edit %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bearbeiten"
           }
         }
       }
@@ -8164,6 +8167,69 @@
         }
       }
     },
+    "Last time %lld weeks ago" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Zuletzt vor einer Woche"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Zuletzt vor %lld Wochen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Last time a week ago"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Last time %lld weeks ago"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Last time on %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuletzt am %@"
+          }
+        }
+      }
+    },
+    "Last time today" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuletzt heute"
+          }
+        }
+      }
+    },
     "Last time yesterday" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8886,17 +8952,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Maschine mit Griffen"
-          }
-        }
-      }
-    },
-    "Machines" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geräte"
           }
         }
       }
@@ -10689,6 +10744,17 @@
         }
       }
     },
+    "Other machine, same exercise" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anderes Gerät, gleiche Übung"
+          }
+        }
+      }
+    },
     "Our suggestion" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10696,6 +10762,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unser Vorschlag"
+          }
+        }
+      }
+    },
+    "Outlined is what your gym has. Tap anything to change it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umrandet ist, was dein Gym hat. Tippe etwas an, um es zu ändern."
           }
         }
       }
@@ -11059,6 +11136,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Klimmzüge am Stück"
+          }
+        }
+      }
+    },
+    "Pullover" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überzüge"
+          }
+        }
+      }
+    },
+    "Pullover machine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überzugmaschine"
           }
         }
       }
@@ -11755,6 +11854,17 @@
         }
       }
     },
+    "Same exercise, %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gleiche Übung, %@"
+          }
+        }
+      }
+    },
     "Same exercise, other machine" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11795,17 +11905,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gleiches Gewicht, nächstes Mal nur ein Satz"
-          }
-        }
-      }
-    },
-    "Same weights for the whole station" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gleiche Gewichte für die ganze Station"
           }
         }
       }
@@ -12509,6 +12608,17 @@
         }
       }
     },
+    "Standing abductor machine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abduktoren stehend"
+          }
+        }
+      }
+    },
     "Standing calf raise" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12960,17 +13070,6 @@
         }
       }
     },
-    "Tap what is different here." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tippe an, was hier anders ist."
-          }
-        }
-      }
-    },
     "Tap what is missing" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13116,6 +13215,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ziel geschafft. Halt, so lange du kannst"
+          }
+        }
+      }
+    },
+    "The bar weighs %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Stange wiegt %@"
           }
         }
       }
@@ -13827,17 +13937,6 @@
         }
       }
     },
-    "Train here" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hier trainieren"
-          }
-        }
-      }
-    },
     "Train like this" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13926,13 +14025,24 @@
         }
       }
     },
-    "Triceps press" : {
+    "Triceps extension" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trizepsdrücken"
+            "value" : "Trizepsstrecker"
+          }
+        }
+      }
+    },
+    "Triceps extension machine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trizepsstrecker"
           }
         }
       }
@@ -14098,6 +14208,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oberkörper, dann Arme und Beine"
+          }
+        }
+      }
+    },
+    "Use this machine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerät nehmen"
           }
         }
       }
@@ -15438,17 +15559,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deine Ziele"
-          }
-        }
-      }
-    },
-    "Your gyms" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine Gyms"
           }
         }
       }

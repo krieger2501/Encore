@@ -44,7 +44,7 @@ mockup is newer than the app: the screen works, but the change is not built yet.
 | [after the last set](set-finished.png), [a new best](set-best.png) | Built |
 | [all exercises of today](workout-list.png) | Built. Sets, order, delete and add, all just for today |
 | [Lock Screen](lock-screen.png) | Built |
-| [swap](swap.png) | Built. Only for today |
+| [swap](swap.png), [a second machine for the exercise](swap-one-more.png), [its name in the set](set-second-machine.png) | Built. Only for today. Of two machines the one used last comes first next time |
 | [cardio](cardio.png), [running](cardio-running.png), [done](cardio-done.png) | Built. Sounds and the Lock Screen need a real iPhone to judge |
 | [cardio of today, looked at again](cardio-today.png) | Built |
 | [cardio-intervals](cardio-intervals.png), [running](cardio-intervals-running.png) | Built |
@@ -57,7 +57,7 @@ mockup is newer than the app: the screen works, but the change is not built yet.
 | [find-exercise](find-exercise.png) | Built |
 | [machine](machine.png) | Built. The number follows with the collection of the crew |
 | [choose-gym](choose-gym.png), [recognise it](gym-recognise.png), [recognised](today-recognised.png) | Built. Offered once, with the second gym |
-| [a gym](gym.png), [all machines](gym-all-machines.png), [versions of a kind](gym-kind.png), [one more of a kind](gym-one-more.png) | Built |
+| [the only gym](gym-only.png), [one of several](gym.png), [all machines](gym-all-machines.png), [versions of a kind](gym-kind.png), [one more of a kind](gym-one-more.png), [two cable towers](gym-two-towers.png), [one more from the machine itself](gym-machine.png), [new machines in a kind](gym-new-machines.png), [Smith machine](gym-smith.png) | Built |
 | [settings](modules.png), [what Encore shows](settings-shown.png), [your data](settings-data.png) | Built |
 | [history before the first workout](history-empty.png) | Built |
 | [history-week](history-week.png) | Built. Steps and pulse need Apple Health |

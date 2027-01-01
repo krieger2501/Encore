@@ -13,12 +13,17 @@ extension SetSession {
     /// The machine and how it is set, or the one thing to know about this exercise.
     func place(in group: [WorkoutLog.Exercise]) -> String {
         if case .edits(let set) = phase { return localized("Change set \(number(of: set))") }
-        if definition.isAssisted { return localized("Help, less is stronger") }
+        // With two machines for the exercise, the name always says which one it is.
+        let named = model.setup.machines(for: definition.id, in: gym.id).count > 1 ? machine?.name ?? "" : ""
+        func line(_ parts: String...) -> String { ([named] + parts).filter { !$0.isEmpty }.joined(separator: ". ") }
+        if definition.isAssisted { return line(localized("Help, less is stronger")) }
         if group.count > 1 {
             let order = id != group.last?.id ? localized("Both first, then rest") : localized("Then rest, then \(group[0].slot.name)")
-            return [machine?.setup ?? "", order].filter { !$0.isEmpty }.joined(separator: ". ")
+            return line(machine?.setup ?? "", order)
         }
-        let name = plan?.reason == .firstTime && definition.needsMachine ? localized("First time here") : machine?.name
+        let isFirst = plan?.reason == .firstTime && definition.needsMachine
+        if !named.isEmpty { return line(isFirst ? localized("First time here") : "", machine?.setup ?? "") }
+        let name = isFirst ? localized("First time here") : machine?.name
         let place = [name, machine?.setup].compactMap(\.self).filter { !$0.isEmpty && $0 != definition.localizedName }
         if !place.isEmpty { return place.joined(separator: ". ") }
         if definition.isTimed { return localized("Hold it as long as it stays clean") }
