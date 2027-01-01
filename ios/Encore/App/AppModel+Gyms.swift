@@ -20,6 +20,15 @@ struct PlannedMachine: Identifiable {
             return seen.insert(planned.id).inserted ? planned : nil
         }
     }
+
+    /// Saved as removed, so Encore takes another exercise and does not ask.
+    func missingMachines(in gym: Gym) -> [Machine] {
+        (station?.machines(in: gym) ?? []).map { machine in
+            var machine = machine
+            machine.archivedAt = .now
+            return machine
+        }
+    }
 }
 
 extension AppModel {
@@ -32,6 +41,19 @@ extension AppModel {
         setup.devices(in: gymID).filter {
             planned.station == nil ? $0.machine.exerciseID == planned.exercise.id : $0.station == planned.station
         }
+    }
+
+    /// Uses a ready-made plan. A small gym that nobody changed has no machine that is not on its list, so what the plan needs
+    /// beyond that counts as missing, like in the setup.
+    func use(_ template: PlanTemplate) -> Bool {
+        guard let gym = currentGym else { return save { try $0.usePlan(template) } }
+        let stationIDs = Set(setup.devices(in: gym.id).compactMap { $0.station?.id })
+        let absent = setup.absent[gym.id] ?? []
+        let missing = GymPreset.matching(stationIDs)?.listsEverything != true ? [] :
+            PlannedMachine.all(for: template.days.flatMap(\.slots).map(\.exerciseID)).filter { planned in
+                planned.station.map { !stationIDs.contains($0.id) } == true && !absent.contains(planned.exercise.id)
+            }
+        return save { try $0.setUp(plan: template, gym: gym, machines: missing.flatMap { $0.missingMachines(in: gym) }) }
     }
 
     /// The exercise that takes its place in this gym, if somebody said that the machine is not there.

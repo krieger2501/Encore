@@ -202,15 +202,15 @@ struct SetupDraft {
 
     /// The goal for the body. Nobody has to have one.
     var phase: Phase?
-    private(set) var timesPerWeek = 4
-    var plan = Plan.template(.torsoLimbs)
+    private(set) var timesPerWeek = PlanTemplate.usualTimesPerWeek
+    var plan = Plan.template(.fitting(timesPerWeek: PlanTemplate.usualTimesPerWeek))
     var gymName = ""
-    private(set) var presetID = GymPreset.large.id
+    private(set) var preset = GymPreset.large
     var equipment = Self.equipment(of: .large)
     var stationIDs = GymPreset.large.stationIDs
     /// Otherwise the app asks at the first dumbbell or bar.
     var hasSeenWeights = false
-    /// Otherwise a machine that the large or small gym does not have is only unknown, not missing.
+    /// Otherwise a machine that is not in a large gym is only unknown, not missing.
     var hasSeenMachines = false
     /// Own exercises whose machine is not here.
     private var missingOwn: Set<String> = []
@@ -220,7 +220,7 @@ struct SetupDraft {
     }
 
     mutating func use(_ preset: GymPreset) {
-        presetID = preset.id
+        self.preset = preset
         equipment = Self.equipment(of: preset)
         stationIDs = preset.stationIDs
     }
@@ -233,18 +233,12 @@ struct SetupDraft {
         return equipment
     }
 
-    /// The plan that goes with this many days a week.
-    static func template(for timesPerWeek: Int) -> PlanTemplate {
-        switch timesPerWeek {
-        case ...3: .fullBody
-        case 4: .torsoLimbs
-        default: .pushPullLegs
-        }
-    }
+    /// What Encore suggests for this many workouts a week. Whoever wants another rhythm makes an own plan.
+    var suggestion: PlanTemplate { .fitting(timesPerWeek: timesPerWeek) }
 
     mutating func train(_ timesPerWeek: Int) {
         self.timesPerWeek = timesPerWeek
-        plan = .template(Self.template(for: timesPerWeek))
+        plan = .template(suggestion)
     }
 
     /// The template with day names in the language of the app.
@@ -272,13 +266,10 @@ struct SetupDraft {
         Station.all.filter { stationIDs.contains($0.id) }.flatMap { $0.machines(in: gym) }
     }
 
-    /// Machines that somebody said are missing. They are saved as removed, so Encore takes another exercise and does not ask.
+    /// Machines of the plan that somebody said are missing, or that a small gym does not have. They are saved as removed, so
+    /// Encore takes another exercise and does not ask.
     func missingMachines(of planned: [PlannedMachine], in gym: Gym) -> [Machine] {
-        guard hasSeenMachines else { return [] }
-        return planned.filter { !has($0) }.compactMap(\.station).flatMap { $0.machines(in: gym) }.map { machine in
-            var machine = machine
-            machine.archivedAt = .now
-            return machine
-        }
+        guard hasSeenMachines || preset.listsEverything else { return [] }
+        return planned.filter { !has($0) }.flatMap { $0.missingMachines(in: gym) }
     }
 }

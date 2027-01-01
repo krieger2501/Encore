@@ -30,7 +30,7 @@ struct ReadyPlanSheet: View {
 
     private func use() {
         if let template = draft.localizedTemplate {
-            guard model.save({ try $0.usePlan(template) }) else { return }
+            guard model.use(template) else { return }
             model.planReplaced()
         }
         dismiss()

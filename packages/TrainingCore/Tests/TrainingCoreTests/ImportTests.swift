@@ -135,6 +135,31 @@ struct PlanTemplateTests {
     @Test func torsoLimbsIsTwoOnOneOff() {
         #expect(PlanTemplate.torsoLimbs.days.map(\.slots.isEmpty) == [false, false, true, false, false, true])
     }
+
+    @Test func threeTimesAWeekIsTheUsualStart() {
+        #expect(PlanTemplate.usualTimesPerWeek == 3)
+        #expect(PlanTemplate.fitting(timesPerWeek: PlanTemplate.usualTimesPerWeek) == .fullBody)
+    }
+
+    @Test(arguments: PlanTemplate.timesPerWeek) func aFittingPlanHasAsManyWorkoutsAsAskedFor(times: Int) {
+        let plan = PlanTemplate.fitting(timesPerWeek: times)
+        #expect(plan.days.count { !$0.slots.isEmpty } * 7 / plan.days.count == times)
+        #expect(PlanTemplate.all.count { $0 == plan } == 1)
+    }
+
+    @Test func everyPlanIsASuggestionOfItsOwn() {
+        #expect(PlanTemplate.all == PlanTemplate.timesPerWeek.map { .fitting(timesPerWeek: $0) })
+        #expect(Set(PlanTemplate.all.map(\.id)).count == PlanTemplate.all.count)
+        #expect(PlanTemplate.all.flatMap(\.days).flatMap(\.slots).allSatisfy { $0.sets == 2 })
+    }
+
+    @Test(arguments: PlanTemplate.all) func aDayHasNothingTwice(plan: PlanTemplate) {
+        for day in plan.days { #expect(Set(day.slots.map(\.exerciseID)).count == day.slots.count, "\(day.name)") }
+    }
+
+    @Test func twiceAWeekHasRestInBetween() {
+        #expect(PlanTemplate.fullBodyTwice.days.map(\.slots.isEmpty) == [false, true, true, false, true, true, true])
+    }
 }
 
 struct AlternativesTests {

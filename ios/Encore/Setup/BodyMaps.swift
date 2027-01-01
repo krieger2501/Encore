@@ -12,7 +12,7 @@ struct BodyMaps: View {
     }
 
     var body: some View {
-        HStack(alignment: .bottom, spacing: 24) {
+        HStack(alignment: .bottom, spacing: maps.count > 4 ? 8 : 24) {
             if maps.isEmpty {
                 map(Map(name: "", parts: []))
             } else {
@@ -26,7 +26,7 @@ struct BodyMaps: View {
     private func map(_ map: Map) -> some View {
         VStack(spacing: 8) {
             BodyMap(parts: map.parts).aspectRatio(80 / 134, contentMode: .fit)
-            if !map.name.isEmpty { Text(map.name).textStyle(.caption).lineLimit(1) }
+            if !map.name.isEmpty { Text(map.name).textStyle(.caption).lineLimit(1).minimumScaleFactor(0.7) }
         }
     }
 
@@ -39,7 +39,7 @@ struct BodyMaps: View {
             guard !maps.contains(where: { $0.name == name }) else { continue }
             maps.append(Map(name: name, parts: BodyPart.parts(of: day.exerciseIDs)))
         }
-        return Array(maps.prefix(4))
+        return Array(maps.prefix(5))
     }
 }
 

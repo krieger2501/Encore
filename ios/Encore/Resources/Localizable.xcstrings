@@ -5424,6 +5424,17 @@
         }
       }
     },
+    "Each day twice, with other exercises" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeder Tag zweimal, mit anderen Übungen"
+          }
+        }
+      }
+    },
     "Each side on its own" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5985,6 +5996,17 @@
         }
       }
     },
+    "Everything, twice a week" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zweimal pro Woche alles"
+          }
+        }
+      }
+    },
     "Exercise" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6237,13 +6259,13 @@
         }
       }
     },
-    "Fits well" : {
+    "Five-Day Split" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Passt gut"
+            "value" : "5er-Split"
           }
         }
       }
@@ -6560,6 +6582,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ganzkörper B"
+          }
+        }
+      }
+    },
+    "Full Body C" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganzkörper C"
           }
         }
       }
@@ -8380,6 +8413,17 @@
         }
       }
     },
+    "Leg Day" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legs"
+          }
+        }
+      }
+    },
     "Leg extension" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8420,6 +8464,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Beine"
+          }
+        }
+      }
+    },
+    "Legs A" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legs A"
+          }
+        }
+      }
+    },
+    "Legs B" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legs B"
           }
         }
       }
@@ -8744,6 +8810,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unterer Rücken"
+          }
+        }
+      }
+    },
+    "Lower Body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unterkörper"
           }
         }
       }
@@ -10569,6 +10646,17 @@
         }
       }
     },
+    "Our suggestion" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unser Vorschlag"
+          }
+        }
+      }
+    },
     "Pause" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10839,7 +10927,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Curls am Pult"
+            "value" : "Preacher Curls"
           }
         }
       }
@@ -10899,6 +10987,28 @@
         }
       }
     },
+    "Pull A" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pull A"
+          }
+        }
+      }
+    },
+    "Pull B" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pull B"
+          }
+        }
+      }
+    },
     "Pull-up assist" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10943,13 +11053,35 @@
         }
       }
     },
-    "Push, pull, legs" : {
+    "Push A" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drücken, ziehen, Beine"
+            "value" : "Push A"
+          }
+        }
+      }
+    },
+    "Push B" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Push B"
+          }
+        }
+      }
+    },
+    "Push, pull, legs, then upper and lower body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Push, Pull, Legs, dann Ober- und Unterkörper"
           }
         }
       }
@@ -10960,7 +11092,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Push/Pull/Beine"
+            "value" : "Push/Pull/Legs"
           }
         }
       }
@@ -13344,6 +13476,17 @@
         }
       }
     },
+    "This is how we would train: few sets, but every one counts. You can change days and exercises at any time." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So würden wir trainieren: wenige Sätze, aber jeder zählt. Tage und Übungen kannst du jederzeit ändern."
+          }
+        }
+      }
+    },
     "This week" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13879,6 +14022,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oberer Rücken"
+          }
+        }
+      }
+    },
+    "Upper Body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oberkörper"
           }
         }
       }

@@ -6,6 +6,11 @@ What changed for people who use Encore, and what changed underneath. Newest on t
 
 ### Flows that are shorter or clearer now
 
+- **The setup starts with three times a week and full body**, not with four times and a split. Saved plans stay as they are.
+- **One suggested plan per number of workouts a week**, from two to six, in place of three plans to compare. The setup says that it is
+  our opinion, and everything in it can be changed. Anything else is an own plan.
+- **New plans** for two, three, five and six times a week. They train every muscle, and two times a week really are two.
+- **A small gym** replaces the machines it does not have from the first workout on, without asking.
 - **A new gym** only asks for the machines of the plan. Tap what is missing, and Encore says what it takes instead.
 - **All machines of a gym** are one page of pictures instead of a list with one line per exercise. Behind each kind are its
   versions, and a second machine of the same kind takes a few taps. What is switched off can be switched on again, with its history.

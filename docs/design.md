@@ -175,7 +175,7 @@ Use these before inventing something new.
 | **Next card** (`NextExerciseCard`) | After the last set of an exercise: figure, name, setup, load. It takes the place of the steppers, because there is nothing left to set |
 | **Question** (`TrainingQuestion`) | One question during a workout takes the whole screen below the name: picture, question, one sentence, two answers at the bottom. Never a second primary button next to it |
 | **Chip** (`.chip()`, `ChipButton`) | 44 high. `card`, selected `ink` with `onInk` |
-| **Segments** | Two to four fixed views or modes in one bar, `track` with an `ink` marker. More options become scrolling chips |
+| **Segments** | Two to four fixed views or modes in one bar, five if they are as short as "3-mal", `track` with an `ink` marker. More options become scrolling chips |
 | **Choice card** | A card that can be selected gets a 3 pt line in `ink`. The first, recommended one is selected already. For the goal of the body that is always "Just train" |
 | **Hint** (`Hint`) | One or two sentences below a group of settings, never inside the card |
 | **Row** (`TwoLineLabel`) | Name, second line, value on the right. A chevron only if it opens another screen |
@@ -263,6 +263,7 @@ German first, English as the source language in code. Every text needs both.
 - At most two sentences in a row. If it needs more, the screen is wrong.
 - No exclamation marks, no emoji, no dashes between clauses.
 - Never blame: "Etwas zu niedrig", not "Ziel verfehlt". Holding strength while getting leaner is a success.
+- Words that people in a German gym say in English stay English: Push, Pull, Legs, Preacher Curls. Do not translate them.
 - Claims stay honest. A calmer pulse is "ein gutes Zeichen", not proof. No calories from the Watch.
 
 | Say | Not |
@@ -277,6 +278,7 @@ German first, English as the source language in code. Every text needs both.
 | Zugabe (one more set than planned) | Extrasatz, Bonussatz |
 | Sichern | Speichern, OK |
 | Übung tauschen | Alternative, ersetzen |
+| Push, Pull, Legs (names of training days) | Drücken, Ziehen, Beine |
 
 Numbers: `45 kg`, `2,5 kg`, `+15 kg` for extra weight, `45 kg × 7` for a set, `2 × 5–8` for a target (“2 Sätze, 5 bis 8 Wdh.” on Today while an exercise is new), `1:48` for a timer,
 `12 %` with a space. Always through the formatters, never typed by hand.

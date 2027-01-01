@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Two to four fixed options in one bar.
+/// Two to five fixed options in one bar.
 struct SegmentBar<Value: Hashable>: View {
     let options: [(value: Value, title: String)]
     @Binding var selection: Value

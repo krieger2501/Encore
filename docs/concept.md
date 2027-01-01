@@ -156,8 +156,13 @@ Expected repetitions come from the Epley formula: load × (1 + reps ÷ 30). The 
 - **Share a plan** as a file, over any app: days, exercises, sets and repetitions, own exercises included. No loads, no names, no
   gyms, and no server. Whoever opens it sees the plan first and then decides. It replaces the plan, never the history.
 - **Start from anywhere:** Siri, Spotlight and the Action button can start the training that is up.
-- **How often:** the setup asks for the days per week first and marks the plan that fits: 2 or 3 full body, 4 Torso/Limbs,
-  5 Push/Pull/Legs.
+- **How often:** the setup asks for the workouts per week and shows one plan for the answer, not a list to compare: 2 and 3 full
+  body, 4 Torso/Limbs, 5 push, pull, legs, upper and lower body, 6 Push/Pull/Legs twice. It starts with 3. Next to it there is only
+  an own plan, for every other rhythm.
+- **A suggestion with an opinion:** the setup says openly that this is how we would train. Two sets everywhere, the third one is the
+  encore. Large exercises are heavy, small ones lighter. No plan leaves out a muscle, and from three workouts on every muscle gets
+  at least four sets a week. Everything can be changed.
+- **No weekdays in the setup:** the days follow each other. Fixed weekdays are on the page of the plan, for those who want them.
 
 ## For advanced lifters, later
 
@@ -183,6 +188,8 @@ Goal, plan and gym, then the first training can start. "Just train" is selected 
 their body. Nobody has to know in front of the couch how heavy the stack in the gym is:
 standing at a machine for the first time, Encore asks once whether its weights are right, and whether the machine exists at all.
 A new gym only asks for the machines that the plan needs. Encore says right away what it will do instead of a missing one.
+A small gym has few machines, so what the plan needs and the list lacks counts as missing from the start and is replaced. It can be
+added on the page of the gym. In a large gym Encore asks instead, at the first set.
 Whoever likes can look at machines and weights right away. An import is one tap away.
 
 - **Everything is new:** an exercise without a history says "2 sets, 8 to 12 reps" in words and "New" in place of a weight. The short

@@ -72,7 +72,7 @@ struct PlanStep: View {
     var body: some View {
         StepHeader(title: "How often do you want to train?")
         SegmentBar(
-            options: [2, 3, 4, 5].map { ($0, localized("\($0) times")) },
+            options: PlanTemplate.timesPerWeek.map { ($0, localized("\($0) times")) },
             selection: Binding { draft.timesPerWeek } set: { times in animate { draft.train(times) } }
         )
         .accessibilityElement(children: .contain)
@@ -80,35 +80,38 @@ struct PlanStep: View {
         BodyMaps(days: days).frame(height: 172)
         VStack(spacing: 8) {
             if canKeepPlan {
-                choice(localized("Keep my plan"), localized("Only the gym is new"), .keep, rhythm: [])
+                choice(localized("Keep my plan"), localized("Only the gym is new"), .keep)
             }
-            ForEach(PlanTemplate.all) { template in
-                choice(
-                    localized(String.LocalizationValue(template.name)), detail(of: template), .template(template),
-                    rhythm: template.days.map { !$0.slots.isEmpty }, fits: template.id == SetupDraft.template(for: draft.timesPerWeek).id)
-            }
-            choice(localized("My own plan"), localized("You add days and exercises yourself"), .own, rhythm: [])
+            suggestion(draft.suggestion)
+            choice(localized("My own plan"), localized("You add days and exercises yourself"), .own)
         }
+        Hint(text: Text("This is how we would train: few sets, but every one counts. You can change days and exercises at any time."))
     }
 
-    private func choice(_ title: String, _ detail: String, _ plan: SetupDraft.Plan, rhythm: [Bool], fits: Bool = false) -> some View {
+    private func choice(_ title: String, _ detail: String, _ plan: SetupDraft.Plan) -> some View {
         ChoiceCard(title: title, detail: detail, isOn: draft.plan == plan) {
             animate { draft.plan = plan }
         } extra: {
         }
-        .overlay(alignment: .trailing) {
+    }
+
+    /// One plan and not a list of them. Somebody new cannot know which one is better.
+    private func suggestion(_ template: PlanTemplate) -> some View {
+        let plan = SetupDraft.Plan.template(template)
+        return ChoiceCard(
+            title: localized(String.LocalizationValue(template.name)), detail: detail(of: template), isOn: draft.plan == plan
+        ) {
+            animate { draft.plan = plan }
+        } extra: {
             HStack(spacing: 4) {
-                if fits {
-                    Badge(text: Text("Fits well"))
-                }
-                ForEach(fits ? [] : Array(rhythm.indices), id: \.self) { index in
-                    RoundedRectangle(cornerRadius: Metrics.Radius.plate)
-                        .fill(rhythm[index] ? Palette.ink : Palette.track)
-                        .frame(width: 14, height: 14)
+                ForEach(template.days.indices, id: \.self) { index in
+                    DayPlate(look: template.days[index].slots.isEmpty ? .rest : .training)
                 }
             }
-            .padding(.trailing, 16)
             .accessibilityHidden(true)
+        }
+        .overlay(alignment: .topTrailing) {
+            Badge(text: Text("Our suggestion")).padding(16).accessibilityHidden(true)
         }
     }
 
@@ -125,8 +128,10 @@ struct PlanStep: View {
 
     private func detail(of template: PlanTemplate) -> String {
         switch template.id {
+        case PlanTemplate.fullBodyTwice.id: localized("Everything, twice a week")
         case PlanTemplate.fullBody.id: localized("Everything, every other day")
-        case PlanTemplate.pushPullLegs.id: localized("Push, pull, legs")
+        case PlanTemplate.fiveDays.id: localized("Push, pull, legs, then upper and lower body")
+        case PlanTemplate.pushPullLegs.id: localized("Each day twice, with other exercises")
         default: localized("Upper body, then arms and legs")
         }
     }
@@ -137,14 +142,14 @@ struct GymStep: View {
 
     var body: some View {
         StepHeader(title: "Where do you train?")
-        GymRoom(isLarge: draft.presetID == GymPreset.large.id).frame(height: 132).frame(maxWidth: .infinity)
+        GymRoom(isLarge: draft.preset == .large).frame(height: 132).frame(maxWidth: .infinity)
         VStack(spacing: 8) {
             ForEach(GymPreset.all) { preset in
                 let isLarge = preset.id == GymPreset.large.id
                 ChoiceCard(
                     title: isLarge ? localized("Large gym") : localized("Small gym"),
                     detail: localized("Dumbbells up to \(SetupDraft.equipment(of: preset).heaviestDumbbell.formatted)"),
-                    isOn: draft.presetID == preset.id
+                    isOn: draft.preset == preset
                 ) {
                     animate { draft.use(preset) }
                 } extra: {

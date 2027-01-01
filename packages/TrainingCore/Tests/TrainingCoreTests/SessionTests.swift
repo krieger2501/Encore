@@ -189,6 +189,33 @@ struct GymPresetTests {
         }
     }
 
+    @Test func onlyTheSmallGymSaysWhatIsMissing() {
+        #expect(GymPreset.small.listsEverything)
+        #expect(!GymPreset.large.listsEverything)
+    }
+
+    @Test func aChangedGymIsNoPresetAnymore() {
+        for preset in GymPreset.all { #expect(GymPreset.matching(preset.stationIDs) == preset) }
+        #expect(GymPreset.matching(GymPreset.small.stationIDs.union(["pec-deck"])) == nil)
+        #expect(GymPreset.matching([]) == nil)
+    }
+
+    @Test func smallGymHasSomethingInsteadOfEveryMissingMachine() throws {
+        let available = Set(Station.all.filter { GymPreset.small.stationIDs.contains($0.id) }.flatMap(\.exerciseIDs))
+        for day in PlanTemplate.all.flatMap(\.days) {
+            var taken = Set(day.slots.map(\.exerciseID))
+            for slot in day.slots {
+                let exercise = try #require(ExerciseCatalog.definition(id: slot.exerciseID))
+                guard exercise.needsMachine, !available.contains(exercise.id) else { continue }
+                let other = ExerciseCatalog.substitute(for: exercise, excluding: taken) {
+                    !$0.needsMachine || available.contains($0.id)
+                }
+                #expect(other != nil, "\(exercise.id)")
+                if let other { taken.insert(other.id) }
+            }
+        }
+    }
+
     @Test func barbellStepsUseTheSmallestPlateTwice() {
         #expect(GymEquipment().barbell(.kilograms(20)).next(after: .kilograms(60)) == .kilograms(62.5))
         #expect(GymEquipment(plates: [.kilograms(5)]).barbell(.kilograms(20)).next(after: .kilograms(60)) == .kilograms(70))
@@ -234,12 +261,13 @@ struct MuscleVolumeTests {
         #expect(WeekBalance.work(planned: planned)[.lowerBack] == .open)
     }
 
-    @Test func theFirstPlanLeavesNothingOut() {
-        let template = PlanTemplate.torsoLimbs
+    @Test(arguments: PlanTemplate.all) func noSuggestionLeavesAMuscleOut(plan: PlanTemplate) {
         let sets = MuscleVolume.sets(
-            template.days.flatMap(\.slots).compactMap { slot in ExerciseCatalog.definition(id: slot.exerciseID).map { ($0, slot.sets) } })
-        let gaps = WeekBalance.gaps(planned: sets.mapValues { $0 * 7 / Double(template.days.count) })
+            plan.days.flatMap(\.slots).compactMap { slot in ExerciseCatalog.definition(id: slot.exerciseID).map { ($0, slot.sets) } })
+        let gaps = WeekBalance.gaps(planned: sets.mapValues { $0 * 7 / Double(plan.days.count) })
         #expect(gaps.missing.isEmpty)
+        // Two workouts are too few to give every small muscle its four sets.
+        if plan != .fullBodyTwice { #expect(gaps.little.isEmpty, "\(plan.id)") }
     }
 
     @Test func helpersCountHalf() throws {
