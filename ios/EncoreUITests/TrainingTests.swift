@@ -97,7 +97,7 @@ final class TrainingTests: EncoreTestCase {
         XCTAssert(app.staticTexts["Starker Anfang"].waitForExistence(timeout: 5))
         // What was added counted for today. Nobody asks about the plan.
         XCTAssertFalse(app.buttons["In den Plan"].exists)
-        tap("Fertig", on: "98-summary")
+        closeSummary(on: "98-summary")
         app.tabBars.buttons["Plan"].tap()
         tap(app.staticTexts["Torso A"].firstMatch)
         XCTAssert(app.staticTexts.matching(startsWith("8 Übungen")).firstMatch.waitForExistence(timeout: 5))
@@ -140,7 +140,7 @@ final class TrainingTests: EncoreTestCase {
         tap("Training verwerfen")
         tap("Sichern und beenden")
         XCTAssert(app.staticTexts["Starker Anfang"].waitForExistence(timeout: 5))
-        tap("Fertig")
+        closeSummary()
         app.tabBars.buttons["Plan"].tap()
         tap(app.staticTexts["Torso A"].firstMatch)
         XCTAssert(app.buttons["slot-chest-dip"].waitForExistence(timeout: 5))
@@ -235,7 +235,7 @@ final class TrainingTests: EncoreTestCase {
         tap(app.buttons["exercise-list"])
         tap("Training beenden")
         XCTAssert(app.staticTexts["Starker Anfang"].waitForExistence(timeout: 5))
-        tap("Fertig")
+        closeSummary()
 
         app.tabBars.buttons["Verlauf"].tap()
         tap("Ziel")
