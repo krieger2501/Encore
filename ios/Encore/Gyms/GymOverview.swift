@@ -19,7 +19,7 @@ struct GymOverview: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(alignment: .firstTextBaseline) {
-                    StepHeader(title: "All machines", text: "Tap what is different here.")
+                    StepHeader(title: "All machines", text: "Outlined is what your gym has. Tap anything to change it.")
                     Spacer(minLength: 0)
                     Text("\(devices.count)").textStyle(.numberTitle).contentTransition(.numericText())
                         .accessibilityLabel(Text("\(devices.count) machines"))

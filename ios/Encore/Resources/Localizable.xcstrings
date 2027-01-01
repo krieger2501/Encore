@@ -10695,6 +10695,17 @@
         }
       }
     },
+    "Outlined is what your gym has. Tap anything to change it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umrandet ist, was dein Gym hat. Tippe etwas an, um es zu ändern."
+          }
+        }
+      }
+    },
     "Pause" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13028,17 +13039,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tippe auf die Zahlen, um einen Satz zu ändern."
-          }
-        }
-      }
-    },
-    "Tap what is different here." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tippe an, was hier anders ist."
           }
         }
       }
