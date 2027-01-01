@@ -27,6 +27,8 @@ struct PrimaryButtonStyle: ButtonStyle {
 
 /// The main action while training: taller and with larger letters.
 struct TrainingButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .textStyle(.training)
@@ -35,8 +37,8 @@ struct TrainingButtonStyle: ButtonStyle {
             .multilineTextAlignment(.center)
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, minHeight: Metrics.Height.training)
-            .background(Palette.pin, in: .rect(cornerRadius: Metrics.Radius.card))
-            .foregroundStyle(Palette.onPin)
+            .background(isEnabled ? Palette.pin : Palette.track, in: .rect(cornerRadius: Metrics.Radius.card))
+            .foregroundStyle(isEnabled ? Palette.onPin : Palette.ink)
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
@@ -251,12 +253,10 @@ struct TwoLineLabel: View {
 
 /// Marks exercises that are done in turns.
 struct PairLabel: View {
-    var text = Text("In turns")
-
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: "repeat").imageScale(.small).accessibilityHidden(true)
-            text
+            Text("In turns")
         }
         .textStyle(.caption)
     }
