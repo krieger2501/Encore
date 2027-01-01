@@ -22,7 +22,7 @@ public actor CrewInMemory: CrewService {
 
     public func create(name: String, hasDuel: Bool, hasGoal: Bool, myName: String, shares: CrewShares) -> UUID {
         let me = Crew.Member(name: myName, isOwner: true, shares: shares)
-        let crew = Crew(name: name, hasDuel: hasDuel, hasGoal: hasGoal, me: me.id, code: Self.code, members: [me], plans: [])
+        let crew = Crew(name: name, hasDuel: hasDuel, hasGoal: hasGoal, me: me.id, code: Self.code, members: [me], plans: [], notices: false)
         list.append(crew)
         return crew.id
     }
@@ -64,6 +64,9 @@ public actor CrewInMemory: CrewService {
         try edit(crew) { $0.members.removeAll { $0.id == member } }
         list.removeAll { $0.id == crew && $0.me == member }
     }
+
+    public func allowNotices(from crew: UUID, device: String) throws { try edit(crew) { $0.notices = true } }
+    public func stopNotices(from crew: UUID) throws { try edit(crew) { $0.notices = false } }
 
     public func send(_ progress: CrewProgress) {
         for index in list.indices {
@@ -154,14 +157,15 @@ public actor CrewInMemory: CrewService {
                     member: jonas.id, kind: "goal", subject: "chest-press-machine", at: .now.addingTimeInterval(-95_000), cheers: 2,
                     cheered: true),
             ],
-            gyms: [gym], plans: [.init(member: max.id, trainings: 2)])
+            gyms: [gym], plans: [.init(member: max.id, trainings: 2)], notices: false)
         let days = CrewShares(plates: false, weight: false, medals: false, days: true)
         let alex = Crew.Member(name: "Alex", isOwner: true, days: [.day(0), .day(1), .day(3), .day(4)], shares: days)
         let kim = Crew.Member(name: "Kim", days: [.day(1), .day(4)])
         let robin = Crew.Member(name: "Robin", days: [])
         let family = Crew(
             name: "Familie", hasDuel: false, hasGoal: false, me: alex.id, members: [alex, kim, robin],
-            events: [.init(member: robin.id, kind: "joined", at: .now.addingTimeInterval(-100_000))], plans: [])
+            events: [.init(member: robin.id, kind: "joined", at: .now.addingTimeInterval(-100_000))], plans: [],
+            notices: false)
         return [duel, family]
     }
 

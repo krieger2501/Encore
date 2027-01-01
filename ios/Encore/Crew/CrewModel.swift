@@ -29,6 +29,8 @@ final class CrewModel {
     /// Calls that belong together run one after the other.
     @ObservationIgnored private var lastSync: Task<Void, Never>?
     @ObservationIgnored private var lastSent: CrewProgress?
+    /// Once per start of the app.
+    @ObservationIgnored private var hasRefreshedAddress = false
 
     private enum Keys {
         static let picked = "pickedCrewID"
@@ -36,6 +38,8 @@ final class CrewModel {
         static let news = "crewNews"
         static let seenWeeks = "crewSeenWeeks"
         static let answeredWeek = "crewAnsweredWeek"
+        static let noticeAnswers = "crewNoticeAnswers"
+        static let noticeAddress = "crewNoticeAddress"
         static let duelHint = "crewDuelHint"
     }
 
@@ -85,6 +89,7 @@ final class CrewModel {
             connection.writeCache(crews)
             answeredWeek = thisWeek
             isOffline = false
+            refreshAddress()
         } catch CrewError.noAccount {
             forget()
         } catch {
@@ -102,7 +107,7 @@ final class CrewModel {
         connection?.token.write(nil)
         connection?.writeCache([])
         crews = []
-        (lastSent, knownNews) = (nil, nil)
+        (lastSent, knownNews, noticeAddress) = (nil, nil, nil)
     }
 
     /// Runs something the user asked for and reports whether it worked.
@@ -237,6 +242,72 @@ final class CrewModel {
             failure = Self.explanation(of: error)
             await sync()
         }
+    }
+
+    // MARK: - Notices
+
+    /// Needs a build that can receive notices, and a server that can send them.
+    func offersNotices(_ crew: Crew) -> Bool { connection?.device != nil && crew.notices != nil }
+
+    /// Only once per crew, and not before somebody else is there.
+    func asksAboutNotices(_ crew: Crew) -> Bool {
+        offersNotices(crew) && crew.notices == false && crew.members.count > 1 && !noticeAnswers.contains(crew.id.uuidString)
+    }
+
+    func answerNotices(_ isOn: Bool, in crew: Crew) async {
+        if isOn, await !setNotices(true, in: crew) { return }
+        noticeAnswers.append(crew.id.uuidString)
+    }
+
+    @discardableResult
+    func setNotices(_ isOn: Bool, in crew: Crew) async -> Bool {
+        guard let device = connection?.device else { return false }
+        if isOn, await !device.isAllowed() {
+            failure = localized("Your iPhone does not let Encore tell you anything. You can change that in its settings.")
+            return false
+        }
+        let isSaved = await attempt { service in
+            guard isOn else { return try await service.stopNotices(from: crew.id) }
+            guard let address = await device.address() else { throw CrewError.offline }
+            try await service.allowNotices(from: crew.id, device: address)
+            noticeAddress = address
+        }
+        if isSaved { await sync() }
+        return isSaved
+    }
+
+    /// Crew is switched off in the app, so nothing may come from it. Switched on again, every crew finds this iPhone as before.
+    func silence() {
+        connection?.device?.silence()
+        (noticeAddress, hasRefreshedAddress) = (nil, false)
+    }
+
+    /// iOS changes the address now and then, and a new iPhone has another one. Nobody waits for this.
+    private func refreshAddress() {
+        guard !hasRefreshedAddress, let connection, let device = connection.device else { return }
+        let wanting = crews.filter { $0.notices == true }
+        guard !wanting.isEmpty else { return }
+        hasRefreshedAddress = true
+        Task {
+            guard let address = await device.address(), address != noticeAddress else { return }
+            do {
+                for crew in wanting { try await connection.service.allowNotices(from: crew.id, device: address) }
+                noticeAddress = address
+            } catch {
+                hasRefreshedAddress = false
+            }
+        }
+    }
+
+    /// The crews where the question got an answer.
+    private var noticeAnswers: [String] = UserDefaults.standard.stringArray(forKey: Keys.noticeAnswers) ?? [] {
+        didSet { UserDefaults.standard.set(noticeAnswers, forKey: Keys.noticeAnswers) }
+    }
+
+    /// The address the server knows.
+    private var noticeAddress: String? {
+        get { UserDefaults.standard.string(forKey: Keys.noticeAddress) }
+        set { UserDefaults.standard.set(newValue, forKey: Keys.noticeAddress) }
     }
 
     // MARK: - Gyms

@@ -33,6 +33,9 @@ export const joining = z.strictObject({ code: z.string().max(40), myName: name(2
 
 export const changedMe = z.strictObject({ name: name(20), shares });
 
+/** The address of an iPhone at Apple. */
+export const allowedNotices = z.strictObject({ device: z.string().regex(/^[0-9a-f]{64,200}$/) });
+
 /** Counts and sums. There is no field for a single set, on purpose. */
 export const progress = z.strictObject({
   weeks: z

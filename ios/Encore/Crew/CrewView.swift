@@ -167,6 +167,7 @@ private struct CrewPage: View {
                     CrewDays(crew: crew)
                 }
                 if crew.hasGoal { CrewGoalCard(crew: crew) }
+                if model.crew.asksAboutNotices(crew) { NoticeQuestion(crew: crew) }
                 if !news.isEmpty { newsSection }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

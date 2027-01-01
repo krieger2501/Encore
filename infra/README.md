@@ -70,6 +70,19 @@ Program, iOS skips the page:
 
 Apple keeps a copy of the file behind this, so it can take a day until every iPhone knows it.
 
+## Notices
+
+The server tells people when somebody cheers, and on Sundays when they are close behind. Also only with the paid Apple Developer Program,
+after the two steps above:
+
+1. On developer.apple.com under Certificates, Identifiers & Profiles, Keys, add a key with Apple Push Notifications service, for
+   sandbox and production. Download the `.p8` file, which works only once, and note the ID of the key. Keep the file somewhere safe.
+2. On your Mac, turn the file into one line: `base64 -i AuthKey_XXXXXXXXXX.p8 | tr -d '\n'`
+3. Add `APNS_KEY=<that line>` and `APNS_KEY_ID=<ID of the key>` to `/opt/encore/env/server.env` and deploy. The server does not start
+   if one of them, or `APP_ID`, is missing or wrong. The deployment then goes back by itself.
+
+Without these lines the server offers no notices and the app does not ask. Delete the lines and deploy to turn all of them off.
+
 ## Deploy
 
 Actions, Deploy, Run workflow. It runs all checks, builds the image and rolls it out. With an older commit it goes back to that

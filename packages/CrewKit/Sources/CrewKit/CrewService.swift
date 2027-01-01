@@ -20,6 +20,10 @@ public protocol CrewService: Sendable {
     /// Leaving is removing yourself.
     func remove(_ member: UUID, from crew: UUID) async throws
 
+    /// From then on this crew may send notices to this iPhone. Calling it again only refreshes the address.
+    func allowNotices(from crew: UUID, device: String) async throws
+    func stopNotices(from crew: UUID) async throws
+
     func send(_ progress: CrewProgress) async throws
     func send(_ news: CrewNews) async throws
     func setCheer(_ isOn: Bool, for event: UUID, in crew: UUID) async throws

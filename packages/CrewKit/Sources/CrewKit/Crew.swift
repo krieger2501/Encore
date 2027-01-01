@@ -111,11 +111,13 @@ public struct Crew: Codable, Hashable, Identifiable, Sendable {
     public var gyms: [Gym]
     /// One per person at most. `nil` if the server is older and does not know plans.
     public var plans: [Plan]?
+    /// This crew may send notices. `nil` if the server cannot send any.
+    public var notices: Bool?
 
     public init(
         id: UUID = UUID(), name: String, hasDuel: Bool, hasGoal: Bool, me: UUID, code: Code? = nil, members: [Member],
         kilograms: Int = 0, kilogramsLastMonth: Int = 0, events: [Event] = [], gyms: [Gym] = [],
-        plans: [Plan]? = nil
+        plans: [Plan]? = nil, notices: Bool? = nil
     ) {
         self.id = id
         self.name = name
@@ -129,6 +131,7 @@ public struct Crew: Codable, Hashable, Identifiable, Sendable {
         self.events = events
         self.gyms = gyms
         self.plans = plans
+        self.notices = notices
     }
 
     public func plan(of member: UUID) -> Plan? { plans?.first { $0.member == member } }

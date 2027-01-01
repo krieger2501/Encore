@@ -347,11 +347,12 @@ struct CrewAction: View {
 
 extension View {
     /// A small button inside of a card.
-    func smallAction(isOn: Bool = false) -> some View {
+    /// - Parameter fills: Shares the whole width with the buttons next to it.
+    func smallAction(isOn: Bool = false, fills: Bool = false) -> some View {
         textStyle(.headline)
-            .fixedSize()
+            .fixedSize(horizontal: !fills, vertical: true)
             .padding(.horizontal, 12)
-            .frame(minHeight: Metrics.Height.touch)
+            .frame(maxWidth: fills ? .infinity : nil, minHeight: Metrics.Height.touch)
             .background(isOn ? Palette.ink : Palette.ground, in: .rect(cornerRadius: Metrics.Radius.control))
             .foregroundStyle(isOn ? Palette.onInk : Palette.ink)
     }

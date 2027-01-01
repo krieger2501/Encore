@@ -11,7 +11,8 @@
 //
 //   CREW_SERVER = crew.example.org
 
-// Some things only work with the paid Apple Developer Program, such as links that open the app right away.
+// Some things only work with the paid Apple Developer Program, such as links that open the app right away
+// and notices from a crew.
 // With such an account, add this line:
 //
 //   PAID_ACCOUNT = YES

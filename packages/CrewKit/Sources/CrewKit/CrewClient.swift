@@ -75,6 +75,12 @@ public struct CrewClient: CrewService {
         try await call("DELETE", "crews/\(crew)/members/\(member)")
     }
 
+    public func allowNotices(from crew: UUID, device: String) async throws {
+        try await call("PUT", "crews/\(crew)/notices", body: ["device": device])
+    }
+
+    public func stopNotices(from crew: UUID) async throws { try await call("DELETE", "crews/\(crew)/notices") }
+
     public func send(_ progress: CrewProgress) async throws { try await call("PUT", "progress", body: progress) }
     public func send(_ news: CrewNews) async throws { try await call("POST", "events", body: news) }
 

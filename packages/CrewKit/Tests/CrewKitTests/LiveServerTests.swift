@@ -61,6 +61,11 @@ private let server = ProcessInfo.processInfo.environment["CREW_TEST_SERVER"].fla
         #expect(crew.members.last?.platesLastWeek == 12 && crew.members.last?.shares == nil && crew.myself?.shares == all)
         #expect(Set(crew.events.map(\.kind)) == ["joined", "medal", "goal", "gym"] && crew.events.count == 6)
 
+        // The test server has no key from Apple.
+        #expect(crew.notices == nil)
+        await #expect(throws: CrewError.refused("noNotices")) { try await alex.allowNotices(from: id, device: "ab") }
+        try await alex.stopNotices(from: id)
+
         let goal = try #require(crew.events.first { $0.kind == "goal" })
         try await alex.setCheer(true, for: goal.id, in: id)
         crew = try #require(try await kim.crews(monday: monday, month: month).first)

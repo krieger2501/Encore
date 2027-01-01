@@ -4,6 +4,7 @@ import TrainingStore
 
 @main
 struct EncoreApp: App {
+    @UIApplicationDelegateAdaptor private var delegate: AppDelegate
     @State private var model = Result {
         let model = try AppModel(store: .forApp())
         #if DEBUG
