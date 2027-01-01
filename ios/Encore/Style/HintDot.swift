@@ -8,7 +8,11 @@ struct HintDot: View {
 
     /// Badges of iOS are red, and red means deleting.
     static func prepareTabBar() {
-        UITabBarItem.appearance().badgeColor = UIColor(Palette.pin)
+        let look = UITabBarAppearance()
+        for layout in [look.stackedLayoutAppearance, look.inlineLayoutAppearance, look.compactInlineLayoutAppearance] {
+            for state in [layout.normal, layout.selected] { state.badgeBackgroundColor = UIColor(Palette.pin) }
+        }
+        UITabBar.appearance().standardAppearance = look
     }
 
     var body: some View {
