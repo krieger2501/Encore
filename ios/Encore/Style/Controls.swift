@@ -103,6 +103,8 @@ struct EditToggle: View {
         Button(isEditing ? "Done" : "Edit") {
             animate { editMode?.wrappedValue = isEditing ? .inactive : .active }
         }
+        // Without the button nobody could stop editing.
+        .onDisappear { editMode?.wrappedValue = .inactive }
     }
 }
 

@@ -119,6 +119,12 @@ class LookTests: EncoreTestCase {
     func testPlanAndSettings() {
         app.tabBars.buttons["Plan"].tap()
         look("plan")
+        reveal(app.buttons["another-plan"])
+        tap(app.buttons["another-plan"])
+        tap("3-mal")
+        look("another-plan")
+        tap("Abbrechen")
+        for _ in 0..<4 where !app.staticTexts["Torso A"].exists { app.swipeDown() }
         tap(app.staticTexts["Torso A"].firstMatch)
         look("plan-day")
         tap(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'slot-'")).firstMatch)

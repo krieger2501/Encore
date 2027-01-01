@@ -36,6 +36,15 @@ struct SharePlanButton: View {
 extension AppModel {
     /// Shows a plan before it replaces anything.
     func openPlan(at url: URL) {
+        // Two screens cannot open at once. A running workout just waits.
+        isTraining = false
+        if let plan = readPlan(at: url) { receivedPlan = plan } else { failure = Self.notAPlan }
+    }
+
+    static var notAPlan: String { localized("This file is not a plan from Encore, or it comes from a newer version.") }
+
+    /// `nil` if the file is something else.
+    func readPlan(at url: URL) -> ReceivedPlan? {
         let hasAccess = url.startAccessingSecurityScopedResource()
         defer { if hasAccess { url.stopAccessingSecurityScopedResource() } }
         do {
@@ -43,11 +52,9 @@ extension AppModel {
             guard url.isFileURL, try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0 < 1_000_000 else {
                 throw TrainingStoreError.notAPlan
             }
-            // Two screens cannot open at once. A running workout just waits.
-            isTraining = false
-            receivedPlan = ReceivedPlan(plan: try SharedPlan(from: Data(contentsOf: url)))
+            return ReceivedPlan(plan: try SharedPlan(from: Data(contentsOf: url)))
         } catch {
-            failure = localized("This file is not a plan from Encore, or it comes from a newer version.")
+            return nil
         }
     }
 }
@@ -62,6 +69,8 @@ struct ReceivedPlanView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     let plan: SharedPlan
+    /// Closes what it was opened from as well.
+    var onUse: (() -> Void)?
 
     var body: some View {
         ScrollView {
@@ -72,12 +81,7 @@ struct ReceivedPlanView: View {
                     ForEach(Array(plan.days.enumerated().filter { !$0.element.isRest }), id: \.offset) { _, day in card(day) }
                 }
                 if model.setup.days.contains(where: { !$0.slots.isEmpty }) {
-                    TwoLineLabel(
-                        title: Text("Replaces your plan"),
-                        detail: Text("Your history, gyms and machines stay. The file has no weights in it."))
-                        .padding(16)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Palette.track, in: .rect(cornerRadius: Metrics.Radius.card))
+                    ReplacesPlanNote(detail: Text("Your history, gyms and machines stay. The file has no weights in it."))
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -88,7 +92,7 @@ struct ReceivedPlanView: View {
             Button("Use this plan") {
                 if model.save({ try $0.use(plan) }) {
                     model.planReplaced()
-                    dismiss()
+                    if let onUse { onUse() } else { dismiss() }
                 }
             }
             .buttonStyle(.primary)

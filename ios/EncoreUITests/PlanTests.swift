@@ -54,6 +54,10 @@ final class PlanTests: EncoreTestCase {
         tap(app.buttons["weekday-2"], on: "136-fixed-days")
         tap("Torso A", on: "137-menu")
         XCTAssert(app.staticTexts["5 Tage in der Woche"].waitForExistence(timeout: 5))
+        // A tap on a day opens its training, the arrows change it.
+        tap(app.buttons["weekday-0"])
+        XCTAssert(app.buttons["day-name"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons.firstMatch.tap()
         app.swipeUp()
         capture("138-balance")
         app.tabBars.buttons["Heute"].tap()
@@ -63,23 +67,48 @@ final class PlanTests: EncoreTestCase {
 
     func testClosingAGap() {
         app.tabBars.buttons["Plan"].tap()
-        tap(app.staticTexts["Limbs A"].firstMatch)
-        app.swipeUp()
-        app.swipeUp()
-        capture("140-day-balance")
-        app.navigationBars.buttons.firstMatch.tap()
         // The first plan has no gaps. Without the second leg day it does.
-        app.swipeDown()
         tap("Feste Tage")
-        tap(app.buttons["weekday-4"])
-        tap("Frei")
-        app.swipeUp()
+        tap(app.buttons["change-weekday-4"])
+        tap("Frei", on: "140-change-day")
+        reveal(app.staticTexts["Noch ohne Tag"])
+        capture("141-no-day-yet")
+        // The exercise and the training are suggested.
         let gap = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Übung für'")).firstMatch
-        tap(gap, on: "141-gap")
-        tap(app.buttons.matching(startsWith("Glute Kickbacks")).firstMatch, on: "142-exercises")
-        tap(app.buttons["take"])
-        tap(app.sheets.buttons["Limbs B"].exists ? app.sheets.buttons["Limbs B"] : app.buttons["Limbs B"].firstMatch, on: "143-which-training")
-        XCTAssert(app.staticTexts["9 Übungen"].waitForExistence(timeout: 5) || app.buttons["Limbs B, 9 Übungen"].exists)
+        reveal(gap)
+        tap(gap)
+        XCTAssertEqual(waited(app.buttons["take"]).label, "Zu Limbs A hinzufügen")
+        tap(app.buttons["take"], on: "142-suggested")
+        reveal(gap)
+        tap(gap)
+        tap(app.buttons["other-day"])
+        tap(app.sheets.buttons["Torso A"].exists ? app.sheets.buttons["Torso A"] : app.buttons["Torso A"].firstMatch, on: "143-which-training")
+        XCTAssert(app.buttons["another-plan"].waitForExistence(timeout: 5))
+        for _ in 0..<4 where !app.buttons["weekday-0"].exists || !app.buttons["weekday-0"].isHittable { app.swipeDown() }
+        XCTAssertEqual(app.buttons["weekday-0"].value as? String, "9 Übungen")
+        XCTAssertEqual(app.buttons["weekday-1"].value as? String, "9 Übungen")
+    }
+
+    func testAnotherPlan() {
+        app.tabBars.buttons["Plan"].tap()
+        reveal(app.buttons["another-plan"])
+        tap(app.buttons["another-plan"], on: "150-plan-end")
+        // It starts with the plan that is there.
+        XCTAssert(app.buttons["Mein Plan bleibt"].waitForExistence(timeout: 5))
+        tap("3-mal", on: "151-same-plan")
+        XCTAssert(app.staticTexts["Ersetzt deinen Plan"].waitForExistence(timeout: 5))
+        tap("Plan übernehmen", on: "152-another-plan")
+        for _ in 0..<4 where !app.staticTexts["3 Trainingstage"].exists { app.swipeDown() }
+        XCTAssert(app.staticTexts["3 Trainingstage"].waitForExistence(timeout: 5))
+        // Whoever trains on fixed days still does.
+        tap("Feste Tage")
+        reveal(app.buttons["another-plan"])
+        tap(app.buttons["another-plan"])
+        tap("5-mal")
+        tap("Plan übernehmen")
+        for _ in 0..<4 where !app.staticTexts["5 Tage in der Woche"].exists { app.swipeDown() }
+        XCTAssert(app.staticTexts["5 Tage in der Woche"].waitForExistence(timeout: 5))
+        capture("153-still-fixed")
     }
 
     func testTimeOff() {

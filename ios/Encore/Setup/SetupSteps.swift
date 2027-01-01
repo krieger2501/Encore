@@ -91,6 +91,8 @@ struct PlanStep: View {
     let canKeepPlan: Bool
     /// Days of the saved plan, for the picture when it stays.
     let savedDays: [(name: String, exerciseIDs: [String])]
+    /// Only our suggestions, for somebody who has a plan already.
+    var onlySuggestions = false
 
     var body: some View {
         StepHeader(title: "How often do you want to train?")
@@ -106,9 +108,13 @@ struct PlanStep: View {
                 choice(localized("Keep my plan"), localized("Only the gym is new"), .keep)
             }
             suggestion(draft.suggestion)
-            choice(localized("My own plan"), localized("You add days and exercises yourself"), .own)
+            if !onlySuggestions {
+                choice(localized("My own plan"), localized("You add days and exercises yourself"), .own)
+            }
         }
-        Hint(text: Text("This is how we would train: few sets, but every one counts. You can change days and exercises at any time."))
+        if !onlySuggestions {
+            Hint(text: Text("This is how we would train: few sets, but every one counts. You can change days and exercises at any time."))
+        }
     }
 
     private func choice(_ title: String, _ detail: String, _ plan: SetupDraft.Plan) -> some View {

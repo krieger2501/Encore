@@ -157,11 +157,11 @@ final class FreedomTests: EncoreTestCase {
     func testPairsHangTogether() {
         app.tabBars.buttons["Plan"].tap()
         tap(app.staticTexts["Torso A"].firstMatch)
-        for _ in 0..<6 where !app.buttons["pairs"].exists || !app.buttons["pairs"].isHittable { app.swipeUp() }
-        tap(app.buttons["pairs"])
-        tap(app.buttons.matching(NSPredicate(format: "label CONTAINS ' + '")).firstMatch, on: "185-pairs-menu")
-        app.swipeDown()
-        app.swipeDown()
+        tap(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'slot-'")).firstMatch)
+        let inTurns = app.switches.matching(startsWith("Im Wechsel mit")).firstMatch
+        reveal(inTurns)
+        flip(waited(inTurns))
+        tap("Sichern", on: "185-in-turns")
         XCTAssert(app.staticTexts["Im Wechsel"].waitForExistence(timeout: 5))
         capture("186-pair-in-plan")
         app.tabBars.buttons["Heute"].tap()

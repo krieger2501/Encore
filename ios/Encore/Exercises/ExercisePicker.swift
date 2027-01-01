@@ -12,16 +12,21 @@ struct ExercisePicker: View {
     var replacing: ExerciseDefinition?
     /// Where to start without an exercise to replace.
     var near: BodyRegion?
-    /// Exercises for this muscle come first.
+    /// Exercises for this muscle come first, and one of them is suggested.
     var training: Muscle?
+    /// Trainings that the exercise can go to instead of the one in `action`.
+    var otherDays: [TrainingSetup.Day] = []
     /// Only offers exercises that need a machine, for a new machine.
     var onlyMachines = false
-    let onPick: (ExerciseDefinition) -> Void
+    /// The second value is the training that was chosen from `otherDays`.
+    let onPick: (ExerciseDefinition, UUID?) -> Void
 
     @State private var results: [String: String] = [:]
     @State private var search = ""
     @State private var region: BodyRegion
     @State private var pickedID: String?
+    @State private var suggestedID: String?
+    @State private var isChoosingDay = false
     @State private var newExercise: OwnExerciseDraft?
     /// What this gym does not have would only be in the way while training.
     @AppStorage("onlyThisGym") private var onlyThisGym = true
@@ -29,16 +34,27 @@ struct ExercisePicker: View {
 
     init(
         title: LocalizedStringKey, action: String? = nil, replacing: ExerciseDefinition? = nil, near: BodyRegion? = nil,
-        training: Muscle? = nil, onlyMachines: Bool = false, onPick: @escaping (ExerciseDefinition) -> Void
+        training: Muscle? = nil, otherDays: [TrainingSetup.Day] = [], onlyMachines: Bool = false,
+        onPick: @escaping (ExerciseDefinition, UUID?) -> Void
     ) {
         self.title = title
         self.action = action
         self.replacing = replacing
         self.near = near
         self.training = training
+        self.otherDays = otherDays
         self.onlyMachines = onlyMachines
         self.onPick = onPick
-        _region = State(initialValue: replacing?.region ?? near ?? training?.region ?? .chest)
+        _region = State(initialValue: replacing?.region ?? near ?? training?.mainRegion ?? .chest)
+    }
+
+    init(
+        title: LocalizedStringKey, action: String? = nil, replacing: ExerciseDefinition? = nil, near: BodyRegion? = nil,
+        onlyMachines: Bool = false, onPick: @escaping (ExerciseDefinition) -> Void
+    ) {
+        self.init(title: title, action: action, replacing: replacing, near: near, training: nil, onlyMachines: onlyMachines) { exercise, _ in
+            onPick(exercise)
+        }
     }
 
     var body: some View {
@@ -73,6 +89,9 @@ struct ExercisePicker: View {
         .safeAreaInset(edge: .bottom) { confirmation }
         .sensoryFeedback(.selection, trigger: pickedID)
         .task { results = model.lastResults() }
+        .onAppear(perform: suggest)
+        // What is not on the screen any more is not chosen either.
+        .onChange(of: region) { pickedID = nil }
         .sheet(item: $newExercise) { draft in
             OwnExerciseEditor(draft: draft, action: action) { if draft.isNew { pick($0) } }
         }
@@ -90,7 +109,8 @@ struct ExercisePicker: View {
                 Button { pickedID = exercise.id } label: {
                     FigureTile(
                         exerciseID: exercise.id, title: exercise.localizedName,
-                        detail: results[exercise.id].map { localized("last \($0)") } ?? exercise.equipment.name, isOn: exercise.id == pickedID)
+                        detail: results[exercise.id].map { localized("last \($0)") } ?? exercise.equipment.name, isOn: exercise.id == pickedID,
+                        badge: exercise.id == suggestedID ? Text("Our suggestion") : nil)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("exercise-\(exercise.id)")
@@ -166,11 +186,29 @@ struct ExercisePicker: View {
     private var confirmation: some View {
         Group {
             if let picked = model.setup.exercises.first(where: { $0.id == pickedID }) {
-                primary(action ?? localized("Take this one"), id: "take") { pick(picked) }
+                VStack(spacing: 0) {
+                    if !otherDays.isEmpty { otherDay(for: picked) }
+                    primary(action ?? localized("Take this one"), id: "take") { pick(picked) }
+                }
+                .frame(maxWidth: .infinity)
+                .background(Palette.ground)
             } else if !words.isEmpty, found.isEmpty, !isSearching || similar.isEmpty {
                 primary(localized("Add it yourself"), id: "own-exercise") { newExercise = OwnExerciseDraft(name: name) }
             }
         }
+    }
+
+    /// The way around the suggested training.
+    private func otherDay(for exercise: ExerciseDefinition) -> some View {
+        Button("Another training") { isChoosingDay = true }
+            .buttonStyle(.textLink)
+            .accessibilityIdentifier("other-day")
+            .confirmationDialog("Which training does it belong to?", isPresented: $isChoosingDay, titleVisibility: .visible) {
+                ForEach(otherDays) { day in
+                    Button(day.day.displayName) { pick(exercise, for: day.id) }
+                }
+                Button("Cancel", role: .cancel) {}
+            }
     }
 
     private func primary(_ title: String, id: String, action: @escaping () -> Void) -> some View {
@@ -210,7 +248,9 @@ struct ExercisePicker: View {
         let here = offered.filter { $0.region == region && (!filters || isHere($0)) }
         guard let replacing, replacing.region == region else {
             guard let training else { return byName(here) }
-            return byName(here.filter { $0.direct.contains(training) }) + byName(here.filter { !$0.direct.contains(training) })
+            let fitting = byName(here.filter { $0.direct.contains(training) })
+            return fitting.filter { $0.id == suggestedID } + fitting.filter { $0.id != suggestedID }
+                + byName(here.filter { !$0.direct.contains(training) })
         }
         let close = ExerciseCatalog.alternatives(to: replacing, among: here)
         return close + byName(here.filter { $0.id != replacing.id && !close.contains($0) })
@@ -254,15 +294,23 @@ struct ExercisePicker: View {
         exercises.sorted { $0.localizedName.localizedStandardCompare($1.localizedName) == .orderedAscending }
     }
 
-    private func pick(_ exercise: ExerciseDefinition) {
-        onPick(exercise)
+    /// Selects the exercise for the muscle that suits most people, if this gym has it.
+    private func suggest() {
+        guard let training, suggestedID == nil else { return }
+        let planned = Set(model.setup.days.flatMap(\.slots).map(\.exerciseID))
+        suggestedID = PlanGap.exercise(for: training, among: shown, planned: planned)?.id
+        pickedID = suggestedID
+    }
+
+    private func pick(_ exercise: ExerciseDefinition, for dayID: UUID? = nil) {
+        onPick(exercise, dayID)
         dismiss()
     }
 }
 
 extension Muscle {
     /// Where most exercises for it are.
-    fileprivate var region: BodyRegion? {
+    fileprivate var mainRegion: BodyRegion? {
         let regions = Dictionary(grouping: ExerciseCatalog.all.filter { $0.direct.contains(self) }, by: \.region)
         return regions.max { $0.value.count < $1.value.count }?.key
     }
