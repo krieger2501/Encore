@@ -15,6 +15,8 @@ mockup is newer than the app: the screen works, but the change is not built yet.
 | [today, everything new](today-first-time.png), [an own plan without exercises](today-empty.png) | Built. The link below opens the choice of plans from the setup |
 | [another day](day-choice.png) | Built |
 | [today-done](today-done.png) | Built |
+| [weeks in a row on Today](streak-today.png), [behind it](streak.png), [saved by the joker](streak-joker.png), [a full week](streak-full-week.png), [a new run](streak-new.png) | Built |
+| [widget, light](widget.png), [dark](widget-dark.png), [in every situation](widget-small.png) | Built. Needs an App Group, still to be tried on an iPhone |
 | [time off](time-off.png), [today](time-off-today.png) | Built |
 | [set-pounds](set-pounds.png) | Built |
 | [kind of load](machine-kind.png), [plates](machine-plates.png), [another step](machine-plates-step.png), [from the history](machine-plates-history.png), [plate-loaded](machine-plate-loaded.png) | Built. Bars on rails have exercises of their own, so only two kinds are left to choose |

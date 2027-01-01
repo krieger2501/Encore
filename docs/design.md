@@ -33,7 +33,7 @@ and is right in both.
 | `ground` | `#E4E7EA` | `#15181C` | Background of every screen, and controls that lie on a card |
 | `card` | `#FFFFFF` | `#2A3038` | Cards, chips, controls that lie on `ground` |
 | `feature` | `#15181C` | `#3A434D` | The one card that counts. Only through `.featureCard()` |
-| `celebration` | `#FFC81F` | `#FFC81F` | Summary of a workout, week of a crew. Only through `.celebration()` |
+| `celebration` | `#FFC81F` | `#FFC81F` | Summary of a workout, a full week, week of a crew. Only through `.celebration()` |
 
 **Words:**
 
@@ -80,7 +80,7 @@ Adding something:
 - the one primary button of a screen
 - the pin in a stack, the plate to add next, today in the strip of days, the latest point of a trend
 - the dot that says Encore has an idea for the goal, on the tab Verlauf and there on Ziel. Nothing else gets a dot
-- the background of the summary after a workout and of the crew's week, where the primary button turns `ink`. They
+- the background of the summary after a workout, of a full week and of the crew's week, where the primary button turns `ink`. They
   are yellow in the dark, too: it is the sign that a workout is done
 
 Yellow is never text on a light surface (contrast 1.6), never a selection, a badge, a connection between two things, a
@@ -186,6 +186,7 @@ Use these before inventing something new.
 | **Kind tile** (`KindTile`) | A kind of machine, four per row, so a whole gym is one page. Solid with a line if it is here, faded if not, a number if there are several. A tap opens its versions in a sheet with one switch each |
 | **Dashed field** | Adds one more of what stands above it. Always last, never the main action of a screen. Only a day without any exercise is one large dashed field, and the primary button does the same |
 | **Weekly stack** | One stack per kind of training that fills up from below. Strength `ink`, cardio `work` |
+| **Weeks in a row** (`WithStreak`, `StreakView`) | At the end of the line below the headline on Today, in `ink` with three plates. Nothing below two weeks, never yellow, never a warning. Behind it one column per week, and a lifebuoy where the joker helped |
 | **Disc** (`Disc`) | A round plate with a number: something to earn. Full when reached, a dashed outline before |
 | **Staircase** (`StairsChart`) | Loads of an exercise over time, one plate per step of the machine. The next step is dashed |
 | **Columns** (`PlateColumns`, `CrewColumns`) | Plates per day, month or person. In a crew you are `ink`, the others `line` |
@@ -302,6 +303,8 @@ Numbers: `45 kg`, `2,5 kg`, `+15 kg` for extra weight, `45 kg × 7` for a set, `
 
 - One card for the whole workout, always dark. During a set: name and load, one yellow button to finish it. During the
   rest: what comes next, the time, a yellow bar that fills up, and two quiet buttons.
+- The widget on the Home Screen follows light and dark with `HomePalette`, the same roles for a place where everything else is dark. On tinted
+  and clear Home Screens only opacity is left: open plates are faint, today is an outline.
 - Widgets cannot use Archivo. They use the system font, heavy, and narrow for numbers. Colors come from `SharedStyle/Palette`.
 
 ## Apple Watch

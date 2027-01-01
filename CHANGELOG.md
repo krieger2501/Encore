@@ -4,6 +4,13 @@ What changed for people who use Encore, and what changed underneath. Newest on t
 
 ## Unreleased: the overhaul
 
+### New: weeks in a row, and a widget
+
+- **Weeks in a row** stand on Today from two weeks on. A week counts with as many training days as the plan has, so rest days cost nothing.
+  Time off keeps them, and four full weeks earn a joker that saves one missed week. The workout that fills the week gets a page of its own.
+- **A widget for the Home Screen** in two sizes: the next workout, the week, and the weeks in a row.
+- Older and imported weeks count with one workout, as before.
+
 ### Flows that are shorter or clearer now
 
 - **An import comes before all questions**, as a link on the welcome page. Afterwards the setup only asks for the gym. Before, people
