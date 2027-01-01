@@ -279,6 +279,7 @@ struct SetupDraft {
     /// The template with day names in the language of the app.
     var localizedTemplate: PlanTemplate? {
         guard case .template(var template) = plan else { return nil }
+        template.name = localized(String.LocalizationValue(template.name))
         for index in template.days.indices where !template.days[index].name.isEmpty {
             template.days[index].name = localized(String.LocalizationValue(template.days[index].name))
         }

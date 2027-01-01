@@ -43,17 +43,25 @@ extension AppModel {
         }
     }
 
-    /// Uses a ready-made plan. A small gym that nobody changed has no machine that is not on its list, so what the plan needs
+    /// Adds a ready-made plan. A small gym that nobody changed has no machine that is not on its list, so what the plan needs
     /// beyond that counts as missing, like in the setup.
-    func use(_ template: PlanTemplate) -> Bool {
-        guard let gym = currentGym else { return save { try $0.usePlan(template) } }
+    func add(_ template: PlanTemplate, hasFixedDays: Bool) -> Bool {
+        let missing = currentGym.map { missingMachines(for: template, in: $0) } ?? []
+        return take { store in
+            let id = try store.add(template, machines: missing)
+            if hasFixedDays { try store.useFixedDays(true, in: id) }
+            return id
+        }
+    }
+
+    private func missingMachines(for template: PlanTemplate, in gym: Gym) -> [Machine] {
         let stationIDs = Set(setup.devices(in: gym.id).compactMap { $0.station?.id })
         let absent = setup.absent[gym.id] ?? []
         let missing = GymPreset.matching(stationIDs)?.listsEverything != true ? [] :
             PlannedMachine.all(for: template.days.flatMap(\.slots).map(\.exerciseID)).filter { planned in
                 planned.station.map { !stationIDs.contains($0.id) } == true && !absent.contains(planned.exercise.id)
             }
-        return save { try $0.setUp(plan: template, gym: gym, machines: missing.flatMap { $0.missingMachines(in: gym) }) }
+        return missing.flatMap { $0.missingMachines(in: gym) }
     }
 
     /// The exercise that takes its place in this gym, if somebody said that the machine is not there.

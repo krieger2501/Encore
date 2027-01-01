@@ -4,11 +4,17 @@ public struct SessionPlanner: Sendable {
         public var sets: [SetRecord]
         /// How it felt at the end, if somebody was asked.
         public var effort: Effort?
+        /// The repetitions it was planned with. `nil` if nobody knows.
+        public var range: ClosedRange<Int>?
 
-        public init(sets: [SetRecord], effort: Effort? = nil) {
+        public init(sets: [SetRecord], effort: Effort? = nil, range: ClosedRange<Int>? = nil) {
             self.sets = sets
             self.effort = effort
+            self.range = range
         }
+
+        /// Heavy and light sets say little about each other, so each level has its own history.
+        public func fits(_ level: RepLevel) -> Bool { range.map { RepLevel(closestTo: $0) == level } ?? true }
     }
 
     public enum Reason: Equatable, Sendable {
@@ -23,6 +29,8 @@ public struct SessionPlanner: Sendable {
         /// Two weak sessions in a row.
         case lighter
         case afterBreak
+        /// The first time at this level. The load is worked out from another one.
+        case otherLevel
         /// No suggestion, only the numbers from last time.
         case lastTime
     }
@@ -49,8 +57,15 @@ public struct SessionPlanner: Sendable {
     ///   - firstLoad: Where to begin without any history.
     ///   - isRestarting: The first time after a long break, and the user wants to start lighter.
     public func session(after history: [PastSession], firstLoad: Weight, isRestarting: Bool = false) -> Session {
-        let history = history.filter { !$0.sets.isEmpty }
+        let all = history.filter { !$0.sets.isEmpty }
+        let level = RepLevel(closestTo: advisor.range)
+        let history = all.filter { $0.fits(level) }
         let low = advisor.range.lowerBound
+
+        if history.isEmpty, let other = all.first, let load = load(after: other) {
+            let restart = isRestarting ? TrainingBreak.restartLoad(after: load, on: advisor.ladder) : load
+            return Session(load: available(restart), reps: targets([], fill: low), reason: isRestarting ? .afterBreak : .otherLevel)
+        }
 
         guard let last = history.first, let lastLoad = advisor.topLoad(of: last.sets) else {
             return Session(load: available(firstLoad), reps: targets([], fill: low), reason: .firstTime)
@@ -86,6 +101,17 @@ public struct SessionPlanner: Sendable {
         let reps = last.sets.filter { $0.load == load }.map(\.reps)
         return Session(
             load: available(load), reps: targets(reps, fill: reps.last ?? advisor.range.lowerBound), reason: .lastTime)
+    }
+
+    /// The heaviest load that leaves one repetition more than the lower end, as hard as the first set of another level was.
+    private func load(after session: PastSession) -> Weight? {
+        guard let known = advisor.topLoad(of: session.sets), let reps = session.sets.first(where: { $0.load == known })?.reps else { return nil }
+        guard (known + advisor.baseLoad) > .zero else { return known }
+        let possible = advisor.ladder.loads.last { load in
+            load + advisor.baseLoad > .zero
+                && Strength.equalReps(at: load, as: reps, with: known, baseLoad: advisor.baseLoad) > advisor.range.lowerBound
+        }
+        return possible ?? advisor.ladder.loads.first ?? known
     }
 
     /// The machine may have been changed since the last session.

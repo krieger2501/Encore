@@ -53,7 +53,7 @@ final class AppModel {
 
     var tab = Tab.today
     var historyPage = HistoryPage.week
-    /// The day that is open in the plan. Today leads there as long as a day has no exercises.
+    /// The plan or the day that is open on the plan page. Today leads there as long as a day has no exercises.
     var planPath: [UUID] = []
     /// A change that would fit the goal for the body, until the user has decided.
     var suggestion: AimSuggestion?
@@ -164,6 +164,7 @@ final class AppModel {
 
     func observe() async {
         do {
+            try store.changePlanIfDue()
             try store.notePlanTarget()
             for try await setup in store.setupUpdates() {
                 self.setup = setup
@@ -187,6 +188,7 @@ final class AppModel {
     func save(_ change: (TrainingStore) throws -> Void) -> Bool {
         do {
             try change(store)
+            try store.changePlanIfDue()
             try store.notePlanTarget()
             // The observation follows a moment later. Screens that open now already need the new state.
             setup = try store.setup()

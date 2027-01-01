@@ -24,7 +24,7 @@ mockup is newer than the app: the screen works, but the change is not built yet.
 | [mixed dumbbells](weights-mixed.png), [bars and plates](weights-bars.png) | Built |
 | [search](find-exercise-search.png), [nothing found](find-exercise-none.png) | Built |
 | [own exercise: muscles](own-exercise-muscles.png), [equipment](own-exercise.png), [picture](own-exercise-picture.png) | Built, without a photo of one's own |
-| [a day in the plan](plan-day.png), [an exercise in it](plan-exercise.png) | Built. A menu pairs two neighbours. Sets and one of three levels, no rest of its own |
+| [a day in the plan](plan-day.png), [an exercise in it](plan-exercise.png) | Built. Two in turns are a switch in the exercise. Sets and one of three levels, no rest of its own |
 | [a plan from a friend](plan-share.png), [share the own one](plan-share-crew.png) | Built. The menu only appears with a crew, otherwise a file is the only way |
 | [rest after the warm-up](set-warm-rest.png), [rest, the next set is named](set-rest.png), [the rest is over](set-rest-over.png) | Built |
 | [another weight than suggested](set-own-weight.png) | Built. The repetitions follow |
@@ -52,6 +52,9 @@ mockup is newer than the app: the screen works, but the change is not built yet.
 | [summary](summary.png), [summary-first-time](summary-first-time.png) | Built. Goals and plates reach the crew by themselves, if shared |
 | [summary with a crew](summary-crew.png) | Built. Only with a weekly duel, and only if the workout brought plates |
 | [plan in order](plan.png), [with fixed days](plan-days.png) | Built |
+| [another plan](plan-another.png) | Built |
+| [several plans](plans.png), [one that waits](plans-waiting.png), [when to switch](plans-when.png), [the change is planned](plans-planned.png), [on Today](plans-today.png) | Built. Only from the second plan on |
+| [close a gap](plan-gap.png), [in another training](plan-gap-day.png) | Built |
 | [rest](rest.png) | Built |
 | [find-exercise](find-exercise.png) | Built |
 | [machine](machine.png) | Built. The number follows with the collection of the crew |

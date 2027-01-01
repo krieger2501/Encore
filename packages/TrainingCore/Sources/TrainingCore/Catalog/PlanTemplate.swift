@@ -22,8 +22,8 @@ public struct PlanTemplate: Hashable, Identifiable, Sendable {
     }
 
     public let id: String
-    public let name: String
-    /// The names of the days can be translated before the plan is saved.
+    public var name: String
+    /// The name and the names of the days can be translated before the plan is saved.
     public var days: [Day]
 
     /// One suggestion for each number of workouts a week. Two sets each, the third one is the encore.

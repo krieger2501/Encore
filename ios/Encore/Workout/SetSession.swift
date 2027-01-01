@@ -172,7 +172,7 @@ final class SetSession {
             of: definition, on: machine, in: gym, sets: exercise.slot.sets, reps: exercise.slot.minReps...exercise.slot.maxReps)
         plan = session
         stackSuggestion = machine.flatMap(model.stackSuggestion)
-        lastSession = model.history(of: definition.id, on: machine).first
+        lastSession = model.lastSession(of: definition.id, on: machine, reps: exercise.slot.minReps...exercise.slot.maxReps)
         let earlier = model.read { try $0.sessions(of: definition.id) } ?? []
         isNew = earlier.isEmpty
         bestBefore = earlier.filter { $0.machineID == machine?.id }.flatMap(\.sets).map { model.strength(of: definition.id, $0) }.max()

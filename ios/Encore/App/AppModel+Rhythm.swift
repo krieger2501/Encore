@@ -41,12 +41,12 @@ extension AppModel {
     var dueDay: TrainingSetup.Day? {
         guard !setup.days.isEmpty else { return nil }
         if setup.hasFixedDays { return weekPlan().due.map { setup.days[$0] } ?? Self.freeDay }
-        return rhythm.today.map { setup.days[$0] }
+        return setup.rhythm().today.map { setup.days[$0] }
     }
 
     /// The training day that is up, today or after a rest.
     var dueTrainingDay: TrainingSetup.Day? {
-        (setup.hasFixedDays ? weekPlan().due : rhythm.due).map { setup.days[$0] }
+        (setup.hasFixedDays ? weekPlan().due : setup.rhythm().due).map { setup.days[$0] }
     }
 
     /// With fixed weekdays: what was missed this week and not caught up yet.
@@ -80,30 +80,43 @@ extension AppModel {
         guard !setup.days.isEmpty else { return [] }
         let choice = choice ?? self.choice
         let dates = (1...max(1, count)).map { Self.date($0) }
+        let following = days(of: setup.nextPlan, count)
         if setup.hasFixedDays {
             let plan = weekPlan(with: choice)
+            let end = setup.nextPlan?.plan.plannedAt.map { TrainingSetup.nextMonday(after: $0) } ?? .distantFuture
             return dates.map { date in
                 if timeOff?.contains(date) == true { return nil }
+                if date >= end { return following(date) }
                 let weekday = Self.weekday(of: date)
                 // Next week starts with a clean slate.
                 let isOpen = weekday > plan.today && Self.days(until: date) < 7 ? plan.status[weekday] == .open : true
                 return isOpen ? setup.day(on: weekday) ?? Self.freeDay : Self.freeDay
             }
         }
-        var rhythm = rhythm
+        var rhythm = setup.rhythm()
+        let last = setup.nextPlan == nil ? Int.max : rhythm.round
         if let timeOff {
             // Afterwards it goes on where it stopped.
             var days: [Int] = []
-            if let due = rhythm.due {
+            if let due = rhythm.due, last == .max || !rhythm.left.isEmpty {
                 rhythm.train(due)
-                days = [due] + rhythm.coming(count, hasTrained: true)
+                days = [due] + rhythm.coming(count, hasTrained: true, until: last)
             }
-            var next = days.makeIterator()
-            return dates.map { timeOff.contains($0) ? nil : next.next().map { setup.days[$0] } }
+            var own = days.makeIterator()
+            return dates.map { date in timeOff.contains(date) ? nil : own.next().map { setup.days[$0] } ?? following(date) }
         }
         let chosen = choice.flatMap { choice in setup.days.firstIndex { $0.id == choice.dayID } }
         if let choice, let chosen { rhythm.train(chosen, keepsDue: choice.keepsDue) }
-        return rhythm.coming(count, hasTrained: chosen != nil || hasTrainedToday).map { setup.days[$0] }
+        var own = rhythm.coming(count, hasTrained: chosen != nil || hasTrainedToday, until: last).makeIterator()
+        return dates.map { date in own.next().map { setup.days[$0] } ?? following(date) }
+    }
+
+    /// What a plan that takes over brings, date by date from its first day on.
+    private func days(of plan: TrainingSetup.Plan?, _ count: Int) -> (Date) -> TrainingSetup.Day? {
+        guard let plan else { return { _ in nil } }
+        if plan.hasFixedDays { return { plan.day(on: Self.weekday(of: $0)) ?? Self.freeDay } }
+        var days = Rhythm(isRest: plan.days.map(\.day.isRest), trained: []).coming(count, hasTrained: true).makeIterator()
+        return { _ in days.next().map { plan.days[$0] } }
     }
 
     /// Yesterday, today and the next five days.
@@ -155,27 +168,18 @@ extension AppModel {
 
     // MARK: - The two ways to plan
 
-    private var rhythm: Rhythm {
-        Rhythm(
-            isRest: setup.days.map(\.day.isRest),
-            trained: setup.recentWorkouts.reversed().compactMap { workout in
-                setup.days.firstIndex { $0.id == workout.planDayID }.map {
-                    .init(day: $0, daysAgo: Self.days(since: workout.startedAt), keepsDue: workout.keepsDue)
-                }
-            })
-    }
-
-    private func weekPlan(with choice: DayChoice? = nil) -> WeekPlan {
+    func weekPlan(with choice: DayChoice? = nil) -> WeekPlan {
         let today = Self.weekday(of: .now)
+        let start = setup.plan?.plan.startedAt
         func index(of id: UUID?) -> Int? { setup.days.firstIndex { $0.id == id } }
         var trained = setup.recentWorkouts.reversed().compactMap { workout -> (weekday: Int, day: Int)? in
-            guard Self.days(since: workout.startedAt) <= today, let day = index(of: workout.planDayID) else { return nil }
+            guard Self.days(since: workout.startedAt) <= today, workout.startedAt >= start ?? .distantPast, let day = index(of: workout.planDayID) else { return nil }
             return (Self.weekday(of: workout.startedAt), day)
         }
         if let day = index(of: choice?.dayID) { trained.append((today, day)) }
         let excused = (0..<today).filter { weekday in
             let date = Self.date(weekday - today)
-            return date < fixedDaysSince ?? .distantPast || setup.timeOffs.contains { $0.contains(date) }
+            return date < max(fixedDaysSince ?? .distantPast, start.map(Calendar.current.startOfDay) ?? .distantPast) || setup.timeOffs.contains { $0.contains(date) }
         }
         return WeekPlan(
             days: (0..<7).map { weekday in setup.days.firstIndex { $0.day.isOn(weekday: weekday) } }, today: today, trained: trained,

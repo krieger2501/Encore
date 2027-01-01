@@ -193,6 +193,7 @@ extension SessionPlanner.Reason {
         case .onceMore: localized("Once more, then the next step")
         case .lighter: localized("One step back")
         case .afterBreak: localized("Lighter after the break")
+        case .otherLevel: localized("Worked out for this level")
         case .lastTime: localized("Like last time")
         }
     }
@@ -207,6 +208,7 @@ extension SessionPlanner.Reason {
         case .onceMore: localized("Once more")
         case .lighter: localized("One step back")
         case .afterBreak: localized("After the break")
+        case .otherLevel: localized("Other level")
         case .lastTime: localized("Like last time")
         }
     }

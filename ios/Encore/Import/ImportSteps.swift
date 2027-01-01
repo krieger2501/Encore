@@ -109,7 +109,7 @@ struct ImportSelectionStep: View {
         .padding(.horizontal, 16)
         .card()
         if draft.takesPlan, !model.setup.days.isEmpty {
-            Hint(text: Text("The plan replaces the one in Encore. You can change it at any time, also the rest days."))
+            Hint(text: Text("You train by this plan then. The one in Encore stays saved."))
         }
         Hint(text: Text("Old plans, body fat, cardio and empty sets stay behind."))
     }

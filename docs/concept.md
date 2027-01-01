@@ -156,7 +156,7 @@ Expected repetitions come from the Epley formula: load × (1 + reps ÷ 30). The 
 - **Free workout:** under "What do you train today?". It starts with what is still open this week and what one does often.
   After each exercise Encore suggests what fits next. Sets count like any others.
 - **Share a plan** as a file, over any app: days, exercises, sets and repetitions, own exercises included. No loads, no names, no
-  gyms, and no server. Whoever opens it sees the plan first and then decides. It replaces the plan, never the history.
+  gyms, and no server. Whoever opens it sees the plan first and then decides. It is added to the own plans.
 - **Start from anywhere:** Siri, Spotlight and the Action button can start the training that is up.
 - **How often:** the setup asks for the workouts per week and shows one plan for the answer, not a list to compare: 2 and 3 full
   body, 4 Torso/Limbs, 5 push, pull, legs, upper and lower body, 6 Push/Pull/Legs twice. It starts with 3. Next to it there is only
@@ -164,6 +164,8 @@ Expected repetitions come from the Epley formula: load × (1 + reps ÷ 30). The 
 - **A suggestion with an opinion:** the setup says openly that this is how we would train. Two sets everywhere, the third one is the
   encore. Large exercises are heavy, small ones lighter. No plan leaves out a muscle, and from three workouts on every muscle gets
   at least four sets a week. Everything can be changed.
+- **Another plan later:** the page of the plan leads to the same question and the same suggestions, to the file of a friend, and to
+  an own plan, empty or as a copy. It starts with how often one trains now. Fixed days stay fixed. The plan from before is kept.
 - **No weekdays in the setup:** the days follow each other. Fixed weekdays are on the page of the plan, for those who want them.
 
 ## For advanced lifters, later
@@ -178,11 +180,30 @@ settings, so nobody else has to understand them.
 - **In order** is the start: the days of the plan follow each other, whatever the weekday. A missed day waits, and everything
   behind it moves along.
 - **Fixed days** give every training a weekday. A missed one stays open until the end of the week and can be caught up on any day.
+  The plan shows the week once: a tap opens the training, the arrows change the day. Below are only trainings without a day.
 - **Something else today:** a tap on the name of the day shows all trainings. In order, one question decides about the day that
   was up: it comes afterwards, or it is left out. The strip shows what that means before anything is chosen. After a finished
   training the next one is selected, not the one that was just done.
 - **Does everything get its turn?** The plan shows the body with the sets of a week. Four sets are enough, less than one is a gap,
-  and a tap on a missing muscle leads to exercises for it.
+  and a tap on a missing muscle suggests an exercise and the training it fits into: one with a lot for the same part of the
+  body, rather one that leaves the muscle out so far, then the shorter one. This is only on the page of the plan, because it is
+  about the whole week.
+
+## Several plans
+
+- **One is active, the others wait.** Whoever has one plan sees nothing of this. From the second one on, the page of the plan shows the
+  name of the active one, and the others below it. Every plan has the same page and can be changed there, also before it is used.
+- **One question to switch:** after this round, or now. After the round is selected, so no training is left out. If nothing of the
+  round was trained yet, it is now. With fixed days the change comes on Monday.
+- **A round** is once through the plan, its last rest day included. A workout that runs is finished first.
+- **A change that is planned** stands on the page of the plan, where it can be taken back, and as one line on Today. The strip of
+  days and the widget show the days of the next plan already.
+- **A plan starts at its first day,** also when it comes back. Only if nothing was trained in between it goes on where it was.
+- **Weights and history belong to the exercise,** so they go on in every plan. Each level keeps its own numbers. The first time at
+  another level, Encore works out the weight from the last one.
+- **Weeks in a row and the duel** count a week with the plan of its own time, never with a plan that came later.
+- Encore never switches on its own every few weeks. People know best when they want something else.
+- The active plan cannot be deleted. A plan without any exercise makes room by itself.
 
 ## The first minutes
 

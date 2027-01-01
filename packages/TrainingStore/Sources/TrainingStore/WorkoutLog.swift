@@ -91,6 +91,8 @@ public struct PastSession: Equatable, Sendable {
     public var date: Date
     public var sets: [SetRecord]
     public var effort: Effort?
+    /// The repetitions it was planned with. `nil` for a workout from another app.
+    public var range: ClosedRange<Int>?
 }
 
 extension TrainingStore {
@@ -352,7 +354,8 @@ extension TrainingStore {
             let rows = try Row.fetchAll(
                 db,
                 sql: """
-                    SELECT workout.id AS workoutID, workout.startedAt, setEntry.load, setEntry.reps, workoutSlot.effort
+                    SELECT workout.id AS workoutID, workout.startedAt, setEntry.load, setEntry.reps, workoutSlot.effort,
+                        workoutSlot.minReps, workoutSlot.maxReps, workout.importID IS NOT NULL AS isImported
                     FROM setEntry
                     JOIN workoutSlot ON workoutSlot.id = setEntry.workoutSlotID
                     JOIN workout ON workout.id = workoutSlot.workoutID
@@ -368,7 +371,11 @@ extension TrainingStore {
                     sessions[sessions.count - 1].sets.append(record)
                     sessions[sessions.count - 1].effort = row["effort"]
                 } else if sessions.count < limit {
-                    sessions.append(PastSession(workoutID: workoutID, date: row["startedAt"], sets: [record], effort: row["effort"]))
+                    let (low, high, isImported): (Int, Int, Bool) = (row["minReps"], row["maxReps"], row["isImported"])
+                    sessions.append(
+                        PastSession(
+                            workoutID: workoutID, date: row["startedAt"], sets: [record], effort: row["effort"],
+                            range: isImported || low > high ? nil : low...high))
                 } else {
                     break
                 }

@@ -46,9 +46,15 @@ extension AppModel {
             : planner.repetition(of: past, firstLoad: loading.firstLoad)
     }
 
+    /// The last session at this level, or at any other if there was none.
+    func lastSession(of exerciseID: String, on machine: Machine?, reps: ClosedRange<Int>) -> PastSession? {
+        let sessions = history(of: exerciseID, on: machine)
+        return sessions.first { $0.fits(reps) } ?? sessions.first
+    }
+
     func pastSessions(of exercise: ExerciseDefinition, on machine: Machine?) -> [SessionPlanner.PastSession] {
         history(of: exercise.id, on: machine).map {
-            SessionPlanner.PastSession(sets: $0.sets, effort: $0.effort)
+            SessionPlanner.PastSession(sets: $0.sets, effort: $0.effort, range: $0.range)
         }
     }
 
@@ -63,7 +69,9 @@ extension AppModel {
     func isStalled(_ exerciseID: String, on machine: Machine?) -> Bool {
         guard settings.showsSuggestions else { return false }
         let snoozed = UserDefaults.standard.dictionary(forKey: Self.stallsKey)?[stallKey(exerciseID, machine)] as? Date
-        let sessions = history(of: exerciseID, on: machine).filter { $0.date > snoozed ?? .distantPast }
+        let known = history(of: exerciseID, on: machine)
+        // Another level is another weight, and no step back.
+        let sessions = known.filter { $0.date > snoozed ?? .distantPast && $0.fits(known.first?.range) }
         return StallDetector.isStalled(sessions.map(\.sets), phase: phase)
     }
 
@@ -178,5 +186,13 @@ extension AppModel {
             let result = SessionResult(today: mark, before: SessionMark(sets(before: log.workout.startedAt, like: exercise)))
             return result.isWin(countsHeld: countsHeld) || withFirstTimes && result == .first
         }
+    }
+}
+
+extension PastSession {
+    /// Whether it was done at the level of these repetitions. A workout from another app fits every level.
+    fileprivate func fits(_ range: ClosedRange<Int>?) -> Bool {
+        guard let range, let own = self.range else { return true }
+        return RepLevel(closestTo: own) == RepLevel(closestTo: range)
     }
 }

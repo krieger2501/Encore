@@ -30,7 +30,7 @@ The duel has to be fair between two and five workouts a week, and between beginn
 
 - Every planned workout can bring three points: one for doing it, one for the first exercise that got better, one from three
   better exercises on. A first time on a machine counts as better.
-- Points are divided by what your plan allows in a week and turned into twelve plates. Somebody with two planned workouts can fill
+- Points are divided by what the plan you began the week with allows and turned into twelve plates. Somebody with two planned workouts can fill
   all twelve, just like somebody with five.
 - More workouts than planned do not add anything. A rest day never costs anything.
 - Somebody on a break is not in the duel. Their column says so and stands last.

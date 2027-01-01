@@ -42,6 +42,17 @@
         }
       }
     },
+    "%@ comes next" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Nächstes kommt %@"
+          }
+        }
+      }
+    },
     "%@ counts what you eat" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -60,6 +71,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ je Seite = %@"
+          }
+        }
+      }
+    },
+    "%@ first" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorher noch %@"
           }
         }
       }
@@ -165,6 +187,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ ist diese Woche noch offen."
+          }
+        }
+      }
+    },
+    "%@ is up today already" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute ist schon %@ dran"
           }
         }
       }
@@ -2253,6 +2286,17 @@
         }
       }
     },
+    "%lld trainings are left" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch %lld Trainings"
+          }
+        }
+      }
+    },
     "%lld trainings with %lld exercises" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3052,13 +3096,13 @@
         }
       }
     },
-    "A file from a friend" : {
+    "A file that somebody sent you" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine Datei von Freunden"
+            "value" : "Eine Datei, die du bekommen hast"
           }
         }
       }
@@ -3688,6 +3732,17 @@
         }
       }
     },
+    "Add this plan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan dazunehmen"
+          }
+        }
+      }
+    },
     "Add to %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3915,6 +3970,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nach dem Training oder wann es dir passt."
+          }
+        }
+      }
+    },
+    "After this round" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach dieser Runde"
+          }
+        }
+      }
+    },
+    "After this round %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach dieser Runde kommt %@"
           }
         }
       }
@@ -4207,6 +4284,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "More cardio"
+          }
+        }
+      }
+    },
+    "Another training" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anderes Training"
           }
         }
       }
@@ -4897,6 +4985,17 @@
         }
       }
     },
+    "Change %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ändern"
+          }
+        }
+      }
+    },
     "Change exercise" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5194,6 +5293,17 @@
         }
       }
     },
+    "Copy of %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopie von %@"
+          }
+        }
+      }
+    },
     "Counts for the whole crew" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5397,6 +5507,17 @@
         }
       }
     },
+    "Delete %@?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ löschen?"
+          }
+        }
+      }
+    },
     "Delete everything" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5404,6 +5525,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alles löschen"
+          }
+        }
+      }
+    },
+    "Delete plan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan löschen"
           }
         }
       }
@@ -5662,6 +5794,17 @@
         }
       }
     },
+    "Don't switch" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doch nicht"
+          }
+        }
+      }
+    },
     "Done" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5911,6 +6054,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ellenbogen enger"
+          }
+        }
+      }
+    },
+    "Empty plan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leerer Plan"
+          }
+        }
+      }
+    },
+    "Empty, or a copy of %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leer oder als Kopie von %@"
           }
         }
       }
@@ -6421,6 +6586,17 @@
         }
       }
     },
+    "Exercise for %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übung für %@"
+          }
+        }
+      }
+    },
     "Exercises" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6912,6 +7088,28 @@
         }
       }
     },
+    "From Monday" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ab Montag"
+          }
+        }
+      }
+    },
+    "From Monday %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ab Montag %@"
+          }
+        }
+      }
+    },
     "From the import" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6930,6 +7128,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ab drei Wochen mit Gewicht"
+          }
+        }
+      }
+    },
+    "From us, from a friend or your own" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von uns, von Freunden oder ein eigener"
           }
         }
       }
@@ -8037,17 +8246,6 @@
         }
       }
     },
-    "In turns …" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Im Wechsel …"
-          }
-        }
-      }
-    },
     "In turns with %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8061,17 +8259,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alternating with %@"
-          }
-        }
-      }
-    },
-    "In your week" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In deiner Woche"
           }
         }
       }
@@ -8237,6 +8424,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Es verschwindet mit seinen Geräten aus deinen Listen."
+          }
+        }
+      }
+    },
+    "It goes on with the next day of the plan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter geht es mit dem nächsten Tag im Plan"
           }
         }
       }
@@ -9527,6 +9725,17 @@
         }
       }
     },
+    "More plans" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weitere Pläne"
+          }
+        }
+      }
+    },
     "More reps" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9699,6 +9908,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eigener Plan"
+          }
+        }
+      }
+    },
+    "My plan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mein Plan"
           }
         }
       }
@@ -10132,6 +10352,17 @@
         }
       }
     },
+    "No day yet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch ohne Tag"
+          }
+        }
+      }
+    },
     "No exercise with that name in your history." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10431,6 +10662,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Für genau diese Muskeln gibt es hier nichts. Verwandt:"
+          }
+        }
+      }
+    },
+    "Nothing is left this week" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Woche ist nichts mehr offen"
           }
         }
       }
@@ -11130,6 +11372,17 @@
         }
       }
     },
+    "Only the rest day is left" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur der Ruhetag fehlt noch"
+          }
+        }
+      }
+    },
     "Only this" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11163,13 +11416,13 @@
         }
       }
     },
-    "Open a plan" : {
+    "Open a plan from a friend" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan öffnen"
+            "value" : "Plan von Freunden öffnen"
           }
         }
       }
@@ -11236,6 +11489,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Anderes"
+          }
+        }
+      }
+    },
+    "Other level" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere Stufe"
           }
         }
       }
@@ -12016,6 +12280,17 @@
         }
       }
     },
+    "Rename plan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan umbenennen"
+          }
+        }
+      }
+    },
     "Rename the crew" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12089,17 +12364,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ersetzt, was jetzt da ist"
-          }
-        }
-      }
-    },
-    "Replaces your plan" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ersetzt deinen Plan"
           }
         }
       }
@@ -13489,6 +13753,28 @@
         }
       }
     },
+    "Switch" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wechseln"
+          }
+        }
+      }
+    },
+    "Switch to this plan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu diesem Plan wechseln"
+          }
+        }
+      }
+    },
     "T-bar" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13518,6 +13804,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Doch einen fertigen Plan nehmen"
+          }
+        }
+      }
+    },
+    "Take another plan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anderen Plan nehmen"
           }
         }
       }
@@ -13595,6 +13892,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Auf „Export Strong Data“ tippen"
+          }
+        }
+      }
+    },
+    "Tap a free day above to put it there." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe oben auf einen freien Tag, dann kommt es dorthin."
           }
         }
       }
@@ -13893,17 +14201,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Der Plan von %@"
-          }
-        }
-      }
-    },
-    "The plan replaces the one in Encore. You can change it at any time, also the rest days." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Plan ersetzt den in Encore. Du kannst ihn jederzeit ändern, auch die Ruhetage."
           }
         }
       }
@@ -15424,6 +15721,17 @@
         }
       }
     },
+    "When do you want to switch?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wann willst du wechseln?"
+          }
+        }
+      }
+    },
     "When somebody cheers for you, and on Sundays when you are only a few plates behind." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -15607,6 +15915,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ohne Ziel für deinen Körper"
+          }
+        }
+      }
+    },
+    "Worked out for this level" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umgerechnet für diese Stufe"
           }
         }
       }
@@ -15990,6 +16309,28 @@
         }
       }
     },
+    "You decide afterwards when to switch." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du entscheidest danach, wann du wechselst."
+          }
+        }
+      }
+    },
+    "You decide afterwards when to switch. The file has no weights in it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du entscheidest danach, wann du wechselst. Gewichte sind nicht dabei."
+          }
+        }
+      }
+    },
     "You decide per crew" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -16111,6 +16452,17 @@
         }
       }
     },
+    "You keep your weights. %@ stays saved." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Gewichte nimmst du mit. %@ bleibt gespeichert."
+          }
+        }
+      }
+    },
     "You kept at it" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -16217,6 +16569,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ihr startet mit Wochenduell und gemeinsamem Ziel. Beides lässt sich in den Einstellungen abschalten."
+          }
+        }
+      }
+    },
+    "You train by this plan then. The one in Encore stays saved." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du trainierst dann nach diesem Plan. Der in Encore bleibt gespeichert."
           }
         }
       }
@@ -16438,17 +16801,6 @@
         }
       }
     },
-    "Your history, gyms and machines stay. The file has no weights in it." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Verlauf, deine Gyms und Geräte bleiben. Gewichte sind nicht dabei."
-          }
-        }
-      }
-    },
     "Your iPhone does not let Encore tell you anything. You can change that in its settings." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -16548,6 +16900,17 @@
         }
       }
     },
+    "Your plan stays saved" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Plan bleibt gespeichert"
+          }
+        }
+      }
+    },
     "Your plates" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -16610,17 +16973,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dein Training ist gefunden"
-          }
-        }
-      }
-    },
-    "Your trainings" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine Trainings"
           }
         }
       }
@@ -16742,6 +17094,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deine Gewichte und Sätze, dein Körpergewicht, dein Puls und wo du bist."
+          }
+        }
+      }
+    },
+    "Your workouts and weights stay." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Trainings und Gewichte bleiben."
           }
         }
       }

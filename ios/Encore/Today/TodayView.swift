@@ -35,6 +35,7 @@ struct TodayView: View {
                         Button { isChoosingDay = true } label: { DayStrip(days: model.strip()) }
                             .buttonStyle(.plain)
                             .disabled(model.setup.activeWorkout != nil)
+                        if let next = model.setup.nextPlan { planned(next) }
                     }
                     if !day.day.isRest {
                         if day.slots.isEmpty { emptyDay(day) } else { slotCard(for: day) }
@@ -90,6 +91,20 @@ struct TodayView: View {
             WithStreak { Text(detail(of: day)).textStyle(.body).foregroundStyle(Palette.quiet) }
         }
         .foregroundStyle(Palette.ink)
+    }
+
+    /// The strip shows the days of the next plan already, so this line says why.
+    private func planned(_ next: TrainingSetup.Plan) -> some View {
+        Button {
+            (model.planPath, model.tab) = ([], .plan)
+        } label: {
+            (model.setup.hasFixedDays ? Text("From Monday \(next.displayName)") : Text("After this round \(next.displayName)"))
+                .textStyle(.headline)
+                .foregroundStyle(Palette.ink)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("next-plan")
     }
 
     /// The training that was up, if the user chose another one. Otherwise the strip of days says enough.
