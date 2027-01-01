@@ -1,0 +1,2 @@
+# A project of its own next to the one in the main folder, because its image is built from here alone.
+verifyDepsBeforeRun: install

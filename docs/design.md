@@ -1,7 +1,7 @@
 # Design guide
 
 How Encore looks, reads and behaves. This guide is binding: if a screen needs something it does not cover, change the
-guide first, in the same commit, and say why. `python3 scripts/check_design.py` checks the parts a script can check.
+guide first, in the same commit, and say why. `pnpm encore check` checks the parts a script can check.
 
 The [mockups](mockups/README.md) show every screen and what is still missing. They say what a screen contains, this guide
 says how it is built. All values live in `ios/Encore/Style`
@@ -71,7 +71,7 @@ Adding something:
 2. A fill brings its own color for words: `onInk`, `onPin`, `onPlate`. Never `card` or `ground` for words.
 3. On `.featureCard()` use the same roles as everywhere. The card gives everything on it the dark values.
    `.celebration()` gives everything on it the light ones.
-4. Only if no role fits, add one to `Palette` with both values, to these tables and to the pairs in `check_design.py`.
+4. Only if no role fits, add one to `Palette` with both values, to these tables and to the pairs in `cli/design.ts`.
    The check fails if words have a contrast below 4.5 in light or in dark.
 5. Look at it in both. `DarkTests` takes the same pictures as `LookTests`.
 
@@ -292,7 +292,7 @@ Numbers: `45 kg`, `2,5 kg`, `+15 kg` for extra weight, `45 kg × 7` for a set, `
   smallest iPhone. Look at its pictures after changing a layout.
 - The whole height of 44 reacts to a tap, not only the letters: `.contentShape(.rect)` on everything with room around it.
 - Placeholders in text fields are `quiet`, not the light grey of iOS.
-- Text contrast is at least 4.5. The allowed pairs are the ones in `check_design.py`, which measures them in
+- Text contrast is at least 4.5. The allowed pairs are the ones in `cli/design.ts`, which measures them in
   light and in dark.
 - Meaning never depends on color alone: today is also called "Heute", a selected card also has a line.
 - Every layout has to work with the largest regular text size. Text wraps, numbers keep their line.
@@ -316,7 +316,7 @@ Numbers: `45 kg`, `2,5 kg`, `+15 kg` for extra weight, `45 kg × 7` for a set, `
 ## Before you finish a screen
 
 - [ ] The next step is obvious, and yellow appears only where this guide allows it.
-- [ ] No values outside `Style/`, `check_design.py` passes.
+- [ ] No values outside `Style/`, `pnpm encore check` passes.
 - [ ] Longest German text, largest regular text size and an empty state were looked at.
 - [ ] Works with one thumb. Nothing to touch is smaller than 44.
 - [ ] German and English texts exist and follow the word list.
