@@ -36,6 +36,10 @@ What changed for people who use Encore, and what changed underneath. Newest on t
   from there, without going through the setup again.
 - **An exercise without a history** says "2 sets, 8 to 12 reps" and "New" in place of a formula.
 - **An empty history** leads to the workout, the import is a link above that.
+- **The week looks back:** what is new stands right below the muscles, and the next workout is only on Today and in the plan.
+- **The goal is only about the body.** Goals for an exercise are under Year and on the exercise. The latest weights open with a tap on
+  the chart.
+- **The year** no longer names the best month. The columns show it, and a tap opens it.
 
 ### Today can be different
 

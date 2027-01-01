@@ -2288,67 +2288,6 @@
         }
       }
     },
-    "%lld workouts, %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%#@a@, %2$@"
-          },
-          "substitutions" : {
-            "a" : {
-              "argNum" : 1,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg Training"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg Trainings"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%#@a@, %2$@"
-          },
-          "substitutions" : {
-            "a" : {
-              "argNum" : 1,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg workout"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg workouts"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld workouts, %lld minutes of cardio" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9606,17 +9545,6 @@
         }
       }
     },
-    "Next: %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Weiter: %@"
-          }
-        }
-      }
-    },
     "No" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10895,17 +10823,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scheiben in %@"
-          }
-        }
-      }
-    },
-    "Plates on the way" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scheiben auf dem Weg"
           }
         }
       }
@@ -12715,17 +12632,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Noch offen"
-          }
-        }
-      }
-    },
-    "Still open there: %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch offen: %@"
           }
         }
       }
@@ -15307,17 +15213,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deine App fehlt?"
-          }
-        }
-      }
-    },
-    "Your best month: %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein bester Monat: %@"
           }
         }
       }
