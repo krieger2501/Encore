@@ -273,6 +273,23 @@
         }
       }
     },
+    "belt-squat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belt Squats"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belt Squat"
+          }
+        }
+      }
+    },
     "bench-dip" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1837,6 +1854,23 @@
         }
       }
     },
+    "pullover-machine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überzüge an der Maschine"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pullover Machine"
+          }
+        }
+      }
+    },
     "push-up" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2126,6 +2160,23 @@
         }
       }
     },
+    "standing-hip-abduction-machine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abduktoren im Stehen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standing Hip Abduction Machine"
+          }
+        }
+      }
+    },
     "standing-leg-curl-machine" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2224,6 +2275,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trap Bar Deadlift"
+          }
+        }
+      }
+    },
+    "triceps-extension-machine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trizepsstrecken an der Maschine"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Triceps Extension Machine"
           }
         }
       }

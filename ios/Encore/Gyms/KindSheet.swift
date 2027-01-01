@@ -2,6 +2,61 @@ import SwiftUI
 import TrainingCore
 import TrainingStore
 
+/// Leads to a second machine. Stands below what is there already.
+struct OneMoreButton: View {
+    let title: LocalizedStringKey
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Label(title, systemImage: "plus")
+                .textStyle(.headline)
+                .foregroundStyle(Palette.ink)
+                .frame(maxWidth: .infinity, minHeight: Metrics.Height.row)
+                .overlay {
+                    RoundedRectangle(cornerRadius: Metrics.Radius.card)
+                        .strokeBorder(Palette.line, style: .init(lineWidth: 2, dash: [6]))
+                }
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("one-more")
+    }
+}
+
+/// One machine: a tap leads to its weights, the switch says whether it stands here.
+struct MachineRow: View {
+    let id: String
+    let exerciseID: String
+    let title: String
+    let detail: String
+    @Binding var isOn: Bool
+    let onEdit: () -> Void
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Button(action: onEdit) {
+                HStack(spacing: 12) {
+                    ExerciseFigure(exerciseID: exerciseID).frame(width: 60, height: 52).opacity(isOn ? 1 : 0.4)
+                    TwoLineLabel(title: .hyphenated(title), detail: Text(detail)).multilineTextAlignment(.leading)
+                    if isOn { Chevron() }
+                    Spacer(minLength: 0)
+                }
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .disabled(!isOn)
+            .accessibilityIdentifier("edit-\(id)")
+            Toggle(isOn: $isOn) { Text(title) }
+                .labelsHidden()
+                .accessibilityIdentifier("has-\(id)")
+        }
+        .padding(.leading, 12)
+        .padding(.trailing, 16)
+        .padding(.vertical, 8)
+    }
+}
+
 /// All versions of one kind of machine: which of them stand here, and what is on their plates.
 struct KindSheet: View {
     private struct Row: Identifiable {
@@ -36,18 +91,7 @@ struct KindSheet: View {
                         }
                     }
                     .card()
-                    Button { isAdding = true } label: {
-                        Label("One more of this kind", systemImage: "plus")
-                            .textStyle(.headline)
-                            .frame(maxWidth: .infinity, minHeight: Metrics.Height.row)
-                            .overlay {
-                                RoundedRectangle(cornerRadius: Metrics.Radius.card)
-                                    .strokeBorder(Palette.line, style: .init(lineWidth: 2, dash: [6]))
-                            }
-                            .contentShape(.rect)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("one-more")
+                    OneMoreButton(title: "One more of this kind") { isAdding = true }
                 }
             }
             .scrollBounceBehavior(.basedOnSize)
@@ -59,30 +103,14 @@ struct KindSheet: View {
         .presentationDetents([.fraction(0.75), .large])
         .presentationBackground(Palette.ground)
         .sheet(item: $editedMachine) { MachineEditor(machine: $0) }
-        .sheet(isPresented: $isAdding) { NewVariant(kind: kind, gym: gym) }
+        .sheet(isPresented: $isAdding) { NewVariant(kind: kind, gym: gym, namesInUse: Set(removed.map(\.name))) }
     }
 
     private func line(_ row: Row) -> some View {
-        HStack(spacing: 8) {
-            Button { editedMachine = row.device?.machine } label: {
-                HStack(spacing: 12) {
-                    ExerciseFigure(exerciseID: row.variant.station.exerciseIDs[0]).frame(width: 60, height: 52).opacity(row.isOn ? 1 : 0.4)
-                    TwoLineLabel(title: .hyphenated(title(of: row)), detail: Text(detail(of: row))).multilineTextAlignment(.leading)
-                    if row.isOn { Chevron() }
-                    Spacer(minLength: 0)
-                }
-                .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .disabled(!row.isOn)
-            .accessibilityIdentifier("edit-\(row.variant.id)")
-            Toggle(isOn: Binding { row.isOn } set: { set($0, row) }) { Text(title(of: row)) }
-                .labelsHidden()
-                .accessibilityIdentifier("has-\(row.variant.id)")
-        }
-        .padding(.leading, 12)
-        .padding(.trailing, 16)
-        .padding(.vertical, 8)
+        MachineRow(
+            id: row.variant.id, exerciseID: row.variant.station.exerciseIDs[0], title: title(of: row), detail: detail(of: row),
+            isOn: Binding { row.isOn } set: { set($0, row) }
+        ) { editedMachine = row.device?.machine }
     }
 
     private var rows: [Row] {

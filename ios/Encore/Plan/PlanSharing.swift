@@ -76,11 +76,11 @@ struct ReceivedPlanView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     let plan: SharedPlan
+    /// Closes what it was opened from as well.
+    var onUse: (() -> Void)?
     var title = Text("A plan for you")
     /// Set for the own plan in a crew: it can only be taken back.
     var onStopSharing: (() -> Void)?
-    /// Closes what it was opened from as well.
-    var onUse: (() -> Void)?
 
     var body: some View {
         ScrollView {

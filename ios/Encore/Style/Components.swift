@@ -27,6 +27,8 @@ struct PrimaryButtonStyle: ButtonStyle {
 
 /// The main action while training: taller and with larger letters.
 struct TrainingButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .textStyle(.training)
@@ -35,8 +37,8 @@ struct TrainingButtonStyle: ButtonStyle {
             .multilineTextAlignment(.center)
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, minHeight: Metrics.Height.training)
-            .background(Palette.pin, in: .rect(cornerRadius: Metrics.Radius.card))
-            .foregroundStyle(Palette.onPin)
+            .background(isEnabled ? Palette.pin : Palette.track, in: .rect(cornerRadius: Metrics.Radius.card))
+            .foregroundStyle(isEnabled ? Palette.onPin : Palette.ink)
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }

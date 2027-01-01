@@ -9,8 +9,6 @@ final class FreedomTests: EncoreTestCase {
 
     private func openMachine(_ name: String) {
         tap(app.buttons["Gym: Mein Gym"])
-        tap("Gyms und Geräte")
-        tap(app.cells.staticTexts["Mein Gym"].firstMatch)
         // Behind the sheet, Today may show the same name.
         let machine = app.cells.staticTexts[name].firstMatch
         for _ in 0..<8 where !machine.exists || !machine.isHittable { app.swipeUp(velocity: .slow) }
@@ -49,7 +47,6 @@ final class FreedomTests: EncoreTestCase {
         tap("Abbrechen")
         tap("Passt so")
         tap("Gerät sichern", on: "160-with-plates")
-        app.navigationBars.buttons.firstMatch.tap()
         tap("Fertig")
 
         // The set screen shows what to put on.
@@ -74,8 +71,11 @@ final class FreedomTests: EncoreTestCase {
     }
 
     func testANewGymOnlyAsksForThePlan() {
+        // With one gym its name opens the page of the gym, without a list in between.
         tap(app.buttons["Gym: Mein Gym"])
-        tap("Neues Gym")
+        XCTAssert(app.buttons["all-machines"].waitForExistence(timeout: 5))
+        reveal(app.buttons["Neues Gym"])
+        tap("Neues Gym", on: "184-only-gym-end")
         tap(app.textFields["Name des Gyms"].firstMatch)
         app.typeText("Gym Nord\n")
         tap("Weiter", on: "185-new-gym")
@@ -84,13 +84,12 @@ final class FreedomTests: EncoreTestCase {
         tap("So trainieren", on: "187-instead")
         XCTAssert(app.staticTexts["Soll Encore dein Gym erkennen?"].waitForExistence(timeout: 5))
         tap("Ich wähle selbst", on: "187b-recognise")
-        tap("Hier trainieren")
         XCTAssert(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Statt Butterfly'")).firstMatch.waitForExistence(timeout: 5))
         capture("188-today-instead")
 
         tap(app.buttons["Gym: Gym Nord"])
-        tap("Gyms und Geräte")
-        tap(app.cells.staticTexts["Gym Nord"].firstMatch)
+        XCTAssertFalse(app.buttons["Hier trainieren"].exists)
+        tap("Gym Nord bearbeiten", on: "188b-two-gyms")
         tap(app.buttons["all-machines"], on: "189-gym")
         tap(app.buttons["kind-of-chest-press"], on: "190-all-machines")
         tap(app.buttons["one-more"], on: "191-kind")
@@ -106,12 +105,107 @@ final class FreedomTests: EncoreTestCase {
         XCTAssertEqual(incline.value as? String, "1")
         tap("Fertig")
         XCTAssertEqual(app.buttons["kind-of-chest-press"].value as? String, "3 hier")
+
+        // Back in the list, a tap takes the other gym and closes it.
+        app.navigationBars.buttons.firstMatch.tap()
+        app.navigationBars.buttons.firstMatch.tap()
+        tap(app.buttons.matching(startsWith("Mein Gym, ")).firstMatch, on: "194-choose-other")
+        XCTAssert(app.buttons["Gym: Mein Gym"].waitForExistence(timeout: 5))
+        XCTAssert(app.buttons["Training starten"].isHittable)
+    }
+
+    func testTwoCableTowersHaveTheirOwnWeights() {
+        func tower(_ name: String) -> XCUIElement { app.buttons.matching(startsWith("\(name), ")).firstMatch }
+
+        tap(app.buttons["Gym: Mein Gym"])
+        tap(app.buttons["all-machines"])
+        let kind = app.buttons["kind-of-cable-tower"]
+        reveal(kind)
+        tap(kind)
+        XCTAssert(tower("Kabelzug").waitForExistence(timeout: 5))
+        let first = tower("Kabelzug").label
+        tap(app.buttons["one-more"])
+        tap("Gerät hinzufügen", on: "195-one-more-tower")
+        tap(tower("Kabelzug 2"), on: "196-two-towers")
+        XCTAssertFalse(app.switches.matching(startsWith("Gleiche Gewichte")).firstMatch.exists)
+        tap(app.buttons["machine-weight"], on: "197-second-tower")
+        tap(app.buttons["kind-stack"])
+        type("4", on: 1)
+        type("9", on: 2)
+        type("14", on: 3)
+        tap("Passt so")
+        tap("Gerät sichern")
+        XCTAssert(tower("Kabelzug 2").waitForExistence(timeout: 5))
+        XCTAssert(tower("Kabelzug 2").label.contains("4 bis"), tower("Kabelzug 2").label)
+        XCTAssertEqual(tower("Kabelzug").label, first)
+        capture("198-own-weights")
+
+        // The same name would make one machine of the two.
+        tap(tower("Kabelzug 2"))
+        let name = app.textFields["Name"].firstMatch
+        XCTAssert(name.waitForExistence(timeout: 5))
+        // Three taps select everything. Where one tap puts the cursor is up to iOS.
+        name.tap()
+        name.tap(withNumberOfTaps: 3, numberOfTouches: 1)
+        name.typeText("Kabelzug\n")
+        XCTAssertEqual(name.value as? String, "Kabelzug")
+        tap("Gerät sichern")
+        XCTAssert(tower("Kabelzug 2").waitForExistence(timeout: 5))
+        XCTAssertEqual(tower("Kabelzug").label, first)
+    }
+
+    func testASecondMachineDuringTheWorkout() {
+        train("Limbs A")
+        tap("Training starten")
+        tap(app.buttons["exercise-list"])
+        tap(app.buttons["today-hack-squat"])
+        if app.buttons["Stimmt"].waitForExistence(timeout: 3) { app.buttons["Stimmt"].tap() }
+        tap(app.buttons["swap"])
+        reveal(app.buttons["one-more"])
+        tap(app.buttons["one-more"], on: "199-swap-one-more")
+        tap("Gerät nehmen", on: "199b-second-machine")
+        // Nobody has looked at it yet. Its name says which one it is.
+        tap("Stimmt", on: "199c-check-second")
+        let name = app.staticTexts.matching(startsWith("Hackenschmidt-Kniebeugen 2")).firstMatch
+        let button = app.buttons.matching(startsWith("Hackenschmidt-Kniebeugen 2")).firstMatch
+        XCTAssert(name.waitForExistence(timeout: 5) || button.exists)
+        capture("199d-set-on-second")
+    }
+
+    func testASecondMachineFromTheGym() {
+        tap(app.buttons["Gym: Mein Gym"])
+        let planned = app.buttons["planned-pec-deck"]
+        reveal(planned)
+        tap(planned)
+        // It counts as visible behind the button at the bottom, too.
+        let (oneMore, bottom) = (app.buttons["one-more"], app.buttons["Gerät sichern"])
+        XCTAssert(bottom.waitForExistence(timeout: 5))
+        for _ in 0..<5 where !oneMore.exists || oneMore.frame.maxY > bottom.frame.minY { app.swipeUp(velocity: .slow) }
+        tap(oneMore, on: "199e-machine-one-more")
+        tap("Gerät hinzufügen")
+        tap("Abbrechen")
+        XCTAssert(planned.waitForExistence(timeout: 5))
+        XCTAssert(planned.label.contains("2 hier"), planned.label)
+        capture("199f-two-in-the-gym")
+
+        // The Smith machine stands between the others and can be switched off like them.
+        for _ in 0..<8 where !app.buttons["all-machines"].isHittable { app.swipeDown() }
+        tap(app.buttons["all-machines"])
+        tap(app.buttons["kind-of-smith"], on: "199g-all-machines")
+        tap(app.buttons["edit-smith"], on: "199h-smith")
+        tap("Abbrechen", on: "199i-bars")
+        let smith = app.switches["has-smith"].firstMatch
+        XCTAssert(smith.waitForExistence(timeout: 5))
+        smith.tap()
+        tap("Fertig")
+        let tile = app.buttons["kind-of-smith"]
+        XCTAssert(tile.waitForExistence(timeout: 5))
+        XCTAssertEqual(tile.value as? String, "Gibt es hier nicht")
+        capture("199j-no-smith")
     }
 
     func testMixedRackAndPounds() {
         tap(app.buttons["Gym: Mein Gym"])
-        tap("Gyms und Geräte")
-        tap(app.cells.staticTexts["Mein Gym"].firstMatch)
         tap("Kurzhanteln und Scheiben")
         tap("Gemischt", on: "165-rack")
         capture("166-mixed")
@@ -119,7 +213,6 @@ final class FreedomTests: EncoreTestCase {
         tap("Fertig", on: "167-bars-sheet")
         tap("lb")
         tap("Sichern", on: "168-pounds")
-        app.navigationBars.buttons.firstMatch.tap()
         tap("Fertig")
         tap("Training starten")
         tap("Schwerer", on: "169-check-pounds")
@@ -168,7 +261,7 @@ final class FreedomTests: EncoreTestCase {
         capture("186-pair-in-plan")
         app.tabBars.buttons["Heute"].tap()
         tap("Training starten")
-        tap("Satz 1 fertig", on: "187-pair")
+        finishFirstSet(on: "187-pair")
         capture("188-pair-second")
     }
 

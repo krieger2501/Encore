@@ -37,6 +37,34 @@ extension TrainingSetup {
         devices(in: machine.gymID).first { device in device.machines.contains { $0.id == machine.id } }
     }
 
+    /// A name that no other device of the same kind has, or the two would be one: "Cable tower", then "Cable tower 2".
+    /// - Parameters:
+    ///   - own: The machines that get the name.
+    ///   - names: More names that are taken.
+    public func freeName(
+        _ name: String, for exerciseID: String, in gymID: UUID, except own: Set<Machine.ID> = [], avoiding names: Set<String> = []
+    ) -> String {
+        let station = Station.station(for: exerciseID)
+        let others = devices(in: gymID).filter { device in
+            (station == nil ? device.machine.exerciseID == exerciseID : device.station == station)
+                && !device.machines.contains { own.contains($0.id) }
+        }
+        let taken = names.union(others.map(\.name))
+        guard taken.contains(name) else { return name }
+        return (2...).lazy.map { "\(name) \($0)" }.first { !taken.contains($0) } ?? name
+    }
+
+    /// Whether the gym has what an exercise needs. Free weights are everywhere, and so is the Smith machine until somebody
+    /// says otherwise.
+    public func has(_ exercise: ExerciseDefinition, in gymID: UUID) -> Bool {
+        exercise.needsMachine
+            ? !machines(for: exercise.id, in: gymID).isEmpty : absent[gymID]?.contains(exercise.id) != true
+    }
+
+    public func hasSmithMachine(in gymID: UUID) -> Bool {
+        ExerciseCatalog.onSmithMachine.allSatisfy { has($0, in: gymID) }
+    }
+
     /// What to do instead of exercises whose machine somebody removed from the gym. Machines that nobody has entered yet are
     /// something else, Encore asks for those.
     /// - Returns: The exercise per plan slot.
@@ -47,11 +75,24 @@ extension TrainingSetup {
         for slot in slots where absent.contains(slot.exerciseID) {
             guard let exercise = ExerciseCatalog.definition(id: slot.exerciseID),
                 let other = ExerciseCatalog.substitute(
-                    for: exercise, excluding: taken, isAvailable: { !$0.needsMachine || !machines(for: $0.id, in: gymID).isEmpty })
+                    for: exercise, excluding: taken, isAvailable: { has($0, in: gymID) })
             else { continue }
             taken.insert(other.id)
             result[slot.id] = other.id
         }
         return result
+    }
+}
+
+extension Machine {
+    /// The Smith machine is no device, only its bar has a weight. That a gym has none is saved like for every other machine:
+    /// one that was removed, per exercise.
+    public static func missingSmithMachine(in gymID: UUID) -> [Machine] {
+        ExerciseCatalog.onSmithMachine.map { exercise in
+            var machine = Machine(
+                gymID: gymID, exerciseID: exercise.id, name: exercise.name, lightest: .zero, heaviest: .zero, step: .kilograms(1))
+            machine.archivedAt = .now
+            return machine
+        }
     }
 }

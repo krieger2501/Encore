@@ -2,7 +2,7 @@ import SwiftUI
 import TrainingCore
 import TrainingStore
 
-/// One calendar week: which muscles had enough, what happened on which day, and what got better.
+/// One calendar week: which muscles had enough, what got better, and what happened on which day.
 struct WeekSection: View {
     @Environment(AppModel.self) private var model
 
@@ -44,14 +44,10 @@ struct WeekSection: View {
                 VStack(alignment: .leading, spacing: 16) {
                     header
                     if model.settings.showsMuscles { muscles }
-                    days
-                    if offset == 0, let next = model.nextTrainingDay { nextCard(next) }
                     if !wins.isEmpty { winCard }
+                    days
                     tiles
-                    if model.settings.showsCardio, offset == 0 {
-                        if let pulse, pulse.now < pulse.before { PulseCard(change: pulse) }
-                        CardioIdea(missing: Self.cardioGoal - minutes)
-                    }
+                    if model.settings.showsCardio, offset == 0, let pulse, pulse.now < pulse.before { PulseCard(change: pulse) }
                 }
             }
         }
@@ -133,18 +129,6 @@ struct WeekSection: View {
         }
         .padding(16)
         .card()
-    }
-
-    private func nextCard(_ day: TrainingSetup.Day) -> some View {
-        HStack(spacing: 12) {
-            TwoLineLabel(title: Text("Next: \(day.day.displayName)"), detail: missing(on: day))
-            Spacer(minLength: 0)
-            if let first = day.slots.first { ExerciseFigure(exerciseID: first.exerciseID).frame(width: 72, height: 62) }
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .card()
-        .accessibilityElement(children: .combine)
     }
 
     private var winCard: some View {
@@ -240,15 +224,6 @@ struct WeekSection: View {
     private func detail(of win: Win) -> String {
         if case .heavier = win.result { return localized("New step: \(win.mark.load.formatted)") }
         return moreLabel(win.mark.load, of: ExerciseCatalog.definition(id: win.id))
-    }
-
-    /// What the next workout fills up.
-    private func missing(on day: TrainingSetup.Day) -> Text {
-        let trained = day.slots.compactMap(\.exercise).reduce(into: Set<Muscle>()) { $0.formUnion($1.direct) }
-        let work = work
-        let names = Muscle.allCases.filter { trained.contains($0) && work[$0] == .open }.prefix(3).map(\.name)
-        guard !names.isEmpty else { return Text("\(day.slots.count) exercises") }
-        return Text("Still open there: \(names.formatted(.list(type: .and).locale(AppLanguage.current.locale)))")
     }
 
     // MARK: - Data

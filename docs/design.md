@@ -183,6 +183,7 @@ Use these before inventing something new.
 | **Dumbbell** (`DumbbellPicker`) | One large dumbbell that grows with its load, below it the rack to scroll. The pin hangs under the choice |
 | **Loaded bar** (`BarbellPicture`, summary) | Plates in their real order and size. More than five are drawn as one block per size with its count, like “8 × 25”. The row never gets wider than the screen, and the figure next to it always has the same size: the person is as large on every machine. In the summary every exercise is a plate, wins are large and full |
 | **Figure tile** (`FigureTile`) | An exercise with its picture, two per row. For choosing exercises and machines. A badge above the figure marks our suggestion, which is selected already |
+| **Cardio tile** (`CardioKinds`) | A kind of cardio with its picture 88 high, two per row, so all seven are one page. A tap chooses and goes on, there is no button below |
 | **Kind tile** (`KindTile`) | A kind of machine, four per row, so a whole gym is one page. Solid with a line if it is here, faded if not, a number if there are several. A tap opens its versions in a sheet with one switch each |
 | **Dashed field** | Adds one more of what stands above it. Always last, never the main action of a screen. Only a day without any exercise is one large dashed field, and the primary button does the same |
 | **Weekly stack** | One stack per kind of training that fills up from below. Strength `ink`, cardio `work` |
@@ -205,6 +206,8 @@ Use these before inventing something new.
 - Only the figure of the current exercise moves: 1.4 seconds per direction, five repetitions, then it rests. Never with
   Reduce Motion. Lists and grids show the start.
 - A new exercise needs a pose in `Resources/Figures.json`. The design check fails without one.
+- The same person does cardio, one still picture per kind in `Resources/CardioFigures.json`, always through `CardioFigure`. The
+  belt of the treadmill rises with the incline.
 - A machine shows the user's own photo, or the figure of its exercise as long as there is none.
 - Icons are SF Symbols in the weight of the text next to them. An icon alone needs an accessibility label.
 - No emoji in the interface. Badges written by the crew may contain them.
@@ -220,7 +223,8 @@ Use these before inventing something new.
 
 - Tabs: **Heute, Plan, Verlauf, Crew.** A tab only exists when its feature does. Crew only when it is switched on.
 - Gyms and machines open from the gym chip on Heute, because the gym is a place you are in, not a section you visit.
-- Verlauf has four segments: Woche, Übungen, Jahr, Körper. Körper only with that module.
+  A single gym opens right away, a list only comes with the second.
+- Verlauf has four segments: Woche, Übungen, Jahr, Ziel. Ziel only with that module, and only about the body: goals for an exercise are under Jahr.
 - Settings open from the gear at the top right of Heute, later from the profile.
 - Use the navigation of iOS: `TabView`, `NavigationStack`, sheets with "Abbrechen" on the left. No custom versions.
 - One page per thing: an exercise has the same page wherever it is opened, with "Ausführung" and "Verlauf". It starts with

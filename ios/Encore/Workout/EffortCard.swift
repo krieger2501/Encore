@@ -1,7 +1,7 @@
 import SwiftUI
 import TrainingCore
 
-/// One question that replaces a scale from 1 to 10.
+/// One question that replaces a scale from 1 to 10. Only before a large step.
 struct EffortCard: View {
     /// The rest goes on while somebody thinks.
     let secondsLeft: Int

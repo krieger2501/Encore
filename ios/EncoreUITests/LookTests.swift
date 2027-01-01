@@ -95,7 +95,7 @@ class LookTests: EncoreTestCase {
         tap("Abbrechen")
         tap("Training starten")
         look("set")
-        tap("Satz 1 fertig")
+        finishFirstSet()
         look("set-question")
         tap("Satz 2 starten")
         tap("Satz 2 fertig")
@@ -161,9 +161,6 @@ class LookTests: EncoreTestCase {
         app.navigationBars.buttons.firstMatch.tap()
         tap("Fertig")
         tap(app.buttons["Gym: Mein Gym"])
-        look("gym-choice")
-        tap("Gyms und Geräte")
-        tap(app.cells.staticTexts["Mein Gym"].firstMatch)
         look("gym")
         tap("Kurzhanteln und Scheiben")
         look("dumbbells")
@@ -189,6 +186,12 @@ class LookTests: EncoreTestCase {
         let cardio = app.buttons.matching(startsWith("Cardio")).firstMatch
         for _ in 0..<6 where !cardio.exists || !cardio.isHittable { app.swipeUp() }
         tap(cardio)
+        XCTAssert(app.buttons["cardio-treadmill"].waitForExistence(timeout: 5))
+        look("cardio-kinds")
+        tap(app.buttons["cardio-bike"])
+        look("cardio-bike")
+        tap("Anderes")
+        tap(app.buttons["cardio-treadmill"])
         look("cardio")
         tap("Intervalle")
         look("intervals")
@@ -210,7 +213,7 @@ final class DarkTests: LookTests {
     /// The summary is yellow in the dark, too, and what comes after it is dark again.
     func testYellowSummary() throws {
         tap("Training starten")
-        tap("Satz 1 fertig")
+        finishFirstSet()
         tap(app.buttons["exercise-list"])
         tap("Training beenden")
         XCTAssert(app.buttons["Cardio"].waitForExistence(timeout: 10))
@@ -218,6 +221,7 @@ final class DarkTests: LookTests {
         capture("yellow-summary")
         XCTAssertGreaterThan(try pageBrightness(), 0.6, "The summary is not yellow")
         tap("Cardio")
+        tap(app.buttons["cardio-treadmill"])
         XCTAssert(app.buttons["Starten"].waitForExistence(timeout: 10))
         Thread.sleep(forTimeInterval: 1)
         capture("cardio-after-summary")

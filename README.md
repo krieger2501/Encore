@@ -40,7 +40,7 @@ shows whether the exercise as a whole gets stronger.
 
 - **Even the weird machines.** Uneven stacks, plates you put on yourself, the Smith machine, kilograms or pounds. Type what is on the
   first plates, the rest follows.
-- **135 exercises, and your own.** Search by name or muscle. What is missing takes two questions to add.
+- **139 exercises, and your own.** Search by name or muscle. What is missing takes two questions to add.
 - **Plain rules instead of a black box.** First more repetitions, then more weight, and only if the jump makes sense. Every
   suggestion says why in one line.
 - **Every workout, easy to find.** All of them by month, and each exercise with its whole story.

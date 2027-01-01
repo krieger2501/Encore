@@ -11,6 +11,8 @@ private let trace = Logger(subsystem: "com.krieger2501.encore", category: "LockS
 struct SetDraft: Equatable {
     var slotID: WorkoutSlot.ID
     var record: SetRecord
+    /// A test without a result yet, so it cannot be saved like this.
+    var needsCount = false
 }
 
 /// Changes to the rest after one set. Saved, because a button on the Lock Screen may start the app again.
@@ -49,7 +51,16 @@ struct NextSet {
     let number: Int
     /// `nil` while the machine is missing.
     let record: SetRecord?
+    /// The repetitions are only a start for counting, see `FirstTest`.
+    let needsCount: Bool
     let unit: WeightUnit
+
+    /// "45 × 7", or "20 × ?" for a test
+    var label: String? {
+        record.map {
+            needsCount ? testLabel($0.load, of: exercise.slot.exercise, in: unit) : setLabel($0, of: exercise.slot.exercise, in: unit)
+        }
+    }
 }
 
 extension WorkoutLog {
@@ -154,7 +165,9 @@ extension AppModel {
         var before: [WorkoutLog.Exercise.ID: SessionMark] = [:]
         for exercise in log.exercises {
             guard let id = exercise.sets.first?.exerciseID else { continue }
-            before[exercise.id] = history(of: id, on: machine(of: exercise)).first.flatMap { SessionMark($0.sets) }
+            let earlier = history(of: id, on: machine(of: exercise))
+            before[exercise.id] = earlier.first { $0.range.fits(exercise.slot.range) }
+                .flatMap { SessionMark(settled($0.sets, isFirst: $0 == earlier.last, like: exercise)) }
         }
         let gym = gym(of: log)
         let platesBefore = duelPlates()
@@ -200,16 +213,20 @@ extension AppModel {
         let machine = machine(of: exercise)
         let done = exercise.sets.count
         var record: SetRecord?
+        var needsCount = false
         if let draft, draft.slotID == exercise.id {
-            record = draft.record
+            (record, needsCount) = (draft.record, draft.needsCount)
         } else if !definition.needsMachine || machine != nil {
             let session = nextSession(
                 of: definition, on: machine, in: gym, sets: exercise.slot.sets, reps: exercise.slot.minReps...exercise.slot.maxReps)
             let reps = session.reps.indices.contains(done) ? session.reps[done] : session.reps.last
-            record = SetRecord(load: exercise.sets.last?.load ?? session.load, reps: reps ?? exercise.slot.minReps)
+            let ladder = Loading(exercise: definition, machine: machine, equipment: gym.equipment).ladder
+            let tested = done == 1 ? nextSet(afterTest: exercise, of: definition, on: ladder, planned: session) : nil
+            record = tested ?? SetRecord(load: exercise.sets.last?.load ?? session.load, reps: reps ?? exercise.slot.minReps)
+            needsCount = done == 0 && session.reason == .firstTime && FirstTest.isPossible(for: definition, with: session.load)
         }
         return NextSet(
-            exercise: exercise, machine: machine, number: done + 1, record: record,
+            exercise: exercise, machine: machine, number: done + 1, record: record, needsCount: needsCount,
             unit: Loading(exercise: definition, machine: machine, equipment: gym.equipment).unit)
     }
 
@@ -231,9 +248,12 @@ extension AppModel {
         let machine = machine(of: exercise)
         let loading = Loading(exercise: definition, machine: machine, equipment: gym.equipment)
         let reps = exercise.slot.minReps...exercise.slot.maxReps
+        let past = pastSessions(of: definition, on: machine)
+        // A test has just shown what is possible.
+        if past.isEmpty, loading.firstLoad != .zero, exercise.sets.first?.load == loading.firstLoad { return false }
         let today = SessionPlanner.PastSession(sets: exercise.sets.map(\.record))
         let next = planner(for: definition, loading, sets: exercise.slot.sets, reps: reps)
-            .session(after: [today] + pastSessions(of: definition, on: machine), firstLoad: loading.firstLoad)
+            .session(after: [today] + past, firstLoad: loading.firstLoad)
         let base = definition.bodyLoad(of: bodyWeight)
         return next.reason == .heavier && Effort.isLargeStep(from: load, to: next.load, baseLoad: base)
     }
@@ -278,19 +298,19 @@ extension WorkoutAttributes.ContentState {
             self.init(name: log.workout.name, detail: localized("All sets done"), value: "", set: nil, rest: nil, restDetail: "")
             return
         }
-        let definition = next.exercise.slot.exercise
         let count = max(next.exercise.slot.sets, next.number)
         let detail = [localized("Set \(next.number) of \(count)"), next.machine?.setup ?? ""].filter { !$0.isEmpty }
         let isRunning = rest.map { $0.upperBound > .now } ?? false
         self.init(
             name: next.exercise.slot.name, detail: detail.joined(separator: ", "),
-            value: next.record.map { setLabel($0, of: definition, in: next.unit) } ?? "",
-            set: next.record.map {
+            value: next.label ?? "",
+            // A test needs a number first, and that is entered in the app.
+            set: next.needsCount ? nil : next.record.map {
                 .init(
                     slotID: next.exercise.id, number: next.number, load: $0.load.grams, reps: $0.reps,
                     button: localized("Set \(next.number) done"))
             },
             rest: isRunning ? rest : nil,
-            restDetail: [localized("Up next"), next.record.map { setLabel($0, of: definition, in: next.unit) }].compactMap(\.self).joined(separator: ", "))
+            restDetail: [localized("Up next"), next.label].compactMap(\.self).joined(separator: ", "))
     }
 }

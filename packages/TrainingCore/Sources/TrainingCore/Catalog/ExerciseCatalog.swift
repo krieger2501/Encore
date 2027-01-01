@@ -300,7 +300,7 @@ public enum ExerciseCatalog {
         .init(
             id: "hack-squat", name: "Hack Squat", equipment: .machine,
             direct: [.quads], indirect: [.glutes],
-            aliases: ["Hack Squat"]),
+            usesPlates: true, aliases: ["Hack Squat"]),
         .init(
             id: "leg-press", name: "Leg Press", equipment: .machine,
             direct: [.quads], indirect: [.glutes]),
@@ -400,7 +400,8 @@ public enum ExerciseCatalog {
             direct: [.abductors], indirect: [.glutes]),
         .init(
             id: "seated-calf-raise", name: "Seated Calf Raise", equipment: .machine,
-            direct: [.calves], indirect: []),
+            direct: [.calves], indirect: [],
+            usesPlates: true),
         .init(
             id: "leg-press-calf-raise", name: "Leg Press Calf Raise", equipment: .machine,
             direct: [.calves], indirect: []),
@@ -469,6 +470,22 @@ public enum ExerciseCatalog {
         .init(
             id: "kettlebell-swing", name: "Kettlebell Swing", equipment: .dumbbell,
             direct: [.glutes, .hamstrings], indirect: [.lowerBack, .frontDelts]),
+        .init(
+            id: "belt-squat", name: "Belt Squat", equipment: .machine,
+            direct: [.quads, .glutes], indirect: [.hamstrings],
+            usesPlates: true, aliases: ["Gürtelkniebeuge"]),
+        .init(
+            id: "pullover-machine", name: "Pullover Machine", equipment: .machine,
+            direct: [.lats], indirect: [.upperBack, .triceps],
+            aliases: ["Pullover", "Überzugmaschine"]),
+        .init(
+            id: "triceps-extension-machine", name: "Triceps Extension Machine", equipment: .machine,
+            direct: [.triceps], indirect: [],
+            aliases: ["Trizepsstrecker", "Trizepsmaschine"]),
+        .init(
+            id: "standing-hip-abduction-machine", name: "Standing Hip Abduction Machine", equipment: .machine,
+            direct: [.abductors], indirect: [.glutes],
+            usesPlates: true, aliases: ["Abduktion im Stehen", "Standing Abductor"]),
     ]
 
     private static let byID = Dictionary(uniqueKeysWithValues: all.map { ($0.id, $0) })

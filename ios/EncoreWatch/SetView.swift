@@ -13,6 +13,7 @@ struct SetView: View {
     @State private var picked = Value.reps
     @State private var load: Double
     @State private var reps: Double
+    @State private var hasCounted = false
     @FocusState private var focused: Value?
 
     init(next: WatchState.NextSet) {
@@ -27,17 +28,20 @@ struct SetView: View {
             if !next.detail.isEmpty { Text(next.detail).watchText(.body).foregroundStyle(Palette.quiet).lineLimit(1) }
             HStack(spacing: WatchMetrics.gap) {
                 card(.load, next.loads[index].label, unit: next.unit, $load, upTo: next.loads.count - 1)
-                card(.reps, "\(Int(reps.rounded()))", unit: next.isTimed ? "s" : localized("reps"), $reps, from: 1, upTo: next.isTimed ? 300 : 60)
+                card(.reps, needsCount ? "?" : "\(Int(reps.rounded()))", unit: next.isTimed ? "s" : localized("reps"), $reps, from: 1, upTo: next.isTimed ? 300 : 60)
             }
             .padding(.top, WatchMetrics.gap)
             Spacer(minLength: WatchMetrics.gap)
-            Button(localized("Set \(next.number) done"), action: finish).buttonStyle(PillStyle()).disabled(model.isWaiting)
+            Button(localized("Set \(next.number) done"), action: finish).buttonStyle(PillStyle()).disabled(model.isWaiting || needsCount)
         }
         .onAppear { focused = .reps }
         .onChange(of: focused) { _, new in if let new { picked = new } }
         // On the iPhone something else may have been picked meanwhile.
-        .onChange(of: next) { _, new in (load, reps) = (Double(new.load), Double(new.reps)) }
+        .onChange(of: next) { _, new in (load, reps, hasCounted) = (Double(new.load), Double(new.reps), false) }
+        .onChange(of: reps) { _, new in if new != Double(next.reps) { hasCounted = true } }
     }
+
+    private var needsCount: Bool { next.needsCount && !hasCounted }
 
     private var index: Int { min(next.loads.count - 1, max(0, Int(load.rounded()))) }
 
@@ -109,7 +113,7 @@ struct RestView: View {
                     }
                 }
                 .accessibilityHidden(true)
-                Text(localized("Next: \(next.loads[min(next.load, next.loads.count - 1)].label) × \(next.reps)"))
+                Text(localized("Next: \(next.loads[min(next.load, next.loads.count - 1)].label) × \(next.needsCount ? "?" : "\(next.reps)")"))
                     .watchText(.body)
                     .foregroundStyle(Palette.quiet)
                     .frame(maxWidth: .infinity)

@@ -36,6 +36,7 @@ nonisolated struct FigureRig {
 
         let frame = figure.frame ?? [[CGPoint(x: 22, y: 113), CGPoint(x: 138, y: 113)]]
         strokes = frame.map { Stroke(points: $0, width: 5, role: .frame) }
+        strokes += (figure.wheels ?? []).map { Stroke(points: circle($0), width: 5, role: .frame) }
         strokes += (figure.pads ?? []).map { Stroke(points: $0, width: 9, role: .pad) }
         strokes += (figure.move ?? []).map { Stroke(points: $0.map(resolve), width: 4, role: .move) }
         strokes += far + body
@@ -171,6 +172,13 @@ nonisolated struct FigureRig {
     }
 
     // MARK: - Equipment
+
+    private func circle(_ wheel: [Double]) -> [CGPoint] {
+        (0...32).map { step in
+            let angle = Double(step) / 16 * .pi
+            return CGPoint(x: wheel[0] + wheel[2] * cos(angle), y: wheel[1] + wheel[2] * sin(angle))
+        }
+    }
 
     private func resolve(_ anchor: Figure.Anchor) -> CGPoint {
         switch anchor {

@@ -29,7 +29,7 @@ extension AppModel {
         }
         guard isSaved, let slot else { return }
         if running == nil {
-            (draft, restChange, warmUpRest, firstEfforts, warmedUp) = (nil, nil, nil, [:], [])
+            (draft, restChange, warmUpRest, warmedUp) = (nil, nil, nil, [])
             learnPlace(of: gym)
             watch?.openOnWatch(isCardio: false)
         }
@@ -51,7 +51,7 @@ extension AppModel {
         func recent(_ id: String) -> Int { sessions[id]?.count { Self.days(since: $0.date) <= 60 } ?? 0 }
         let known = Set(sessions.keys).union(setup.days.flatMap(\.slots).map(\.exerciseID)).subtracting(today.map(\.slot.exerciseID))
         let candidates = known.compactMap { ExerciseCatalog.definition(id: $0) }
-            .filter { !$0.needsMachine || !setup.machines(for: $0.id, in: gym.id).isEmpty }
+            .filter { setup.has($0, in: gym.id) }
             .sorted { (recent($0.id), $1.id) > (recent($1.id), $0.id) }
 
         func suggestion(_ exercise: ExerciseDefinition, _ detail: String) -> FreeSuggestion {

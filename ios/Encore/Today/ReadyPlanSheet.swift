@@ -49,7 +49,7 @@ struct ReadyPlanSheet: View {
             received = model.readPlan(at: url)
             isNoPlan = received == nil
         }
-        .sheet(item: $received) { ReceivedPlanView(plan: $0.plan) { dismiss() } }
+        .sheet(item: $received) { ReceivedPlanView(plan: $0.plan, onUse: { dismiss() }) }
         .alert(Text(AppModel.notAPlan), isPresented: $isNoPlan) { Button("OK", role: .cancel) {} }
     }
 

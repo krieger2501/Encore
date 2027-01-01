@@ -39,13 +39,16 @@ mockup is newer than the app: the screen works, but the change is not built yet.
 | [plateau](plateau.png) | Built |
 | [foundations](foundations.png) | Colors, type, spaces and blocks, as in the [design guide](../design.md) |
 | [set-stack](set-stack.png), [set-barbell](set-barbell.png), [set-dumbbells](set-dumbbells.png), [set-body-weight](set-body-weight.png) | Built |
-| [first time at a machine](set-first-time.png), [with the body alone](set-first-time-body-weight.png) | Built. "So geht's" only until the first set |
-| [warm-up](set-warm-up.png), [first weight](set-first-weight.png), [encore](set-encore.png), [correct a set](set-correct.png) | Built |
+| [first time with the body alone](set-first-time-body-weight.png) | Built. "So geht's" only until the first set |
+| [the first set is a test](set-first-time.png), [done without a number](set-first-count.png), [what follows](set-first-weight.png), [after the rest](set-first-over.png), [with a bar](set-first-bar.png) | Built. No question and no number before the set, at most 15 clean repetitions, 10 with a bar |
+| [before a large step](set-large-step.png) | Built. The only time Encore asks how hard it was |
+| [warm-up](set-warm-up.png), [encore](set-encore.png), [correct a set](set-correct.png) | Built |
 | [after the last set](set-finished.png), [a new best](set-best.png) | Built |
 | [all exercises of today](workout-list.png) | Built. Sets, order, delete and add, all just for today |
 | [Lock Screen](lock-screen.png) | Built |
-| [swap](swap.png) | Built. Only for today |
-| [cardio](cardio.png), [running](cardio-running.png), [done](cardio-done.png) | Built. Sounds and the Lock Screen need a real iPhone to judge |
+| [swap](swap.png), [a second machine for the exercise](swap-one-more.png), [its name in the set](set-second-machine.png) | Built. Only for today. Of two machines the one used last comes first next time |
+| [choose the kind of cardio](cardio-kinds.png), [all figures](cardio-figures.png) | Built. Asked the first time, later behind "Anderes" |
+| [cardio](cardio.png), [on a bike](cardio-bike.png), [running](cardio-running.png), [done](cardio-done.png) | Built. Sounds and the Lock Screen need a real iPhone to judge |
 | [cardio of today, looked at again](cardio-today.png) | Built |
 | [cardio-intervals](cardio-intervals.png), [running](cardio-intervals-running.png) | Built |
 | [summary of a free workout](summary-free.png) | Built |
@@ -59,7 +62,7 @@ mockup is newer than the app: the screen works, but the change is not built yet.
 | [find-exercise](find-exercise.png) | Built |
 | [machine](machine.png) | Built. The number follows with the collection of the crew |
 | [choose-gym](choose-gym.png), [recognise it](gym-recognise.png), [recognised](today-recognised.png) | Built. Offered once, with the second gym |
-| [a gym](gym.png), [all machines](gym-all-machines.png), [versions of a kind](gym-kind.png), [one more of a kind](gym-one-more.png) | Built |
+| [the only gym](gym-only.png), [one of several](gym.png), [all machines](gym-all-machines.png), [versions of a kind](gym-kind.png), [one more of a kind](gym-one-more.png), [two cable towers](gym-two-towers.png), [one more from the machine itself](gym-machine.png), [new machines in a kind](gym-new-machines.png), [Smith machine](gym-smith.png) | Built |
 | [settings](modules.png), [what Encore shows](settings-shown.png), [your data](settings-data.png) | Built |
 | [history before the first workout](history-empty.png) | Built |
 | [history-week](history-week.png) | Built. Steps and pulse need Apple Health |
@@ -68,7 +71,7 @@ mockup is newer than the app: the screen works, but the change is not built yet.
 | [correct a set later](history-correct-set.png) | Built |
 | [history-year](history-year.png) | Built |
 | [goal](goal.png) | Built |
-| [choose the goal](aim-choose.png), [a hint on today](aim-today.png), [and in the history](aim-hint-history.png), [summary](aim-summary.png), [goal](aim.png), [energy](aim-energy.png), [review](aim-review.png) | Built, as a part of the history |
+| [choose the goal](aim-choose.png), [a hint on today](aim-today.png), [and in the history](aim-hint-history.png), [summary](aim-summary.png), [goal](aim.png), [latest values](aim-values.png), [energy](aim-energy.png), [review](aim-review.png) | Built, as a part of the history |
 | [rest day with a goal](break-today.png) | Built |
 | [waist](waist.png) | Built, switched off at first |
 | [import-1-source](import-1-source.png), [2](import-2-selection.png), [3](import-3-gyms.png), [4](import-4-exercises.png), [5](import-5-done.png), [the gym at the first start](import-6-gym.png) | Built for Alpha Progression, Hevy and Strong. The steps for Hevy and Strong still have to be checked in the apps. Several files can be chosen at once for Alpha Progression, because it exports one per kind |

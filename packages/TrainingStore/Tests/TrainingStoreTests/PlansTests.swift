@@ -170,6 +170,18 @@ struct PlansTests {
         #expect(try store.history(of: slot.exerciseID, machineID: nil).first?.range == slot.minReps...slot.maxReps)
     }
 
+    /// A month with one plan must not hide where the other one was.
+    @Test func manyWorkoutsDoNotHideAnotherLevel() throws {
+        var slot = try store.setup().days[0].slots[0]
+        try train(0, on: 1)
+        (slot.minReps, slot.maxReps) = (10, 15)
+        try store.update(slot)
+        for day in 2...6 { try train(0, on: day) }
+        let history = try store.history(of: slot.exerciseID, machineID: nil, limit: 3)
+        #expect(try history.map(\.date) == [6, 5, 4, 1].map(march))
+        #expect(try store.sessions(of: slot.exerciseID).last?.range == 10...15)
+    }
+
     /// Whoever updates finds the plan as the active one, and its rhythm goes on.
     @Test func thePlanOfAnOlderVersionIsActive() throws {
         let queue = try DatabaseQueue()

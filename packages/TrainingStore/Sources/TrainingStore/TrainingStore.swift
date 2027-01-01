@@ -84,18 +84,30 @@ public final class TrainingStore: Sendable {
         }
     }
 
-    /// Exercises at one station share the machine. After an update there can be new ones, so they get a copy of it.
+    /// Says whether a gym has a Smith machine. The weight of its bar stays as it is.
+    public func setSmithMachine(isHere: Bool, in gymID: UUID) throws {
+        try writer.write { db in
+            let ids = ExerciseCatalog.onSmithMachine.map(\.id)
+            try Machine.filter(Column("gymID") == gymID && ids.contains(Column("exerciseID"))).deleteAll(db)
+            guard !isHere else { return }
+            for machine in Machine.missingSmithMachine(in: gymID) { try machine.insert(db) }
+        }
+    }
+
+    /// Exercises at one station share the machine. After an update there can be new ones, so they get a copy of it,
+    /// and with two cable towers one of each.
     /// Machines that somebody removed stay away.
     public func completeStations() throws {
         try writer.write { db in
             let machines = try Machine.fetchAll(db)
             for station in Station.all where station.exerciseIDs.count > 1 {
                 for (_, own) in Dictionary(grouping: machines.filter { station.exerciseIDs.contains($0.exerciseID) }, by: \.gymID) {
-                    guard let model = own.first(where: { $0.archivedAt == nil }) else { continue }
+                    let devices = Dictionary(grouping: own.filter { $0.archivedAt == nil }, by: \.name).values.compactMap(\.first)
                     for exerciseID in station.exerciseIDs where !own.contains(where: { $0.exerciseID == exerciseID }) {
-                        var copy = model
-                        (copy.id, copy.exerciseID, copy.setup) = (UUID(), exerciseID, "")
-                        try copy.insert(db)
+                        for var copy in devices {
+                            (copy.id, copy.exerciseID, copy.setup) = (UUID(), exerciseID, "")
+                            try copy.insert(db)
+                        }
                     }
                 }
             }
