@@ -7,10 +7,19 @@ struct CardioCard: View {
     @Environment(AppModel.self) private var model
     var isRestDay = false
     @State private var last: CardioEntry?
-    @State private var isLogging = false
+    @State private var opened: Opened?
+
+    /// Decided by the tap. A session that ends meanwhile must not turn into a change of the one before it.
+    private struct Opened: Identifiable {
+        let id = UUID()
+        /// What is done today opens to be adjusted, not to start over.
+        let review: CardioEntry?
+    }
 
     var body: some View {
-        Button { isLogging = true } label: {
+        Button {
+            opened = Opened(review: isDoneToday && model.runningCardio == nil ? last : nil)
+        } label: {
             HStack(spacing: 12) {
                 Image(systemName: "figure.run").textStyle(.section).foregroundStyle(Palette.workText)
                     .frame(width: Metrics.iconWidth)
@@ -27,10 +36,8 @@ struct CardioCard: View {
         }
         .buttonStyle(.plain)
         .task(id: model.revision) { last = model.read { try $0.lastCardio() } ?? nil }
-        .fullScreenCover(isPresented: $isLogging) {
-            // What is done today opens to be adjusted, not to start over.
-            let isReview = isDoneToday && model.runningCardio == nil
-            CardioView(entry: isReview ? last : nil, isReview: isReview) { isLogging = false }
+        .fullScreenCover(item: $opened) { opened in
+            CardioView(entry: opened.review, isReview: opened.review != nil) { self.opened = nil }
         }
     }
 

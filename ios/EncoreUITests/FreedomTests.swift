@@ -303,7 +303,7 @@ final class FreedomTests: EncoreTestCase {
         XCTAssert(app.staticTexts["Starker Anfang"].waitForExistence(timeout: 5))
         tap("In den Plan", on: "202-summary")
         XCTAssertFalse(app.buttons["In den Plan"].exists)
-        tap("Fertig")
+        closeSummary()
         app.tabBars.buttons["Plan"].tap()
         XCTAssert(app.staticTexts["Tag 5"].waitForExistence(timeout: 5))
         capture("203-day-in-plan")
