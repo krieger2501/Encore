@@ -32,12 +32,14 @@ final class CrewModel {
         static let name = "crewName"
         static let news = "crewNews"
         static let seenWeeks = "crewSeenWeeks"
+        static let duelHint = "crewDuelHint"
     }
 
     init(connection: CrewConnection?) {
         self.connection = connection
         crews = connection?.readCache() ?? []
         pickedID = UserDefaults.standard.string(forKey: Keys.picked).flatMap(UUID.init)
+        duelHint = UserDefaults.standard.string(forKey: Keys.duelHint)
     }
 
     /// Without a server the app does not mention crews at all.
@@ -131,10 +133,10 @@ final class CrewModel {
 
     // MARK: - Crews
 
-    func create(name: String, hasDuel: Bool, hasGoal: Bool, myName: String) async -> Bool {
-        let shares = CrewShares.fitting(hasDuel: hasDuel, hasGoal: hasGoal)
+    func create(name: String, myName: String) async -> Bool {
+        let shares = CrewShares.fitting(hasDuel: true, hasGoal: true)
         return await enter(as: myName) {
-            try await $0.create(name: name, hasDuel: hasDuel, hasGoal: hasGoal, myName: myName, shares: shares)
+            try await $0.create(name: name, hasDuel: true, hasGoal: true, myName: myName, shares: shares)
         }
     }
 
@@ -178,8 +180,16 @@ final class CrewModel {
     }
 
     func change(_ crew: Crew, name: String, hasDuel: Bool, hasGoal: Bool) async {
-        guard await attempt({ try await $0.change(crew.id, name: name, hasDuel: hasDuel, hasGoal: hasGoal) }) else { return }
-        await sync()
+        let isNowJustDays = !hasDuel && !hasGoal && (crew.hasDuel || crew.hasGoal)
+        guard await attempt({ service in
+            try await service.change(crew.id, name: name, hasDuel: hasDuel, hasGoal: hasGoal)
+            // Days are all that is left. Only one's own, the others decide for themselves.
+            if isNowJustDays, let me = crew.myself, var shares = me.shares {
+                shares.days = true
+                try await service.changeMe(in: crew.id, name: me.name, shares: shares)
+            }
+        }) else { return }
+        await resend()
     }
 
     func renewCode(of crew: Crew) async {
@@ -235,6 +245,22 @@ final class CrewModel {
     func unshare(_ id: UUID, from crew: Crew) async {
         if await attempt({ try await $0.unshare(id, in: crew.id) }) { await sync() }
     }
+
+    // MARK: - What the plates are for
+
+    /// The week in which somebody saw a duel for the first time, or "read" once they know more.
+    private var duelHint: String? {
+        didSet { UserDefaults.standard.set(duelHint, forKey: Keys.duelHint) }
+    }
+
+    /// One sentence below the columns, in the first week and until the rules were opened.
+    var showsDuelHint: Bool { duelHint == nil || duelHint == thisWeek }
+
+    func markDuelSeen() {
+        if duelHint == nil { duelHint = thisWeek }
+    }
+
+    func markDuelRulesRead() { duelHint = "read" }
 
     // MARK: - The result of last week
 

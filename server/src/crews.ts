@@ -59,9 +59,16 @@ export async function createCrew(sql: Database, person: string, wish: z.infer<ty
 }
 
 export async function changeCrew(sql: Database, person: string, crew: string, wish: z.infer<typeof input.changedCrew>) {
-  await ownership(sql, person, crew);
-  await sql`
-    update crew set name = ${wish.name}, has_duel = ${wish.hasDuel}, has_goal = ${wish.hasGoal} where id = ${crew}`;
+  await sql.begin(async (tx) => {
+    await ownership(tx as unknown as Database, person, crew);
+    await tx`
+      update crew set name = ${wish.name}, has_duel = ${wish.hasDuel}, has_goal = ${wish.hasGoal} where id = ${crew}`;
+    // The app only offers the switches that matter in this crew, so nothing else may stay. The next numbers bring it back.
+    const members = tx`select id from member where crew_id = ${crew}`;
+    if (wish.hasDuel) await tx`update week set days = null where member_id in (${members})`;
+    else await tx`update week set plates = null where member_id in (${members})`;
+    if (!wish.hasGoal) await tx`delete from month where member_id in (${members})`;
+  });
 }
 
 /** A new code makes the old one useless. */
@@ -177,21 +184,23 @@ export async function changeMe(sql: Database, person: string, crew: string, wish
   });
 }
 
-/** Saves the numbers in every crew, each time only what this crew may see. */
+/** Saves the numbers in every crew, each time only what this crew may see and has a use for. */
 export async function saveProgress(sql: Database, person: string, wish: z.infer<typeof input.progress>) {
   await sql.begin(async (tx) => {
     for (const week of wish.weeks) {
       await tx`
         insert into week (member_id, monday, plates, days, away)
-        select id, ${week.monday}, case when shares_plates then ${week.plates}::smallint end,
-          case when shares_days then ${week.days}::smallint end, ${week.away} and (shares_plates or shares_days)
-        from member where person_id = ${person}
+        select member.id, ${week.monday}, case when shares_plates and has_duel then ${week.plates}::smallint end,
+          case when shares_days and not has_duel then ${week.days}::smallint end,
+          ${week.away} and case when has_duel then shares_plates else shares_days end
+        from member join crew on crew.id = crew_id where person_id = ${person}
         on conflict (member_id, monday) do update set plates = excluded.plates, days = excluded.days, away = excluded.away`;
     }
     for (const month of wish.months) {
       await tx`
         insert into month (member_id, first, kilograms)
-        select id, ${month.first}, ${month.kilograms} from member where person_id = ${person} and shares_weight
+        select member.id, ${month.first}, ${month.kilograms}
+        from member join crew on crew.id = crew_id where person_id = ${person} and shares_weight and has_goal
         on conflict (member_id, first) do update set kilograms = excluded.kilograms`;
     }
     // The app shows two weeks and two months. Older numbers are nobody's business.

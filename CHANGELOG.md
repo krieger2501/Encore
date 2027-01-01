@@ -27,6 +27,9 @@ What changed for people who use Encore, and what changed underneath. Newest on t
 - **Between two exercises:** after the last set the lower half shows the next one with machine, setup and load. The greyed-out
   controls are gone.
 - **During the effort question** the rest keeps running where you can see it.
+- **The weekly duel explains itself.** A tap on the columns says what brings plates, and in the first week one sentence below them.
+- **A new crew** only asks for two names. Duel and goal are on and can be switched off in its settings.
+- **Crew settings** only show the switches that do something in this crew. What a crew has no use for is not kept on the server.
 - **Another day today:** after a workout the next training is selected, no longer the one that was just done.
 - **One page per exercise:** how to do it and where it leads, the same from Today, during a set and in the history.
 - **Settings** fit on one screen and say what is set. Switches and data have pages of their own.

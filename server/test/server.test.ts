@@ -148,6 +148,7 @@ test("one person can be in several crews with different names and rules", async 
   const [alex, sam] = [await Person.create(), await Person.create()];
   await alex.start("Gym");
   const family = await sam.start("Family");
+  await sam.call("PUT", `/v1/crews/${family.id}`, { name: "Family", hasDuel: false, hasGoal: false });
   await alex.join(family.code.text, "Al", { plates: false, weight: false, medals: false, days: true });
   await alex.train(9, 0b0001001, 12_000);
   await alex.call("POST", "/v1/events", { kind: "medal", key: "workouts-100", subject: "workouts", value: 100 });
@@ -190,6 +191,30 @@ test("what is no longer shared is gone, also from the past", async () => {
     [null, null, 0, 0],
   );
   assert.equal((await sql`select count(*)::int from month`)[0]!.count, 0);
+});
+
+test("a crew only keeps what it has a use for", async () => {
+  const alex = await Person.create();
+  const crew = await alex.start();
+  const seen = async () => {
+    const [now] = await alex.crews();
+    return [now.members[0].plates, now.members[0].days, now.kilograms];
+  };
+  const change = (hasDuel: boolean, hasGoal: boolean) =>
+    alex.call("PUT", `/v1/crews/${crew.id}`, { name: "Test crew", hasDuel, hasGoal });
+  await alex.train(5, 3, 1000);
+  assert.deepEqual(await seen(), [5, null, 1000]);
+
+  // Gone at once, and not stored again either.
+  await change(false, false);
+  assert.deepEqual(await seen(), [null, null, 0]);
+  await alex.train(6, 3, 2000);
+  assert.deepEqual(await seen(), [null, 3, 0]);
+
+  await change(true, true);
+  assert.deepEqual(await seen(), [null, null, 0]);
+  await alex.train(6, 3, 2000);
+  assert.deepEqual(await seen(), [6, null, 2000]);
 });
 
 test("a break is only known where plates or days are", async () => {

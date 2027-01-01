@@ -134,6 +134,7 @@ private struct CrewPage: View {
     let onCreate: () -> Void
     let onJoin: () -> Void
     @State private var isInviting = false
+    @State private var isExplaining = false
 
     var body: some View {
         ScrollView {
@@ -153,11 +154,8 @@ private struct CrewPage: View {
                 if crew.members.count == 1 {
                     Button("Invite people") { isInviting = true }.buttonStyle(.primary)
                 } else if crew.hasDuel {
-                    CrewDuel(crew: crew)
-                    Text(verbatim: [timeLeft, platesLeft].compactMap(\.self).joined(separator: " "))
-                        .textStyle(.body)
-                        .foregroundStyle(Palette.quiet)
-                } else {
+                    duel
+                } else if !crew.hasGoal || crew.members.contains(where: { $0.days != nil }) {
                     CrewDays(crew: crew)
                 }
                 if crew.hasGoal { CrewGoalCard(crew: crew) }
@@ -169,6 +167,37 @@ private struct CrewPage: View {
         .foregroundStyle(Palette.ink)
         .refreshable { await model.crew.sync() }
         .fullScreenCover(isPresented: $isInviting) { CrewInvite(crewID: crew.id) { isInviting = false } }
+        .sheet(isPresented: $isExplaining) { CrewDuelRules() }
+    }
+
+    /// The columns and the line below them open the rules. The columns can scroll, so they are not part of the button.
+    private var duel: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            CrewDuel(crew: crew).contentShape(.rect).onTapGesture(perform: explain)
+            Button(action: explain) {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        if model.crew.showsDuelHint { Text("Every planned workout brings plates.") }
+                        Text(verbatim: [timeLeft, platesLeft].compactMap(\.self).joined(separator: " ")).foregroundStyle(Palette.quiet)
+                    }
+                    .textStyle(.body)
+                    .multilineTextAlignment(.leading)
+                    Spacer(minLength: 0)
+                    InfoMark()
+                }
+                .frame(minHeight: Metrics.Height.touch)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(Text("How plates work"))
+            .accessibilityIdentifier("duel-rules")
+        }
+        .onAppear { model.crew.markDuelSeen() }
+    }
+
+    private func explain() {
+        isExplaining = true
+        model.crew.markDuelRulesRead()
     }
 
     private var switcher: some View {

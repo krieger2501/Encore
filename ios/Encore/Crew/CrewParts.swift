@@ -13,6 +13,67 @@ struct CrewDuel: View {
     }
 }
 
+/// What brings plates, in the words of `CrewScore`.
+struct CrewDuelRules: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var height: CGFloat = 480
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                CloseButton { dismiss() }
+                Text("How plates work")
+                    .textStyle(.title)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                VStack(spacing: 0) {
+                    row(1, "Workout done", "Every planned one brings plates")
+                    Divider()
+                    row(2, "One exercise better", "More weight or more repetitions")
+                    Divider()
+                    row(3, "Three exercises better", "New exercises count as well")
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 4)
+                .card()
+                Text(
+                    """
+                    Three better exercises in every planned workout bring all \(CrewScore.plates). \
+                    It does not matter if you plan two workouts or five.
+                    """)
+                    .textStyle(.body)
+                    .foregroundStyle(Palette.quiet)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.horizontal, Metrics.screenMargin)
+            .padding(.vertical, 20)
+            .onGeometryChange(for: CGFloat.self, of: \.size.height) { height = $0 }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .foregroundStyle(Palette.ink)
+        .presentationDetents([.height(height)])
+        .presentationBackground(Palette.ground)
+    }
+
+    private func row(_ plates: Int, _ title: LocalizedStringKey, _ detail: LocalizedStringKey) -> some View {
+        HStack(spacing: 16) {
+            VStack(spacing: 4) {
+                ForEach(0..<3, id: \.self) { index in
+                    RoundedRectangle(cornerRadius: Metrics.Radius.plate)
+                        .fill(index >= 3 - plates ? Palette.ink : Palette.track)
+                        .frame(height: 9)
+                }
+            }
+            .frame(width: 44)
+            .accessibilityHidden(true)
+            TwoLineLabel(title: Text(title), detail: Text(detail))
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 12)
+        .accessibilityElement(children: .combine)
+    }
+}
+
 /// One column of plates per person.
 struct CrewColumns: View {
     let crew: Crew

@@ -6,8 +6,8 @@ server work together. The screens are in [mockups](mockups/README.md).
 ## The idea
 
 - **Your people, not a network.** No search, no followers, no public profiles. Whoever has the code gets in.
-- **Several crews per person.** The gym friends want a duel, the family only wants to know that you are fine. Every crew has its own
-  rules, and in every crew you decide again what it sees and what you are called.
+- **Several crews per person.** The gym friends want a duel, the family only wants to know that you are fine. Every crew starts with
+  duel and goal and can switch them off in its settings, and in every crew you decide again what it sees and what you are called.
 - **You against yourself.** Points come from beating your own last time. Nobody has to lift what somebody else lifts.
 - **Everything still works without it.** Crew is a module that can be switched off, and nothing is sent before
   you create or join one. Offline, the app shows the last state.
@@ -34,6 +34,8 @@ The duel has to be fair between two and five workouts a week, and between beginn
 - Somebody on a break is not in the duel. Their column says so and stands last.
 - The week starts on Monday, everywhere.
 
+A tap on the columns explains this in three lines. In the first week one sentence below them says what brings plates.
+
 `CrewScore` in `TrainingCore` calculates this on the iPhone. The server only stores the result.
 
 ## What the server knows
@@ -48,6 +50,10 @@ The duel has to be fair between two and five workouts a week, and between beginn
 | Kilograms per month as one sum, if shared. Others only see the sum of the whole crew | Notes and personal machine settings |
 | Reached goals as the name of the exercise, plates for workouts, weeks and tonnes | How much was lifted for it |
 | Machines of a gym that you share yourself: name, exercise and what is on the plates, with unit, places for plates and empty weight. Also dumbbells, bars and plates of that gym | Exercises you added yourself, and machines for them |
+
+The settings only offer what does something in this crew: plates with the duel, kilograms with the goal, training days without the
+duel. The server does not keep the rest, and forgets it when the crew switches duel or goal. Whoever switches both off shares
+their own training days from then on. The others decide that for themselves.
 
 Switching something off deletes what was already sent. Leaving a crew deletes everything of you in it, and "Delete account" does
 that for all crews at once. The two memberships of one person have different identifiers, so crews cannot find out about each other.
