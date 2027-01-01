@@ -79,8 +79,17 @@ extension AppModel {
 
     // MARK: - Location
 
+    /// With one gym there is nothing to recognise, and whoever said no to iOS is not asked again.
+    var canOfferDetection: Bool { !settings.detectsGym && !settings.wasOfferedDetection && !Location.isDenied }
+
     /// Asks for permission right at the switch, not later when a workout starts.
-    func turnOnDetection() async {
+    func detectGyms(_ isOn: Bool) async {
+        settings.detectsGym = isOn
+        guard isOn else {
+            detectedGymID = nil
+            save { try $0.forgetPlaces() }
+            return
+        }
         _ = await Location.current()
         if Location.isDenied {
             settings.detectsGym = false

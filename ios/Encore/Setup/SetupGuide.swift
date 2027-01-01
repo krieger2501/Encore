@@ -27,6 +27,8 @@ struct SetupGuide: View {
     /// A look at the equipment on the side of the way.
     @State private var detail: Step?
     @State private var draft = SetupDraft()
+    /// The second gym is saved, one question is left.
+    @State private var isOfferingDetection = false
 
     private var steps: [Step] {
         switch mode {
@@ -40,6 +42,10 @@ struct SetupGuide: View {
     private var isLast: Bool { stepIndex == steps.count - 1 }
 
     var body: some View {
+        if isOfferingDetection { DetectionOffer { dismiss() } } else { guide }
+    }
+
+    private var guide: some View {
         VStack(spacing: 0) {
             if step == .welcome {
                 WelcomeStep().padding(.horizontal, Metrics.screenMargin).padding(.vertical, 12)
@@ -178,6 +184,7 @@ struct SetupGuide: View {
         let gym = Gym(
             name: draft.trimmedGymName, equipment: draft.equipment, checkedAt: draft.hasSeenWeights ? .now : nil)
         let needsFirstDay = draft.plan == .own
+        let isAnotherGym = mode == .newGym && !model.setup.gyms.isEmpty
         let machines = draft.machines(in: gym) + draft.missingMachines(of: plannedMachines, in: gym)
         let isSaved = model.save { store in
             try store.setUp(plan: draft.localizedTemplate, gym: gym, machines: machines)
@@ -188,7 +195,7 @@ struct SetupGuide: View {
         model.currentGymID = gym.id
         model.dayChoice = nil
         model.isImporting = importing
-        dismiss()
+        if isAnotherGym, model.canOfferDetection { isOfferingDetection = true } else { dismiss() }
     }
 }
 

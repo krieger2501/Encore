@@ -15,6 +15,8 @@ struct RootView: View {
                     Tab("Today", systemImage: "figure.strengthtraining.traditional", value: AppModel.Tab.today) { TodayView() }
                     Tab("Plan", systemImage: "calendar", value: AppModel.Tab.plan) { PlanView() }
                     Tab("History", systemImage: "chart.line.uptrend.xyaxis", value: AppModel.Tab.history) { HistoryView() }
+                        .badge(model.hasAimHint ? HintDot.onTab : nil)
+                        .accessibilityValue(Text("Encore has an idea for your goal"), isEnabled: model.hasAimHint)
                     if model.settings.showsCrew, model.crew.isAvailable {
                         Tab("Crew", systemImage: "person.2", value: AppModel.Tab.crew) { CrewView() }
                     }

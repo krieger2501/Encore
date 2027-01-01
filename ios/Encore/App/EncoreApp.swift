@@ -13,6 +13,7 @@ struct EncoreApp: App {
     }
 
     init() {
+        HintDot.prepareTabBar()
         // UI tests do not wait for sheets to slide in.
         if ProcessInfo.processInfo.arguments.contains("-inMemory") { UIView.setAnimationsEnabled(false) }
     }

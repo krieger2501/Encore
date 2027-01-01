@@ -14,7 +14,7 @@ struct HistoryView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    SegmentBar(options: options, selection: $model.historyPage)
+                    SegmentBar(options: options, selection: $model.historyPage, marked: model.hasAimHint ? .aim : nil)
                     switch model.historyPage {
                     case .aim: AimSection()
                     case .week: WeekSection()

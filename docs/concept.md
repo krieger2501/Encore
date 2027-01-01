@@ -43,7 +43,8 @@ Off means off: no cards, no notifications, no health queries, no influence on su
 - **Several machines for one exercise:** Encore takes the one that was used last.
 - **Swap:** for a machine that is taken or an exercise that does not suit. "Swap" at the top shows other machines for the same
   exercise first, then the closest exercises this gym has. A swap counts for today. The plan is changed in the plan.
-- **Gym by location:** optional. The app learns the place at a workout and later chooses the gym when it is opened.
+- **Gym by location:** optional. The app learns the place at a workout and later chooses the gym when it is opened. Encore
+  offers it once, when the second gym is saved. With one gym it has no use.
 - **Plates:** for barbells the app draws one side of the bar. Yellow is what goes on next. It takes as few
   plates as possible, rather four of 20 than a mix. The warm-ups follow from that, so plates are only ever added.
   Plates of one size are counted: "4 × 20 + 2.5 + 1.25".
@@ -112,7 +113,8 @@ Expected repetitions come from the Epley formula: load × (1 + reps ÷ 30). The 
 - **Fewer sets than planned** hold nothing back. The first set leads anyway, and the ones left out keep their old numbers.
 - **Another weight than suggested** gets the repetitions that fit it, from the same formula.
 - **Sets per muscle:** direct work counts as one set, helping muscles as half a set.
-- **Less time:** 30, 45 or 60 minutes. Exercises for several muscles and muscles without any set yet come first.
+- **Less time:** whoever has less time leaves exercises out in the list of today. Encore does not pick them, a number of minutes
+  would promise more than it can know.
 
 ## During a workout
 
@@ -234,8 +236,9 @@ Whoever likes can look at machines and weights right away. An import is one tap 
 | Build | Weight goes down | Eat a little more |
 | Build | A main muscle gets fewer than eight sets in a week | One more set of the exercise with the fewest |
 
-- **Holding counts as a win** while getting leaner, in the summary, the history and on the Today tab. The crew duel stays the
+- **Holding counts as a win** while getting leaner, in the summary and the history. The crew duel stays the
   same for everybody.
+- **Today does not show the goal.** It lives in the history. When Encore has an idea or the weeks are over, a dot on the tab leads there.
 - **Review** after twelve weeks: strength, weight and waist, then keep going, hold or build. After getting leaner, four weeks of
   holding come first.
 - No food diary, no barcode scanner. Two small extras are off until somebody switches them on: a daily tick for protein, and
