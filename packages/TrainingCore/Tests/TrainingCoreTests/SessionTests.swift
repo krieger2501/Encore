@@ -231,13 +231,32 @@ struct MachineKindTests {
     }
 
     @Test func allKindsFitOnOneScreen() {
-        // Five rows of four, with one tile left to add something else.
+        // With the Smith machine and the tile for something else that is 21. More of a kind belongs behind its tile.
         #expect(MachineKind.all.count <= 19)
     }
 
     @Test func knowsTheStationOfAnExercise() {
         #expect(Station.station(for: "one-arm-lat-pulldown")?.id == "lat-pulldown")
         #expect(Station.station(for: "hammer-curl") == nil)
+    }
+
+    @Test func newMachinesSitInAKindThatExists() throws {
+        for (exerciseID, kind) in [
+            ("belt-squat", "squat"), ("pullover-machine", "lat-pulldown"), ("triceps-extension-machine", "triceps"),
+            ("standing-hip-abduction-machine", "hips"),
+        ] {
+            let station = try #require(Station.station(for: exerciseID))
+            #expect(MachineKind.kind(of: station)?.id == kind)
+            #expect(!GymPreset.small.stationIDs.contains(station.id))
+        }
+    }
+
+    @Test func machinesThatUsuallyGetPlatesStartWithThem() throws {
+        for station in Station.all {
+            for id in station.exerciseIDs {
+                #expect(ExerciseCatalog.definition(id: id)?.usesPlates == station.usesPlates, "\(id)")
+            }
+        }
     }
 
     @Test func substituteTrainsTheSameWithWhatIsThere() throws {
@@ -451,13 +470,6 @@ struct MedalTests {
         #expect(Medals.next(values).map(\.medal) == [Medal(kind: .tonnes, value: 250), Medal(kind: .workouts, value: 200)])
     }
 
-    @Test func countsWeeksWithoutAGap() {
-        #expect(Medals.longestStreak(weeks: [7, 3, 4, 5, 5, 8]) == 3)
-        #expect(Medals.longestStreak(weeks: []) == 0)
-        #expect(Medals.longestStreak(weeks: [1, 2, 5, 6], paused: [3, 4]) == 4)
-        #expect(Medals.longestStreak(weeks: [1, 2, 5, 6], paused: [3]) == 2)
-    }
-
     @Test func comparesWithHeavyThings() {
         #expect(Yardstick.fitting(742)?.yardstick == .jumbo && Yardstick.fitting(742)?.count == 2)
         #expect(Yardstick.fitting(13)?.yardstick == .elephant)
@@ -546,21 +558,6 @@ struct InTheGymTests {
         #expect(!WarmUp.isUseful(for: try exercise("cable-lateral-raise"), after: [press]))
         #expect(WarmUp.isUseful(for: try exercise("cable-lateral-raise"), after: [curl]))
         #expect(!WarmUp.isUseful(for: try exercise("ab-crunch-machine"), after: []))
-    }
-
-    @Test func findsTheFirstLoad() {
-        #expect(Effort.easy.nextLoad(after: .kilograms(30), on: stack) == .kilograms(40))
-        #expect(Effort.easy.nextLoad(after: .kilograms(5), on: stack) == .kilograms(10))
-        #expect(Effort.right.nextLoad(after: .kilograms(30), on: stack) == .kilograms(30))
-        // None left goes down by a third at least, and never below the lightest plate.
-        #expect(Effort.hard.nextLoad(after: .kilograms(30), on: stack) == .kilograms(15))
-        #expect(Effort.hard.nextLoad(after: .kilograms(80), on: stack) == .kilograms(50))
-        #expect(Effort.hard.nextLoad(after: .kilograms(5), on: stack) == .kilograms(5))
-        #expect(Effort.easy.nextLoad(after: .kilograms(100), on: stack) == .kilograms(100))
-        // Less help is harder.
-        let help = LoadLadder(from: .kilograms(5), through: .kilograms(80), step: .kilograms(5)).asAssistance
-        #expect(Effort.easy.nextLoad(after: .kilograms(-40), on: help) == .kilograms(-30))
-        #expect(Effort.hard.nextLoad(after: .kilograms(-40), on: help) == .kilograms(-55))
     }
 
     @Test func effortChangesTheNextStep() {

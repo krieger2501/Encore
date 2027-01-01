@@ -33,7 +33,7 @@ and is right in both.
 | `ground` | `#E4E7EA` | `#15181C` | Background of every screen, and controls that lie on a card |
 | `card` | `#FFFFFF` | `#2A3038` | Cards, chips, controls that lie on `ground` |
 | `feature` | `#15181C` | `#3A434D` | The one card that counts. Only through `.featureCard()` |
-| `celebration` | `#FFC81F` | `#FFC81F` | Summary of a workout, week of a crew. Only through `.celebration()` |
+| `celebration` | `#FFC81F` | `#FFC81F` | Summary of a workout, a full week, week of a crew. Only through `.celebration()` |
 
 **Words:**
 
@@ -80,7 +80,7 @@ Adding something:
 - the one primary button of a screen
 - the pin in a stack, the plate to add next, today in the strip of days, the latest point of a trend
 - the dot that says Encore has an idea for the goal, on the tab Verlauf and there on Ziel. Nothing else gets a dot
-- the background of the summary after a workout and of the crew's week, where the primary button turns `ink`. They
+- the background of the summary after a workout, of a full week and of the crew's week, where the primary button turns `ink`. They
   are yellow in the dark, too: it is the sign that a workout is done
 
 Yellow is never text on a light surface (contrast 1.6), never a selection, a badge, a connection between two things, a
@@ -182,10 +182,12 @@ Use these before inventing something new.
 | **Row** (`TwoLineLabel`) | Name, second line, value on the right. A chevron only if it opens another screen |
 | **Dumbbell** (`DumbbellPicker`) | One large dumbbell that grows with its load, below it the rack to scroll. The pin hangs under the choice |
 | **Loaded bar** (`BarbellPicture`, summary) | Plates in their real order and size. More than five are drawn as one block per size with its count, like “8 × 25”. The row never gets wider than the screen, and the figure next to it always has the same size: the person is as large on every machine. In the summary every exercise is a plate, wins are large and full |
-| **Figure tile** (`FigureTile`) | An exercise with its picture, two per row. For choosing exercises and machines |
+| **Figure tile** (`FigureTile`) | An exercise with its picture, two per row. For choosing exercises and machines. A badge above the figure marks our suggestion, which is selected already |
+| **Cardio tile** (`CardioKinds`) | A kind of cardio with its picture 88 high, two per row, so all seven are one page. A tap chooses and goes on, there is no button below |
 | **Kind tile** (`KindTile`) | A kind of machine, four per row, so a whole gym is one page. Solid with a line if it is here, faded if not, a number if there are several. A tap opens its versions in a sheet with one switch each |
 | **Dashed field** | Adds one more of what stands above it. Always last, never the main action of a screen. Only a day without any exercise is one large dashed field, and the primary button does the same |
 | **Weekly stack** | One stack per kind of training that fills up from below. Strength `ink`, cardio `work` |
+| **Weeks in a row** (`WithStreak`, `StreakView`) | At the end of the line below the headline on Today, in `ink` with three plates. Nothing below two weeks, never yellow, never a warning. Behind it one column per week, and a lifebuoy where the joker helped |
 | **Disc** (`Disc`) | A round plate with a number: something to earn. Full when reached, a dashed outline before |
 | **Staircase** (`StairsChart`) | Loads of an exercise over time, one plate per step of the machine. The next step is dashed |
 | **Columns** (`PlateColumns`, `CrewColumns`) | Plates per day, month or person. In a crew you are `ink`, the others `line` |
@@ -204,6 +206,8 @@ Use these before inventing something new.
 - Only the figure of the current exercise moves: 1.4 seconds per direction, five repetitions, then it rests. Never with
   Reduce Motion. Lists and grids show the start.
 - A new exercise needs a pose in `Resources/Figures.json`. The design check fails without one.
+- The same person does cardio, one still picture per kind in `Resources/CardioFigures.json`, always through `CardioFigure`. The
+  belt of the treadmill rises with the incline.
 - A machine shows the user's own photo, or the figure of its exercise as long as there is none.
 - Icons are SF Symbols in the weight of the text next to them. An icon alone needs an accessibility label.
 - No emoji in the interface. Badges written by the crew may contain them.
@@ -219,7 +223,8 @@ Use these before inventing something new.
 
 - Tabs: **Heute, Plan, Verlauf, Crew.** A tab only exists when its feature does. Crew only when it is switched on.
 - Gyms and machines open from the gym chip on Heute, because the gym is a place you are in, not a section you visit.
-- Verlauf has four segments: Woche, Übungen, Jahr, Körper. Körper only with that module.
+  A single gym opens right away, a list only comes with the second.
+- Verlauf has four segments: Woche, Übungen, Jahr, Ziel. Ziel only with that module, and only about the body: goals for an exercise are under Jahr.
 - Settings open from the gear at the top right of Heute, later from the profile.
 - Use the navigation of iOS: `TabView`, `NavigationStack`, sheets with "Abbrechen" on the left. No custom versions.
 - One page per thing: an exercise has the same page wherever it is opened, with "Ausführung" and "Verlauf". It starts with
@@ -246,7 +251,7 @@ A screen has to look finished. If there is room left, make its picture larger or
 - One decision at a time. A question replaces what it interrupts, it never sits next to another primary button. The
   running rest stays visible in it.
 - What cannot be changed right now is not shown greyed out, its space shows what comes next.
-- A figure that opens something carries a small "i".
+- A figure that opens something carries a small "i" (`InfoMark`). So does a chart or line that explains itself after a tap.
 - Mistakes can be undone, a finished set opens with a tap. Ask before removing something with history, not before saving.
 - Saved immediately, offline included. No loading indicators for local data.
 - Suggestions explain themselves in one line and can always be ignored. The user's choice is never commented on.
@@ -302,6 +307,8 @@ Numbers: `45 kg`, `2,5 kg`, `+15 kg` for extra weight, `45 kg × 7` for a set, `
 
 - One card for the whole workout, always dark. During a set: name and load, one yellow button to finish it. During the
   rest: what comes next, the time, a yellow bar that fills up, and two quiet buttons.
+- The widget on the Home Screen follows light and dark with `HomePalette`, the same roles for a place where everything else is dark. On tinted
+  and clear Home Screens only opacity is left: open plates are faint, today is an outline.
 - Widgets cannot use Archivo. They use the system font, heavy, and narrow for numbers. Colors come from `SharedStyle/Palette`.
 
 ## Apple Watch

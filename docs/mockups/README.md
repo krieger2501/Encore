@@ -15,6 +15,8 @@ mockup is newer than the app: the screen works, but the change is not built yet.
 | [today, everything new](today-first-time.png), [an own plan without exercises](today-empty.png) | Built. The link below opens the choice of plans from the setup |
 | [another day](day-choice.png) | Built |
 | [today-done](today-done.png) | Built |
+| [weeks in a row on Today](streak-today.png), [behind it](streak.png), [saved by the joker](streak-joker.png), [a full week](streak-full-week.png), [a new run](streak-new.png) | Built |
+| [widget, light](widget.png), [dark](widget-dark.png), [in every situation](widget-small.png) | Built. Needs an App Group, still to be tried on an iPhone |
 | [time off](time-off.png), [today](time-off-today.png) | Built |
 | [set-pounds](set-pounds.png) | Built |
 | [kind of load](machine-kind.png), [plates](machine-plates.png), [another step](machine-plates-step.png), [from the history](machine-plates-history.png), [plate-loaded](machine-plate-loaded.png) | Built. Bars on rails have exercises of their own, so only two kinds are left to choose |
@@ -22,8 +24,8 @@ mockup is newer than the app: the screen works, but the change is not built yet.
 | [mixed dumbbells](weights-mixed.png), [bars and plates](weights-bars.png) | Built |
 | [search](find-exercise-search.png), [nothing found](find-exercise-none.png) | Built |
 | [own exercise: muscles](own-exercise-muscles.png), [equipment](own-exercise.png), [picture](own-exercise-picture.png) | Built, without a photo of one's own |
-| [a day in the plan](plan-day.png), [an exercise in it](plan-exercise.png) | Built. A menu pairs two neighbours. Sets and one of three levels, no rest of its own |
-| [a plan from a friend](plan-share.png) | Built |
+| [a day in the plan](plan-day.png), [an exercise in it](plan-exercise.png) | Built. Two in turns are a switch in the exercise. Sets and one of three levels, no rest of its own |
+| [a plan from a friend](plan-share.png), [share the own one](plan-share-crew.png) | Built. The menu only appears with a crew, otherwise a file is the only way |
 | [rest after the warm-up](set-warm-rest.png), [rest, the next set is named](set-rest.png), [the rest is over](set-rest-over.png) | Built |
 | [another weight than suggested](set-own-weight.png) | Built. The repetitions follow |
 | [many plates](set-many-plates.png) | Built. More than five share a block per size |
@@ -37,23 +39,29 @@ mockup is newer than the app: the screen works, but the change is not built yet.
 | [plateau](plateau.png) | Built |
 | [foundations](foundations.png) | Colors, type, spaces and blocks, as in the [design guide](../design.md) |
 | [set-stack](set-stack.png), [set-barbell](set-barbell.png), [set-dumbbells](set-dumbbells.png), [set-body-weight](set-body-weight.png) | Built |
-| [first time at a machine](set-first-time.png), [with the body alone](set-first-time-body-weight.png) | Built. "So geht's" only until the first set |
-| [warm-up](set-warm-up.png), [first weight](set-first-weight.png), [encore](set-encore.png), [correct a set](set-correct.png) | Built |
+| [first time with the body alone](set-first-time-body-weight.png) | Built. "So geht's" only until the first set |
+| [the first set is a test](set-first-time.png), [done without a number](set-first-count.png), [what follows](set-first-weight.png), [after the rest](set-first-over.png), [with a bar](set-first-bar.png) | Built. No question and no number before the set, at most 15 clean repetitions, 10 with a bar |
+| [before a large step](set-large-step.png) | Built. The only time Encore asks how hard it was |
+| [warm-up](set-warm-up.png), [encore](set-encore.png), [correct a set](set-correct.png) | Built |
 | [after the last set](set-finished.png), [a new best](set-best.png) | Built |
 | [all exercises of today](workout-list.png) | Built. Sets, order, delete and add, all just for today |
 | [Lock Screen](lock-screen.png) | Built |
-| [swap](swap.png) | Built. Only for today |
-| [cardio](cardio.png), [running](cardio-running.png), [done](cardio-done.png) | Built. Sounds and the Lock Screen need a real iPhone to judge |
+| [swap](swap.png), [a second machine for the exercise](swap-one-more.png), [its name in the set](set-second-machine.png) | Built. Only for today. Of two machines the one used last comes first next time |
+| [choose the kind of cardio](cardio-kinds.png), [all figures](cardio-figures.png) | Built. Asked the first time, later behind "Anderes" |
+| [cardio](cardio.png), [on a bike](cardio-bike.png), [running](cardio-running.png), [done](cardio-done.png) | Built. Sounds and the Lock Screen need a real iPhone to judge |
 | [cardio of today, looked at again](cardio-today.png) | Built |
 | [cardio-intervals](cardio-intervals.png), [running](cardio-intervals-running.png) | Built |
 | [summary of a free workout](summary-free.png) | Built |
 | [summary](summary.png), [summary-first-time](summary-first-time.png) | Built. Goals and plates reach the crew by themselves, if shared |
+| [summary with a crew](summary-crew.png) | Built. Only with a weekly duel, and only if the workout brought plates |
 | [plan in order](plan.png), [with fixed days](plan-days.png) | Built |
+| [another plan](plan-another.png) | Built |
+| [close a gap](plan-gap.png), [in another training](plan-gap-day.png) | Built |
 | [rest](rest.png) | Built |
 | [find-exercise](find-exercise.png) | Built |
 | [machine](machine.png) | Built. The number follows with the collection of the crew |
 | [choose-gym](choose-gym.png), [recognise it](gym-recognise.png), [recognised](today-recognised.png) | Built. Offered once, with the second gym |
-| [a gym](gym.png), [all machines](gym-all-machines.png), [versions of a kind](gym-kind.png), [one more of a kind](gym-one-more.png) | Built |
+| [the only gym](gym-only.png), [one of several](gym.png), [all machines](gym-all-machines.png), [versions of a kind](gym-kind.png), [one more of a kind](gym-one-more.png), [two cable towers](gym-two-towers.png), [one more from the machine itself](gym-machine.png), [new machines in a kind](gym-new-machines.png), [Smith machine](gym-smith.png) | Built |
 | [settings](modules.png), [what Encore shows](settings-shown.png), [your data](settings-data.png) | Built |
 | [history before the first workout](history-empty.png) | Built |
 | [history-week](history-week.png) | Built. Steps and pulse need Apple Health |
@@ -62,14 +70,16 @@ mockup is newer than the app: the screen works, but the change is not built yet.
 | [correct a set later](history-correct-set.png) | Built |
 | [history-year](history-year.png) | Built |
 | [goal](goal.png) | Built |
-| [choose the goal](aim-choose.png), [a hint on today](aim-today.png), [and in the history](aim-hint-history.png), [summary](aim-summary.png), [goal](aim.png), [energy](aim-energy.png), [review](aim-review.png) | Built, as a part of the history |
+| [choose the goal](aim-choose.png), [a hint on today](aim-today.png), [and in the history](aim-hint-history.png), [summary](aim-summary.png), [goal](aim.png), [latest values](aim-values.png), [energy](aim-energy.png), [review](aim-review.png) | Built, as a part of the history |
 | [rest day with a goal](break-today.png) | Built |
 | [waist](waist.png) | Built, switched off at first |
 | [import-1-source](import-1-source.png), [2](import-2-selection.png), [3](import-3-gyms.png), [4](import-4-exercises.png), [5](import-5-done.png), [the gym at the first start](import-6-gym.png) | Built for Alpha Progression, Hevy and Strong. The steps for Hevy and Strong still have to be checked in the apps. Several files can be chosen at once for Alpha Progression, because it exports one per kind |
-| [crew-empty](crew-empty.png), [new](crew-new.png), [invite](crew-invite.png) | Built |
-| [crew-code](crew-code.png), [join](crew-join.png) | Built |
-| [crew](crew.png), [without a contest](crew-presence.png), [result of the week](crew-week.png) | Built. No notifications yet, see [crew](../crew.md) |
-| [crew-settings](crew-settings.png), [shared gym](crew-gym.png) | Built. One's own gym is shared in the gym itself |
+| [crew-empty](crew-empty.png), [new](crew-new.png), [invite](crew-invite.png) | Built. A new crew starts with duel and goal |
+| [crew-code](crew-code.png), [join](crew-join.png), [invitation in the browser](crew-link.png) | Built. Opens the app right away only with a paid Apple account |
+| [crew](crew.png), [how plates work](crew-rules.png), [without a contest](crew-presence.png), [result of the week](crew-week.png) | Built |
+| [somebody shares a plan](crew-plan.png), [look at it](crew-plan-open.png) | Built |
+| [asked once](crew-notices.png), [the switch](crew-settings-notices.png), [both notices](crew-notices-lock.png) | Built, but only with a paid Apple account and a key on the server, see [crew](../crew.md) |
+| [crew-settings](crew-settings.png), [without duel and goal](crew-settings-days.png), [shared gym](crew-gym.png) | Built. One's own gym is shared in the gym itself |
 | [watch-start](watch-start.png), [set](watch-set.png), [rest](watch-rest.png), [all done](watch-done.png) | Built |
 | [watch-cardio](watch-cardio.png), [pause or finish](watch-cardio-controls.png), [how was it](watch-feeling.png) | Built. The zone needs the age from Apple Health |
 | [without the iPhone](watch-offline.png) | Built |

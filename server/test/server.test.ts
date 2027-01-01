@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import { createHash, generateKeyPairSync, verify } from "node:crypto";
+import { createServer, type ServerHttp2Stream } from "node:http2";
+import type { AddressInfo } from "node:net";
 import { after, before, beforeEach, test } from "node:test";
 import { callerAddress, limitKey } from "../src/address.ts";
 import { createApp } from "../src/app.ts";
@@ -7,6 +10,8 @@ import { readConfig } from "../src/config.ts";
 import { tidyUp } from "../src/crews.ts";
 import { connect, type Database, migrate } from "../src/database.ts";
 import { Limit } from "../src/limits.ts";
+import { Notices } from "../src/notices.ts";
+import { type Address, createPush, type Delivery, type Notice } from "../src/push.ts";
 
 const url = process.env.TEST_DATABASE_URL ?? "postgres://localhost/encore_test";
 const all = { plates: true, weight: true, medals: true, days: true };
@@ -83,6 +88,29 @@ test("codes can be typed in any way", () => {
   }
 });
 
+test("an invitation is a page that does not know the code", async () => {
+  const page = await app.request("/join/hantel-482719", { headers: { "accept-language": "de-DE,de;q=0.9" } });
+  const html = await page.text();
+  assert.equal(page.status, 200);
+  assert.match(html, /href="encore:\/\/join\/HANTEL-482719"/);
+  assert.match(html, /Du bist eingeladen/);
+  const style = /<style>([^]*)<\/style>/.exec(html)![1]!;
+  const hash = createHash("sha256").update(style).digest("base64");
+  assert.ok(page.headers.get("content-security-policy")?.includes(`'sha256-${hash}'`));
+  const odd = await app.request(`/join/${encodeURIComponent("<b>HANTEL-482719")}`);
+  assert.equal(odd.status, 404);
+  assert.equal((await odd.text()).includes("<b>"), false);
+});
+
+test("iOS only hears about the app if there is one", async () => {
+  const path = "/.well-known/apple-app-site-association";
+  assert.equal((await app.request(path)).status, 404);
+  const linked = createApp(sql, { address: () => "test", app: "ABCDE12345.com.example.encore" });
+  const answer = await linked.request(path);
+  assert.match(answer.headers.get("content-type") ?? "", /^application\/json/);
+  assert.deepEqual(((await answer.json()) as any).applinks.details[0].appIDs, ["ABCDE12345.com.example.encore"]);
+});
+
 test("limits start again after their period", () => {
   const limit = new Limit(2, 10);
   assert.deepEqual(
@@ -148,6 +176,7 @@ test("one person can be in several crews with different names and rules", async 
   const [alex, sam] = [await Person.create(), await Person.create()];
   await alex.start("Gym");
   const family = await sam.start("Family");
+  await sam.call("PUT", `/v1/crews/${family.id}`, { name: "Family", hasDuel: false, hasGoal: false });
   await alex.join(family.code.text, "Al", { plates: false, weight: false, medals: false, days: true });
   await alex.train(9, 0b0001001, 12_000);
   await alex.call("POST", "/v1/events", { kind: "medal", key: "workouts-100", subject: "workouts", value: 100 });
@@ -190,6 +219,30 @@ test("what is no longer shared is gone, also from the past", async () => {
     [null, null, 0, 0],
   );
   assert.equal((await sql`select count(*)::int from month`)[0]!.count, 0);
+});
+
+test("a crew only keeps what it has a use for", async () => {
+  const alex = await Person.create();
+  const crew = await alex.start();
+  const seen = async () => {
+    const [now] = await alex.crews();
+    return [now.members[0].plates, now.members[0].days, now.kilograms];
+  };
+  const change = (hasDuel: boolean, hasGoal: boolean) =>
+    alex.call("PUT", `/v1/crews/${crew.id}`, { name: "Test crew", hasDuel, hasGoal });
+  await alex.train(5, 3, 1000);
+  assert.deepEqual(await seen(), [5, null, 1000]);
+
+  // Gone at once, and not stored again either.
+  await change(false, false);
+  assert.deepEqual(await seen(), [null, null, 0]);
+  await alex.train(6, 3, 2000);
+  assert.deepEqual(await seen(), [null, 3, 0]);
+
+  await change(true, true);
+  assert.deepEqual(await seen(), [null, null, 0]);
+  await alex.train(6, 3, 2000);
+  assert.deepEqual(await seen(), [6, null, 2000]);
 });
 
 test("a break is only known where plates or days are", async () => {
@@ -276,6 +329,170 @@ test("cheering counts once and not for yourself", async () => {
   assert.equal((await find(alex)).cheers, 0);
 });
 
+/** A server whose notices end up in a list. */
+function listen(answer: (to: Address) => Delivery = () => "sent") {
+  const sent: { to: Address; notice: Notice }[] = [];
+  const notices = new Notices(sql, async (to, notice) => {
+    const delivery = answer(to);
+    if (delivery === "sent") sent.push({ to, notice });
+    return delivery;
+  });
+  app = createApp(sql, { address: () => "test", notices });
+  return { sent, notices };
+}
+
+const noticesOf = (crew: any) => `/v1/crews/${crew.id}/notices`;
+const device = (digit: string) => digit.repeat(64);
+const devices = async () => (await sql`select token from device order by token`).map((row) => row.token[0]).join("");
+const moment = () => new Promise((resolve) => setTimeout(resolve, 100));
+
+test("a cheer reaches whoever wants to hear about it, once", async () => {
+  const { sent } = listen();
+  const [alex, sam] = [await Person.create(), await Person.create()];
+  const crew = await alex.start();
+  await sam.join(crew.code.text, "Sam");
+  await alex.call("POST", "/v1/events", { kind: "medal", key: "tonnes-100", subject: "tonnes", value: 100 });
+  const event = (await sam.crews())[0].events.find((one: any) => one.kind === "medal").id;
+  const cheer = async (method = "PUT") => {
+    await sam.call(method, `/v1/crews/${crew.id}/events/${event}/cheer`);
+    await moment();
+  };
+  assert.equal((await alex.crews())[0].notices, false);
+  await cheer();
+  assert.equal(sent.length, 0);
+  const path = `/v1/crews/${crew.id}/notices`;
+  assert.equal((await alex.call("PUT", path, { device: "nonsense" })).status, 400);
+  assert.equal((await alex.call("PUT", path, { device: device("a") })).status, 204);
+  assert.equal((await alex.crews())[0].notices, true);
+  assert.equal((await sam.crews())[0].notices, false);
+  await cheer();
+  await cheer("DELETE");
+  await cheer();
+  assert.deepEqual(sent, [
+    {
+      to: { token: device("a"), isSandbox: false },
+      notice: { title: { key: "notice-cheer", args: ["Sam"] }, body: "Test crew", crew: crew.id, name: event },
+    },
+  ]);
+});
+
+test("the address of an iPhone stays only as long as a crew may use it", async () => {
+  assert.equal((await (await Person.create()).start()).notices, null);
+  listen();
+  const [alex, sam] = [await Person.create(), await Person.create()];
+  const [one, two] = [await alex.start("One"), await alex.start("Two")];
+  await alex.call("PUT", noticesOf(one), { device: device("a") });
+  await alex.call("PUT", noticesOf(two), { device: device("b") });
+  assert.equal(await devices(), "ab");
+  await alex.call("DELETE", noticesOf(one));
+  assert.equal(await devices(), "ab");
+  await alex.call("DELETE", `/v1/crews/${two.id}/members/${two.me}`);
+  assert.equal(await devices(), "");
+  // The same iPhone with a new account.
+  await alex.call("PUT", noticesOf(one), { device: device("a") });
+  const other = await sam.start("Other");
+  await sam.call("PUT", noticesOf(other), { device: device("a") });
+  await alex.call("DELETE", "/v1/me");
+  assert.equal(await devices(), "a");
+  assert.equal((await alex.call("PUT", noticesOf(other), { device: device("c") })).status, 401);
+  for (const digit of "123456") await sam.call("PUT", noticesOf(other), { device: device(digit) });
+  assert.equal(await devices(), "23456");
+});
+
+test("Sunday reminds once, and only of somebody close ahead", async () => {
+  const { sent, notices } = listen();
+  const people = [];
+  for (let count = 0; count < 4; count++) people.push(await Person.create());
+  const [alex, sam, kim, robin] = people as [Person, Person, Person, Person];
+  const crew = await alex.start();
+  await sam.join(crew.code.text, "Sam");
+  await kim.join(crew.code.text, "Kim");
+  await robin.join(crew.code.text, "Robin");
+  await alex.train(9, 1, 0);
+  await sam.train(10, 1, 0);
+  await kim.train(12, 1, 0);
+  await robin.train(5, 1, 0);
+  for (const [index, person] of people.entries())
+    await person.call("PUT", `/v1/crews/${crew.id}/notices`, { device: device(`${index}`) });
+  await notices.remind(new Date("2027-01-02T09:30:00Z"));
+  await notices.remind(new Date("2027-01-03T08:30:00Z"));
+  await notices.remind(new Date("2027-01-03T11:00:00Z"));
+  assert.equal(sent.length, 0);
+  await notices.remind(new Date("2027-01-03T09:00:00Z"));
+  await notices.remind(new Date("2027-01-03T09:10:00Z"));
+  // Kim leads, and Robin is too far behind.
+  const told = sent.map(({ to, notice }) => [to.token[0], notice.title.key, ...notice.title.args]).toSorted();
+  assert.deepEqual(told, [
+    ["0", "notice-one-plate", "Sam"],
+    ["1", "notice-plates", "2", "Kim"],
+  ]);
+  assert.deepEqual(sent[0]!.notice.body, { key: "notice-last-day", args: ["Test crew"] });
+  // A new week, and Sam is on a break.
+  const next = [{ monday: "2027-01-04", plates: 3, days: 1 }];
+  await alex.call("PUT", "/v1/progress", { weeks: next, months: [] });
+  await sam.call("PUT", "/v1/progress", { weeks: [{ ...next[0], plates: 5, away: true }], months: [] });
+  await notices.remind(new Date("2027-01-10T09:00:00Z"));
+  assert.equal(sent.length, 2);
+});
+
+test("an app from Xcode is found on the other server of Apple, a dead address is dropped", async () => {
+  const { sent, notices } = listen(({ token, isSandbox }) =>
+    token[0] === "a" ? (isSandbox ? "sent" : "elsewhere") : token[0] === "b" ? "gone" : "elsewhere",
+  );
+  const [alex, sam] = [await Person.create(), await Person.create()];
+  const crew = await alex.start();
+  await sam.join(crew.code.text, "Sam");
+  await alex.train(1, 1, 0);
+  await sam.train(2, 1, 0);
+  for (const digit of "abc") await alex.call("PUT", `/v1/crews/${crew.id}/notices`, { device: device(digit) });
+  await notices.remind(new Date("2027-01-03T09:00:00Z"));
+  assert.equal(await devices(), "a");
+  assert.deepEqual([sent.length, sent[0]!.to.isSandbox], [1, true]);
+  assert.equal((await sql`select is_sandbox from device`)[0]!.is_sandbox, true);
+});
+
+test("Apple gets a signed notice without any text in it", async () => {
+  const { privateKey, publicKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
+  const calls: { headers: any; body: any }[] = [];
+  const apple = createServer();
+  apple.on("stream", (stream: ServerHttp2Stream, headers) => {
+    let text = "";
+    stream.on("data", (part) => (text += part));
+    stream.on("end", () => {
+      calls.push({ headers, body: JSON.parse(text) });
+      const reason = { b: "BadDeviceToken", c: "Unregistered", d: "TopicDisallowed" }[headers[":path"]!.at(-1)!];
+      stream.respond({ ":status": reason === "Unregistered" ? 410 : reason ? 400 : 200 });
+      stream.end(reason ? JSON.stringify({ reason }) : "");
+    });
+  });
+  await new Promise<void>((resolve) => apple.listen(0, resolve));
+  const origin = `http://localhost:${(apple.address() as AddressInfo).port}`;
+  const push = createPush(privateKey, "KEY1234567", "ABCDE12345.com.example.encore", { live: origin, sandbox: origin });
+  const notice = { title: { key: "notice-cheer", args: ["Sam"] }, body: "Test crew", crew: "1", name: "2" };
+  const deliveries = [];
+  for (const digit of "abcd") deliveries.push(await push({ token: device(digit), isSandbox: false }, notice));
+  apple.close();
+  assert.deepEqual(deliveries, ["sent", "elsewhere", "gone", "failed"]);
+  const { headers, body } = calls[0]!;
+  assert.deepEqual([headers["apns-topic"], headers["apns-collapse-id"]], ["com.example.encore", "2"]);
+  const alert = { "title-loc-key": "notice-cheer", "title-loc-args": ["Sam"], body: "Test crew" };
+  assert.deepEqual(body, { aps: { alert }, crew: "1" });
+  const [head, claims, signature] = headers.authorization.slice("bearer ".length).split(".");
+  assert.equal(JSON.parse(Buffer.from(claims, "base64url").toString()).iss, "ABCDE12345");
+  const proof = { key: publicKey, dsaEncoding: "ieee-p1363" } as const;
+  assert.ok(verify("sha256", Buffer.from(`${head}.${claims}`), proof, Buffer.from(signature, "base64url")));
+});
+
+test("notices need all their settings", () => {
+  const { privateKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
+  const key = Buffer.from(privateKey.export({ type: "pkcs8", format: "pem" })).toString("base64");
+  const from = { DATABASE_URL: url, APNS_KEY: key, APNS_KEY_ID: "KEY1234567", APP_ID: "ABCDE12345.com.example.encore" };
+  assert.equal(readConfig(from).APNS_KEY, key);
+  assert.throws(() => readConfig({ ...from, APP_ID: "" }), /: APP_ID$/);
+  assert.throws(() => readConfig({ ...from, APNS_KEY: "" }), /: APNS_KEY$/);
+  assert.throws(() => readConfig({ ...from, APNS_KEY: "bm8=" }), /: APNS_KEY$/);
+});
+
 test("a gym is shared with its machines and nothing personal", async () => {
   const [alex, sam] = [await Person.create(), await Person.create()];
   const crew = await alex.start();
@@ -306,6 +523,54 @@ test("a gym is shared with its machines and nothing personal", async () => {
   assert.equal((await sam.call("DELETE", path)).status, 404);
   assert.equal((await alex.call("DELETE", path)).status, 204);
   assert.equal((await sam.crews())[0].gyms.length, 0);
+});
+
+const plan = (slots: unknown[]) => ({
+  days: [
+    { name: "Legs", isRest: false, weekdays: 0, slots },
+    { name: "", isRest: true, weekdays: 0, slots: [] },
+  ],
+});
+
+test("one plan per person, without anything personal", async () => {
+  const [alex, sam, stranger] = [await Person.create(), await Person.create(), await Person.create()];
+  const crew = await alex.start();
+  await sam.join(crew.code.text, "Sam");
+  const slot = { exerciseID: "leg-press", sets: 3, minReps: 8, maxReps: 12, pairsWithNext: false };
+  const path = `/v1/crews/${crew.id}/plan`;
+  const theirs = `/v1/crews/${crew.id}/plans/${crew.me}`;
+  const news = async () => (await sam.crews())[0].events.filter((event: any) => event.kind === "plan");
+
+  assert.equal((await alex.call("PUT", path, plan([slot]))).status, 204);
+  assert.deepEqual((await sam.crews())[0].plans, [{ member: crew.me, trainings: 1 }]);
+  assert.deepEqual((await sam.call("GET", theirs)).body, plan([slot]));
+  const [first] = await news();
+
+  // The same again is no news, a changed one is.
+  await alex.call("PUT", path, plan([slot]));
+  assert.deepEqual(
+    (await news()).map((event: any) => event.id),
+    [first.id],
+  );
+  await alex.call("PUT", path, plan([slot, slot]));
+  assert.equal((await news()).length, 1);
+  assert.notEqual((await news())[0].id, first.id);
+
+  const odd = [
+    { ...slot, load: 100 },
+    { ...slot, exerciseID: "own-5e1f" },
+    { ...slot, minReps: 13 },
+    { ...slot, sets: 11 },
+  ];
+  for (const one of odd) assert.equal((await alex.call("PUT", path, plan([one]))).status, 400);
+  assert.equal((await alex.call("PUT", path, plan([]))).status, 400);
+
+  assert.equal((await stranger.call("GET", theirs)).status, 404);
+  assert.equal((await stranger.call("PUT", path, plan([slot]))).status, 404);
+  assert.equal((await sam.call("DELETE", path)).status, 404);
+  assert.equal((await alex.call("DELETE", path)).status, 204);
+  assert.deepEqual([(await sam.crews())[0].plans, await news()], [[], []]);
+  assert.equal((await sam.call("GET", theirs)).status, 404);
 });
 
 test("odd input is refused", async () => {

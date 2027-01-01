@@ -11,6 +11,13 @@ public struct SharedPlan: Codable, Equatable, Sendable {
         /// One bit per weekday, like `PlanDay.weekdays`.
         public var weekdays: Int
         public var slots: [Slot]
+
+        public init(name: String, isRest: Bool, weekdays: Int, slots: [Slot]) {
+            self.name = name
+            self.isRest = isRest
+            self.weekdays = weekdays
+            self.slots = slots
+        }
     }
 
     public struct Slot: Codable, Equatable, Sendable {
@@ -19,6 +26,14 @@ public struct SharedPlan: Codable, Equatable, Sendable {
         public var minReps: Int
         public var maxReps: Int
         public var pairsWithNext: Bool
+
+        public init(exerciseID: String, sets: Int, minReps: Int, maxReps: Int, pairsWithNext: Bool) {
+            self.exerciseID = exerciseID
+            self.sets = sets
+            self.minReps = minReps
+            self.maxReps = maxReps
+            self.pairsWithNext = pairsWithNext
+        }
     }
 
     /// An exercise that only the sender has.
@@ -63,7 +78,25 @@ public struct SharedPlan: Codable, Equatable, Sendable {
         self = plan
     }
 
-    private var isValid: Bool {
+    /// Only exercises from the catalog, for everybody who must not learn what this person added. `nil` if nothing is left.
+    public func withoutOwnExercises() -> SharedPlan? {
+        let days = days.map { day in
+            var day = day
+            day.slots = day.slots.indices.compactMap { index in
+                var slot = day.slots[index]
+                guard ExerciseCatalog.isBuiltIn(slot.exerciseID) else { return nil }
+                // A pair needs both.
+                let next = index + 1 < day.slots.count ? day.slots[index + 1] : nil
+                slot.pairsWithNext = slot.pairsWithNext && next.map { ExerciseCatalog.isBuiltIn($0.exerciseID) } == true
+                return slot
+            }
+            return day
+        }
+        return days.contains { !$0.slots.isEmpty } ? SharedPlan(days: days) : nil
+    }
+
+    /// Nothing that came from somebody else is trusted.
+    public var isValid: Bool {
         guard kind == Self.kind, version == Self.version, (1...28).contains(days.count), days.contains(where: { !$0.isRest }),
             exercises.count <= 100, exercises.allSatisfy(\.isValid)
         else { return false }

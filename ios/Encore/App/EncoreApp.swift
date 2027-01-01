@@ -1,9 +1,11 @@
+import CrewKit
 import SwiftUI
 import TrainingCore
 import TrainingStore
 
 @main
 struct EncoreApp: App {
+    @UIApplicationDelegateAdaptor private var delegate: AppDelegate
     @State private var model = Result {
         let model = try AppModel(store: .forApp())
         #if DEBUG
@@ -22,7 +24,15 @@ struct EncoreApp: App {
         WindowGroup {
             switch model {
             case .success(let model):
+                #if DEBUG
+                if ProcessInfo.processInfo.arguments.contains("-widgets") {
+                    WidgetGallery().environment(model)
+                } else {
+                    RootView().environment(model)
+                }
+                #else
                 RootView().environment(model)
+                #endif
             case .failure:
                 ContentUnavailableView(
                     "Your data could not be opened",
@@ -63,11 +73,32 @@ extension AppModel {
         }
         save { try $0.setUp(plan: draft.localizedTemplate, gym: gym, machines: machines) }
         currentGymID = gym.id
+        if arguments.contains("-streak") { setUpStreakForTests(in: gym) }
         if let index = arguments.firstIndex(of: "-openPlan"), index + 1 < arguments.count {
             openPlan(at: URL(filePath: arguments[index + 1]))
         }
         if let index = arguments.firstIndex(of: "-aim"), index + 1 < arguments.count, let days = Int(arguments[index + 1]) {
             setUpAimForTests(days: days, isLosing: !arguments.contains("-aimStill"), in: gym)
+        }
+    }
+
+    /// A made-up person with seven full weeks and one that a joker saved. The next workout makes this week full.
+    private func setUpStreakForTests(in gym: Gym) {
+        let calendar = Calendar.crew
+        let monday = calendar.monday(of: .now)
+        save { store in
+            // The plan asked for less last week, and the smaller number counts. So the test works on every weekday.
+            try store.save(PlanTarget(startedAt: monday.addingTimeInterval(-86_400), perWeek: 1))
+            let days = try store.setup().days.map(\.day).filter { !$0.isRest }
+            for week in (1...8).reversed() where week != 4 {
+                for (day, weekday) in zip(days, [1, 2, 4, 5]) {
+                    guard let date = calendar.date(byAdding: .day, value: weekday - 7 * week, to: monday)?.addingTimeInterval(43_200) else { continue }
+                    try store.startWorkout(on: day, in: gym, at: date)
+                    guard let log = try store.setup().activeWorkout, let exercise = log.exercises.first else { return }
+                    try store.logSet(SetRecord(load: .kilograms(20), reps: 9), in: exercise.slot, at: date)
+                    try store.finish(log.workout, at: date)
+                }
+            }
         }
     }
 

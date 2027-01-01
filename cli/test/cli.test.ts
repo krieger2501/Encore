@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { readLog, repository, testsFor } from "../ci.ts";
-import { codeProblems, colorProblems, figureProblems, techniqueProblems } from "../design.ts";
+import { cardioKinds, codeProblems, colorProblems, figureProblems, techniqueProblems } from "../design.ts";
 import { classes, pictureName } from "../ios.ts";
 import { $, inRepo, show } from "../shell.ts";
 import { entry, textsInCode, withGaps, written } from "../texts.ts";
@@ -68,6 +68,8 @@ test("every exercise needs a whole figure and two short sentences", () => {
   assert.deepEqual(figureProblems(exercises, { a: side, b: side }), []);
   assert.equal(figureProblems(exercises, { a: side }).length, 1);
   assert.equal(figureProblems(exercises, { a: side, b: { view: "side", a: {} } }).length, 1);
+  assert.deepEqual(cardioKinds("enum CardioKind: String {\n  case run, bike\n}"), new Set(["run", "bike"]));
+  assert.match(figureProblems(new Set(["run"]), {}, "CardioFigures.json").join(), /^CardioFigures.json: 'run'/);
   const good = { de: ["Eins.", "Zwei."], en: ["One.", "Two."] };
   assert.deepEqual(techniqueProblems(exercises, { a: good, b: good }), []);
   assert.equal(techniqueProblems(exercises, { a: good, b: { ...good, en: ["One."] } }).length, 1);

@@ -9,9 +9,9 @@ struct AimSection: View {
     @State private var weights: [BodyWeight] = []
     @State private var strength: (held: Int, total: Int) = (0, 0)
     @State private var waists: [Waist] = []
-    @State private var goals: [Goal] = []
     @State private var isAdding = false
     @State private var isMeasuring = false
+    @State private var isShowingValues = false
     @State private var isChoosing = false
     @State private var isLookingBack = false
     @State private var isReady = false
@@ -36,7 +36,6 @@ struct AimSection: View {
                         SuggestionCard(suggestion: suggestion)
                     }
                     rows(aim, trend)
-                    if !goals.isEmpty { plates }
                 } else {
                     StepHeader(title: "What should change?", text: "Leaner, hold or build. With a goal, Encore can tell whether your weight and your strength go the right way.")
                     Button("Choose a goal") { isChoosing = true }.buttonStyle(.primary)
@@ -47,11 +46,13 @@ struct AimSection: View {
                         .textStyle(.body)
                         .foregroundStyle(Palette.quiet)
                 } else {
-                    weightCard(trend)
+                    Button { isShowingValues = true } label: { weightCard(trend) }
+                        .buttonStyle(.plain)
+                        .accessibilityHint(Text("Latest values"))
+                        .accessibilityIdentifier("weight")
                 }
                 Button("Add weight") { isAdding = true }.buttonStyle(.quiet)
                 if model.settings.showsWaist { waistCard }
-                if !weights.isEmpty { values }
                 extras
                 Hint(text: Text(model.settings.usesHealth ? "Only on this iPhone and in Apple Health." : "Only on this iPhone."))
             }
@@ -71,6 +72,7 @@ struct AimSection: View {
         .fullScreenCover(isPresented: $isChoosing) { AimChoice(current: model.aim?.phase) }
         .fullScreenCover(isPresented: $isLookingBack) { if let aim = model.aim { AimReview(aim: aim) } }
         .sheet(isPresented: $isAdding) { WeightEntry(last: weights.last?.weight) }
+        .sheet(isPresented: $isShowingValues) { WeightValues(weights: weights) }
     }
 
     // MARK: - The goal
@@ -191,32 +193,6 @@ struct AimSection: View {
         .card()
     }
 
-    /// Loads to reach on the way, from the history of an exercise.
-    private var plates: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Plates on the way").textStyle(.section).accessibilityAddTraits(.isHeader)
-            LazyVGrid(columns: Array(repeating: GridItem(spacing: 8), count: 2), spacing: 8) {
-                ForEach(goals) { goal in
-                    NavigationLink(value: ExerciseLink(exerciseID: goal.exerciseID)) {
-                        HStack(spacing: 12) {
-                            Disc(value: goal.load.number, isEarned: false, size: 56)
-                            Text("\(WeightUnit.current.label) \(exerciseName(goal.exerciseID))")
-                                .textStyle(.caption)
-                                .foregroundStyle(Palette.quiet)
-                                .multilineTextAlignment(.leading)
-                                .lineLimit(3)
-                            Spacer(minLength: 0)
-                        }
-                        .padding(12)
-                        .frame(maxHeight: .infinity)
-                        .card()
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-        }
-    }
-
     private var extras: some View {
         @Bindable var settings = model.settings
         return VStack(alignment: .leading, spacing: 8) {
@@ -244,21 +220,24 @@ struct AimSection: View {
 
     private func weightCard(_ trend: BodyWeightTrend) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .bottom) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Average of the last 7 days").textStyle(.body).foregroundStyle(Palette.quiet)
-                    HStack(alignment: .firstTextBaseline, spacing: 4) {
-                        Text((trend.average() ?? weights[weights.count - 1].weight).oneDecimal).textStyle(.numberLarge)
-                        Text(verbatim: WeightUnit.current.label).textStyle(.section).foregroundStyle(Palette.quiet)
+            HStack(spacing: 12) {
+                HStack(alignment: .bottom) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Average of the last 7 days").textStyle(.body).foregroundStyle(Palette.quiet)
+                        HStack(alignment: .firstTextBaseline, spacing: 4) {
+                            Text((trend.average() ?? weights[weights.count - 1].weight).oneDecimal).textStyle(.numberLarge)
+                            Text(verbatim: WeightUnit.current.label).textStyle(.section).foregroundStyle(Palette.quiet)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                    if let change = trend.changePerWeek {
+                        VStack(alignment: .trailing, spacing: 2) {
+                            Text("per week").textStyle(.caption).foregroundStyle(Palette.quiet)
+                            Text((change > .zero ? "+" : "") + change.oneDecimal + " " + WeightUnit.current.label).textStyle(.number)
+                        }
                     }
                 }
-                Spacer(minLength: 0)
-                if let change = trend.changePerWeek {
-                    VStack(alignment: .trailing, spacing: 2) {
-                        Text("per week").textStyle(.caption).foregroundStyle(Palette.quiet)
-                        Text((change > .zero ? "+" : "") + change.oneDecimal + " " + WeightUnit.current.label).textStyle(.number)
-                    }
-                }
+                Chevron()
             }
             if weights.count > 1 {
                 WeightChart(weights: weights, trend: trend, phase: model.aim?.phase)
@@ -270,6 +249,7 @@ struct AimSection: View {
                 }
             }
         }
+        .foregroundStyle(Palette.ink)
         .padding(16)
         .card()
     }
@@ -300,42 +280,11 @@ struct AimSection: View {
         return Text("\(sign)\(centimeters(abs(change))) cm since \(first.measuredAt.shortDay)")
     }
 
-    private var values: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Latest values").textStyle(.section).accessibilityAddTraits(.isHeader)
-            VStack(spacing: 0) {
-                let latest = Array(weights.suffix(7).reversed())
-                ForEach(latest) { entry in
-                    if entry.id != latest.first?.id { Divider() }
-                    HStack(spacing: 12) {
-                        Text(entry.measuredAt.shortDay).textStyle(.headline)
-                        Spacer(minLength: 0)
-                        Text(entry.weight.oneDecimal + " " + WeightUnit.current.label).textStyle(.number)
-                        Menu {
-                            Button("Delete", systemImage: "trash", role: .destructive) {
-                                if model.save({ try $0.delete(entry) }) { model.deleted(entry.id, isWeight: true) }
-                            }
-                        } label: {
-                            Image(systemName: "ellipsis").textStyle(.headline)
-                                .frame(width: Metrics.iconWidth, height: Metrics.Height.touch)
-                                .contentShape(.rect)
-                        }
-                        .accessibilityLabel(Text("More"))
-                    }
-                    .frame(minHeight: Metrics.Height.touch)
-                }
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 4)
-            .card()
-        }
-    }
-
     private func load() {
         weights = model.read { try $0.bodyWeights() } ?? []
+        if weights.isEmpty { isShowingValues = false }
         strength = model.strengthHeld()
         waists = model.read { try $0.waists() } ?? []
-        goals = (model.read { try $0.goals() } ?? []).filter { $0.reachedAt == nil }.prefix(4).map(\.self)
         model.refreshSuggestion()
         isReady = true
     }

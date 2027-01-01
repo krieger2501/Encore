@@ -69,6 +69,26 @@ struct CrewClientTests {
         #expect(machines[0]["lightest"] as? Int == 20_000)
     }
 
+    @Test func sharesAPlanWithoutWeights() async throws {
+        let slot = CrewPlan.Slot(exerciseID: "leg-press", sets: 3, minReps: 8, maxReps: 12, pairsWithNext: false)
+        try await wire.client.share(CrewPlan(days: [.init(name: "Legs", isRest: false, weekdays: 0, slots: [slot])]), in: id)
+        let body = try #require(wire.last?.httpBody)
+        let sent = try #require(try JSONSerialization.jsonObject(with: body) as? [String: Any])
+        let day = try #require((sent["days"] as? [[String: Any]])?.first)
+        #expect(Set(sent.keys) == ["days"] && Set(day.keys) == ["name", "isRest", "weekdays", "slots"])
+        let first = try #require((day["slots"] as? [[String: Any]])?.first)
+        #expect(Set(first.keys) == ["exerciseID", "sets", "minReps", "maxReps", "pairsWithNext"])
+        // An answer from before there were plans: the app must not offer them.
+        #expect(Crew(name: "Test", hasDuel: true, hasGoal: true, me: id, members: []).plans == nil)
+    }
+
+    @Test func allowsNotices() async throws {
+        try await wire.client.allowNotices(from: id, device: "abc")
+        let request = try #require(wire.last)
+        #expect(request.httpMethod == "PUT" && request.url?.path == "/v1/crews/\(id.uuidString.lowercased())/notices")
+        #expect(try JSONDecoder().decode([String: String].self, from: #require(request.httpBody)) == ["device": "abc"])
+    }
+
     @Test func tellsApartWhatWentWrong() async throws {
         func error(_ status: Int, _ answer: String = "{}") async -> CrewError? {
             (wire.status, wire.answer) = (status, answer)
@@ -111,6 +131,25 @@ struct CrewTests {
         #expect(crew.id == id && crew.myself?.plates == 5)
         try await service.remove(crew.me, from: id)
         #expect(await service.crews(monday: "", month: "").isEmpty)
+    }
+}
+
+struct InvitationLinkTests {
+    @Test func comesBackAsTheSameCode() throws {
+        let link = InvitationLink.url(server: try #require(URL(string: "https://crew.example.org")), code: "HANTEL-482719")
+        #expect(link.absoluteString == "https://crew.example.org/join/HANTEL-482719")
+        #expect(InvitationLink.code(in: link) == "HANTEL-482719")
+    }
+
+    @Test(arguments: ["encore://join/hantel-482719", "encore://join/HANTEL-482719"]) func opensFromThePage(text: String) throws {
+        #expect(InvitationLink.code(in: try #require(URL(string: text))) == "HANTEL-482719")
+    }
+
+    @Test(arguments: [
+        "file:///join/HANTEL-482719", "encore://plan/HANTEL-482719", "https://crew.example.org/HANTEL-482719",
+        "encore://join/HANTEL-48271", "encore://join/HANTEL-482719/more", "encore://join",
+    ]) func ignoresEverythingElse(text: String) throws {
+        #expect(InvitationLink.code(in: try #require(URL(string: text))) == nil)
     }
 }
 

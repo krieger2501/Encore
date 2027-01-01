@@ -123,17 +123,22 @@ export function colorProblems(source: string): string[] {
 type Figure = { view: "side" | "front"; a: Record<string, unknown> };
 const joints = { side: ["hip", "lean", "hand", "foot"], front: ["y", "el", "hand", "kn", "foot"] };
 
-export function figureProblems(exercises: Set<string>, figures: Record<string, Figure>): string[] {
+/** Every exercise and every kind of cardio has a whole figure, and no figure is left over. */
+export function figureProblems(wanted: Set<string>, figures: Record<string, Figure>, file = "Figures.json"): string[] {
   const names = new Set(Object.keys(figures));
   return [
-    ...[...exercises.symmetricDifference(names)].map(
-      (id) => `Figures.json: '${id}' needs a figure and a catalog entry`,
-    ),
+    ...[...wanted.symmetricDifference(names)].map((id) => `${file}: '${id}' needs a figure and a catalog entry`),
     ...Object.entries(figures).flatMap(([id, { view, a }]) => {
       const missing = joints[view].filter((joint) => !(joint in a));
-      return missing.length > 0 ? [`Figures.json: '${id}' misses ${missing.join(", ")}`] : [];
+      return missing.length > 0 ? [`${file}: '${id}' misses ${missing.join(", ")}`] : [];
     }),
   ];
+}
+
+export function cardioKinds(source: string): Set<string> {
+  const [, kinds] = /enum CardioKind.*?case ([^\n]+)/s.exec(source) ?? [];
+  if (!kinds) throw new Problem("Cardio.swift: there is no list of the kinds of cardio");
+  return new Set(kinds.split(", "));
 }
 
 const isShort = (sentence: string) => sentence.length > 0 && sentence.length <= 120 && !sentence.includes("!");
@@ -164,6 +169,11 @@ export function checkDesign(read: (file: string) => string): string[] {
     ...code.filter((file) => !file.split("/").includes("Style")).flatMap((file) => codeProblems(file, read(file))),
     ...colorProblems(read("ios/SharedStyle/Palette.swift")),
     ...figureProblems(exercises, JSON.parse(read("ios/Encore/Resources/Figures.json"))),
+    ...figureProblems(
+      cardioKinds(read("packages/TrainingCore/Sources/TrainingCore/Progression/Cardio.swift")),
+      JSON.parse(read("ios/Encore/Resources/CardioFigures.json")),
+      "CardioFigures.json",
+    ),
     ...techniqueProblems(exercises, JSON.parse(read("ios/Encore/Resources/Technique.json"))),
   ];
 }

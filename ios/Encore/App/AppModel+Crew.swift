@@ -4,6 +4,25 @@ import TrainingCore
 import TrainingStore
 
 extension AppModel {
+    /// A tapped invitation, the widget, or a file with a plan.
+    func open(_ url: URL) {
+        // A tap on the widget. A running workout is what somebody wants to see then.
+        if HomeState.isLink(url) { return tab = .today }
+        guard let code = InvitationLink.code(in: url) else { return openPlan(at: url) }
+        guard crew.isAvailable else { return }
+        // Whoever taps an invitation wants crews. A running workout just waits, and the setup comes first.
+        settings.showsCrew = true
+        (isTraining, tab) = (false, .crew)
+        crew.invitedCode = code
+    }
+
+    /// A tapped notice.
+    func openCrew(_ id: UUID) {
+        guard crew.isAvailable, settings.showsCrew, crew.crews.contains(where: { $0.id == id }) else { return }
+        crew.pickedID = id
+        (isTraining, tab) = (false, .crew)
+    }
+
     /// This and the last week, this and the last month, and everything reached so far. Only sums, see `docs/crew.md`.
     func crewNumbers() -> (progress: CrewProgress, news: [CrewNews]) {
         let calendar = Calendar.crew
@@ -18,7 +37,7 @@ extension AppModel {
                 let day = calendar.dateComponents([.day], from: start, to: calendar.startOfDay(for: date)).day ?? 0
                 if (0..<7).contains(day) { days.insert(.day(day)) }
             }
-            let plates = CrewScore.plates(wins: logs.map { wins(in: $0, withFirstTimes: true) }, planned: plannedPerWeek)
+            let plates = duelPlates(of: logs)
             // Only that there is a break, not why or until when.
             let isAway = offset == 0 && timeOff != nil
             return CrewProgress.Week(starting: start, plates: plates, days: days, isAway: isAway)
@@ -39,20 +58,22 @@ extension AppModel {
         return (CrewProgress(weeks: weeks, months: months), medals + goals)
     }
 
+    /// Plates of this week so far. Without a crew nobody has to count them.
+    func duelPlates() -> Int {
+        guard crew.current != nil else { return 0 }
+        return duelPlates(of: read { try $0.finishedWorkouts(since: Calendar.crew.monday(of: .now), until: .distantFuture) } ?? [])
+    }
+
+    private func duelPlates(of logs: [WorkoutLog]) -> Int {
+        CrewScore.plates(wins: logs.map { wins(in: $0, withFirstTimes: true) }, planned: plannedPerWeek)
+    }
+
     /// How far each kind of plate is.
     func medalValues() -> [Medal.Kind: Int] {
         let sets = read { try $0.loggedSets() } ?? []
-        func week(of date: Date) -> Int {
-            let start = Calendar.current.dateInterval(of: .weekOfYear, for: date)?.start ?? date
-            return Int((start.timeIntervalSinceReferenceDate / (7 * 86_400)).rounded())
-        }
-        let weeks = Set(sets.map { week(of: $0.date) })
-        let paused = setup.timeOffs.reduce(into: Set<Int>()) { paused, timeOff in
-            paused.formUnion(week(of: timeOff.startedAt)...week(of: max(timeOff.startedAt, min(timeOff.end ?? .now, .now))))
-        }
         let kilograms = sets.reduce(0) { $0 + moved($1.exerciseID, $1.load, $1.reps) }
         var values: [Medal.Kind: Int] = [
-            .workouts: Set(sets.map(\.workoutID)).count, .weeksInARow: Medals.longestStreak(weeks: weeks, paused: paused),
+            .workouts: Set(sets.map(\.workoutID)).count, .weeksInARow: streak.best,
             .tonnes: Int(kilograms / 1000),
         ]
         for kind in Medal.Kind.allCases where !kind.exerciseIDs.isEmpty {

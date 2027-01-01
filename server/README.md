@@ -31,6 +31,9 @@ still name the original line.
 | `src/app.ts`                           | Addresses, accounts, limits, errors                                     |
 | `src/input.ts`                         | What the server accepts. There is no field for a single set, on purpose |
 | `src/crews.ts`                         | All rules and queries                                                   |
+| `src/invitation.ts`                    | The page behind a link to a crew, and the file that links it to the app |
+| `src/notices.ts`                       | Who gets a notice, and when                                             |
+| `src/push.ts`                          | The way to Apple                                                        |
 | `src/config.ts`                        | Settings, checked at the start                                          |
 | `src/migrate.ts`, `src/healthcheck.ts` | Small programs of their own, for the deployment and for Docker          |
 | `migrations/`                          | Tables. A released file never changes, a new one gets the next number   |

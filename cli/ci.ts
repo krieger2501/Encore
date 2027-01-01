@@ -4,7 +4,10 @@ import { classes, isWorthReading } from "./ios.ts";
 import { $, output, Problem } from "./shell.ts";
 import { emptyFolder, useXcode } from "./simulator.ts";
 
-/** Which UI tests a run of app.yml gets, one class per machine. Two on one would not fit into its time. A push only builds, because simulators are slow to start. */
+/**
+ * Which UI tests a run of app.yml gets, one class per machine. Two on one would not fit into its time. A push only builds,
+ * because simulators are slow to start.
+ */
 export function testsFor(event: string, choice: string, hasNews: boolean): { tests: string[]; watch: boolean } {
   if (event === "workflow_dispatch") {
     if (choice === "Watch") return { tests: [], watch: true };

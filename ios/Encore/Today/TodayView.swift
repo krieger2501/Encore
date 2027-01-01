@@ -6,7 +6,7 @@ import TrainingStore
 struct TodayView: View {
     @Environment(AppModel.self) private var model
     @State private var isAddingGym = false
-    @State private var isManagingGyms = false
+    @State private var isShowingGyms = false
     @State private var isShowingSettings = false
     @State private var isChoosingDay = false
     @State private var isChoosingPlan = false
@@ -15,7 +15,7 @@ struct TodayView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 HStack {
-                    GymChip(isManagingGyms: $isManagingGyms)
+                    GymChip { isShowingGyms = true }
                     Spacer()
                     Button { isShowingSettings = true } label: {
                         Image(systemName: "gearshape").chip()
@@ -57,7 +57,7 @@ struct TodayView: View {
         .fullScreenCover(isPresented: $isChoosingDay, onDismiss: showFreeWorkout) { DayChoiceSheet() }
         .fullScreenCover(isPresented: $isChoosingPlan) { ReadyPlanSheet() }
         .fullScreenCover(isPresented: $isAddingGym) { SetupGuide(mode: .newGym) }
-        .sheet(isPresented: $isManagingGyms) { GymsView() }
+        .sheet(isPresented: $isShowingGyms) { GymsView(gyms: model.setup.gyms) }
         .sheet(isPresented: $isShowingSettings) { SettingsView() }
     }
 
@@ -87,7 +87,7 @@ struct TodayView: View {
             .accessibilityAddTraits(.isHeader)
             .accessibilityHint(Text("Choose another day"))
             .accessibilityIdentifier("day")
-            Text(detail(of: day)).textStyle(.body).foregroundStyle(Palette.quiet)
+            WithStreak { Text(detail(of: day)).textStyle(.body).foregroundStyle(Palette.quiet) }
         }
         .foregroundStyle(Palette.ink)
     }
@@ -240,14 +240,11 @@ struct NewMachine: Identifiable {
 
 private struct GymChip: View {
     @Environment(AppModel.self) private var model
-    @Binding var isManagingGyms: Bool
-    @State private var isChoosing = false
-    /// Two screens cannot open at once, so the second one waits for the first to close.
-    @State private var wantsToManage = false
+    let onTap: () -> Void
 
     var body: some View {
         if let gym = model.currentGym {
-            Button { isChoosing = true } label: {
+            Button(action: onTap) {
                 HStack(spacing: 8) {
                     if gym.id == model.detectedGymID { Image(systemName: "location.fill").imageScale(.small) }
                     Text(gym.name).lineLimit(1)
@@ -258,10 +255,6 @@ private struct GymChip: View {
             .buttonStyle(.plain)
             .disabled(model.setup.activeWorkout != nil)
             .accessibilityLabel(Text("Gym: \(gym.name)"))
-            .fullScreenCover(isPresented: $isChoosing, onDismiss: { isManagingGyms = wantsToManage }) {
-                GymChoice { wantsToManage = true }
-            }
-            .onChange(of: isChoosing) { _, isOpen in if isOpen { wantsToManage = false } }
         }
     }
 }

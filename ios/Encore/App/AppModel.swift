@@ -65,9 +65,6 @@ final class AppModel {
     }
     /// The gym around the user, as far as the location says.
     var detectedGymID: UUID?
-    var cardioPlan: CardioPlan? {
-        didSet { UserDefaults.standard.encode(cardioPlan, forKey: Keys.cardioPlan) }
-    }
     var runningCardio: RunningCardio? {
         didSet {
             UserDefaults.standard.encode(runningCardio, forKey: Keys.runningCardio)
@@ -104,8 +101,6 @@ final class AppModel {
     var comeback: Comeback? {
         didSet { UserDefaults.standard.encode(comeback, forKey: Keys.comeback) }
     }
-    /// How the first set on a new machine felt.
-    var firstEfforts: [WorkoutSlot.ID: Effort] = [:]
     /// Exercises of this workout that need no warm-up any more.
     var warmedUp: Set<WorkoutSlot.ID> = []
     @ObservationIgnored var lockScreenTask: Task<Void, Never>?
@@ -129,7 +124,6 @@ final class AppModel {
         static let fixedDays = "fixedDaysSince"
         static let light = "lightSlotIDs"
         static let weightsRead = "weightsReadUntil"
-        static let cardioPlan = "cardioPlan"
         static let runningCardio = "runningCardio"
     }
 
@@ -143,7 +137,6 @@ final class AppModel {
         warmUpRest = defaults.decoded(forKey: Keys.warmUpRest)
         comeback = defaults.decoded(forKey: Keys.comeback)
         weightsReadUntil = defaults.object(forKey: Keys.weightsRead) as? Date
-        cardioPlan = defaults.decoded(forKey: Keys.cardioPlan)
         runningCardio = defaults.decoded(forKey: Keys.runningCardio)
         lightSlotIDs = Set((defaults.stringArray(forKey: Keys.light) ?? []).compactMap(UUID.init))
         dayChoice = defaults.decoded(forKey: Keys.dayChoice)
@@ -164,6 +157,7 @@ final class AppModel {
 
     func observe() async {
         do {
+            try store.notePlanTarget()
             for try await setup in store.setupUpdates() {
                 self.setup = setup
                 guard !isLoaded else { continue }
@@ -186,6 +180,7 @@ final class AppModel {
     func save(_ change: (TrainingStore) throws -> Void) -> Bool {
         do {
             try change(store)
+            try store.notePlanTarget()
             // The observation follows a moment later. Screens that open now already need the new state.
             setup = try store.setup()
             let latest = try store.latestBodyWeight()
@@ -232,6 +227,18 @@ final class AppModel {
         return result
     }
 
+    /// Worked out once for each change and each day, because several screens ask for it.
+    @ObservationIgnored private var knownStreak: (key: String, streak: WeekStreak)?
+
+    /// Weeks in a row with as many training days as planned.
+    var streak: WeekStreak {
+        let key = "\(revision) \(isLoaded) \(Calendar.current.startOfDay(for: .now))"
+        if let knownStreak, knownStreak.key == key { return knownStreak.streak }
+        let streak = streak(at: .now)
+        knownStreak = (key, streak)
+        return streak
+    }
+
     /// Screens that read the history load again.
     func historyChanged() { revision += 1 }
 
@@ -243,7 +250,7 @@ final class AppModel {
         let keepsDue = !setup.hasFixedDays && choice?.dayID == day.id && choice?.keepsDue == true
         guard save({ try $0.startWorkout(on: day.day, in: gym, sets: sets, keepsDue: keepsDue) }) else { return false }
         lightSlotIDs.subtract(day.slots.map(\.id))
-        (focusID, draft, restChange, warmUpRest, firstEfforts, warmedUp) = (nil, nil, nil, nil, [:], [])
+        (focusID, draft, restChange, warmUpRest, warmedUp) = (nil, nil, nil, nil, [])
         learnPlace(of: gym)
         isTraining = true
         watch?.openOnWatch(isCardio: false)

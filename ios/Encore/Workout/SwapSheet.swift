@@ -18,6 +18,9 @@ struct SwapSheet: View {
 
     @State private var pickedID: String?
     @State private var isSearching = false
+    @State private var isAdding = false
+    /// Entered just now. The swap waits until its sheet is gone.
+    @State private var added: Machine?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -47,6 +50,10 @@ struct SwapSheet: View {
                             .padding(.top, close.isEmpty ? 0 : 12)
                         ForEach(further) { card($0) }
                     }
+                    if station != nil {
+                        OneMoreButton(title: "Other machine, same exercise") { isAdding = true }
+                            .padding(.top, options.isEmpty ? 0 : 4)
+                    }
                 }
             }
             .scrollIndicators(.hidden)
@@ -63,11 +70,26 @@ struct SwapSheet: View {
         .padding(.horizontal, Metrics.screenMargin)
         .padding(.vertical, 8)
         .trainingScreen()
+        .sheet(isPresented: $isAdding, onDismiss: useAdded) {
+            if let station {
+                NewVariant(like: station, gym: gym) { machines in
+                    added = machines.first { $0.exerciseID == exercise.slot.exerciseID }
+                }
+            }
+        }
         .sheet(isPresented: $isSearching) {
             ExercisePicker(title: "Swap exercise", replacing: exercise.slot.exercise) { other in
                 swap(to: other.id, model.setup.machines(for: other.id, in: gym.id).first)
             }
         }
+    }
+
+    /// Free weights and own exercises have none.
+    private var station: Station? { .station(for: exercise.slot.exerciseID) }
+
+    private func useAdded() {
+        guard let added else { return }
+        swap(to: added.exerciseID, added)
     }
 
     private func card(_ option: Option) -> some View {
@@ -112,14 +134,15 @@ struct SwapSheet: View {
     /// What this gym has and what is not part of today anyway.
     private func available(_ exercises: [ExerciseDefinition]) -> [Option] {
         let today = Set(model.setup.activeWorkout?.exercises.map(\.slot.exerciseID) ?? [])
-        return exercises.filter { !today.contains($0.id) }.compactMap { other in
-            let machine = model.setup.machines(for: other.id, in: gym.id).first
-            return other.needsMachine && machine == nil ? nil : Option(exercise: other, machine: machine)
-        }
+        return exercises.filter { !today.contains($0.id) && model.setup.has($0, in: gym.id) }
+            .map { Option(exercise: $0, machine: model.setup.machines(for: $0.id, in: gym.id).first) }
     }
 
     private func detail(of option: Option) -> String {
-        if option.exercise.id == exercise.slot.exerciseID { return localized("Same exercise, other machine") }
+        if option.exercise.id == exercise.slot.exerciseID {
+            // With two cable towers, the name says which one it is.
+            return option.machine.map { localized("Same exercise, \($0.name)") } ?? localized("Same exercise, other machine")
+        }
         return option.exercise.equipment.name
     }
 

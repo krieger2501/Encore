@@ -1,3 +1,4 @@
+import CrewKit
 import SwiftUI
 import TrainingCore
 import TrainingStore
@@ -74,6 +75,8 @@ struct SummaryView: View {
     let summary: WorkoutSummary
     /// Goals that were reached today.
     var goals: [Goal] = []
+    /// What the workout brought in the crew.
+    var duel: DuelGain?
     /// What the rhythm brings after this workout.
     let upNext: TrainingSetup.Day?
     /// Done without a plan. It can become a day of it.
@@ -109,6 +112,7 @@ struct SummaryView: View {
                     .accessibilityElement(children: .combine)
                 }
                 StatRow(stats: stats)
+                if let duel { DuelGainRow(gain: duel) }
                 VStack(spacing: 0) {
                     ForEach(summary.items) { item in
                         if item.id != summary.items.first?.id { Palette.card.frame(height: 1) }

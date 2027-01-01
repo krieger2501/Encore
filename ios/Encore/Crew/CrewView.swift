@@ -38,6 +38,11 @@ struct CrewView: View {
             await model.crew.sync()
             showResult()
         }
+        .onChange(of: model.crew.invitedCode, initial: true) { _, code in
+            guard code != nil else { return }
+            (isCreating, result) = (false, nil)
+            isJoining = true
+        }
         .fullScreenCover(isPresented: $isCreating) { CrewCreator() }
         .fullScreenCover(isPresented: $isJoining) { CrewJoiner() }
         .fullScreenCover(item: $result) { crew in
@@ -46,7 +51,9 @@ struct CrewView: View {
     }
 
     private func showResult() {
-        guard let crew = model.crew.current, model.crew.hasNewResult(crew), !isCreating, !isJoining else { return }
+        guard let crew = model.crew.current, model.crew.hasNewResult(crew), !isCreating, !isJoining,
+            model.crew.invitedCode == nil
+        else { return }
         model.crew.markWeekSeen(crew.id)
         result = crew
     }
@@ -134,6 +141,8 @@ private struct CrewPage: View {
     let onCreate: () -> Void
     let onJoin: () -> Void
     @State private var isInviting = false
+    @State private var isExplaining = false
+    @State private var shownPlan: Crew.Member?
 
     var body: some View {
         ScrollView {
@@ -153,14 +162,12 @@ private struct CrewPage: View {
                 if crew.members.count == 1 {
                     Button("Invite people") { isInviting = true }.buttonStyle(.primary)
                 } else if crew.hasDuel {
-                    CrewDuel(crew: crew)
-                    Text(verbatim: [timeLeft, platesLeft].compactMap(\.self).joined(separator: " "))
-                        .textStyle(.body)
-                        .foregroundStyle(Palette.quiet)
-                } else {
+                    duel
+                } else if !crew.hasGoal || crew.members.contains(where: { $0.days != nil }) {
                     CrewDays(crew: crew)
                 }
                 if crew.hasGoal { CrewGoalCard(crew: crew) }
+                if model.crew.asksAboutNotices(crew) { NoticeQuestion(crew: crew) }
                 if !news.isEmpty { newsSection }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -169,6 +176,38 @@ private struct CrewPage: View {
         .foregroundStyle(Palette.ink)
         .refreshable { await model.crew.sync() }
         .fullScreenCover(isPresented: $isInviting) { CrewInvite(crewID: crew.id) { isInviting = false } }
+        .sheet(isPresented: $isExplaining) { CrewDuelRules() }
+        .sheet(item: $shownPlan) { CrewPlanView(crew: crew, member: $0) }
+    }
+
+    /// The columns and the line below them open the rules. The columns can scroll, so they are not part of the button.
+    private var duel: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            CrewDuel(crew: crew).contentShape(.rect).onTapGesture(perform: explain)
+            Button(action: explain) {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        if model.crew.showsDuelHint { Text("Every planned workout brings plates.") }
+                        Text(verbatim: [timeLeft, platesLeft].compactMap(\.self).joined(separator: " ")).foregroundStyle(Palette.quiet)
+                    }
+                    .textStyle(.body)
+                    .multilineTextAlignment(.leading)
+                    Spacer(minLength: 0)
+                    InfoMark()
+                }
+                .frame(minHeight: Metrics.Height.touch)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(Text("How plates work"))
+            .accessibilityIdentifier("duel-rules")
+        }
+        .onAppear { model.crew.markDuelSeen() }
+    }
+
+    private func explain() {
+        isExplaining = true
+        model.crew.markDuelRulesRead()
     }
 
     private var switcher: some View {
@@ -257,7 +296,10 @@ private struct CrewPage: View {
             }
             TwoLineLabel(title: Text(title(of: event) ?? ""), detail: Text(detail(of: event)))
             Spacer(minLength: 0)
-            if event.member != crew.me {
+            if event.kind == "plan" {
+                Button { shownPlan = crew.members.first { $0.id == event.member } } label: { Text("Look").smallAction() }
+                    .accessibilityIdentifier("crew-plan")
+            } else if event.member != crew.me {
                 if let gym = gym(of: event) {
                     NavigationLink(value: CrewView.Page.gym(gym, crew: crew.id)) { Text("Look").smallAction() }
                 } else {
@@ -289,6 +331,9 @@ private struct CrewPage: View {
         case "gym":
             guard gym(of: event) != nil else { return nil }
             return isMe ? localized("You share a gym") : localized("\(name) shares a gym")
+        case "plan":
+            guard crew.plan(of: event.member) != nil else { return nil }
+            return isMe ? localized("You share your plan") : localized("\(name) shares a plan")
         case "medal":
             let value = event.value ?? 0
             switch event.subject {
@@ -309,6 +354,9 @@ private struct CrewPage: View {
         case 0: localized("Today")
         case 1: localized("Yesterday")
         default: event.at.shortDay
+        }
+        if event.kind == "plan", let plan = crew.plan(of: event.member) {
+            return "\(localized("\(plan.trainings) trainings")), \(day.lowercasedFirst)"
         }
         guard event.kind == "goal", let exercise = event.subject else { return day }
         return "\(exerciseName(exercise)), \(day.lowercasedFirst)"

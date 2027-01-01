@@ -2,15 +2,6 @@ import Foundation
 import TrainingCore
 import TrainingStore
 
-/// Cardio the user wants to do on a certain day.
-struct CardioPlan: Codable, Equatable {
-    var kind: CardioKind
-    var load: CardioLoad
-    var day: Date
-
-    var isToday: Bool { Calendar.current.isDateInToday(day) }
-}
-
 /// Cardio with the clock on. Saved right away, so it survives if iOS closes the app.
 struct RunningCardio: Codable, Equatable {
     var kind: CardioKind
@@ -22,9 +13,8 @@ extension AppModel {
         read { try $0.lastCardio(kind) } ?? nil
     }
 
-    /// What is planned for today, otherwise the next step after the last time.
+    /// The next step after the last time, with the same kind.
     func nextCardio() -> (CardioKind, CardioLoad) {
-        if let cardioPlan, cardioPlan.isToday { return (cardioPlan.kind, cardioPlan.load) }
         let kind = lastCardio()?.kind ?? .treadmill
         return (kind, nextLoad(for: kind, after: lastCardio(kind)))
     }

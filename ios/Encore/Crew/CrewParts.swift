@@ -13,6 +13,98 @@ struct CrewDuel: View {
     }
 }
 
+/// What a workout brought in the duel, as plates that were just earned.
+struct DuelGainRow: View {
+    @Environment(AppModel.self) private var model
+    let gain: DuelGain
+
+    var body: some View {
+        HStack(spacing: 16) {
+            PlateStack(plates: gain.plates, height: gain.plates > 4 ? 5 : 9).frame(width: Metrics.Height.touch)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("\(gain.plates) plates earned").textStyle(.section)
+                Text(verbatim: detail).textStyle(.body)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(minHeight: Metrics.Height.touch)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("duel-gain")
+    }
+
+    private var detail: String {
+        let sentence = switch gain.standing {
+        case .passed(let name): localized("You are ahead of \(name) now.")
+        case .level(let name): localized("You are level with \(name) now.")
+        case .behind(let name, let plates): localized("\(plates) plates to \(name).")
+        case .stillAhead: localized("You are still ahead.")
+        case nil: localized("In the weekly duel.")
+        }
+        return model.crew.hasSeveralDuels ? "\(gain.crew): \(sentence)" : sentence
+    }
+}
+
+/// What brings plates, in the words of `CrewScore`.
+struct CrewDuelRules: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var height: CGFloat = 480
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                CloseButton { dismiss() }
+                Text("How plates work")
+                    .textStyle(.title)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                VStack(spacing: 0) {
+                    row(1, "Workout done", "Every planned one brings plates")
+                    Divider()
+                    row(2, "One exercise better", "More weight or more repetitions")
+                    Divider()
+                    row(3, "Three exercises better", "New exercises count as well")
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 4)
+                .card()
+                Text(
+                    """
+                    Three better exercises in every planned workout bring all \(CrewScore.plates). \
+                    It does not matter if you plan two workouts or five.
+                    """)
+                    .textStyle(.body)
+                    .foregroundStyle(Palette.quiet)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.horizontal, Metrics.screenMargin)
+            .padding(.vertical, 20)
+            .onGeometryChange(for: CGFloat.self, of: \.size.height) { height = $0 }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .foregroundStyle(Palette.ink)
+        .presentationDetents([.height(height)])
+        .presentationBackground(Palette.ground)
+    }
+
+    private func row(_ plates: Int, _ title: LocalizedStringKey, _ detail: LocalizedStringKey) -> some View {
+        HStack(spacing: 16) {
+            VStack(spacing: 4) {
+                ForEach(0..<3, id: \.self) { index in
+                    RoundedRectangle(cornerRadius: Metrics.Radius.plate)
+                        .fill(index >= 3 - plates ? Palette.ink : Palette.track)
+                        .frame(height: 9)
+                }
+            }
+            .frame(width: 44)
+            .accessibilityHidden(true)
+            TwoLineLabel(title: Text(title), detail: Text(detail))
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 12)
+        .accessibilityElement(children: .combine)
+    }
+}
+
 /// One column of plates per person.
 struct CrewColumns: View {
     let crew: Crew
@@ -255,11 +347,12 @@ struct CrewAction: View {
 
 extension View {
     /// A small button inside of a card.
-    func smallAction(isOn: Bool = false) -> some View {
+    /// - Parameter fills: Shares the whole width with the buttons next to it.
+    func smallAction(isOn: Bool = false, fills: Bool = false) -> some View {
         textStyle(.headline)
-            .fixedSize()
+            .fixedSize(horizontal: !fills, vertical: true)
             .padding(.horizontal, 12)
-            .frame(minHeight: Metrics.Height.touch)
+            .frame(maxWidth: fills ? .infinity : nil, minHeight: Metrics.Height.touch)
             .background(isOn ? Palette.ink : Palette.ground, in: .rect(cornerRadius: Metrics.Radius.control))
             .foregroundStyle(isOn ? Palette.onInk : Palette.ink)
     }

@@ -56,6 +56,17 @@ class EncoreTestCase: XCTestCase {
         element.tap()
     }
 
+    /// The first set ever with an exercise is a test, so its repetitions have to be entered before it can be saved.
+    func finishFirstSet(on screen: String? = nil) {
+        if app.staticTexts["?"].waitForExistence(timeout: 2) { tap("Eine Wiederholung mehr") }
+        tap("Satz 1 fertig", on: screen)
+    }
+
+    func waited(_ element: XCUIElement) -> XCUIElement {
+        XCTAssert(element.waitForExistence(timeout: 10), "\(element) is missing")
+        return element
+    }
+
     /// Lists only know the rows that are on the screen.
     func reveal(_ element: XCUIElement) {
         for _ in 0..<8 where !element.exists || !element.isHittable { app.swipeUp(velocity: .slow) }

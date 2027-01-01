@@ -5,12 +5,7 @@ import TrainingStore
 /// Which muscles the plan reaches in a week, and one tap to close a gap.
 struct PlanBalance: View {
     @Environment(AppModel.self) private var model
-    /// Where a new exercise goes. Without it the user is asked.
-    var dayID: UUID?
-
     @State private var muscle: PickedMuscle?
-    @State private var picked: ExerciseDefinition?
-    @State private var isAskingForDay = false
 
     private struct PickedMuscle: Identifiable {
         let muscle: Muscle
@@ -42,20 +37,24 @@ struct PlanBalance: View {
         }
         .foregroundStyle(Palette.ink)
         .padding(.vertical, 8)
-        .sheet(item: $muscle, onDismiss: { isAskingForDay = picked != nil && dayID == nil }) { gap in
-            ExercisePicker(title: "Add exercise", training: gap.muscle) { exercise in
-                if let dayID { add(exercise, to: dayID) } else { picked = exercise }
-            }
+        .sheet(item: $muscle) { picker(for: $0.muscle) }
+    }
+
+    /// The exercise and the training are suggested, so one tap is enough.
+    private func picker(for muscle: Muscle) -> some View {
+        let days = trainings
+        let suggested = PlanGap.day(for: muscle, in: days.map { $0.slots.compactMap(\.exercise) }).map { days[$0] }
+        return ExercisePicker(
+            title: "Exercise for \(muscle.name)", action: suggested.map { localized("Add to \($0.day.displayName)") }, training: muscle,
+            otherDays: days.filter { $0.id != suggested?.id }
+        ) { exercise, dayID in
+            if let dayID = dayID ?? suggested?.id { add(exercise, to: dayID) }
         }
-        .confirmationDialog("Which training does it belong to?", isPresented: $isAskingForDay, titleVisibility: .visible) {
-            ForEach(model.setup.days.filter { !$0.day.isRest }) { day in
-                Button(day.day.displayName) {
-                    if let picked { add(picked, to: day.id) }
-                    picked = nil
-                }
-            }
-            Button("Cancel", role: .cancel) { picked = nil }
-        }
+    }
+
+    /// With fixed weekdays a training without a day is not part of the week, so it closes no gap.
+    private var trainings: [TrainingSetup.Day] {
+        model.setup.days.filter { !$0.day.isRest && (!model.setup.hasFixedDays || $0.day.weekdays != 0) }
     }
 
     private func add(_ exercise: ExerciseDefinition, to dayID: UUID) {

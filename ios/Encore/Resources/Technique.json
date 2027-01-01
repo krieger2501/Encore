@@ -1348,5 +1348,45 @@
    "Feet wider than the hips, back straight, hips back.",
    "Drive the hips forward, the arms only follow, no higher than the chest."
   ]
+ },
+ "belt-squat": {
+  "de": [
+   "Gurt auf die Hüfte, Füße schulterbreit, Hände locker am Griff.",
+   "Tief in die Hocke, Oberkörper aufrecht, dann über den ganzen Fuß hoch."
+  ],
+  "en": [
+   "Belt on the hips, feet at shoulder width, hands light on the handle.",
+   "Squat deep with the torso upright, then push through the whole foot."
+  ]
+ },
+ "pullover-machine": {
+  "de": [
+   "Schultern auf Höhe der Drehachse, Rücken fest an die Lehne.",
+   "Im Bogen nach unten ziehen, oben den Rücken dehnen lassen."
+  ],
+  "en": [
+   "Shoulders level with the pivot, back firmly against the pad.",
+   "Pull down in an arc, let the back stretch at the top."
+  ]
+ },
+ "triceps-extension-machine": {
+  "de": [
+   "Oberarme ganz auf das Polster, Ellenbogen auf Höhe der Drehachse.",
+   "Arme strecken, kurz halten, langsam zurück. Die Oberarme bleiben liegen."
+  ],
+  "en": [
+   "Upper arms flat on the pad, elbows level with the pivot.",
+   "Straighten the arms, hold briefly, return slowly. The upper arms stay down."
+  ]
+ },
+ "standing-hip-abduction-machine": {
+  "de": [
+   "Aufrecht stehen, Hände am Griff, Polster außen an den Beinen.",
+   "Beine nach außen drücken, kurz halten, langsam zurück. Nicht schwingen."
+  ],
+  "en": [
+   "Stand tall, hands on the handles, pads on the outside of the legs.",
+   "Push the legs out, hold briefly, return slowly. Do not swing."
+  ]
  }
 }

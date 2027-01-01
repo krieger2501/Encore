@@ -44,6 +44,8 @@ nonisolated struct WatchState: Codable, Equatable, Sendable {
         var reps: Int
         /// The repetitions are seconds.
         var isTimed = false
+        /// A test: `reps` is only where the crown starts, and nothing is saved before it was turned.
+        var needsCount = false
         /// The rest before this set.
         var rest: ClosedRange<Date>?
     }

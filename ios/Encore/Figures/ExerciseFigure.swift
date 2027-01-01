@@ -42,7 +42,7 @@ struct ExerciseFigure: View {
     }
 }
 
-private struct FigureCanvas: View {
+struct FigureCanvas: View {
     let figure: Figure
     let muscles: Set<Muscle>
     let t: Double

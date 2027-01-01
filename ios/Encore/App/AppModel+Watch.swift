@@ -80,7 +80,7 @@ extension AppModel {
         return .set(
             .init(
                 slotID: next.exercise.id, name: name, detail: next.machine?.setup ?? "", number: next.number, loads: loads,
-                load: lighter.count, unit: loading.unit.label, reps: record.reps, isTimed: definition.isTimed, rest: rest))
+                load: lighter.count, unit: loading.unit.label, reps: record.reps, isTimed: definition.isTimed, needsCount: next.needsCount, rest: rest))
     }
 
     private func steps(from load: Weight, _ step: @escaping (Weight) -> Weight?) -> [Weight] {

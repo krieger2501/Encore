@@ -4,8 +4,22 @@ What changed for people who use Encore, and what changed underneath. Newest on t
 
 ## Unreleased: the overhaul
 
+### New: weeks in a row, and a widget
+
+- **Weeks in a row** stand on Today from two weeks on. A week counts with as many training days as the plan has, so rest days cost nothing.
+  Time off keeps them, and four full weeks earn a joker that saves one missed week. The workout that fills the week gets a page of its own.
+- **A widget for the Home Screen** in two sizes: the next workout, the week, and the weeks in a row.
+- Older and imported weeks count with one workout, as before.
+
 ### Flows that are shorter or clearer now
 
+- **Another plan** can be taken on the page of the plan: how often, our suggestion for it, or the file of a friend. The history stays.
+- **Fixed days** show the week once. A tap opens the training, the arrows put another one on that day, and below are only trainings
+  without a day.
+- **A muscle that is missing in the plan** comes with an exercise and the training it fits into. One tap adds it, another training is
+  one more.
+- **A day of the plan** is only its exercises. Doing two in turns is a switch in the exercise, and the body map is on the page of the
+  plan, because it is about the whole week.
 - **An import comes before all questions**, as a link on the welcome page. Afterwards the setup only asks for the gym. Before, people
   chose a plan first and found the import at the very end.
 - **Large or small gym** is described in words in place of a number of machines. Its name is "My gym" unless somebody changes it.
@@ -18,6 +32,11 @@ What changed for people who use Encore, and what changed underneath. Newest on t
 - **A new gym** only asks for the machines of the plan. Tap what is missing, and Encore says what it takes instead.
 - **All machines of a gym** are one page of pictures instead of a list with one line per exercise. Behind each kind are its
   versions, and a second machine of the same kind takes a few taps. What is switched off can be switched on again, with its history.
+- **A second machine of the same kind** can be added where it is noticed: below the suggestions of "Swap", where it is used right away, and
+  on the page of the machine in the gym. With two of them the set always says which one it is.
+- **New machines:** belt squat, triceps extension, pullover and standing abduction, each with its figure and two sentences. The Smith
+  machine has a tile among all machines and can be switched off for a gym that has none. New hack squats and
+  seated calf raises start with plates.
 - **A machine that this gym does not have** no longer stops a workout: Encore takes the closest exercise, the plan stays as it is.
 - **First set on a new machine:** the question about its weights comes alone, with the stack as a picture and two answers. Before, it
   sat above a second main button, and on a small iPhone its answers were cut off.
@@ -27,6 +46,17 @@ What changed for people who use Encore, and what changed underneath. Newest on t
 - **Between two exercises:** after the last set the lower half shows the next one with machine, setup and load. The greyed-out
   controls are gone.
 - **During the effort question** the rest keeps running where you can see it.
+- **Cardio asks what you do**, the first time and with a picture for each of the seven kinds. Before, it always opened with the
+  treadmill. Steady or intervals comes below the kind, and the person on the treadmill goes uphill with the incline.
+- **"Do it later" and the walking card in the week are gone.** Cardio stands on Today anyway, and the week only looks back.
+- **The weekly duel explains itself.** A tap on the columns says what brings plates, and in the first week one sentence below them.
+- **The summary of a workout** says what it brought in the weekly duel: "3 plates earned. You are ahead of Kim now."
+- **Share your plan with a crew** in two taps. The others look at it and can use it as their own. Weights are never in it.
+- **Notices from a crew**, if you want them: when somebody cheers, and on Sunday when somebody is only a few plates ahead. Asked once per
+  crew. They need a paid Apple account behind the app.
+- **A new crew** only asks for two names. Duel and goal are on and can be switched off in its settings.
+- **An invitation is a link** now. It opens a page with a button for Encore, and the code stays in the message.
+- **Crew settings** only show the switches that do something in this crew. What a crew has no use for is not kept on the server.
 - **Another day today:** after a workout the next training is selected, no longer the one that was just done.
 - **One page per exercise:** how to do it and where it leads, the same from Today, during a set and in the history.
 - **Settings** fit on one screen and say what is set. Switches and data have pages of their own.
@@ -41,6 +71,15 @@ What changed for people who use Encore, and what changed underneath. Newest on t
 - **An idea for the goal** is a yellow dot on the tab History, and there on Goal.
 - **"Less time?" is gone.** Exercises can be left out in the list of a running workout, just for today.
 - **Recognising the gym** is offered once, when a second gym is saved. Before, one had to find the switch.
+- **The week looks back:** what is new stands right below the muscles, and the next workout is only on Today and in the plan.
+- **The goal is only about the body.** Goals for an exercise are under Year and on the exercise. The latest weights open with a tap on
+  the chart.
+- **The year** no longer names the best month. The columns show it, and a tap opens it.
+- **The gym is one tap away.** With one gym its name on Today opens its page. With several there is one list in place of two: a tap takes
+  the gym, "Edit" opens its page.
+- **A cable tower has one set of weights** for all of its exercises, without a switch. A second tower is called "Cable tower 2" unless
+  somebody names it, and two machines of a kind can no longer get the same name, which made them one.
+- **Swap** names the other machine for the same exercise.
 
 ### Today can be different
 
@@ -66,7 +105,7 @@ What changed for people who use Encore, and what changed underneath. Newest on t
 
 - **Light or dark, like the iPhone.** The whole app follows its setting, also while training. Before, training was always dark
   and everything else always light, so the app changed back and forth during a workout.
-- **How to do it:** two sentences for each of the 135 exercises, in German and English.
+- **How to do it:** two sentences for each of the 139 exercises, in German and English.
 - **All workouts** by month with a filter, and a search in the exercises.
 - **Share a plan** as a file. Whoever opens it sees it first and then decides.
 - **A free workout can become a day** of the plan.

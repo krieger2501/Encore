@@ -29,17 +29,10 @@ struct PlanDayView: View {
                 }
                 .onMove(perform: move)
                 .onDelete(perform: delete)
-                buttons
+                addButton
                 if slots.count > 1 { Hint(text: Text("Press and hold an exercise to move it.")).padding(.top, 12) }
             }
             .listRowInsets(EdgeInsets(top: 0, leading: Metrics.screenMargin, bottom: 0, trailing: Metrics.screenMargin))
-            .listRowBackground(Rectangle().fill(.clear))
-            .listRowSeparator(.hidden)
-            VStack(alignment: .leading, spacing: 8) {
-                SectionTitle("In your week")
-                PlanBalance(dayID: dayID).padding(.horizontal, 16).card()
-            }
-            .listRowInsets(EdgeInsets(top: 24, leading: Metrics.screenMargin, bottom: 24, trailing: Metrics.screenMargin))
             .listRowBackground(Rectangle().fill(.clear))
             .listRowSeparator(.hidden)
         }
@@ -118,27 +111,11 @@ struct PlanDayView: View {
         .contentShape(.rect)
     }
 
-    private var buttons: some View {
-        HStack(spacing: 8) {
-            Button { isAddingExercise = true } label: { Label("Exercise", systemImage: "plus") }.accessibilityIdentifier("add-exercise")
-            if slots.count > 1 {
-                Menu {
-                    ForEach(slots.dropLast()) { slot in
-                        if let next = neighbour(of: slot, 1) {
-                            Button { pair(slot) } label: {
-                                let names = Text(verbatim: "\(slot.name) + \(next.name)")
-                                if slot.pairsWithNext { Label { names } icon: { Image(systemName: "checkmark") } } else { names }
-                            }
-                        }
-                    }
-                } label: {
-                    Text("In turns …")
-                }
-                .accessibilityIdentifier("pairs")
-            }
-        }
-        .buttonStyle(.outlined)
-        .padding(.top, 12)
+    private var addButton: some View {
+        Button { isAddingExercise = true } label: { Label("Exercise", systemImage: "plus") }
+            .buttonStyle(.outlined)
+            .accessibilityIdentifier("add-exercise")
+            .padding(.top, 12)
     }
 
     // MARK: - Changes
@@ -148,12 +125,6 @@ struct PlanDayView: View {
     private func neighbour(of slot: PlanSlot, _ offset: Int) -> PlanSlot? {
         guard let index = slots.firstIndex(where: { $0.id == slot.id }), slots.indices.contains(index + offset) else { return nil }
         return slots[index + offset]
-    }
-
-    private func pair(_ slot: PlanSlot) {
-        var slot = slot
-        slot.pairsWithNext.toggle()
-        model.save { try $0.update(slot) }
     }
 
     private func rename() {
