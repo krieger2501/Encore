@@ -4,6 +4,19 @@
 <dict>
 	<key>CrewServer</key>
 	<string>$(CREW_SERVER)</string>
+	<key>PaidAccount</key>
+	<string>$(PAID_ACCOUNT)</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>encore</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>

@@ -67,7 +67,7 @@ mockup is newer than the app: the screen works, but the change is not built yet.
 | [waist](waist.png) | Built, switched off at first |
 | [import-1-source](import-1-source.png), [2](import-2-selection.png), [3](import-3-gyms.png), [4](import-4-exercises.png), [5](import-5-done.png) | Built for Alpha Progression, Hevy and Strong. The steps for Hevy and Strong still have to be checked in the apps. Several files can be chosen at once for Alpha Progression, because it exports one per kind |
 | [crew-empty](crew-empty.png), [new](crew-new.png), [invite](crew-invite.png) | Built. A new crew starts with duel and goal |
-| [crew-code](crew-code.png), [join](crew-join.png) | Built |
+| [crew-code](crew-code.png), [join](crew-join.png), [invitation in the browser](crew-link.png) | Built. Opens the app right away only with a paid Apple account |
 | [crew](crew.png), [how plates work](crew-rules.png), [without a contest](crew-presence.png), [result of the week](crew-week.png) | Built. No notifications yet, see [crew](../crew.md) |
 | [crew-settings](crew-settings.png), [without duel and goal](crew-settings-days.png), [shared gym](crew-gym.png) | Built. One's own gym is shared in the gym itself |
 | [watch-start](watch-start.png), [set](watch-set.png), [rest](watch-rest.png), [all done](watch-done.png) | Built |

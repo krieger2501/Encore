@@ -25,7 +25,7 @@ struct RootView: View {
             }
         }
         .sheet(item: $model.receivedPlan) { ReceivedPlanView(plan: $0.plan) }
-        .onOpenURL { model.openPlan(at: $0) }
+        .onOpenURL { model.open($0) }
         .tint(Palette.ink)
         // The knob is white, so a white switch would hide it in the dark.
         .toggleStyle(SwitchToggleStyle(tint: Palette.switchOn))

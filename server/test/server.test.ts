@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { after, before, beforeEach, test } from "node:test";
 import { callerAddress, limitKey } from "../src/address.ts";
 import { createApp } from "../src/app.ts";
@@ -81,6 +82,29 @@ test("codes can be typed in any way", () => {
     const code = newCode();
     assert.equal(readCode(code), code);
   }
+});
+
+test("an invitation is a page that does not know the code", async () => {
+  const page = await app.request("/join/hantel-482719", { headers: { "accept-language": "de-DE,de;q=0.9" } });
+  const html = await page.text();
+  assert.equal(page.status, 200);
+  assert.match(html, /href="encore:\/\/join\/HANTEL-482719"/);
+  assert.match(html, /Du bist eingeladen/);
+  const style = /<style>([^]*)<\/style>/.exec(html)![1]!;
+  const hash = createHash("sha256").update(style).digest("base64");
+  assert.ok(page.headers.get("content-security-policy")?.includes(`'sha256-${hash}'`));
+  const odd = await app.request(`/join/${encodeURIComponent("<b>HANTEL-482719")}`);
+  assert.equal(odd.status, 404);
+  assert.equal((await odd.text()).includes("<b>"), false);
+});
+
+test("iOS only hears about the app if there is one", async () => {
+  const path = "/.well-known/apple-app-site-association";
+  assert.equal((await app.request(path)).status, 404);
+  const linked = createApp(sql, { address: () => "test", app: "ABCDE12345.com.example.encore" });
+  const answer = await linked.request(path);
+  assert.match(answer.headers.get("content-type") ?? "", /^application\/json/);
+  assert.deepEqual(((await answer.json()) as any).applinks.details[0].appIDs, ["ABCDE12345.com.example.encore"]);
 });
 
 test("limits start again after their period", () => {

@@ -17,6 +17,9 @@ final class CrewModel {
         didSet { UserDefaults.standard.set(pickedID?.uuidString, forKey: Keys.picked) }
     }
 
+    /// From a link somebody tapped, until the screen for joining took it.
+    var invitedCode: String?
+
     /// Everything that a crew may learn about this person's training, asked right before sending.
     @ObservationIgnored var ownNumbers: () -> (progress: CrewProgress, news: [CrewNews]) = {
         (CrewProgress(weeks: [], months: []), [])
@@ -138,6 +141,10 @@ final class CrewModel {
         return await enter(as: myName) {
             try await $0.create(name: name, hasDuel: true, hasGoal: true, myName: myName, shares: shares)
         }
+    }
+
+    func link(for code: Crew.Code) -> URL? {
+        connection.map { InvitationLink.url(server: $0.address, code: code.text) }
     }
 
     func invitation(code: String) async -> Invitation? {

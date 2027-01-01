@@ -63,6 +63,8 @@ that for all crews at once. The two memberships of one person have different ide
 - At most twelve people per crew and ten crews per person.
 - A code looks like `HANTEL-482719`, works for seven days, and can be replaced at any time, which makes the old one useless.
   The server allows few attempts per hour. Removing somebody makes the code useless too, so they cannot come back with it.
+- An invitation is a link to `/join/` with the code. Without the app it opens a page that shows the code and a button. The page
+  never says whether the code exists, because messengers fetch every link for a preview.
 - The server keeps five weeks and three months of numbers, 100 pieces of news and 20 gyms per person and crew.
 - Whoever creates a crew looks after it: name, duel and goal, removing somebody. If that person leaves, the one who has been there
   longest takes over. An empty crew disappears.
@@ -78,4 +80,5 @@ app can simply send its numbers again whenever it is online.
 
 - Notifications when somebody cheers need a paid Apple developer account. Until then the app looks when it is opened.
 - A new iPhone gets the token through the iCloud keychain. Without it, one has to join again.
-- Universal links for invitations need a website with a file from Apple. Until then the invitation contains the code as text.
+- Links that open the app right away need a paid Apple developer account, see [infra](../infra/README.md#links-that-open-the-app).
+  Until then an invitation opens a page with a button.

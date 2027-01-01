@@ -11,8 +11,17 @@
 //
 //   CREW_SERVER = crew.example.org
 
+// Some things only work with the paid Apple Developer Program, such as links that open the app right away.
+// With such an account, add this line:
+//
+//   PAID_ACCOUNT = YES
+
 BUNDLE_ID = com.krieger2501.encore
 ENCORE_ENTITLEMENTS = Encore.entitlements
+PAID_ACCOUNT = NO
+APP_ENTITLEMENTS_NO = $(ENCORE_ENTITLEMENTS)
+APP_ENTITLEMENTS_YES = EncorePaid.entitlements
+ENCORE_APP_ENTITLEMENTS = $(APP_ENTITLEMENTS_$(PAID_ACCOUNT))
 CREW_SERVER =
 
 #include? "Local.xcconfig"

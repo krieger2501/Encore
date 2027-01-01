@@ -76,7 +76,7 @@ struct CrewInvite: View {
                 }
                 Group {
                     if let code = crew.code {
-                        ShareLink(item: localized("Join my crew \(crew.name) in Encore. The code is \(code.text).")) {
+                        ShareLink(item: message(crew, code)) {
                             Text("Send the invitation")
                         }
                     } else {
@@ -90,6 +90,12 @@ struct CrewInvite: View {
             .background(Palette.ground)
             .foregroundStyle(Palette.ink)
         }
+    }
+
+    /// The link, and the code for everybody whose link does not open the app.
+    private func message(_ crew: Crew, _ code: Crew.Code) -> String {
+        let text = localized("Join my crew \(crew.name) in Encore. The code is \(code.text).")
+        return [text, model.crew.link(for: code)?.absoluteString].compactMap(\.self).joined(separator: "\n")
     }
 
     private func codeCard(_ crew: Crew) -> some View {
@@ -152,6 +158,16 @@ struct CrewJoiner: View {
             }
         }
         .onAppear { myName = model.crew.lastName }
+        .task(id: model.crew.invitedCode) { await openInvitation() }
+    }
+
+    /// A link brings the code along. If it is too old, the reason stands below the code.
+    private func openInvitation() async {
+        guard let invited = model.crew.invitedCode else { return }
+        (code, invitation) = (invited, nil)
+        invitation = await model.crew.invitation(code: invited)
+        // Another link may have come in meanwhile.
+        if model.crew.invitedCode == invited { model.crew.invitedCode = nil }
     }
 
     @ViewBuilder
@@ -165,7 +181,7 @@ struct CrewJoiner: View {
             .accessibilityLabel(Text("Code"))
             .padding(16)
             .card()
-            .onAppear { isTyping = true }
+            .onAppear { isTyping = model.crew.invitedCode == nil }
     }
 
     @ViewBuilder

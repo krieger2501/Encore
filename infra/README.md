@@ -60,6 +60,16 @@ Encore is registered in the edge repository with index 5. `prod/compose.yaml` re
    package `encore-server`. Make the package public, or give the token access, and run it again.
 6. **App:** add `CREW_SERVER = encore.krieger2501.de` to `ios/Local.xcconfig`.
 
+## Links that open the app
+
+An invitation leads to `https://encore.krieger2501.de/join/…`, a page with a button that opens Encore. With the paid Apple Developer
+Program, iOS skips the page:
+
+1. Add `PAID_ACCOUNT = YES` to `ios/Local.xcconfig`, with the team of the paid account in `DEVELOPMENT_TEAM`, and install the app again.
+2. Add `APP_ID=<team>.<bundle identifier>` to `/opt/encore/env/server.env` on the server and deploy.
+
+Apple keeps a copy of the file behind this, so it can take a day until every iPhone knows it.
+
 ## Deploy
 
 Actions, Deploy, Run workflow. It runs all checks, builds the image and rolls it out. With an older commit it goes back to that

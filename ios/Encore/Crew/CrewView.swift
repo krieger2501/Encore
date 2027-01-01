@@ -38,6 +38,11 @@ struct CrewView: View {
             await model.crew.sync()
             showResult()
         }
+        .onChange(of: model.crew.invitedCode, initial: true) { _, code in
+            guard code != nil else { return }
+            (isCreating, result) = (false, nil)
+            isJoining = true
+        }
         .fullScreenCover(isPresented: $isCreating) { CrewCreator() }
         .fullScreenCover(isPresented: $isJoining) { CrewJoiner() }
         .fullScreenCover(item: $result) { crew in
@@ -46,7 +51,9 @@ struct CrewView: View {
     }
 
     private func showResult() {
-        guard let crew = model.crew.current, model.crew.hasNewResult(crew), !isCreating, !isJoining else { return }
+        guard let crew = model.crew.current, model.crew.hasNewResult(crew), !isCreating, !isJoining,
+            model.crew.invitedCode == nil
+        else { return }
         model.crew.markWeekSeen(crew.id)
         result = crew
     }

@@ -46,6 +46,21 @@ final class CrewTests: EncoreTestCase {
         capture("86-joined")
     }
 
+    func testInvitationLink() throws {
+        app.open(try XCTUnwrap(URL(string: "encore://join/HANTEL-482719")))
+        XCTAssert(app.staticTexts["Schon da: Jonas, Lea und Max"].waitForExistence(timeout: 10))
+        capture("86-from-link")
+        fill("So heißt du hier", "Alex")
+        tap("Beitreten")
+        XCTAssert(app.staticTexts["Neuigkeiten"].waitForExistence(timeout: 10))
+
+        // An old one says so, with the code still there to correct.
+        app.open(try XCTUnwrap(URL(string: "encore://join/SATZ-111111")))
+        XCTAssert(app.staticTexts["Diesen Code gibt es nicht, oder er ist zu alt."].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.textFields["Code"].firstMatch.value as? String, "SATZ-111111")
+        capture("86-old-link")
+    }
+
     func testJoinedCrews() {
         app.tabBars.buttons["Crew"].tap()
         XCTAssert(app.staticTexts["Lea holt die Woche"].waitForExistence(timeout: 10))
