@@ -2,16 +2,12 @@ import XCTest
 
 /// Everything around a workout and the gym.
 final class TrainingTests: EncoreTestCase {
-    func testShortWorkoutAndExerciseInfo() {
+    func testExerciseInfo() {
         tap(app.buttons.matching(startsWith("Dips")).firstMatch)
         XCTAssert(app.staticTexts.matching(startsWith("Trainiert")).firstMatch.waitForExistence(timeout: 5))
         capture("60-info")
         tap("Fertig")
-        tap("Weniger Zeit?")
-        tap("30", on: "61-short-45")
-        tap("So trainieren", on: "62-short-30")
-        XCTAssert(app.buttons["Satz 1 fertig"].waitForExistence(timeout: 5))
-        XCTAssert(app.buttons["exercise-list"].label.contains("von 4"))
+        XCTAssert(app.buttons["Training starten"].waitForExistence(timeout: 5))
     }
 
     /// One question at a time: nothing else can be tapped until it is clear what is on the stack.

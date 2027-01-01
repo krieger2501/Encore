@@ -31,6 +31,9 @@ extension AppModel {
 
     var isReviewDue: Bool { aim.map { week(of: $0) > $0.weeks } ?? false }
 
+    /// Encore has something to say about the goal. A dot leads there from every tab.
+    var hasAimHint: Bool { timeOff == nil && (suggestion != nil || isReviewDue) }
+
     func reviewDate(of aim: Aim) -> Date {
         let daysOff = daysOff(from: aim.startedAt, to: timeOff?.end ?? .now)
         return Calendar.current.date(byAdding: .day, value: 7 * aim.weeks + daysOff, to: aim.startedAt) ?? aim.startedAt
