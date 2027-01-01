@@ -49,6 +49,8 @@ final class AppSettings {
     /// Whether workouts, weight, steps and pulse are exchanged with Apple Health.
     var usesHealth: Bool { didSet { defaults.set(usesHealth, forKey: "usesHealth") } }
     var detectsGym: Bool { didSet { defaults.set(detectsGym, forKey: "detectsGym") } }
+    /// Asked once, with the second gym.
+    var wasOfferedDetection: Bool { didSet { defaults.set(wasOfferedDetection, forKey: "wasOfferedDetection") } }
 
     init(_ defaults: UserDefaults = .standard) {
         func isOn(_ key: String, atFirst: Bool) -> Bool { defaults.object(forKey: key) as? Bool ?? atFirst }
@@ -70,6 +72,7 @@ final class AppSettings {
         showsCrew = isOn("showsCrew", atFirst: true)
         usesHealth = isOn("usesHealth", atFirst: false)
         detectsGym = isOn("detectsGym", atFirst: false)
+        wasOfferedDetection = isOn("wasOfferedDetection", atFirst: false)
         AppLanguage.current = language
         WeightUnit.current = unit
     }

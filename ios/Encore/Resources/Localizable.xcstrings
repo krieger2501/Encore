@@ -570,17 +570,6 @@
         }
       }
     },
-    "%@, up today" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, heute dran"
-          }
-        }
-      }
-    },
     "%@, week %lld of %lld" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5622,6 +5611,17 @@
         }
       }
     },
+    "Encore has an idea for your goal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encore hat eine Idee zu deinem Ziel"
+          }
+        }
+      }
+    },
     "Encore knows this place now." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6248,17 +6248,6 @@
         }
       }
     },
-    "Fits into %lld minutes, the most important first" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Passt in %lld Minuten, das Wichtigste zuerst"
-          }
-        }
-      }
-    },
     "Fits the exercise" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6796,17 +6785,6 @@
         }
       }
     },
-    "Goal: %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ziel: %@"
-          }
-        }
-      }
-    },
     "Goals and plates" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7301,17 +7279,6 @@
         }
       }
     },
-    "How much time do you have?" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wie viel Zeit hast du?"
-          }
-        }
-      }
-    },
     "How often do you want to train?" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7385,6 +7352,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bin schon warm"
+          }
+        }
+      }
+    },
+    "I choose myself" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich wähle selbst"
           }
         }
       }
@@ -7595,23 +7573,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alternating with %@"
-          }
-        }
-      }
-    },
-    "In turns, saves a rest" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Im Wechsel, spart Pausen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alternating, saves rest time"
           }
         }
       }
@@ -8330,6 +8291,17 @@
         }
       }
     },
+    "Learns the place at your next workout" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lernt den Ort beim nächsten Training"
+          }
+        }
+      }
+    },
     "Leave it" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8409,17 +8381,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Links und rechts sind zusammen ein Satz."
-          }
-        }
-      }
-    },
-    "Left out today: %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Heute nicht dabei: %@"
           }
         }
       }
@@ -8541,17 +8502,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weniger als dein Bedarf"
-          }
-        }
-      }
-    },
-    "Less time?" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Weniger Zeit?"
           }
         }
       }
@@ -11218,6 +11168,17 @@
         }
       }
     },
+    "Recognise gym" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gym erkennen"
+          }
+        }
+      }
+    },
     "Recognise the gym by itself" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12258,6 +12219,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kürzer"
+          }
+        }
+      }
+    },
+    "Should Encore recognise your gym?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soll Encore dein Gym erkennen?"
           }
         }
       }
@@ -14202,17 +14174,6 @@
         }
       }
     },
-    "Week %lld of %lld" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Woche %1$lld von %2$lld"
-          }
-        }
-      }
-    },
     "Week after" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14672,6 +14633,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bedarf"
+          }
+        }
+      }
+    },
+    "When you open the app, the gym you are in is selected. Your location stays on your iPhone." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim Öffnen der App ist dann das Gym gewählt, in dem du stehst. Dein Standort bleibt auf dem iPhone."
           }
         }
       }

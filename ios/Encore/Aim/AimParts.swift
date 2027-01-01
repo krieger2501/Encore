@@ -62,41 +62,6 @@ struct AimCard: View {
     }
 }
 
-/// The goal on the Today tab, with six plates for the way there. A yellow dot says that Encore has an idea.
-struct AimChip: View {
-    @Environment(AppModel.self) private var model
-    let aim: Aim
-
-    var body: some View {
-        Button {
-            model.historyPage = .aim
-            model.tab = .history
-        } label: {
-            HStack(spacing: 8) {
-                Text(aim.phase.name).lineLimit(1).fixedSize()
-                HStack(spacing: 2) {
-                    ForEach(0..<6, id: \.self) { index in
-                        RoundedRectangle(cornerRadius: Metrics.Radius.plate / 2)
-                            .fill(index < filled ? Palette.ink : Palette.track)
-                            .frame(width: 6, height: 16)
-                    }
-                }
-            }
-            .chip()
-            .overlay(alignment: .topTrailing) {
-                if model.suggestion != nil || model.isReviewDue {
-                    Circle().fill(Palette.pin).frame(width: 14, height: 14).offset(x: 4, y: -4)
-                }
-            }
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text("Goal: \(aim.phase.name)"))
-        .accessibilityValue(Text("Week \(min(model.week(of: aim), aim.weeks)) of \(aim.weeks)"))
-    }
-
-    private var filled: Int { min(6, (model.week(of: aim) * 6 + aim.weeks - 1) / max(1, aim.weeks)) }
-}
-
 /// Portions of protein, one tap each.
 struct ProteinCard: View {
     @Environment(AppModel.self) private var model
