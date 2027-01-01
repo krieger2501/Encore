@@ -14,7 +14,7 @@ final class HistoryTests: EncoreTestCase {
         tap("Importieren", on: "34-import-check")
         XCTAssert(app.staticTexts["Dein Verlauf ist da"].waitForExistence(timeout: 10))
         tap("Fertig", on: "35-import-done")
-        XCTAssert(app.staticTexts["Weiter: Torso"].waitForExistence(timeout: 5) || app.buttons["Woche davor"].exists)
+        XCTAssert(app.buttons["Woche davor"].waitForExistence(timeout: 5))
         capture("36-week")
         tap("Woche davor")
         capture("36b-week-before")
@@ -134,8 +134,16 @@ final class HistoryTests: EncoreTestCase {
         tap(app.textFields.firstMatch)
         app.textFields.firstMatch.typeText("81,4")
         tap("Sichern", on: "55-weight")
-        XCTAssert(app.staticTexts["81,4"].waitForExistence(timeout: 5))
-        capture("56-body")
+        let weight = app.buttons["weight"]
+        XCTAssert(weight.waitForExistence(timeout: 5))
+        XCTAssert(weight.label.contains("81,4"))
+        // The values are behind the card. Without any, there is nothing left to show.
+        tap(weight, on: "56-body")
+        XCTAssert(app.staticTexts["81,4 kg"].waitForExistence(timeout: 5))
+        tap("Mehr", on: "56b-values")
+        tap("Löschen")
+        XCTAssert(weight.waitForNonExistence(timeout: 5))
+        XCTAssert(app.buttons["Gewicht eintragen"].isHittable)
 
         app.tabBars.buttons["Heute"].tap()
         tap("Einstellungen")

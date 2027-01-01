@@ -62,7 +62,7 @@ mockup is newer than the app: the screen works, but the change is not built yet.
 | [correct a set later](history-correct-set.png) | Built |
 | [history-year](history-year.png) | Built |
 | [goal](goal.png) | Built |
-| [choose the goal](aim-choose.png), [a hint on today](aim-today.png), [and in the history](aim-hint-history.png), [summary](aim-summary.png), [goal](aim.png), [energy](aim-energy.png), [review](aim-review.png) | Built, as a part of the history |
+| [choose the goal](aim-choose.png), [a hint on today](aim-today.png), [and in the history](aim-hint-history.png), [summary](aim-summary.png), [goal](aim.png), [latest values](aim-values.png), [energy](aim-energy.png), [review](aim-review.png) | Built, as a part of the history |
 | [rest day with a goal](break-today.png) | Built |
 | [waist](waist.png) | Built, switched off at first |
 | [import-1-source](import-1-source.png), [2](import-2-selection.png), [3](import-3-gyms.png), [4](import-4-exercises.png), [5](import-5-done.png), [the gym at the first start](import-6-gym.png) | Built for Alpha Progression, Hevy and Strong. The steps for Hevy and Strong still have to be checked in the apps. Several files can be chosen at once for Alpha Progression, because it exports one per kind |

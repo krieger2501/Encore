@@ -207,12 +207,13 @@ Whoever likes can look at machines and weights right away.
 
 ## History and goals
 
-- **Week:** which muscles had enough, what happened on which day, what got better.
+- **Week:** which muscles had enough, what got better, what happened on which day. It looks back. What comes next is on Today.
 - **Exercises:** the staircase of an exercise, one plate per step of its machine, with the next one already drawn.
 - **All workouts** by month, with a filter for each day of the plan.
 - **Year:** everything moved, compared with something heavy, one plate per workout.
 - **Goals** are plates to earn: a load and repetitions for one exercise. The app says how far it is and, from the pace so
   far, about when. No date to miss. Reached goals and round numbers (100 workouts, 50 tonnes) stay as plates.
+  They stand under Year and on the page of the exercise. The goal for the body has a page of its own, without them.
 
 ## Cardio and body
 
@@ -228,6 +229,7 @@ Whoever likes can look at machines and weights right away.
 | Build | +0.15 to +0.5 % | More weight or repetitions |
 
 - The seven-day average is large, single days are small dots. There is no target weight and no reminder to weigh in.
+  A tap on the chart opens the latest values, to delete a wrong one.
 - Waist is optional and off at first. A guide leads to the same spot every time.
 - **The goal suggests, the user confirms.** If the trend does not fit, Encore proposes one change with the reason. Nothing
   changes by itself. The first two weeks stay quiet, because the trend still shows the time before. After a "no" the same idea

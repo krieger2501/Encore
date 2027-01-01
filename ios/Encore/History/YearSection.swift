@@ -9,8 +9,8 @@ struct YearSection: View {
     @State private var year = Calendar.current.component(.year, from: .now)
     @State private var years: [Int] = []
     @State private var tonnes = 0.0
-    /// Workouts and moved kilograms per month.
-    @State private var months: [(workouts: Int, kilograms: Double)] = []
+    /// Workouts per month.
+    @State private var months: [Int] = []
     @State private var earned: [Medal] = []
     @State private var next: [Medals.Next] = []
     @State private var goals: [Goal] = []
@@ -32,7 +32,6 @@ struct YearSection: View {
                     wall
                     if !goals.isEmpty { goalSection }
                     if !earned.isEmpty || !next.isEmpty { medals }
-                    if let best = bestMonth { bestCard(best) }
                 }
             }
         }
@@ -80,7 +79,7 @@ struct YearSection: View {
 
     private var wall: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("\(months.reduce(0) { $0 + $1.workouts }) workouts, one plate each").textStyle(.headline)
+            Text("\(months.reduce(0, +)) workouts, one plate each").textStyle(.headline)
             PlateColumns(columns: columns, height: 196) { index in
                 if let date = Calendar.current.date(from: DateComponents(year: year, month: index + 1)) {
                     pickedMonth = PickedMonth(id: date)
@@ -96,9 +95,9 @@ struct YearSection: View {
         return months.indices.map { index in
             let name = monthName(index, .wide)
             return PlateColumns.Column(
-                id: index, label: String(name.prefix(1)), plates: months[index].workouts,
+                id: index, label: String(name.prefix(1)), plates: months[index],
                 isNow: now.year == year && now.month == index + 1,
-                accessibilityText: "\(name), \(localized("\(months[index].workouts) workouts"))")
+                accessibilityText: "\(name), \(localized("\(months[index]) workouts"))")
         }
     }
 
@@ -164,32 +163,6 @@ struct YearSection: View {
         localized("\(title(next.medal.kind)), \(next.medal.value - next.value) to go")
     }
 
-    // MARK: - Best month
-
-    private var bestMonth: Int? {
-        guard months.count(where: { $0.workouts > 0 }) > 1 else { return nil }
-        return months.indices.max { months[$0].kilograms < months[$1].kilograms }
-    }
-
-    private func bestCard(_ month: Int) -> some View {
-        Button {
-            if let date = Calendar.current.date(from: DateComponents(year: year, month: month + 1)) {
-                pickedMonth = PickedMonth(id: date)
-            }
-        } label: {
-            HStack(spacing: 12) {
-                TwoLineLabel(
-                    title: Text("Your best month: \(monthName(month, .wide))"),
-                    detail: Text("\(months[month].workouts) workouts, \(tonnesLabel(months[month].kilograms))"))
-                Spacer(minLength: 0)
-                Chevron()
-            }
-            .padding(16)
-            .card()
-        }
-        .buttonStyle(.plain)
-    }
-
     private func monthName(_ index: Int, _ width: Date.FormatStyle.Symbol.Month) -> String {
         Calendar.current.date(from: DateComponents(year: year, month: index + 1))?
             .formatted(.dateTime.month(width).locale(AppLanguage.current.locale)) ?? ""
@@ -205,16 +178,16 @@ struct YearSection: View {
         if !years.isEmpty, !years.contains(year) { year = years[0] }
 
         var ids = Array(repeating: Set<UUID>(), count: 12)
-        var kilograms = Array(repeating: 0.0, count: 12)
+        var kilograms = 0.0
         for set in sets {
             let moved = model.moved(set.exerciseID, set.load, set.reps)
             let date = calendar.dateComponents([.year, .month], from: set.date)
             guard date.year == year, let month = date.month else { continue }
             ids[month - 1].insert(set.workoutID)
-            kilograms[month - 1] += moved
+            kilograms += moved
         }
-        months = zip(ids, kilograms).map { ($0.count, $1) }
-        tonnes = kilograms.reduce(0, +) / 1000
+        months = ids.map(\.count)
+        tonnes = kilograms / 1000
 
         let values = model.medalValues()
         earned = Medals.earned(values)
