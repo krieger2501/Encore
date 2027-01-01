@@ -166,7 +166,7 @@ final class FreedomTests: EncoreTestCase {
         capture("186-pair-in-plan")
         app.tabBars.buttons["Heute"].tap()
         tap("Training starten")
-        tap("Satz 1 fertig", on: "187-pair")
+        finishFirstSet(on: "187-pair")
         capture("188-pair-second")
     }
 

@@ -690,6 +690,17 @@
         }
       }
     },
+    "%lld at most, then enter them" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höchstens %lld, dann eintragen"
+          }
+        }
+      }
+    },
     "%lld blue whales in %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3950,6 +3961,17 @@
         }
       }
     },
+    "As many as you can do safely" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So viele du sicher schaffst"
+          }
+        }
+      }
+    },
     "As strong as in %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5787,6 +5809,17 @@
         }
       }
     },
+    "Enter it below with plus or minus" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unten mit Plus oder Minus eintragen"
+          }
+        }
+      }
+    },
     "Equipment" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7308,6 +7341,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wie lange bist du weg?"
+          }
+        }
+      }
+    },
+    "How many did you do?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie viele waren es?"
           }
         }
       }
@@ -12752,17 +12796,6 @@
         }
       }
     },
-    "Stop before it gets shaky" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hör auf, bevor es wackelt"
-          }
-        }
-      }
-    },
     "Strength" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14033,17 +14066,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Als Nächstes"
-          }
-        }
-      }
-    },
-    "Up to %lld reps" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bis zu %lld Wdh."
           }
         }
       }

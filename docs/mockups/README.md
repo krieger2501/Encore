@@ -39,7 +39,7 @@ mockup is newer than the app: the screen works, but the change is not built yet.
 | [foundations](foundations.png) | Colors, type, spaces and blocks, as in the [design guide](../design.md) |
 | [set-stack](set-stack.png), [set-barbell](set-barbell.png), [set-dumbbells](set-dumbbells.png), [set-body-weight](set-body-weight.png) | Built |
 | [first time with the body alone](set-first-time-body-weight.png) | Built. "So geht's" only until the first set |
-| [the first set is a test](set-first-time.png), [what follows](set-first-weight.png), [after the rest](set-first-over.png), [with a bar](set-first-bar.png) | Built. No question, up to 15 clean repetitions, 10 with a bar |
+| [the first set is a test](set-first-time.png), [done without a number](set-first-count.png), [what follows](set-first-weight.png), [after the rest](set-first-over.png), [with a bar](set-first-bar.png) | Built. No question and no number before the set, at most 15 clean repetitions, 10 with a bar |
 | [before a large step](set-large-step.png) | Built. The only time Encore asks how hard it was |
 | [warm-up](set-warm-up.png), [encore](set-encore.png), [correct a set](set-correct.png) | Built |
 | [after the last set](set-finished.png), [a new best](set-best.png) | Built |

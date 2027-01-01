@@ -27,7 +27,7 @@ final class SetupTests: EncoreTestCase {
         // Without a history there is no choice between two halves, only the sentences.
         XCTAssert(app.descendants(matching: .any).matching(identifier: "technique").firstMatch.waitForExistence(timeout: 5))
         tap("Fertig", on: "07c-how-to")
-        tap("Satz 1 fertig")
+        finishFirstSet()
         XCTAssert(app.buttons["Satz 2 starten"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["So geht's"].exists)
         tap("Satz 2 starten", on: "08-rest")
@@ -50,7 +50,7 @@ final class SetupTests: EncoreTestCase {
         // Nobody has looked at this machine yet.
         tap("Stimmt", on: "11b-check")
         app.steppers["stack"].coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.8)).tap()
-        tap("Satz 1 fertig", on: "12-stack")
+        finishFirstSet(on: "12-stack")
         XCTAssertFalse(app.staticTexts["Wie viele gingen noch?"].exists)
         tap(app.buttons["set-1"])
         tap("Löschen", on: "12c-change-set")

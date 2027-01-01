@@ -141,7 +141,11 @@ Expected repetitions come from the Epley formula: load × (1 + reps ÷ 30). The 
   load of the second set, so nobody has to guess how many more would have been possible. In the range means the same load, more or
   fewer a load that fits by the Epley formula. At 15 nobody knows how many were left, so the next load is the one where somebody with
   nothing left still gets into the range. A step is never much more than a third.
-  - **With a bar, squats and dumbbells for the legs** the test ends at 10 and says to stop before it gets shaky.
+  - **No number stands there before the set**, because a beginner would take it for the goal and stop: "20 × ?". The line says "As many
+    as you can do cleanly", below it "15 at most, then enter them". The first tap on plus or minus shows a number to count from.
+    "Set 1 done" without one asks "How many did you do?" and saves nothing. The Lock Screen has no button until then, and on the Watch
+    the crown has to be turned first.
+  - **With a bar, squats and dumbbells for the legs** the test ends at 10 and asks for as many as are safe. The range is not shown.
   - **The body alone and time** are no test, there is nothing to make lighter.
   - **Whoever picks another weight** knows theirs: a normal set, and the weight stays.
   - **The test does not count afterwards.** If it led to another load, the next workout builds on the second set and is compared with that.

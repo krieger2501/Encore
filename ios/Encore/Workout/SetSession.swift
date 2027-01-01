@@ -61,6 +61,10 @@ final class SetSession {
     private var edited: SetEntry?
     private var beforeEdit = SetRecord(load: .zero, reps: 8)
     private var startedEncore = false
+    /// The repetitions of the test were entered. Until then there is no number, because it would look like a goal.
+    private var hasCounted = false
+    /// The test is over, but nobody has said how many it was.
+    private(set) var asksForCount = false
     private var asksAboutLargeStep = false
     /// The last set was stronger than everything before it on this machine.
     private(set) var isBest = false
@@ -105,6 +109,9 @@ final class SetSession {
         else { return nil }
         return model.firstTest(of: definition, range: exercise.slot.minReps...exercise.slot.maxReps)
     }
+
+    /// A number that nobody entered must not be saved.
+    var needsCount: Bool { test != nil && !hasCounted }
 
     /// What the first set says about the next one.
     var afterTest: SetRecord? {
@@ -151,7 +158,7 @@ final class SetSession {
     /// Shown on the Lock Screen and the Watch. Not while a saved set is on the screen.
     var draft: SetDraft? {
         guard plan != nil, edited == nil, !exercise.isDone || isEncore else { return nil }
-        return SetDraft(slotID: id, record: record)
+        return SetDraft(slotID: id, record: record, needsCount: needsCount)
     }
 
     func target(for index: Int) -> Int {
@@ -231,8 +238,13 @@ final class SetSession {
     func toggleAddOn() { hasAddOn.toggle() }
     func heavier() { use(loading.ladder.next(after: currentLoad) ?? currentLoad) }
     func lighter() { use(loading.ladder.previous(before: currentLoad) ?? currentLoad) }
-    func moreReps() { reps = definition.count(after: reps) }
-    func fewerReps() { reps = definition.count(before: reps) }
+    func moreReps() { count(definition.count(after: reps)) }
+    func fewerReps() { count(definition.count(before: reps)) }
+
+    /// The first tap of a test shows where counting starts, the next ones change it.
+    private func count(_ new: Int) {
+        if needsCount { hasCounted = true } else { reps = new }
+    }
 
     func use(_ load: Weight) {
         let loading = loading
@@ -254,11 +266,13 @@ final class SetSession {
     private func nextSet() {
         reps = target(for: exercise.sets.count)
         matchedLoad = currentLoad
+        (hasCounted, asksForCount) = (false, false)
     }
 
     // MARK: - Doing sets
 
     func log() {
+        guard !needsCount else { return asksForCount = true }
         animate {
             if model.logSet(record, in: exercise.slot) { startedEncore = false }
         }

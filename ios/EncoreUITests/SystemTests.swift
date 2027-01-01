@@ -40,7 +40,7 @@ final class SystemTests: EncoreTestCase {
 
         // Writing fails loudly in tests, see `Health.reportInTests`.
         tap("Training starten")
-        tap("Satz 1 fertig")
+        finishFirstSet()
         tap(app.buttons["exercise-list"])
         tap("Training beenden")
         tap("Fertig", on: "73-after-health-workout")
@@ -66,7 +66,7 @@ final class SystemTests: EncoreTestCase {
 
         // The first workout teaches the place.
         tap("Training starten")
-        tap("Satz 1 fertig")
+        finishFirstSet()
         Thread.sleep(forTimeInterval: 5)
         tap(app.buttons["exercise-list"])
         tap("Training beenden")

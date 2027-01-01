@@ -27,6 +27,8 @@ extension SetSession {
             let heavy = machine.unit.weight(100)
             return localized("Labelled in \(machine.unit.name), \(heavy.formatted(in: machine.unit)) are \(heavy.rough(in: .current))")
         }
+        // Another number would only confuse while the test asks for as many as possible.
+        if test != nil { return localized("First time here") }
         return localized("For \(exercise.slot.minReps) to \(exercise.slot.maxReps) reps")
     }
 
@@ -48,10 +50,16 @@ extension SetSession {
             let isNext = index == exercise.sets.count && editedSet == nil
             return SetStrip.Field(
                 id: "open-\(index + 1)", title: title,
-                value: !isNext && test != nil
-                    ? localized("Open") : label(SetRecord(load: plannedLoad, reps: isNext ? reps : target(for: index))), state: isNext ? .current : .open)
+                value: openLabel(of: index, isNext: isNext), state: isNext ? .current : .open)
         }
         return warmUpChip + real
+    }
+
+    /// What a set will be. The test has no number until somebody counted, and what follows depends on it.
+    private func openLabel(of index: Int, isNext: Bool) -> String {
+        if isNext, needsCount { return testLabel(plannedLoad, of: definition, in: unit) }
+        if !isNext, test != nil { return localized("Open") }
+        return label(SetRecord(load: plannedLoad, reps: isNext ? reps : target(for: index)))
     }
 
     /// The light sets, and in one field what they lead to.
@@ -85,7 +93,8 @@ extension SetSession {
     private var nextLabel: String {
         let load = plannedLoad
         if definition.isTimed || load == .zero { return label(record) }
-        return definition.label(for: load, in: unit) + " × \(reps)"
+        let name = definition.label(for: load, in: unit)
+        return needsCount ? name : name + " × \(reps)"
     }
 
     /// What follows a light set.
@@ -134,7 +143,10 @@ extension SetSession {
     /// For the first time, when there is nothing to compare with.
     var explanation: String {
         guard let plan else { return "" }
-        if let test { return localized("Up to \(test.limit) reps") }
+        if let test {
+            if asksForCount { return localized("How many did you do?") }
+            return test.isCareful ? localized("As many as you can do safely") : localized("As many as you can do cleanly")
+        }
         if plan.reason == .firstTime {
             if exercise.sets.count == 1, let afterTest, currentLoad == afterTest.load {
                 let (done, load) = (exercise.sets[0].reps, exercise.sets[0].load)
@@ -155,7 +167,8 @@ extension SetSession {
     var firstHint: String {
         if mayBeTooHard { return localized("Then swap the exercise") }
         guard let test else { return exercise.slot.target }
-        return test.isCareful ? localized("Stop before it gets shaky") : localized("As many as you can do cleanly")
+        if asksForCount { return localized("Enter it below with plus or minus") }
+        return localized("\(test.limit) at most, then enter them")
     }
 
     /// "40 × 8, 7", the sets with the heaviest load.
@@ -172,6 +185,9 @@ extension SetSession {
         guard let load = setsBefore.map(\.load).max() else { return nil }
         return loading.plates.closest(notAbove: load)
     }
+
+    /// "8", or a question mark until the test is counted
+    var countNumber: String { needsCount ? "?" : "\(warmUp?.reps ?? reps)" }
 
     /// "+15", as large as it gets
     var loadNumber: String {
