@@ -144,10 +144,10 @@ final class FreedomTests: EncoreTestCase {
         tap(tower("Kabelzug 2"))
         let name = app.textFields["Name"].firstMatch
         XCTAssert(name.waitForExistence(timeout: 5))
-        // A tap puts the cursor next to the last word, the arrows behind it.
-        name.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.5)).tap()
-        name.typeText(String(repeating: XCUIKeyboardKey.rightArrow.rawValue, count: 3))
-        name.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 2) + "\n")
+        // Three taps select everything. Where one tap puts the cursor is up to iOS.
+        name.tap()
+        name.tap(withNumberOfTaps: 3, numberOfTouches: 1)
+        name.typeText("Kabelzug\n")
         XCTAssertEqual(name.value as? String, "Kabelzug")
         tap("Gerät sichern")
         XCTAssert(tower("Kabelzug 2").waitForExistence(timeout: 5))
