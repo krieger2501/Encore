@@ -306,6 +306,7 @@ struct ImportExercisesStep: View {
 
 struct ImportCheckStep: View {
     let draft: ImportDraft
+    let asksForGyms: Bool
 
     var body: some View {
         StepHeader(title: "Does this look right?", text: "Nothing has been saved so far.")
@@ -316,11 +317,13 @@ struct ImportCheckStep: View {
                     count: draft.history.workouts.count
                 )
                 .frame(minHeight: Metrics.Height.row)
-                Divider()
-                CountLabel(
-                    title: localized("With a gym"), detail: Text("The rest you settle at the machine"), count: assigned
-                )
-                .frame(minHeight: Metrics.Height.row)
+                if asksForGyms {
+                    Divider()
+                    CountLabel(
+                        title: localized("With a gym"), detail: Text("The rest you settle at the machine"), count: assigned
+                    )
+                    .frame(minHeight: Metrics.Height.row)
+                }
             }
             if draft.takesPlan, let plan = draft.plan {
                 if draft.takesHistory { Divider() }

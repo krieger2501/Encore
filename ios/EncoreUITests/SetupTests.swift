@@ -125,6 +125,32 @@ final class SetupTests: EncoreTestCase {
         capture("28e-replaced")
     }
 
+    /// Who comes from another app brings the plan along. Only the gym is asked then, and its name can stay as it is.
+    func testImportBeforeAnythingElse() {
+        tap(app.buttons["bring-history"], on: "29-welcome")
+        tap("Abbrechen")
+        tap(app.buttons["bring-history"])
+        tap("Dateien wählen", on: "29b-source")
+        tap("Weiter", on: "29c-selection")
+        // No gym exists yet, so the question which one it was is left out.
+        XCTAssert(app.buttons["Weiter"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Welches Gym war das?"].exists)
+        tap("Weiter", on: "29d-exercises")
+        tap("Importieren", on: "29e-check")
+        XCTAssert(app.staticTexts["Dein Verlauf ist da"].waitForExistence(timeout: 10))
+        tap("Weiter", on: "29f-imported")
+        XCTAssert(app.staticTexts["Wo trainierst du?"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["3-mal"].exists)
+        let name = app.textFields.firstMatch
+        XCTAssertEqual(name.value as? String, "Mein Gym")
+        tap(name)
+        app.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 12) + "\n")
+        tap("Zum Training", on: "29g-gym")
+        XCTAssert(app.buttons["Training starten"].waitForExistence(timeout: 5))
+        XCTAssert(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Mein Gym'")).firstMatch.exists)
+        capture("29h-today")
+    }
+
     /// An own plan starts empty, and every screen shows the way to the first exercise.
     func testOwnPlan() {
         tap("Los geht's")

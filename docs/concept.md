@@ -191,13 +191,18 @@ settings, so nobody else has to understand them.
 
 ## The first minutes
 
-Goal, plan and gym, then the first training can start. "Just train" is selected at first, so nobody is pushed towards changing
+Goal, plan and gym, then the first training can start. The gym is large or small, in words that somebody new recognises, and is
+called "My gym" until somebody gives it a name. "Just train" is selected at first, so nobody is pushed towards changing
 their body. Nobody has to know in front of the couch how heavy the stack in the gym is:
 standing at a machine for the first time, Encore asks once whether its weights are right, and whether the machine exists at all.
 A new gym only asks for the machines that the plan needs. Encore says right away what it will do instead of a missing one.
 A small gym has few machines, so what the plan needs and the list lacks counts as missing from the start and is replaced. It can be
 added on the page of the gym. In a large gym Encore asks instead, at the first set.
-Whoever likes can look at machines and weights right away. An import is one tap away.
+Whoever likes can look at machines and weights right away.
+
+- **Tracked somewhere else before?** The import is a quiet link on the welcome page, before any question. It brings a plan along, so
+  only the gym is asked afterwards, and how often only if the file has no plan. No gym exists yet, so the import does not ask
+  which one it was. The machines settle that at the first set.
 
 - **Everything is new:** an exercise without a history says "2 sets, 8 to 12 reps" in words and "New" in place of a weight. The short
   form "2 × 8–12" comes later, next to a weight.

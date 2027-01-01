@@ -9,6 +9,9 @@ struct ImportGuide: View {
         case source, selection, gyms, exercises, check
     }
 
+    /// Set during the setup, which goes on with the gym afterwards.
+    var onFinish: (() -> Void)?
+
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State private var step = Step.source
@@ -18,6 +21,13 @@ struct ImportGuide: View {
     @State private var isPickingFile = false
     @State private var isAddingGym = false
     @State private var result: ImportSummary?
+
+    /// Nobody has a gym yet during the setup, so no old workout can be given to one.
+    private static let setupSteps = Step.allCases.filter { $0 != .gyms }
+    /// How many steps of the setup are over after the import.
+    static var stepCountInSetup: Int { setupSteps.count }
+
+    private var isInSetup: Bool { onFinish != nil }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -32,7 +42,7 @@ struct ImportGuide: View {
                         case .selection: ImportSelectionStep(draft: binding(draft))
                         case .gyms: ImportGymsStep(draft: binding(draft)) { isAddingGym = true }
                         case .exercises: ImportExercisesStep(draft: binding(draft))
-                        case .check: ImportCheckStep(draft: draft)
+                        case .check: ImportCheckStep(draft: draft, asksForGyms: !isInSetup)
                         }
                     } else {
                         ImportSourceStep(source: $source, problem: problem)
@@ -69,15 +79,25 @@ struct ImportGuide: View {
             } else {
                 Button("Cancel") { dismiss() }.textStyle(.headline).frame(minHeight: Metrics.Height.touch)
             }
-            StepBar(count: Step.allCases.count, current: step.rawValue)
+            stepBar
         }
         .foregroundStyle(Palette.ink)
         .frame(minHeight: Metrics.Height.touch)
         .padding(.horizontal, Metrics.screenMargin)
     }
 
+    @ViewBuilder private var stepBar: some View {
+        if isInSetup {
+            // The gym comes after this, and without a plan in the file also the question how often.
+            let rest = draft.map(\.takesPlan) == false ? 2 : 1
+            StepBar(count: Self.setupSteps.count + rest, current: Self.setupSteps.firstIndex(of: step) ?? 0)
+        } else {
+            StepBar(count: Step.allCases.count, current: step.rawValue)
+        }
+    }
+
     private var buttonTitle: LocalizedStringKey {
-        if result != nil { return "Done" }
+        if result != nil { return isInSetup ? "Continue" : "Done" }
         switch step {
         case .source: return source.hasSeveralFiles ? "Choose files" : "Choose file"
         case .selection, .gyms, .exercises: return "Continue"
@@ -90,7 +110,7 @@ struct ImportGuide: View {
         var next = Step(rawValue: step.rawValue + direction)
         while let candidate = next, let draft {
             switch candidate {
-            case .gyms where !draft.takesHistory, .exercises where !draft.takesHistory && !draft.takesPlan:
+            case .gyms where !draft.takesHistory || isInSetup, .exercises where !draft.takesHistory && !draft.takesPlan:
                 next = Step(rawValue: candidate.rawValue + direction)
             default: return candidate
             }
@@ -103,7 +123,10 @@ struct ImportGuide: View {
     }
 
     private func next() {
-        if result != nil { return dismiss() }
+        if result != nil {
+            onFinish?()
+            return dismiss()
+        }
         switch step {
         case .source:
             #if DEBUG

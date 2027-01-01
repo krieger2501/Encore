@@ -189,6 +189,7 @@ Use these before inventing something new.
 | **Staircase** (`StairsChart`) | Loads of an exercise over time, one plate per step of the machine. The next step is dashed |
 | **Columns** (`PlateColumns`, `CrewColumns`) | Plates per day, month or person. In a crew you are `ink`, the others `line` |
 | **Muscle map** (`MuscleMap`) | Front and back of the body. `work` enough, `workLight` started, `track` open |
+| **Training day** (`DayFigure`) | The same body from one side, in `work` what the day trains. A day for the back is seen from behind |
 | **Avatar** (`Avatar`) | First letter of a name, 44 high. No photos of people |
 | **Step header** (`StepHeader`) | Headline and at most one sentence of a guided step |
 | **Switch** | The switch of iOS, tinted `ink` |

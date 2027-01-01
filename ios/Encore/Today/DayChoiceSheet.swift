@@ -90,8 +90,7 @@ struct DayChoiceSheet: View {
         let isOn = day.id == pickedID
         return Button { animate { pickedID = day.id } } label: {
             HStack(spacing: 12) {
-                BodyMap(parts: BodyPart.parts(of: day.slots.map(\.exerciseID)))
-                    .aspectRatio(80 / 134, contentMode: .fit)
+                DayFigure(exerciseIDs: day.slots.map(\.exerciseID))
                     .frame(height: Metrics.Height.stepper)
                 TwoLineLabel(title: Text(day.day.displayName), detail: Text(detail(of: day)))
                 Spacer(minLength: 0)

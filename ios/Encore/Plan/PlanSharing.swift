@@ -107,8 +107,7 @@ struct ReceivedPlanView: View {
 
     private func card(_ day: SharedPlan.Day) -> some View {
         HStack(spacing: 12) {
-            BodyMap(parts: BodyPart.parts(of: day.slots.map(\.exerciseID)))
-                .aspectRatio(80 / 134, contentMode: .fit)
+            DayFigure(exerciseIDs: day.slots.map(\.exerciseID))
                 .frame(height: Metrics.Height.stepper)
             TwoLineLabel(title: Text(PlanDay(name: day.name).displayName), detail: Text(names(in: day)))
             Spacer(minLength: 0)
