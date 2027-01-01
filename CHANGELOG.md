@@ -6,6 +6,13 @@ What changed for people who use Encore, and what changed underneath. Newest on t
 
 ### Flows that are shorter or clearer now
 
+- **Another plan** can be taken on the page of the plan: how often, our suggestion for it, or the file of a friend. The history stays.
+- **Fixed days** show the week once. A tap opens the training, the arrows put another one on that day, and below are only trainings
+  without a day.
+- **A muscle that is missing in the plan** comes with an exercise and the training it fits into. One tap adds it, another training is
+  one more.
+- **A day of the plan** is only its exercises. Doing two in turns is a switch in the exercise, and the body map is on the page of the
+  plan, because it is about the whole week.
 - **An import comes before all questions**, as a link on the welcome page. Afterwards the setup only asks for the gym. Before, people
   chose a plan first and found the import at the very end.
 - **Large or small gym** is described in words in place of a number of machines. Its name is "My gym" unless somebody changes it.

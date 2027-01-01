@@ -7,6 +7,8 @@ struct FigureTile: View {
     let title: String
     var detail = ""
     var isOn = false
+    /// One or two words above the figure.
+    var badge: Text?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -27,6 +29,7 @@ struct FigureTile: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .card()
         .selectionLine(isOn)
+        .overlay(alignment: .topLeading) { if let badge { Badge(text: badge).padding(8) } }
         .contentShape(.rect)
     }
 }

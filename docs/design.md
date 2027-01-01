@@ -182,7 +182,7 @@ Use these before inventing something new.
 | **Row** (`TwoLineLabel`) | Name, second line, value on the right. A chevron only if it opens another screen |
 | **Dumbbell** (`DumbbellPicker`) | One large dumbbell that grows with its load, below it the rack to scroll. The pin hangs under the choice |
 | **Loaded bar** (`BarbellPicture`, summary) | Plates in their real order and size. More than five are drawn as one block per size with its count, like “8 × 25”. The row never gets wider than the screen, and the figure next to it always has the same size: the person is as large on every machine. In the summary every exercise is a plate, wins are large and full |
-| **Figure tile** (`FigureTile`) | An exercise with its picture, two per row. For choosing exercises and machines |
+| **Figure tile** (`FigureTile`) | An exercise with its picture, two per row. For choosing exercises and machines. A badge above the figure marks our suggestion, which is selected already |
 | **Kind tile** (`KindTile`) | A kind of machine, four per row, so a whole gym is one page. Solid with a line if it is here, faded if not, a number if there are several. A tap opens its versions in a sheet with one switch each |
 | **Dashed field** | Adds one more of what stands above it. Always last, never the main action of a screen. Only a day without any exercise is one large dashed field, and the primary button does the same |
 | **Weekly stack** | One stack per kind of training that fills up from below. Strength `ink`, cardio `work` |

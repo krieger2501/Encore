@@ -2706,13 +2706,13 @@
         }
       }
     },
-    "A file from a friend" : {
+    "A file that somebody sent you" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine Datei von Freunden"
+            "value" : "Eine Datei, die du bekommen hast"
           }
         }
       }
@@ -3824,6 +3824,17 @@
         }
       }
     },
+    "Another training" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anderes Training"
+          }
+        }
+      }
+    },
     "Apple Health" : {
       "localizations" : {
         "de" : {
@@ -4517,6 +4528,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ändern"
+          }
+        }
+      }
+    },
+    "Change %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ändern"
           }
         }
       }
@@ -6023,6 +6045,17 @@
         }
       }
     },
+    "Exercise for %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übung für %@"
+          }
+        }
+      }
+    },
     "Exercises" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6532,6 +6565,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ab drei Wochen mit Gewicht"
+          }
+        }
+      }
+    },
+    "From us or from a friend" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von uns oder von Freunden"
           }
         }
       }
@@ -7576,17 +7620,6 @@
         }
       }
     },
-    "In turns …" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Im Wechsel …"
-          }
-        }
-      }
-    },
     "In turns with %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7600,17 +7633,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alternating with %@"
-          }
-        }
-      }
-    },
-    "In your week" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In deiner Woche"
           }
         }
       }
@@ -9627,6 +9649,17 @@
         }
       }
     },
+    "No day yet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch ohne Tag"
+          }
+        }
+      }
+    },
     "No exercise with that name in your history." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10579,13 +10612,13 @@
         }
       }
     },
-    "Open a plan" : {
+    "Open a plan from a friend" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan öffnen"
+            "value" : "Plan von Freunden öffnen"
           }
         }
       }
@@ -12784,6 +12817,17 @@
         }
       }
     },
+    "Take another plan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anderen Plan nehmen"
+          }
+        }
+      }
+    },
     "Take it easy" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12857,6 +12901,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Auf „Export Strong Data“ tippen"
+          }
+        }
+      }
+    },
+    "Tap a free day above to put it there." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe oben auf einen freien Tag, dann kommt es dorthin."
           }
         }
       }
@@ -14609,6 +14664,17 @@
         }
       }
     },
+    "What you changed in it is gone then. Your history, gyms and machines stay." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was du daran geändert hast, ist dann weg. Dein Verlauf, deine Gyms und Geräte bleiben."
+          }
+        }
+      }
+    },
     "What you need" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -15548,17 +15614,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dein Training ist gefunden"
-          }
-        }
-      }
-    },
-    "Your trainings" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine Trainings"
           }
         }
       }
