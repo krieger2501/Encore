@@ -6,11 +6,6 @@ What changed for people who use Encore, and what changed underneath. Newest on t
 
 ### Flows that are shorter or clearer now
 
-- **Today shows less:** the goal and the weekday above the training are gone. The line above the name only appears after choosing
-  another day, and says what it replaces.
-- **An idea for the goal** is a yellow dot on the tab History, and there on Goal.
-- **"Less time?" is gone.** Exercises can be left out in the list of a running workout, just for today.
-- **Recognising the gym** is offered once, when a second gym is saved. Before, one had to find the switch.
 - **The setup starts with three times a week and full body**, not with four times and a split. Saved plans stay as they are.
 - **One suggested plan per number of workouts a week**, from two to six, in place of three plans to compare. The setup says that it is
   our opinion, and everything in it can be changed. Anything else is an own plan.
@@ -37,6 +32,11 @@ What changed for people who use Encore, and what changed underneath. Newest on t
   from there, without going through the setup again.
 - **An exercise without a history** says "2 sets, 8 to 12 reps" and "New" in place of a formula.
 - **An empty history** leads to the workout, the import is a link above that.
+- **Today shows less:** the goal and the weekday above the training are gone. The line above the name only appears after choosing
+  another day, and says what it replaces.
+- **An idea for the goal** is a yellow dot on the tab History, and there on Goal.
+- **"Less time?" is gone.** Exercises can be left out in the list of a running workout, just for today.
+- **Recognising the gym** is offered once, when a second gym is saved. Before, one had to find the switch.
 
 ### Today can be different
 

@@ -23,12 +23,12 @@ struct SetupGuide: View {
     @Environment(\.dismiss) private var dismiss
     let mode: Mode
 
+    /// The second gym is saved, one question is left.
+    @State private var isOfferingDetection = false
     @State private var stepIndex = 0
     /// A look at the equipment on the side of the way.
     @State private var detail: Step?
     @State private var draft = SetupDraft()
-    /// The second gym is saved, one question is left.
-    @State private var isOfferingDetection = false
 
     private var steps: [Step] {
         switch mode {
