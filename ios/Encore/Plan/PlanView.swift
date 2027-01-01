@@ -35,7 +35,7 @@ struct PlanView: View {
                                 ForEach(withoutWeekday) { day in NavigationLink(value: day.id) { row(for: day) } }
                                     .onDelete { delete($0, of: withoutWeekday) }
                             } header: {
-                                SectionTitle("No day yet").listHeader()
+                                SectionTitle("No day yet").padding(.top, 12).listHeader()
                             } footer: {
                                 Hint(text: Text("Tap a free day above to put it there."))
                             }
