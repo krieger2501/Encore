@@ -38,6 +38,16 @@ struct CrewSettings: View {
                             toggle("Training days", "On which days you were there", share(\.days, me, shares, crew))
                         }
                     }
+                    if model.crew.offersNotices(crew) {
+                        toggle(
+                            "Notices", crew.hasDuel ? "Cheers, and the duel on Sundays" : "When somebody cheers for you.",
+                            Binding { crew.notices == true } set: { isOn in
+                                Task { await model.crew.setNotices(isOn, in: crew) }
+                            }
+                        )
+                        .padding(.horizontal, 16)
+                        .card()
+                    }
                     if me.isOwner {
                         group("Counts for the whole crew") {
                             toggle("Weekly duel", nil, Binding { crew.hasDuel } set: { change(crew, hasDuel: $0) })

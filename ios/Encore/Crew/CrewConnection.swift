@@ -14,6 +14,8 @@ struct CrewConnection {
     let token: Token
     /// Where the server is, for links to it.
     let address: URL
+    /// Where notices can go. `nil` if this build cannot receive any.
+    var device: NoticeDevice?
     /// Where the last answer is kept. `nil` keeps nothing.
     var cache: URL?
 
@@ -29,7 +31,7 @@ struct CrewConnection {
         let token = Token(read: Keychain.read, write: Keychain.write)
         return CrewConnection(
             service: CrewClient(address: address, token: token.read), token: token, address: address,
-            cache: .applicationSupportDirectory.appending(path: "Encore/crews.json"))
+            device: .forApp(), cache: .applicationSupportDirectory.appending(path: "Encore/crews.json"))
     }
 
     #if DEBUG
@@ -42,7 +44,9 @@ struct CrewConnection {
         let key = "testCrewToken"
         let token = Token { UserDefaults.standard.string(forKey: key) } write: { UserDefaults.standard.set($0, forKey: key) }
         token.write(hasCrews ? "test" : nil)
-        return CrewConnection(service: CrewInMemory(hasCrews: hasCrews), token: token, address: address)
+        // The simulator would ask with an alert, and has no address.
+        let device = arguments.contains("-notices") ? NoticeDevice { true } address: { "test" } silence: {} : nil
+        return CrewConnection(service: CrewInMemory(hasCrews: hasCrews), token: token, address: address, device: device)
     }
     #endif
 

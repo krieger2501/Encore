@@ -26,6 +26,14 @@ struct RootView: View {
         }
         .sheet(item: $model.receivedPlan) { ReceivedPlanView(plan: $0.plan) }
         .onOpenURL { model.open($0) }
+        .onChange(of: model.settings.showsCrew) { _, isShown in
+            if !isShown { model.crew.silence() }
+        }
+        .onChange(of: NoticeInbox.shared.openedCrew, initial: true) { _, crew in
+            guard let crew else { return }
+            NoticeInbox.shared.openedCrew = nil
+            model.openCrew(crew)
+        }
         .tint(Palette.ink)
         // The knob is white, so a white switch would hide it in the dark.
         .toggleStyle(SwitchToggleStyle(tint: Palette.switchOn))

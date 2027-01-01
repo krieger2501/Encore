@@ -14,6 +14,13 @@ extension AppModel {
         crew.invitedCode = code
     }
 
+    /// A tapped notice.
+    func openCrew(_ id: UUID) {
+        guard crew.isAvailable, settings.showsCrew, crew.crews.contains(where: { $0.id == id }) else { return }
+        crew.pickedID = id
+        (isTraining, tab) = (false, .crew)
+    }
+
     /// This and the last week, this and the last month, and everything reached so far. Only sums, see `docs/crew.md`.
     func crewNumbers() -> (progress: CrewProgress, news: [CrewNews]) {
         let calendar = Calendar.crew

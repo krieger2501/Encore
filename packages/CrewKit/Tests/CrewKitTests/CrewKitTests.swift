@@ -82,6 +82,13 @@ struct CrewClientTests {
         #expect(Crew(name: "Test", hasDuel: true, hasGoal: true, me: id, members: []).plans == nil)
     }
 
+    @Test func allowsNotices() async throws {
+        try await wire.client.allowNotices(from: id, device: "abc")
+        let request = try #require(wire.last)
+        #expect(request.httpMethod == "PUT" && request.url?.path == "/v1/crews/\(id.uuidString.lowercased())/notices")
+        #expect(try JSONDecoder().decode([String: String].self, from: #require(request.httpBody)) == ["device": "abc"])
+    }
+
     @Test func tellsApartWhatWentWrong() async throws {
         func error(_ status: Int, _ answer: String = "{}") async -> CrewError? {
             (wire.status, wire.answer) = (status, answer)

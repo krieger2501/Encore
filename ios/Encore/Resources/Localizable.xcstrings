@@ -4736,6 +4736,17 @@
         }
       }
     },
+    "Cheers, and the duel on Sundays" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anfeuern, und sonntags das Duell"
+          }
+        }
+      }
+    },
     "Chest" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10123,6 +10134,85 @@
         }
       }
     },
+    "notice-cheer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ feuert dich an"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ cheers for you"
+          }
+        }
+      }
+    },
+    "notice-last-day" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: Heute ist der letzte Tag."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: Today is the last day."
+          }
+        }
+      }
+    },
+    "notice-one-plate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch eine Scheibe bis %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One plate left until %@"
+          }
+        }
+      }
+    },
+    "notice-plates" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch %1$@ Scheiben bis %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ plates left until %2$@"
+          }
+        }
+      }
+    },
+    "Notices" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitteilungen"
+          }
+        }
+      }
+    },
     "Now %@ instead of %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12450,6 +12540,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Soll Encore dein Gym erkennen?"
+          }
+        }
+      }
+    },
+    "Should Encore tell you?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soll Encore sich melden?"
           }
         }
       }
@@ -14923,6 +15024,28 @@
         }
       }
     },
+    "When somebody cheers for you, and on Sundays when you are only a few plates behind." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn dich jemand anfeuert, und sonntags, wenn dir nur wenige Scheiben fehlen."
+          }
+        }
+      }
+    },
+    "When somebody cheers for you." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn dich jemand anfeuert."
+          }
+        }
+      }
+    },
     "When you open the app, the gym you are in is selected. Your location stays on your iPhone." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -15161,6 +15284,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ja"
+          }
+        }
+      }
+    },
+    "Yes, please" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ja, gern"
           }
         }
       }
@@ -15774,6 +15908,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dein Verlauf, deine Gyms und Geräte bleiben. Gewichte sind nicht dabei."
+          }
+        }
+      }
+    },
+    "Your iPhone does not let Encore tell you anything. You can change that in its settings." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein iPhone lässt keine Mitteilungen von Encore zu. Das änderst du in den iPhone-Einstellungen."
           }
         }
       }
