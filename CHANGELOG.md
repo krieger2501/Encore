@@ -6,6 +6,9 @@ What changed for people who use Encore, and what changed underneath. Newest on t
 
 ### Flows that are shorter or clearer now
 
+- **An import comes before all questions**, as a link on the welcome page. Afterwards the setup only asks for the gym. Before, people
+  chose a plan first and found the import at the very end.
+- **Large or small gym** is described in words in place of a number of machines. Its name is "My gym" unless somebody changes it.
 - **The setup starts with three times a week and full body**, not with four times and a split. Saved plans stay as they are.
 - **One suggested plan per number of workouts a week**, from two to six, in place of three plans to compare. The setup says that it is
   our opinion, and everything in it can be changed. Anything else is an own plan.

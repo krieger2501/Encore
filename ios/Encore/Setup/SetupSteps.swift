@@ -63,6 +63,29 @@ private struct BigStack: View {
     }
 }
 
+/// The quiet second way in. Who brings a plan and a history along does not choose a plan first.
+struct ImportLink: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 6) { texts }
+                VStack(spacing: 2) { texts }
+            }
+            .frame(maxWidth: .infinity, minHeight: Metrics.Height.touch)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("bring-history")
+    }
+
+    @ViewBuilder private var texts: some View {
+        Text("Tracked somewhere else before?").textStyle(.body).foregroundStyle(Palette.quiet)
+        Text("Bring your history").textStyle(.headline).underline().foregroundStyle(Palette.ink)
+    }
+}
+
 struct PlanStep: View {
     @Binding var draft: SetupDraft
     let canKeepPlan: Bool
@@ -148,25 +171,17 @@ struct GymStep: View {
                 let isLarge = preset.id == GymPreset.large.id
                 ChoiceCard(
                     title: isLarge ? localized("Large gym") : localized("Small gym"),
-                    detail: localized("Dumbbells up to \(SetupDraft.equipment(of: preset).heaviestDumbbell.formatted)"),
+                    detail: isLarge ? localized("Fitness center with many machines") : localized("Hotel, basement or small weight room"),
                     isOn: draft.preset == preset
                 ) {
                     animate { draft.use(preset) }
                 } extra: {
                 }
-                .overlay(alignment: .trailing) {
-                    VStack(alignment: .trailing, spacing: 0) {
-                        Text("\(preset.stationIDs.count)").textStyle(.numberMedium)
-                        Text("Machines").textStyle(.caption).foregroundStyle(Palette.quiet)
-                    }
-                    .padding(.trailing, 16)
-                    .accessibilityHidden(true)
-                }
             }
         }
         VStack(alignment: .leading, spacing: 8) {
             Text("What is it called?").textStyle(.headline)
-            TextField(text: $draft.gymName, prompt: Text("Name of the gym").foregroundStyle(Palette.quiet)) { Text("Name of the gym") }
+            TextField(text: $draft.gymName, prompt: Text(draft.usualGymName ?? localized("Name of the gym")).foregroundStyle(Palette.quiet)) { Text("Name of the gym") }
                 .textStyle(.headline)
                 .submitLabel(.done)
                 .padding(.horizontal, 16)
