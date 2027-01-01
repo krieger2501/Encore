@@ -163,5 +163,17 @@ export function createApp(sql: Database, options: Options) {
     return c.body(null, 204);
   });
 
+  app.get("/v1/crews/:crew/plans/:member", async (c) =>
+    c.json(await crews.readPlan(sql, c.var.person, id(c, "crew"), id(c, "member"))),
+  );
+  app.put("/v1/crews/:crew/plan", async (c) => {
+    await crews.sharePlan(sql, c.var.person, id(c, "crew"), input.sharedPlan.parse(await c.req.json()));
+    return c.body(null, 204);
+  });
+  app.delete("/v1/crews/:crew/plan", async (c) => {
+    await crews.unsharePlan(sql, c.var.person, id(c, "crew"));
+    return c.body(null, 204);
+  });
+
   return app;
 }

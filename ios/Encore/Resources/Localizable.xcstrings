@@ -312,6 +312,17 @@
         }
       }
     },
+    "%@ shares a plan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ teilt einen Plan"
+          }
+        }
+      }
+    },
     "%@ takes the week" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2186,6 +2197,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld Trainingstage"
+          }
+        }
+      }
+    },
+    "%lld trainings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ein Training"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Trainings"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "One training"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld trainings"
+                }
+              }
+            }
           }
         }
       }
@@ -12094,6 +12146,17 @@
         }
       }
     },
+    "Send as a file" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Datei schicken"
+          }
+        }
+      }
+    },
     "Send the invitation" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12332,6 +12395,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plan teilen"
+          }
+        }
+      }
+    },
+    "Share with %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit %@ teilen"
+          }
+        }
+      }
+    },
+    "Share with %@ again" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit %@ neu teilen"
+          }
+        }
+      }
+    },
+    "Share your plan?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan teilen?"
           }
         }
       }
@@ -12837,6 +12933,17 @@
         }
       }
     },
+    "Stop sharing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht mehr teilen"
+          }
+        }
+      }
+    },
     "Strength" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13228,6 +13335,28 @@
         }
       }
     },
+    "The crew sees days, exercises, sets and repetitions. Never your weights." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Crew sieht Tage, Übungen, Sätze und Wiederholungen. Nie deine Gewichte."
+          }
+        }
+      }
+    },
+    "The crew sees days, exercises, sets and repetitions. Never your weights. Exercises you added yourself are left out." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Crew sieht Tage, Übungen, Sätze und Wiederholungen. Nie deine Gewichte. Übungen, die du selbst angelegt hast, sind nicht dabei."
+          }
+        }
+      }
+    },
     "The file does not name any gym. Your weights often give it away." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13274,6 +13403,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The other exercise was your rest"
+          }
+        }
+      }
+    },
+    "The plan of %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Plan von %@"
           }
         }
       }
@@ -13601,6 +13741,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "So würden wir trainieren: wenige Sätze, aber jeder zählt. Tage und Übungen kannst du jederzeit ändern."
+          }
+        }
+      }
+    },
+    "This plan comes from a newer version of Encore." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Plan kommt aus einer neueren Version von Encore."
           }
         }
       }
@@ -15451,6 +15602,17 @@
         }
       }
     },
+    "You share your plan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du teilst deinen Plan"
+          }
+        }
+      }
+    },
     "You start with the weekly duel and a common goal. Both can be switched off in the settings." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -15693,6 +15855,17 @@
         }
       }
     },
+    "Your plan only has exercises you added yourself. Send it as a file." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In deinem Plan sind nur eigene Übungen. Schick ihn als Datei."
+          }
+        }
+      }
+    },
     "Your plates" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -15722,6 +15895,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deine Einstellungen bleiben deine"
+          }
+        }
+      }
+    },
+    "Your shared plan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein geteilter Plan"
           }
         }
       }

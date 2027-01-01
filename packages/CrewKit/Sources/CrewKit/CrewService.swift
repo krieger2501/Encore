@@ -27,6 +27,11 @@ public protocol CrewService: Sendable {
     func gym(_ gym: UUID, in crew: UUID) async throws -> SharedGym
     func share(_ gym: SharedGym, id: UUID, in crew: UUID) async throws
     func unshare(_ gym: UUID, in crew: UUID) async throws
+
+    func plan(of member: UUID, in crew: UUID) async throws -> CrewPlan
+    /// Takes the place of the one shared before.
+    func share(_ plan: CrewPlan, in crew: UUID) async throws
+    func unsharePlan(in crew: UUID) async throws
 }
 
 public enum CrewError: Error, Equatable, Sendable {

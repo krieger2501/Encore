@@ -121,6 +121,32 @@ final class CrewTests: EncoreTestCase {
         XCTAssertEqual(gain.label, "2 Scheiben geholt, Noch 2 Scheiben bis Max.")
     }
 
+    func testJoinedCrewSharesPlans() {
+        app.tabBars.buttons["Plan"].tap()
+        tap(app.buttons["share-plan"])
+        tap("Mit Kellerkinder teilen", on: "97-share-plan")
+        XCTAssert(app.staticTexts["Plan teilen?"].waitForExistence(timeout: 5))
+        capture("97-share-plan-question")
+        tap(app.buttons.matching(identifier: "Mit Kellerkinder teilen").allElementsBoundByIndex.last ?? app.buttons["Mit Kellerkinder teilen"])
+
+        // The crew opens with it on top, after the result of last week.
+        tap("Neue Woche")
+        XCTAssert(app.staticTexts["Du teilst deinen Plan"].waitForExistence(timeout: 10))
+        reveal(app.buttons["crew-plan"].firstMatch)
+        tap(app.buttons["crew-plan"].firstMatch, on: "98-crew-with-plans")
+        XCTAssert(app.staticTexts["Dein geteilter Plan"].waitForExistence(timeout: 5))
+        tap("Nicht mehr teilen", on: "98-own-plan")
+        XCTAssert(app.staticTexts["Du teilst deinen Plan"].waitForNonExistence(timeout: 5))
+
+        // The one from Max is the only one left.
+        reveal(app.buttons["crew-plan"].firstMatch)
+        tap(app.buttons["crew-plan"].firstMatch)
+        XCTAssert(app.staticTexts["Der Plan von Max"].waitForExistence(timeout: 5))
+        tap("Plan übernehmen", on: "99-plan-of-max")
+        app.tabBars.buttons["Plan"].tap()
+        XCTAssert(app.staticTexts["Pull"].firstMatch.waitForExistence(timeout: 5))
+    }
+
     private func fill(_ field: String, _ text: String) {
         let element = app.textFields[field].firstMatch
         XCTAssert(element.waitForExistence(timeout: 5))

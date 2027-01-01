@@ -142,6 +142,7 @@ private struct CrewPage: View {
     let onJoin: () -> Void
     @State private var isInviting = false
     @State private var isExplaining = false
+    @State private var shownPlan: Crew.Member?
 
     var body: some View {
         ScrollView {
@@ -175,6 +176,7 @@ private struct CrewPage: View {
         .refreshable { await model.crew.sync() }
         .fullScreenCover(isPresented: $isInviting) { CrewInvite(crewID: crew.id) { isInviting = false } }
         .sheet(isPresented: $isExplaining) { CrewDuelRules() }
+        .sheet(item: $shownPlan) { CrewPlanView(crew: crew, member: $0) }
     }
 
     /// The columns and the line below them open the rules. The columns can scroll, so they are not part of the button.
@@ -293,7 +295,10 @@ private struct CrewPage: View {
             }
             TwoLineLabel(title: Text(title(of: event) ?? ""), detail: Text(detail(of: event)))
             Spacer(minLength: 0)
-            if event.member != crew.me {
+            if event.kind == "plan" {
+                Button { shownPlan = crew.members.first { $0.id == event.member } } label: { Text("Look").smallAction() }
+                    .accessibilityIdentifier("crew-plan")
+            } else if event.member != crew.me {
                 if let gym = gym(of: event) {
                     NavigationLink(value: CrewView.Page.gym(gym, crew: crew.id)) { Text("Look").smallAction() }
                 } else {
@@ -325,6 +330,9 @@ private struct CrewPage: View {
         case "gym":
             guard gym(of: event) != nil else { return nil }
             return isMe ? localized("You share a gym") : localized("\(name) shares a gym")
+        case "plan":
+            guard crew.plan(of: event.member) != nil else { return nil }
+            return isMe ? localized("You share your plan") : localized("\(name) shares a plan")
         case "medal":
             let value = event.value ?? 0
             switch event.subject {
@@ -345,6 +353,9 @@ private struct CrewPage: View {
         case 0: localized("Today")
         case 1: localized("Yesterday")
         default: event.at.shortDay
+        }
+        if event.kind == "plan", let plan = crew.plan(of: event.member) {
+            return "\(localized("\(plan.trainings) trainings")), \(day.lowercasedFirst)"
         }
         guard event.kind == "goal", let exercise = event.subject else { return day }
         return "\(exerciseName(exercise)), \(day.lowercasedFirst)"

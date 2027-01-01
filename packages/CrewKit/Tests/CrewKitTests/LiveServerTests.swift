@@ -43,6 +43,19 @@ private let server = ProcessInfo.processInfo.environment["CREW_TEST_SERVER"].fla
         try await kim.share(gym, id: gymID, in: id)
         #expect(try await alex.gym(gymID, in: id) == gym)
 
+        let plan = CrewPlan(days: [
+            .init(
+                name: "Legs", isRest: false, weekdays: 1,
+                slots: [.init(exerciseID: "leg-press", sets: 3, minReps: 8, maxReps: 12, pairsWithNext: false)]),
+            .init(name: "", isRest: true, weekdays: 0, slots: []),
+        ])
+        try await kim.share(plan, in: id)
+        let shared = try #require(try await alex.crews(monday: monday, month: month).first?.plans?.first)
+        #expect(shared.trainings == 1)
+        #expect(try await alex.plan(of: shared.member, in: id) == plan)
+        try await kim.unsharePlan(in: id)
+        #expect(try await alex.crews(monday: monday, month: month).first?.plans == [])
+
         var crew = try #require(try await alex.crews(monday: monday, month: month).first)
         #expect(crew.ranking().map(\.name) == ["Kim", "Alex"] && crew.kilograms == 12_345)
         #expect(crew.members.last?.platesLastWeek == 12 && crew.members.last?.shares == nil && crew.myself?.shares == all)

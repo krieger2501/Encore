@@ -131,7 +131,7 @@ final class CrewModel {
         case "crewFull": localized("This crew is full. Twelve people fit in.")
         case "tooManyCrews": localized("You are in ten crews already. Leave one first.")
         case "tooManyTries": localized("Too many attempts. Take a break and try again later.")
-        case "noCrew", "noMember", "noGym", "noEvent": localized("That is not there any more.")
+        case "noCrew", "noMember", "noGym", "noPlan", "noEvent": localized("That is not there any more.")
         default: localized("That did not work.")
         }
     }
@@ -270,6 +270,26 @@ final class CrewModel {
     }
 
     func markDuelRulesRead() { duelHint = "read" }
+
+    // MARK: - Plans
+
+    func plan(of member: Crew.Member, in crew: Crew) async -> CrewPlan? {
+        var found: CrewPlan?
+        await attempt { found = try await $0.plan(of: member.id, in: crew.id) }
+        return found
+    }
+
+    func share(_ plan: CrewPlan, with crew: Crew) async -> Bool {
+        guard await attempt({ try await $0.share(plan, in: crew.id) }) else { return false }
+        await sync()
+        return true
+    }
+
+    func unsharePlan(from crew: Crew) async -> Bool {
+        guard await attempt({ try await $0.unsharePlan(in: crew.id) }) else { return false }
+        await sync()
+        return true
+    }
 
     // MARK: - After a workout
 

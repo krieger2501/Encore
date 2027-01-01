@@ -84,6 +84,17 @@ public struct Crew: Codable, Hashable, Identifiable, Sendable {
         }
     }
 
+    /// That somebody shares a plan, and how large it is.
+    public struct Plan: Codable, Hashable, Sendable {
+        public var member: UUID
+        public var trainings: Int
+
+        public init(member: UUID, trainings: Int) {
+            self.member = member
+            self.trainings = trainings
+        }
+    }
+
     public var id: UUID
     public var name: String
     public var hasDuel: Bool
@@ -98,10 +109,13 @@ public struct Crew: Codable, Hashable, Identifiable, Sendable {
     public var kilogramsLastMonth: Int
     public var events: [Event]
     public var gyms: [Gym]
+    /// One per person at most. `nil` if the server is older and does not know plans.
+    public var plans: [Plan]?
 
     public init(
         id: UUID = UUID(), name: String, hasDuel: Bool, hasGoal: Bool, me: UUID, code: Code? = nil, members: [Member],
-        kilograms: Int = 0, kilogramsLastMonth: Int = 0, events: [Event] = [], gyms: [Gym] = []
+        kilograms: Int = 0, kilogramsLastMonth: Int = 0, events: [Event] = [], gyms: [Gym] = [],
+        plans: [Plan]? = nil
     ) {
         self.id = id
         self.name = name
@@ -114,7 +128,10 @@ public struct Crew: Codable, Hashable, Identifiable, Sendable {
         self.kilogramsLastMonth = kilogramsLastMonth
         self.events = events
         self.gyms = gyms
+        self.plans = plans
     }
+
+    public func plan(of member: UUID) -> Plan? { plans?.first { $0.member == member } }
 
     public var myself: Member? { members.first { $0.id == me } }
 
@@ -276,4 +293,42 @@ public struct SharedGym: Codable, Hashable, Sendable {
         self.equipment = equipment
         self.machines = machines
     }
+}
+
+/// A training plan as a crew gets it: days, exercises from the catalog, sets and repetitions. It has no field for a weight.
+public struct CrewPlan: Codable, Hashable, Sendable {
+    public struct Day: Codable, Hashable, Sendable {
+        public var name: String
+        public var isRest: Bool
+        /// One bit per weekday, Monday first. 0 without fixed days.
+        public var weekdays: Int
+        public var slots: [Slot]
+
+        public init(name: String, isRest: Bool, weekdays: Int, slots: [Slot]) {
+            self.name = name
+            self.isRest = isRest
+            self.weekdays = weekdays
+            self.slots = slots
+        }
+    }
+
+    public struct Slot: Codable, Hashable, Sendable {
+        public var exerciseID: String
+        public var sets: Int
+        public var minReps: Int
+        public var maxReps: Int
+        public var pairsWithNext: Bool
+
+        public init(exerciseID: String, sets: Int, minReps: Int, maxReps: Int, pairsWithNext: Bool) {
+            self.exerciseID = exerciseID
+            self.sets = sets
+            self.minReps = minReps
+            self.maxReps = maxReps
+            self.pairsWithNext = pairsWithNext
+        }
+    }
+
+    public var days: [Day]
+
+    public init(days: [Day]) { self.days = days }
 }

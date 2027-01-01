@@ -357,6 +357,54 @@ test("a gym is shared with its machines and nothing personal", async () => {
   assert.equal((await sam.crews())[0].gyms.length, 0);
 });
 
+const plan = (slots: unknown[]) => ({
+  days: [
+    { name: "Legs", isRest: false, weekdays: 0, slots },
+    { name: "", isRest: true, weekdays: 0, slots: [] },
+  ],
+});
+
+test("one plan per person, without anything personal", async () => {
+  const [alex, sam, stranger] = [await Person.create(), await Person.create(), await Person.create()];
+  const crew = await alex.start();
+  await sam.join(crew.code.text, "Sam");
+  const slot = { exerciseID: "leg-press", sets: 3, minReps: 8, maxReps: 12, pairsWithNext: false };
+  const path = `/v1/crews/${crew.id}/plan`;
+  const theirs = `/v1/crews/${crew.id}/plans/${crew.me}`;
+  const news = async () => (await sam.crews())[0].events.filter((event: any) => event.kind === "plan");
+
+  assert.equal((await alex.call("PUT", path, plan([slot]))).status, 204);
+  assert.deepEqual((await sam.crews())[0].plans, [{ member: crew.me, trainings: 1 }]);
+  assert.deepEqual((await sam.call("GET", theirs)).body, plan([slot]));
+  const [first] = await news();
+
+  // The same again is no news, a changed one is.
+  await alex.call("PUT", path, plan([slot]));
+  assert.deepEqual(
+    (await news()).map((event: any) => event.id),
+    [first.id],
+  );
+  await alex.call("PUT", path, plan([slot, slot]));
+  assert.equal((await news()).length, 1);
+  assert.notEqual((await news())[0].id, first.id);
+
+  const odd = [
+    { ...slot, load: 100 },
+    { ...slot, exerciseID: "own-5e1f" },
+    { ...slot, minReps: 13 },
+    { ...slot, sets: 11 },
+  ];
+  for (const one of odd) assert.equal((await alex.call("PUT", path, plan([one]))).status, 400);
+  assert.equal((await alex.call("PUT", path, plan([]))).status, 400);
+
+  assert.equal((await stranger.call("GET", theirs)).status, 404);
+  assert.equal((await stranger.call("PUT", path, plan([slot]))).status, 404);
+  assert.equal((await sam.call("DELETE", path)).status, 404);
+  assert.equal((await alex.call("DELETE", path)).status, 204);
+  assert.deepEqual([(await sam.crews())[0].plans, await news()], [[], []]);
+  assert.equal((await sam.call("GET", theirs)).status, 404);
+});
+
 test("odd input is refused", async () => {
   const alex = await Person.create();
   await alex.start();

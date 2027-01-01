@@ -5,11 +5,14 @@ import TrainingCore
 public actor CrewInMemory: CrewService {
     private var list: [Crew]
     private var gyms: [UUID: SharedGym] = [:]
+    /// Plans by member.
+    private var plans: [UUID: CrewPlan] = [:]
 
     public init(hasCrews: Bool) {
         list = hasCrews ? Self.examples : []
         for crew in list {
             for gym in crew.gyms { gyms[gym.id] = Self.exampleGym(gym.name) }
+            for plan in crew.plans ?? [] { plans[plan.member] = Self.examplePlan }
         }
     }
 
@@ -19,7 +22,7 @@ public actor CrewInMemory: CrewService {
 
     public func create(name: String, hasDuel: Bool, hasGoal: Bool, myName: String, shares: CrewShares) -> UUID {
         let me = Crew.Member(name: myName, isOwner: true, shares: shares)
-        let crew = Crew(name: name, hasDuel: hasDuel, hasGoal: hasGoal, me: me.id, code: Self.code, members: [me])
+        let crew = Crew(name: name, hasDuel: hasDuel, hasGoal: hasGoal, me: me.id, code: Self.code, members: [me], plans: [])
         list.append(crew)
         return crew.id
     }
@@ -101,6 +104,29 @@ public actor CrewInMemory: CrewService {
         try edit(crew) { $0.gyms.removeAll { $0.id == gym } }
     }
 
+    public func plan(of member: UUID, in crew: UUID) throws -> CrewPlan {
+        guard let plan = plans[member] else { throw CrewError.refused("noPlan") }
+        return plan
+    }
+
+    public func share(_ plan: CrewPlan, in crew: UUID) throws {
+        try edit(crew) { crew in
+            plans[crew.me] = plan
+            crew.plans = (crew.plans ?? []).filter { $0.member != crew.me }
+                + [.init(member: crew.me, trainings: plan.days.count { !$0.slots.isEmpty })]
+            crew.events.removeAll { $0.member == crew.me && $0.kind == "plan" }
+            crew.events.insert(.init(member: crew.me, kind: "plan"), at: 0)
+        }
+    }
+
+    public func unsharePlan(in crew: UUID) throws {
+        try edit(crew) { crew in
+            plans[crew.me] = nil
+            crew.plans?.removeAll { $0.member == crew.me }
+            crew.events.removeAll { $0.member == crew.me && $0.kind == "plan" }
+        }
+    }
+
     private func edit(_ id: UUID, _ change: (inout Crew) -> Void) throws {
         guard let index = list.firstIndex(where: { $0.id == id }) else { throw CrewError.refused("noCrew") }
         change(&list[index])
@@ -123,20 +149,33 @@ public actor CrewInMemory: CrewService {
             events: [
                 .init(member: lea.id, kind: "medal", subject: "workouts", value: 100, at: .now.addingTimeInterval(-3600)),
                 .init(member: max.id, kind: "gym", subject: gym.id.uuidString, at: .now.addingTimeInterval(-90_000)),
+                .init(member: max.id, kind: "plan", at: .now.addingTimeInterval(-93_000)),
                 .init(
                     member: jonas.id, kind: "goal", subject: "chest-press-machine", at: .now.addingTimeInterval(-95_000), cheers: 2,
                     cheered: true),
             ],
-            gyms: [gym])
+            gyms: [gym], plans: [.init(member: max.id, trainings: 2)])
         let days = CrewShares(plates: false, weight: false, medals: false, days: true)
         let alex = Crew.Member(name: "Alex", isOwner: true, days: [.day(0), .day(1), .day(3), .day(4)], shares: days)
         let kim = Crew.Member(name: "Kim", days: [.day(1), .day(4)])
         let robin = Crew.Member(name: "Robin", days: [])
         let family = Crew(
             name: "Familie", hasDuel: false, hasGoal: false, me: alex.id, members: [alex, kim, robin],
-            events: [.init(member: robin.id, kind: "joined", at: .now.addingTimeInterval(-100_000))])
+            events: [.init(member: robin.id, kind: "joined", at: .now.addingTimeInterval(-100_000))], plans: [])
         return [duel, family]
     }
+
+    private static let examplePlan: CrewPlan = {
+        func day(_ name: String, _ exercises: [String]) -> CrewPlan.Day {
+            .init(
+                name: name, isRest: false, weekdays: 0,
+                slots: exercises.map { .init(exerciseID: $0, sets: 3, minReps: 8, maxReps: 12, pairsWithNext: false) })
+        }
+        return CrewPlan(days: [
+            day("Push", ["chest-press-machine", "pec-deck"]), day("Pull", ["lat-pulldown-wide", "pull-up-wide"]),
+            .init(name: "", isRest: true, weekdays: 0, slots: []),
+        ])
+    }()
 
     private static func exampleGym(_ name: String) -> SharedGym {
         func machine(_ id: String, _ name: String, _ heaviest: Double) -> SharedGym.Machine {

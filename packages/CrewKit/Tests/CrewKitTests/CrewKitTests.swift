@@ -69,6 +69,19 @@ struct CrewClientTests {
         #expect(machines[0]["lightest"] as? Int == 20_000)
     }
 
+    @Test func sharesAPlanWithoutWeights() async throws {
+        let slot = CrewPlan.Slot(exerciseID: "leg-press", sets: 3, minReps: 8, maxReps: 12, pairsWithNext: false)
+        try await wire.client.share(CrewPlan(days: [.init(name: "Legs", isRest: false, weekdays: 0, slots: [slot])]), in: id)
+        let body = try #require(wire.last?.httpBody)
+        let sent = try #require(try JSONSerialization.jsonObject(with: body) as? [String: Any])
+        let day = try #require((sent["days"] as? [[String: Any]])?.first)
+        #expect(Set(sent.keys) == ["days"] && Set(day.keys) == ["name", "isRest", "weekdays", "slots"])
+        let first = try #require((day["slots"] as? [[String: Any]])?.first)
+        #expect(Set(first.keys) == ["exerciseID", "sets", "minReps", "maxReps", "pairsWithNext"])
+        // An answer from before there were plans: the app must not offer them.
+        #expect(Crew(name: "Test", hasDuel: true, hasGoal: true, me: id, members: []).plans == nil)
+    }
+
     @Test func tellsApartWhatWentWrong() async throws {
         func error(_ status: Int, _ answer: String = "{}") async -> CrewError? {
             (wire.status, wire.answer) = (status, answer)

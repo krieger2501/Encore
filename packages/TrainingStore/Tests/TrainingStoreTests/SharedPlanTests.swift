@@ -102,6 +102,18 @@ struct SharedPlanTests {
         #expect(throws: TrainingStoreError.notAPlan) { try SharedPlan(from: Data(repeating: 32, count: 300_000)) }
     }
 
+    @Test func ownExercisesCanStayHome() throws {
+        func slot(_ id: String, pairs: Bool = false) -> SharedPlan.Slot {
+            .init(exerciseID: id, sets: 2, minReps: 8, maxReps: 12, pairsWithNext: pairs)
+        }
+        let slots = [slot("pec-deck", pairs: true), slot("own-1"), slot("leg-press", pairs: true), slot("lying-leg-curl")]
+        var plan = SharedPlan(days: [.init(name: "A", isRest: false, weekdays: 0, slots: slots)])
+        let left = try #require(plan.withoutOwnExercises())
+        #expect(left.days[0].slots == [slot("pec-deck"), slots[2], slots[3]] && left.exercises.isEmpty)
+        plan.days[0].slots = [slot("own-1")]
+        #expect(plan.withoutOwnExercises() == nil)
+    }
+
     @Test func freeWorkoutBecomesADay() throws {
         let gym = Gym(name: "North")
         try store.setUp(plan: .torsoLimbs, gym: gym, machines: [])

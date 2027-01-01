@@ -90,6 +90,13 @@ public struct CrewClient: CrewService {
 
     public func unshare(_ gym: UUID, in crew: UUID) async throws { try await call("DELETE", "crews/\(crew)/gyms/\(gym)") }
 
+    public func plan(of member: UUID, in crew: UUID) async throws -> CrewPlan {
+        try await get("GET", "crews/\(crew)/plans/\(member)")
+    }
+
+    public func share(_ plan: CrewPlan, in crew: UUID) async throws { try await call("PUT", "crews/\(crew)/plan", body: plan) }
+    public func unsharePlan(in crew: UUID) async throws { try await call("DELETE", "crews/\(crew)/plan") }
+
     // MARK: - Transport
 
     private struct Created: Decodable { var id: UUID }

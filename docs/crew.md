@@ -21,6 +21,7 @@ server work together. The screens are in [mockups](mockups/README.md).
 | **Just being there** | With duel and goal off, the crew only shows on which days somebody trained |
 | **News** | Reached goals, new plates, a new gym, a new face. One tap cheers |
 | **Shared gyms** | One person sets up the machines, the others take them over. Settings and weights stay private |
+| **Shared plans** | One plan per person, as it was when it was shared. The others look at it and can use it as their own |
 
 ### Twelve plates
 
@@ -53,6 +54,7 @@ crew where the most happened. A workout that brings nothing is not mentioned.
 | Kilograms per month as one sum, if shared. Others only see the sum of the whole crew | Notes and personal machine settings |
 | Reached goals as the name of the exercise, plates for workouts, weeks and tonnes | How much was lifted for it |
 | Machines of a gym that you share yourself: name, exercise and what is on the plates, with unit, places for plates and empty weight. Also dumbbells, bars and plates of that gym | Exercises you added yourself, and machines for them |
+| A plan that you share yourself: names and weekdays of its days, exercises, sets and repetitions | Weights, notes, later changes, and exercises you added yourself |
 
 The settings only offer what does something in this crew: plates with the duel, kilograms with the goal, training days without the
 duel. The server does not keep the rest, and forgets it when the crew switches duel or goal. Whoever switches both off shares
