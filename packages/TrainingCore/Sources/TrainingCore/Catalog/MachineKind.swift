@@ -28,7 +28,9 @@ public struct MachineKind: Hashable, Identifiable, Sendable {
             "chest-press", "Chest press",
             [("chest-press", "Flat"), ("incline-chest-press", "Inclined"), ("decline-chest-press", "Decline")]),
         MachineKind("pec-deck", "Pec deck", [("pec-deck", "Pec deck")]),
-        MachineKind("lat-pulldown", "Lat pulldown", [("lat-pulldown", "On the cable"), ("lat-pulldown-machine", "Machine with handles")]),
+        MachineKind(
+            "lat-pulldown", "Lat pulldown",
+            [("lat-pulldown", "On the cable"), ("lat-pulldown-machine", "Machine with handles"), ("pullover", "Pullover")]),
         MachineKind(
             "row", "Rows",
             [("cable-row", "On the cable"), ("chest-supported-row", "With chest pad"), ("t-bar-row", "T-bar"), ("high-row", "High row")]),
@@ -37,19 +39,26 @@ public struct MachineKind: Hashable, Identifiable, Sendable {
         MachineKind("shoulder-press", "Shoulder press", [("shoulder-press", "Shoulder press")]),
         MachineKind("lateral-raise", "Lateral raise", [("lateral-raise", "Lateral raise")]),
         MachineKind("biceps", "Biceps curls", [("preacher-curl", "Preacher curls")]),
-        MachineKind("triceps", "Triceps", [("triceps-press", "Triceps press")]),
+        MachineKind("triceps", "Triceps", [("triceps-press", "Dip machine"), ("triceps-extension", "Triceps extension")]),
         MachineKind("cable-tower", "Cable tower", [("cable-tower", "Cable tower")]),
         MachineKind("leg-press", "Leg press", [("leg-press", "Both legs"), ("leg-press-dual", "One leg each")]),
-        MachineKind("squat", "Squat", [("hack-squat", "Hack squat"), ("pendulum-squat", "Pendulum squat")]),
+        MachineKind("squat", "Squat", [("hack-squat", "Hack squat"), ("pendulum-squat", "Pendulum squat"), ("belt-squat", "Belt squat")]),
         MachineKind("leg-extension", "Leg extension", [("leg-extension", "Leg extension")]),
         MachineKind(
             "leg-curl", "Leg curl",
             [("lying-leg-curl", "Lying"), ("seated-leg-curl", "Seated"), ("standing-leg-curl", "Standing")]),
-        MachineKind("hips", "Hips", [("hip-abduction", "Abductors"), ("hip-adduction", "Adductors")]),
+        MachineKind(
+            "hips", "Hips",
+            [("hip-abduction", "Abductors"), ("hip-adduction", "Adductors"), ("standing-hip-abduction", "Abductors, standing")]),
         MachineKind("glutes", "Glutes", [("glute-kickback", "Kickback"), ("hip-thrust", "Hip thrust")]),
         MachineKind("calves", "Calves", [("standing-calf", "Standing"), ("seated-calf", "Seated")]),
         MachineKind("abs", "Abs", [("ab-crunch", "Crunches"), ("rotary-torso", "Rotary torso")]),
     ]
+
+    /// The kind that a station is a version of.
+    public static func kind(of station: Station) -> MachineKind? {
+        all.first { $0.variants.contains { $0.station == station } }
+    }
 }
 
 extension Station {

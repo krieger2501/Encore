@@ -153,6 +153,45 @@ final class FreedomTests: EncoreTestCase {
         XCTAssertEqual(tower("Kabelzug").label, first)
     }
 
+    func testASecondMachineDuringTheWorkout() {
+        train("Limbs A")
+        tap("Training starten")
+        tap(app.buttons["exercise-list"])
+        tap(app.buttons["today-hack-squat"])
+        if app.buttons["Stimmt"].waitForExistence(timeout: 3) { app.buttons["Stimmt"].tap() }
+        tap(app.buttons["swap"])
+        reveal(app.buttons["one-more"])
+        tap(app.buttons["one-more"], on: "199-swap-one-more")
+        tap("Gerät nehmen", on: "199b-second-machine")
+        // Nobody has looked at it yet. Its name says which one it is.
+        tap("Stimmt", on: "199c-check-second")
+        let name = app.staticTexts.matching(startsWith("Hackenschmidt-Kniebeugen 2")).firstMatch
+        let button = app.buttons.matching(startsWith("Hackenschmidt-Kniebeugen 2")).firstMatch
+        XCTAssert(name.waitForExistence(timeout: 5) || button.exists)
+        capture("199d-set-on-second")
+    }
+
+    func testASecondMachineFromTheGym() {
+        tap(app.buttons["Gym: Mein Gym"])
+        let planned = app.buttons["planned-pec-deck"]
+        reveal(planned)
+        tap(planned)
+        reveal(app.buttons["one-more"])
+        tap(app.buttons["one-more"], on: "199e-machine-one-more")
+        tap("Gerät hinzufügen")
+        tap("Abbrechen")
+        XCTAssert(planned.waitForExistence(timeout: 5))
+        XCTAssert(planned.label.contains("2 hier"), planned.label)
+        capture("199f-two-in-the-gym")
+
+        // The Smith machine stands between the others, a tap shows what its bar weighs.
+        for _ in 0..<8 where !app.buttons["all-machines"].isHittable { app.swipeDown() }
+        tap(app.buttons["all-machines"])
+        tap(app.buttons["kind-of-smith"], on: "199g-all-machines")
+        XCTAssert(app.staticTexts["Multipresse"].firstMatch.waitForExistence(timeout: 5))
+        capture("199h-smith")
+    }
+
     func testMixedRackAndPounds() {
         tap(app.buttons["Gym: Mein Gym"])
         tap("Kurzhanteln und Scheiben")

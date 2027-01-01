@@ -2825,6 +2825,17 @@
         }
       }
     },
+    "Abductors, standing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abduktoren stehend"
+          }
+        }
+      }
+    },
     "About as much as %lld blue whales" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4111,6 +4122,17 @@
         }
       }
     },
+    "Belt squat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belt Squat"
+          }
+        }
+      }
+    },
     "Best set" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5037,6 +5059,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verschiedene Gewichte"
+          }
+        }
+      }
+    },
+    "Dip machine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dip-Maschine"
           }
         }
       }
@@ -10640,6 +10673,17 @@
         }
       }
     },
+    "Other machine, same exercise" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anderes Gerät, gleiche Übung"
+          }
+        }
+      }
+    },
     "Our suggestion" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11021,6 +11065,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Klimmzüge am Stück"
+          }
+        }
+      }
+    },
+    "Pullover" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überzüge"
+          }
+        }
+      }
+    },
+    "Pullover machine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überzugmaschine"
           }
         }
       }
@@ -12504,6 +12570,17 @@
         }
       }
     },
+    "Standing abductor machine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abduktoren stehend"
+          }
+        }
+      }
+    },
     "Standing calf raise" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13888,13 +13965,24 @@
         }
       }
     },
-    "Triceps press" : {
+    "Triceps extension" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trizepsdrücken"
+            "value" : "Trizepsstrecker"
+          }
+        }
+      }
+    },
+    "Triceps extension machine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trizepsstrecker"
           }
         }
       }
@@ -14060,6 +14148,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oberkörper, dann Arme und Beine"
+          }
+        }
+      }
+    },
+    "Use this machine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerät nehmen"
           }
         }
       }

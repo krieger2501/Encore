@@ -231,13 +231,32 @@ struct MachineKindTests {
     }
 
     @Test func allKindsFitOnOneScreen() {
-        // Five rows of four, with one tile left to add something else.
+        // With the Smith machine and the tile for something else that is 21. More of a kind belongs behind its tile.
         #expect(MachineKind.all.count <= 19)
     }
 
     @Test func knowsTheStationOfAnExercise() {
         #expect(Station.station(for: "one-arm-lat-pulldown")?.id == "lat-pulldown")
         #expect(Station.station(for: "hammer-curl") == nil)
+    }
+
+    @Test func newMachinesSitInAKindThatExists() throws {
+        for (exerciseID, kind) in [
+            ("belt-squat", "squat"), ("pullover-machine", "lat-pulldown"), ("triceps-extension-machine", "triceps"),
+            ("standing-hip-abduction-machine", "hips"),
+        ] {
+            let station = try #require(Station.station(for: exerciseID))
+            #expect(MachineKind.kind(of: station)?.id == kind)
+            #expect(!GymPreset.small.stationIDs.contains(station.id))
+        }
+    }
+
+    @Test func machinesThatUsuallyGetPlatesStartWithThem() throws {
+        for station in Station.all {
+            for id in station.exerciseIDs {
+                #expect(ExerciseCatalog.definition(id: id)?.usesPlates == station.usesPlates, "\(id)")
+            }
+        }
     }
 
     @Test func substituteTrainsTheSameWithWhatIsThere() throws {

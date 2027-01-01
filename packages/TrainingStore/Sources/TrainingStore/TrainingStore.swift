@@ -84,18 +84,20 @@ public final class TrainingStore: Sendable {
         }
     }
 
-    /// Exercises at one station share the machine. After an update there can be new ones, so they get a copy of it.
+    /// Exercises at one station share the machine. After an update there can be new ones, so they get a copy of it,
+    /// and with two cable towers one of each.
     /// Machines that somebody removed stay away.
     public func completeStations() throws {
         try writer.write { db in
             let machines = try Machine.fetchAll(db)
             for station in Station.all where station.exerciseIDs.count > 1 {
                 for (_, own) in Dictionary(grouping: machines.filter { station.exerciseIDs.contains($0.exerciseID) }, by: \.gymID) {
-                    guard let model = own.first(where: { $0.archivedAt == nil }) else { continue }
+                    let devices = Dictionary(grouping: own.filter { $0.archivedAt == nil }, by: \.name).values.compactMap(\.first)
                     for exerciseID in station.exerciseIDs where !own.contains(where: { $0.exerciseID == exerciseID }) {
-                        var copy = model
-                        (copy.id, copy.exerciseID, copy.setup) = (UUID(), exerciseID, "")
-                        try copy.insert(db)
+                        for var copy in devices {
+                            (copy.id, copy.exerciseID, copy.setup) = (UUID(), exerciseID, "")
+                            try copy.insert(db)
+                        }
                     }
                 }
             }

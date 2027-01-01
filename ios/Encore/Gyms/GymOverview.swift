@@ -12,6 +12,7 @@ struct GymOverview: View {
     @State private var pickedExercise: ExerciseDefinition?
     @State private var newMachine: NewMachine?
     @State private var editedMachine: Machine?
+    @State private var isEditingBars = false
 
     var body: some View {
         let devices = model.setup.devices(in: gym.id)
@@ -31,6 +32,7 @@ struct GymOverview: View {
                         }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("kind-of-\(kind.id)")
+                        if kind.id == "squat" { smithMachine }
                     }
                     ForEach(devices.filter { $0.station == nil }) { device in
                         Button { editedMachine = device.machine } label: {
@@ -48,11 +50,21 @@ struct GymOverview: View {
         .navigationTitle(gym.name)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $openedKind) { KindSheet(kind: $0, gym: gym) }
+        .sheet(isPresented: $isEditingBars) { BarsEditor(gym: gym) }
         .sheet(isPresented: $isPicking, onDismiss: openEditor) {
             ExercisePicker(title: "What is it for?", action: localized("Continue"), onlyMachines: true) { pickedExercise = $0 }
         }
         .sheet(item: $newMachine) { MachineEditor(gym: $0.gym, exercise: $0.exercise) }
         .sheet(item: $editedMachine) { MachineEditor(machine: $0) }
+    }
+
+    /// It has exercises of its own and only its bar has a weight, so it is no kind. People look for it here anyway.
+    private var smithMachine: some View {
+        Button { isEditingBars = true } label: {
+            KindTile(exerciseID: "smith-squat", title: localized("Smith machine"), count: 1)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("kind-of-smith")
     }
 
     private var somethingElse: some View {

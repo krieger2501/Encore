@@ -10,6 +10,10 @@ struct NewVariant: View {
     let gym: Gym
     /// Of machines that were switched off just now and can still come back.
     let namesInUse: Set<String>
+    /// The exercise is known, so there is nothing to choose.
+    private let isFixed: Bool
+    /// During a workout the new machine is used right away.
+    private let onUse: (([Machine]) -> Void)?
 
     @State private var stationID: String
     @State private var usesPlates: Bool
@@ -21,8 +25,23 @@ struct NewVariant: View {
         self.kind = kind
         self.gym = gym
         self.namesInUse = namesInUse
+        isFixed = false
+        onUse = nil
         _stationID = State(initialValue: kind.variants[0].id)
         _usesPlates = State(initialValue: kind.variants[0].station.usesPlates)
+    }
+
+    /// A second machine for the same exercises.
+    /// - Returns: `nil` for a station without a kind.
+    init?(like station: Station, gym: Gym, onUse: (([Machine]) -> Void)? = nil) {
+        guard let kind = MachineKind.kind(of: station) else { return nil }
+        self.kind = kind
+        self.gym = gym
+        self.onUse = onUse
+        namesInUse = []
+        isFixed = true
+        _stationID = State(initialValue: station.id)
+        _usesPlates = State(initialValue: station.usesPlates)
     }
 
     var body: some View {
@@ -31,7 +50,7 @@ struct NewVariant: View {
                 VStack(alignment: .leading, spacing: 16) {
                     CloseButton(kind: .cancel) { dismiss() }
                     StepHeader(title: "One more machine", text: "Every machine gets its own weights.")
-                    if kind.variants.count > 1 {
+                    if kind.variants.count > 1, !isFixed {
                         ChipGrid(options: kind.variants.map { ($0.id, $0.localizedName) }, selection: $stationID)
                     }
                     HStack(spacing: 12) {
@@ -56,7 +75,7 @@ struct NewVariant: View {
                 .padding(Metrics.screenMargin)
             }
             .scrollDismissesKeyboard(.interactively)
-            Button("Add machine", action: save)
+            Button(onUse == nil ? "Add machine" : "Use this machine", action: save)
                 .buttonStyle(.primary)
                 .padding(.horizontal, Metrics.screenMargin)
                 .padding(.vertical, 12)
@@ -91,8 +110,9 @@ struct NewVariant: View {
 
     /// "Chest press with plates" next to one with a stack. Two cable towers with a stack are "Cable tower" and "Cable tower 2".
     private var suggestedName: String {
-        let isSecond = model.setup.devices(in: gym.id).contains { $0.station == station && $0.machine.usesPlates == usesPlates }
-        if isSecond { return unused(station.localizedName) }
+        let twin = model.setup.devices(in: gym.id).first { $0.station == station && $0.machine.usesPlates == usesPlates }
+        // The same words as the first one, or the two would look like different things.
+        if let twin { return unused(station.isUsualName(twin.name) ? twin.name : station.localizedName) }
         return unused(usesPlates ? localized("\(station.localizedName) with plates") : localized("\(station.localizedName) with a stack"))
     }
 
@@ -111,6 +131,8 @@ struct NewVariant: View {
             for machine in machines { try store.save(machine) }
             if let photo, let first = machines.first { try store.setPhoto(photo, of: first.id) }
         }
-        if isSaved { dismiss() }
+        guard isSaved else { return }
+        onUse?(machines)
+        dismiss()
     }
 }

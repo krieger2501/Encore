@@ -16,8 +16,11 @@ struct MachineEditor: View {
     @State private var isConfirmingRemoval = false
     @State private var photo: Data?
     @State private var savedPhoto: Data?
+    @State private var isAdding = false
     @FocusState private var isTyping: Bool
     private let isNew: Bool
+    /// Only where nothing else leads to a second one.
+    private let offersAnother: Bool
 
     init(gym: Gym, exercise: ExerciseDefinition) {
         let unit = WeightUnit.current
@@ -28,15 +31,16 @@ struct MachineEditor: View {
             gymID: gym.id, exerciseID: exercise.id, name: station?.localizedName ?? exercise.localizedName,
             lightest: unit.weight(isMetric ? 5 : 10), heaviest: unit.weight(isMetric ? 100 : 200), step: unit.weight(isMetric ? 5 : 10), usesPlates: exercise.usesPlates)
         machine.unit = unit
-        self.init(machine, isNew: true)
+        self.init(machine, isNew: true, offersAnother: false)
     }
 
-    init(machine: Machine) {
-        self.init(machine, isNew: false)
+    init(machine: Machine, offersAnother: Bool = false) {
+        self.init(machine, isNew: false, offersAnother: offersAnother)
     }
 
-    private init(_ machine: Machine, isNew: Bool) {
+    private init(_ machine: Machine, isNew: Bool, offersAnother: Bool) {
         self.isNew = isNew
+        self.offersAnother = offersAnother
         _machine = State(initialValue: machine)
     }
 
@@ -50,6 +54,7 @@ struct MachineEditor: View {
                     if model.settings.showsCrew, !model.crew.crews.isEmpty {
                         Hint(text: Text("If you share this gym, your crew only sees the name and what is on the plates."))
                     }
+                    if offersAnother, station != nil { OneMoreButton(title: "One more of this kind") { isAdding = true } }
                     if !isNew {
                         Button("Remove machine", role: .destructive) { isConfirmingRemoval = true }
                             .buttonStyle(.danger)
@@ -93,6 +98,7 @@ struct MachineEditor: View {
                 savedPhoto = model.read { try $0.photo(of: machine.id) } ?? nil
                 photo = savedPhoto
             }
+            .sheet(isPresented: $isAdding) { if let gym, let station { NewVariant(like: station, gym: gym) } }
             .confirmationDialog("Remove this machine?", isPresented: $isConfirmingRemoval, titleVisibility: .visible) {
                 Button("Remove machine", role: .destructive) {
                     if model.save({ try $0.archive([machine] + siblings) }) { dismiss() }
@@ -163,6 +169,8 @@ struct MachineEditor: View {
     }
 
     private var gym: Gym? { model.setup.gyms.first { $0.id == machine.gymID } }
+
+    private var station: Station? { .station(for: machine.exerciseID) }
 
     private var edited: Machine {
         var edited = machine

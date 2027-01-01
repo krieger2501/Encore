@@ -18,6 +18,9 @@ struct SwapSheet: View {
 
     @State private var pickedID: String?
     @State private var isSearching = false
+    @State private var isAdding = false
+    /// Entered just now. The swap waits until its sheet is gone.
+    @State private var added: Machine?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -47,6 +50,10 @@ struct SwapSheet: View {
                             .padding(.top, close.isEmpty ? 0 : 12)
                         ForEach(further) { card($0) }
                     }
+                    if station != nil {
+                        OneMoreButton(title: "Other machine, same exercise") { isAdding = true }
+                            .padding(.top, options.isEmpty ? 0 : 4)
+                    }
                 }
             }
             .scrollIndicators(.hidden)
@@ -63,11 +70,26 @@ struct SwapSheet: View {
         .padding(.horizontal, Metrics.screenMargin)
         .padding(.vertical, 8)
         .trainingScreen()
+        .sheet(isPresented: $isAdding, onDismiss: useAdded) {
+            if let station {
+                NewVariant(like: station, gym: gym) { machines in
+                    added = machines.first { $0.exerciseID == exercise.slot.exerciseID }
+                }
+            }
+        }
         .sheet(isPresented: $isSearching) {
             ExercisePicker(title: "Swap exercise", replacing: exercise.slot.exercise) { other in
                 swap(to: other.id, model.setup.machines(for: other.id, in: gym.id).first)
             }
         }
+    }
+
+    /// Free weights and own exercises have none.
+    private var station: Station? { .station(for: exercise.slot.exerciseID) }
+
+    private func useAdded() {
+        guard let added else { return }
+        swap(to: added.exerciseID, added)
     }
 
     private func card(_ option: Option) -> some View {

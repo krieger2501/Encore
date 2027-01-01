@@ -2,6 +2,28 @@ import SwiftUI
 import TrainingCore
 import TrainingStore
 
+/// Leads to a second machine. Stands below what is there already.
+struct OneMoreButton: View {
+    let title: LocalizedStringKey
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Label(title, systemImage: "plus")
+                .textStyle(.headline)
+                .foregroundStyle(Palette.ink)
+                .frame(maxWidth: .infinity, minHeight: Metrics.Height.row)
+                .overlay {
+                    RoundedRectangle(cornerRadius: Metrics.Radius.card)
+                        .strokeBorder(Palette.line, style: .init(lineWidth: 2, dash: [6]))
+                }
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("one-more")
+    }
+}
+
 /// All versions of one kind of machine: which of them stand here, and what is on their plates.
 struct KindSheet: View {
     private struct Row: Identifiable {
@@ -36,18 +58,7 @@ struct KindSheet: View {
                         }
                     }
                     .card()
-                    Button { isAdding = true } label: {
-                        Label("One more of this kind", systemImage: "plus")
-                            .textStyle(.headline)
-                            .frame(maxWidth: .infinity, minHeight: Metrics.Height.row)
-                            .overlay {
-                                RoundedRectangle(cornerRadius: Metrics.Radius.card)
-                                    .strokeBorder(Palette.line, style: .init(lineWidth: 2, dash: [6]))
-                            }
-                            .contentShape(.rect)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("one-more")
+                    OneMoreButton(title: "One more of this kind") { isAdding = true }
                 }
             }
             .scrollBounceBehavior(.basedOnSize)
