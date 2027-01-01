@@ -1,4 +1,5 @@
 import SwiftUI
+import TrainingCore
 import TrainingStore
 
 /// The latest weights one by one. Mostly to delete one that was typed in wrong.
