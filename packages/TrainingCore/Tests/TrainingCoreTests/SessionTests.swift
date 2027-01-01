@@ -655,3 +655,25 @@ struct PulseZoneTests {
         #expect((0.3...0.7).contains(PulseZone.position(pulse: 132, age: 30)))
     }
 }
+
+struct DayMusclesTests {
+    private func day(_ name: String, of template: PlanTemplate) -> DayMuscles {
+        let slots = template.days.first { $0.name == name }?.slots ?? []
+        return DayMuscles(slots.compactMap { ExerciseCatalog.definition(id: $0.exerciseID) })
+    }
+
+    @Test(arguments: [("Leg Day", PlanTemplate.fiveDays), ("Lower Body", .fiveDays), ("Legs A", .pushPullLegs), ("Legs B", .pushPullLegs)])
+    func legDaysLeaveTheUpperBodyOut(name: String, template: PlanTemplate) {
+        let legs = day(name, of: template)
+        #expect(legs.trained.contains(.quads))
+        #expect(legs.trained.isDisjoint(with: [.chest, .frontDelts, .sideDelts, .rearDelts, .lats, .upperBack, .biceps, .triceps]))
+        #expect(!legs.isSeenFromBehind)
+    }
+
+    @Test func onlyABackDayIsSeenFromBehind() {
+        #expect(day("Pull", of: .fiveDays).isSeenFromBehind)
+        #expect(!day("Push", of: .fiveDays).isSeenFromBehind)
+        #expect(!day("Upper Body", of: .fiveDays).isSeenFromBehind)
+        #expect(!DayMuscles([]).isSeenFromBehind)
+    }
+}

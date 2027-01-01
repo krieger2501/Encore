@@ -22,7 +22,6 @@ struct RootView: View {
                     }
                 }
                 .fullScreenCover(isPresented: $model.isTraining) { WorkoutView() }
-                .fullScreenCover(isPresented: $model.isImporting) { ImportGuide() }
             }
         }
         .sheet(item: $model.receivedPlan) { ReceivedPlanView(plan: $0.plan) }

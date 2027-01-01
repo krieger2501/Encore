@@ -4284,6 +4284,17 @@
         }
       }
     },
+    "Bring your history" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verlauf mitbringen"
+          }
+        }
+      }
+    },
     "Bring your history along" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5391,17 +5402,6 @@
         }
       }
     },
-    "Dumbbells up to %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kurzhanteln bis %@"
-          }
-        }
-      }
-    },
     "Duration" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6222,6 +6222,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Erstes Mal, taste dich heran"
+          }
+        }
+      }
+    },
+    "Fitness center with many machines" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fitnessstudio mit vielen Geräten"
           }
         }
       }
@@ -7176,6 +7187,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Urlaub, krank oder keine Zeit"
+          }
+        }
+      }
+    },
+    "Hotel, basement or small weight room" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hotel, Keller oder kleiner Kraftraum"
           }
         }
       }

@@ -29,9 +29,13 @@ struct SetupGuide: View {
     /// A look at the equipment on the side of the way.
     @State private var detail: Step?
     @State private var draft = SetupDraft()
+    @State private var isImporting = false
+    /// The history of another app is here, so only what it did not bring is still open.
+    @State private var hasImported = false
 
     private var steps: [Step] {
         switch mode {
+        case .firstLaunch where hasImported: model.setup.days.isEmpty ? [.plan, .gym] : [.gym]
         case .firstLaunch: [.welcome, .aim, .plan, .gym]
         case .again: [.plan, .gym]
         case .newGym: plannedMachines.isEmpty ? [.gym] : [.gym, .machines]
@@ -76,22 +80,20 @@ struct SetupGuide: View {
                 .disabled(!canContinue)
                 .padding(.horizontal, Metrics.screenMargin)
                 .padding(.vertical, 12)
+            if step == .welcome {
+                ImportLink(action: startImport).padding(.horizontal, Metrics.screenMargin)
+            }
         }
         .background(Palette.ground)
         .foregroundStyle(Palette.ink)
         .onAppear(perform: prepare)
+        .fullScreenCover(isPresented: $isImporting, onDismiss: keepImportedPlan) { ImportGuide(onFinish: finishImport) }
     }
 
     /// What does not have to happen now.
     private var sideways: some View {
-        VStack(spacing: 8) {
-            SetupLink(title: "Look at machines and weights", detail: "Or while training, when you stand in front of them") {
-                detail = .weights
-            }
-            if mode == .firstLaunch {
-                SetupLink(title: "Tracked somewhere else before?", detail: "Bring your history along") { finish(importing: true) }
-                    .disabled(!canContinue)
-            }
+        SetupLink(title: "Look at machines and weights", detail: "Or while training, when you stand in front of them") {
+            detail = .weights
         }
     }
 
@@ -109,6 +111,11 @@ struct SetupGuide: View {
             if detail != nil {
                 Text(draft.trimmedGymName).textStyle(.headline).lineLimit(1)
                 Spacer(minLength: 0)
+            } else if hasImported {
+                StepBar(count: ImportGuide.stepCountInSetup + steps.count, current: ImportGuide.stepCountInSetup + stepIndex)
+            } else if mode == .firstLaunch {
+                // The welcome asks nothing, so it does not count.
+                StepBar(count: steps.count - 1, current: stepIndex - 1)
             } else if steps.count > 1 {
                 StepBar(count: steps.count, current: stepIndex)
             } else {
@@ -126,7 +133,7 @@ struct SetupGuide: View {
         case .gym:
             switch mode {
             // Without any exercise there is no workout yet.
-            case .firstLaunch: draft.plan == .own ? "Build your plan" : "To the first workout"
+            case .firstLaunch: draft.plan == .own ? "Build your plan" : hasImported ? "To your workout" : "To the first workout"
             case .again: "Done"
             case .newGym: isLast ? "Save gym" : "Continue"
             }
@@ -153,7 +160,10 @@ struct SetupGuide: View {
 
     private func prepare() {
         guard draft.gymName.isEmpty else { return }
-        if mode == .firstLaunch { draft.gymName = localized("My gym") }
+        if mode == .firstLaunch {
+            draft.usualGymName = localized("My gym")
+            draft.gymName = localized("My gym")
+        }
         if mode != .firstLaunch, !model.setup.days.isEmpty { draft.plan = .keep }
     }
 
@@ -168,7 +178,7 @@ struct SetupGuide: View {
             detail = nil
         case nil:
             if step == .machines { draft.hasSeenMachines = true }
-            if isLast { finish(importing: false) } else { stepIndex += 1 }
+            if isLast { finish() } else { stepIndex += 1 }
         }
     }
 
@@ -180,7 +190,22 @@ struct SetupGuide: View {
         }
     }
 
-    private func finish(importing: Bool) {
+    private func startImport() {
+        model.isSettingUp = true
+        isImporting = true
+    }
+
+    private func finishImport() {
+        hasImported = true
+        stepIndex = 0
+    }
+
+    /// Also after an import that was taken back, because its plan stays.
+    private func keepImportedPlan() {
+        if !model.setup.days.isEmpty { draft.plan = .keep }
+    }
+
+    private func finish() {
         let gym = Gym(
             name: draft.trimmedGymName, equipment: draft.equipment, checkedAt: draft.hasSeenWeights ? .now : nil)
         let needsFirstDay = draft.plan == .own
@@ -194,7 +219,7 @@ struct SetupGuide: View {
         if let phase = draft.phase { model.startAim(phase) }
         model.currentGymID = gym.id
         model.dayChoice = nil
-        model.isImporting = importing
+        model.isSettingUp = false
         if isAnotherGym, model.canOfferDetection { isOfferingDetection = true } else { dismiss() }
     }
 }
@@ -212,6 +237,8 @@ struct SetupDraft {
     private(set) var timesPerWeek = PlanTemplate.usualTimesPerWeek
     var plan = Plan.template(.fitting(timesPerWeek: PlanTemplate.usualTimesPerWeek))
     var gymName = ""
+    /// Taken when the name is empty. Only the first gym has one, a second one needs a name to tell them apart.
+    var usualGymName: String?
     private(set) var preset = GymPreset.large
     var equipment = Self.equipment(of: .large)
     var stationIDs = GymPreset.large.stationIDs
@@ -223,7 +250,8 @@ struct SetupDraft {
     private var missingOwn: Set<String> = []
 
     var trimmedGymName: String {
-        gymName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let name = gymName.trimmingCharacters(in: .whitespacesAndNewlines)
+        return name.isEmpty ? usualGymName ?? "" : name
     }
 
     mutating func use(_ preset: GymPreset) {
