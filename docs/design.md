@@ -246,7 +246,7 @@ A screen has to look finished. If there is room left, make its picture larger or
 - One decision at a time. A question replaces what it interrupts, it never sits next to another primary button. The
   running rest stays visible in it.
 - What cannot be changed right now is not shown greyed out, its space shows what comes next.
-- A figure that opens something carries a small "i".
+- A figure that opens something carries a small "i" (`InfoMark`). So does a chart or line that explains itself after a tap.
 - Mistakes can be undone, a finished set opens with a tap. Ask before removing something with history, not before saving.
 - Saved immediately, offline included. No loading indicators for local data.
 - Suggestions explain themselves in one line and can always be ignored. The user's choice is never commented on.

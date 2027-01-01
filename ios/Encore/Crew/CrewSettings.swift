@@ -23,13 +23,20 @@ struct CrewSettings: View {
                     Text(crew.name).textStyle(.title).accessibilityAddTraits(.isHeader)
                     if let failure = model.crew.failure { Hint(text: Text(failure)) }
                     group("What others see of you") {
-                        toggle("Your plates", "In the weekly duel, without weights", share(\.plates, me, shares, crew))
-                        Divider()
-                        toggle("Moved tonnes", "Only as a sum of the whole crew", share(\.weight, me, shares, crew))
-                        Divider()
+                        // Only what does something in this crew. The server ignores the others.
+                        if crew.hasDuel {
+                            toggle("Your plates", "In the weekly duel, without weights", share(\.plates, me, shares, crew))
+                            Divider()
+                        }
+                        if crew.hasGoal {
+                            toggle("Moved tonnes", "Only as a sum of the whole crew", share(\.weight, me, shares, crew))
+                            Divider()
+                        }
                         toggle("Goals and plates", "For example 100 workouts", share(\.medals, me, shares, crew))
-                        Divider()
-                        toggle("Training days", "On which days you were there", share(\.days, me, shares, crew))
+                        if !crew.hasDuel {
+                            Divider()
+                            toggle("Training days", "On which days you were there", share(\.days, me, shares, crew))
+                        }
                     }
                     if me.isOwner {
                         group("Counts for the whole crew") {

@@ -114,6 +114,25 @@ struct CrewTests {
     }
 }
 
+struct InvitationLinkTests {
+    @Test func comesBackAsTheSameCode() throws {
+        let link = InvitationLink.url(server: try #require(URL(string: "https://crew.example.org")), code: "HANTEL-482719")
+        #expect(link.absoluteString == "https://crew.example.org/join/HANTEL-482719")
+        #expect(InvitationLink.code(in: link) == "HANTEL-482719")
+    }
+
+    @Test(arguments: ["encore://join/hantel-482719", "encore://join/HANTEL-482719"]) func opensFromThePage(text: String) throws {
+        #expect(InvitationLink.code(in: try #require(URL(string: text))) == "HANTEL-482719")
+    }
+
+    @Test(arguments: [
+        "file:///join/HANTEL-482719", "encore://plan/HANTEL-482719", "https://crew.example.org/HANTEL-482719",
+        "encore://join/HANTEL-48271", "encore://join/HANTEL-482719/more", "encore://join",
+    ]) func ignoresEverythingElse(text: String) throws {
+        #expect(InvitationLink.code(in: try #require(URL(string: text))) == nil)
+    }
+}
+
 struct CrewCalendarTests {
     /// Close to midnight and at the turn of the year, in places far apart.
     @Test(arguments: ["Europe/Berlin", "Pacific/Auckland", "America/Los_Angeles"]) func countsFromMonday(zone: String) throws {

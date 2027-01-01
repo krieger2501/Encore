@@ -1,10 +1,10 @@
-# Installed into the edge by bin/deploy.sh. An API without pages, so a browser may load nothing at all.
+# Installed into the edge by bin/deploy.sh. A browser may load nothing at all. Only the page for invitations allows itself its own style.
 encore.krieger2501.de {
 	import edge-compress
 	import edge-headers
 
 	header {
-		Content-Security-Policy "default-src 'none'; frame-ancestors 'none'"
+		?Content-Security-Policy "default-src 'none'; frame-ancestors 'none'"
 	}
 
 	import edge-deny /readyz

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { after, before, beforeEach, test } from "node:test";
 import { callerAddress, limitKey } from "../src/address.ts";
 import { createApp } from "../src/app.ts";
@@ -83,6 +84,29 @@ test("codes can be typed in any way", () => {
   }
 });
 
+test("an invitation is a page that does not know the code", async () => {
+  const page = await app.request("/join/hantel-482719", { headers: { "accept-language": "de-DE,de;q=0.9" } });
+  const html = await page.text();
+  assert.equal(page.status, 200);
+  assert.match(html, /href="encore:\/\/join\/HANTEL-482719"/);
+  assert.match(html, /Du bist eingeladen/);
+  const style = /<style>([^]*)<\/style>/.exec(html)![1]!;
+  const hash = createHash("sha256").update(style).digest("base64");
+  assert.ok(page.headers.get("content-security-policy")?.includes(`'sha256-${hash}'`));
+  const odd = await app.request(`/join/${encodeURIComponent("<b>HANTEL-482719")}`);
+  assert.equal(odd.status, 404);
+  assert.equal((await odd.text()).includes("<b>"), false);
+});
+
+test("iOS only hears about the app if there is one", async () => {
+  const path = "/.well-known/apple-app-site-association";
+  assert.equal((await app.request(path)).status, 404);
+  const linked = createApp(sql, { address: () => "test", app: "ABCDE12345.com.example.encore" });
+  const answer = await linked.request(path);
+  assert.match(answer.headers.get("content-type") ?? "", /^application\/json/);
+  assert.deepEqual(((await answer.json()) as any).applinks.details[0].appIDs, ["ABCDE12345.com.example.encore"]);
+});
+
 test("limits start again after their period", () => {
   const limit = new Limit(2, 10);
   assert.deepEqual(
@@ -148,6 +172,7 @@ test("one person can be in several crews with different names and rules", async 
   const [alex, sam] = [await Person.create(), await Person.create()];
   await alex.start("Gym");
   const family = await sam.start("Family");
+  await sam.call("PUT", `/v1/crews/${family.id}`, { name: "Family", hasDuel: false, hasGoal: false });
   await alex.join(family.code.text, "Al", { plates: false, weight: false, medals: false, days: true });
   await alex.train(9, 0b0001001, 12_000);
   await alex.call("POST", "/v1/events", { kind: "medal", key: "workouts-100", subject: "workouts", value: 100 });
@@ -190,6 +215,30 @@ test("what is no longer shared is gone, also from the past", async () => {
     [null, null, 0, 0],
   );
   assert.equal((await sql`select count(*)::int from month`)[0]!.count, 0);
+});
+
+test("a crew only keeps what it has a use for", async () => {
+  const alex = await Person.create();
+  const crew = await alex.start();
+  const seen = async () => {
+    const [now] = await alex.crews();
+    return [now.members[0].plates, now.members[0].days, now.kilograms];
+  };
+  const change = (hasDuel: boolean, hasGoal: boolean) =>
+    alex.call("PUT", `/v1/crews/${crew.id}`, { name: "Test crew", hasDuel, hasGoal });
+  await alex.train(5, 3, 1000);
+  assert.deepEqual(await seen(), [5, null, 1000]);
+
+  // Gone at once, and not stored again either.
+  await change(false, false);
+  assert.deepEqual(await seen(), [null, null, 0]);
+  await alex.train(6, 3, 2000);
+  assert.deepEqual(await seen(), [null, 3, 0]);
+
+  await change(true, true);
+  assert.deepEqual(await seen(), [null, null, 0]);
+  await alex.train(6, 3, 2000);
+  assert.deepEqual(await seen(), [6, null, 2000]);
 });
 
 test("a break is only known where plates or days are", async () => {
