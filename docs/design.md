@@ -219,6 +219,7 @@ Use these before inventing something new.
 
 - Tabs: **Heute, Plan, Verlauf, Crew.** A tab only exists when its feature does. Crew only when it is switched on.
 - Gyms and machines open from the gym chip on Heute, because the gym is a place you are in, not a section you visit.
+  A single gym opens right away, a list only comes with the second.
 - Verlauf has four segments: Woche, Übungen, Jahr, Körper. Körper only with that module.
 - Settings open from the gear at the top right of Heute, later from the profile.
 - Use the navigation of iOS: `TabView`, `NavigationStack`, sheets with "Abbrechen" on the left. No custom versions.

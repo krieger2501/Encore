@@ -1037,47 +1037,6 @@
         }
       }
     },
-    "%lld exercises use it" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Übung nutzt sie"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Übungen nutzen sie"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld exercise uses it"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld exercises use it"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld exercises, %lld min" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5523,6 +5482,17 @@
         }
       }
     },
+    "Edit %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bearbeiten"
+          }
+        }
+      }
+    },
     "Elbows closer" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8126,6 +8096,69 @@
         }
       }
     },
+    "Last time %lld weeks ago" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Zuletzt vor einer Woche"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Zuletzt vor %lld Wochen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Last time a week ago"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Last time %lld weeks ago"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Last time on %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuletzt am %@"
+          }
+        }
+      }
+    },
+    "Last time today" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuletzt heute"
+          }
+        }
+      }
+    },
     "Last time yesterday" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8848,17 +8881,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Maschine mit Griffen"
-          }
-        }
-      }
-    },
-    "Machines" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geräte"
           }
         }
       }
@@ -11684,6 +11706,17 @@
         }
       }
     },
+    "Same exercise, %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gleiche Übung, %@"
+          }
+        }
+      }
+    },
     "Same exercise, other machine" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11724,17 +11757,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gleiches Gewicht, nächstes Mal nur ein Satz"
-          }
-        }
-      }
-    },
-    "Same weights for the whole station" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gleiche Gewichte für die ganze Station"
           }
         }
       }
@@ -13778,17 +13800,6 @@
         }
       }
     },
-    "Train here" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hier trainieren"
-          }
-        }
-      }
-    },
     "Train like this" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -15378,17 +15389,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deine Ziele"
-          }
-        }
-      }
-    },
-    "Your gyms" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine Gyms"
           }
         }
       }

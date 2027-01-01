@@ -41,6 +41,38 @@ struct DeviceTests {
         #expect(setup.device(of: press)?.machines.count == 1)
     }
 
+    @Test func twoCableTowersHaveTheirOwnWeights() throws {
+        let tower = try #require(Station.all.first { $0.id == "cable-tower" })
+        try add(tower.exerciseIDs, "Cable tower")
+        let second = try store.setup().freeName("Cable tower", for: tower.exerciseIDs[3], in: gym.id)
+        #expect(second == "Cable tower 2")
+        try add(tower.exerciseIDs, second)
+
+        // The whole second tower gets other plates.
+        let device = try #require(store.setup().devices(in: gym.id).first { $0.name == second })
+        var changed = device.machine
+        changed.use(stack: [2.5, 5, 7.5].map { Weight.kilograms($0) })
+        for var machine in device.machines {
+            machine.useWeights(of: changed)
+            try store.save(machine)
+        }
+        let devices = try store.setup().devices(in: gym.id)
+        #expect(devices.map(\.name) == ["Cable tower", "Cable tower 2"])
+        #expect(devices.map(\.machines.count) == [18, 18])
+        #expect(devices[0].machines.allSatisfy { $0.heaviest == .kilograms(100) })
+        #expect(devices[1].machines.allSatisfy { $0.heaviest == .kilograms(7.5) })
+    }
+
+    @Test func aNameIsOnlyTakenByOtherDevicesOfTheKind() throws {
+        try add(["chest-press-machine"], "Flat")
+        try add(["chest-press-machine"], "Flat 2")
+        let setup = try store.setup()
+        #expect(setup.freeName("Flat", for: "chest-press-machine", in: gym.id) == "Flat 3")
+        #expect(setup.freeName("Flat", for: "leg-press", in: gym.id) == "Flat")
+        #expect(setup.freeName("Flat", for: "chest-press-machine", in: gym.id, except: [setup.machines[0].id]) == "Flat")
+        #expect(setup.freeName("Old", for: "chest-press-machine", in: gym.id, avoiding: ["Old"]) == "Old 2")
+    }
+
     @Test func aRemovedDeviceComesBackWithItsMachines() throws {
         let station = try #require(Station.all.first { $0.id == "lat-pulldown" })
         #expect(try store.restoreDevice(at: station, in: gym.id) == false)

@@ -119,7 +119,10 @@ struct SwapSheet: View {
     }
 
     private func detail(of option: Option) -> String {
-        if option.exercise.id == exercise.slot.exerciseID { return localized("Same exercise, other machine") }
+        if option.exercise.id == exercise.slot.exerciseID {
+            // With two cable towers, the name says which one it is.
+            return option.machine.map { localized("Same exercise, \($0.name)") } ?? localized("Same exercise, other machine")
+        }
         return option.exercise.equipment.name
     }
 

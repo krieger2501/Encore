@@ -41,6 +41,11 @@ What changed for people who use Encore, and what changed underneath. Newest on t
 - **An idea for the goal** is a yellow dot on the tab History, and there on Goal.
 - **"Less time?" is gone.** Exercises can be left out in the list of a running workout, just for today.
 - **Recognising the gym** is offered once, when a second gym is saved. Before, one had to find the switch.
+- **The gym is one tap away.** With one gym its name on Today opens its page. With several there is one list in place of two: a tap takes
+  the gym, "Edit" opens its page.
+- **A cable tower has one set of weights** for all of its exercises, without a switch. A second tower is called "Cable tower 2" unless
+  somebody names it, and two machines of a kind can no longer get the same name, which made them one.
+- **Swap** names the other machine for the same exercise.
 
 ### Today can be different
 

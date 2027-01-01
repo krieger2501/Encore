@@ -7,6 +7,8 @@ struct GymView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     let gymID: UUID
+    /// Only for a single gym. Otherwise the list of gyms offers it.
+    var onNewGym: (() -> Void)?
 
     @State private var hasSetPlace = false
     @State private var isRenaming = false
@@ -50,7 +52,7 @@ struct GymView: View {
                 if model.settings.showsCrew, !model.crew.crews.isEmpty, let gym {
                     Section { SharingRows(gym: gym) } header: { SectionTitle("Crews that can use this gym").listHeader() }
                 }
-                if model.settings.detectsGym, let gym {
+                if model.settings.detectsGym, model.setup.gyms.count > 1, let gym {
                     Section {
                         Button("I am here right now", systemImage: "location") {
                             Task { hasSetPlace = await model.setPlace(of: gym) }
@@ -65,6 +67,13 @@ struct GymView: View {
                     Button("Remove gym", systemImage: "archivebox", role: .destructive) { isConfirmingRemoval = true }
                 }
                 .textStyle(.headline)
+                if let onNewGym {
+                    Section {
+                        NewGymField(action: onNewGym)
+                            .listRowInsets(EdgeInsets())
+                            .listRowBackground(Palette.ground)
+                    }
+                }
             }
             .listRowBackground(Palette.card)
         }

@@ -17,14 +17,15 @@ struct MachineEditor: View {
     @State private var photo: Data?
     @State private var savedPhoto: Data?
     @FocusState private var isTyping: Bool
-    @State private var appliesToStation = true
     private let isNew: Bool
 
     init(gym: Gym, exercise: ExerciseDefinition) {
         let unit = WeightUnit.current
         let isMetric = unit == .kilograms
+        // A cable tower is for all of its exercises, not only for this one.
+        let station = Station.station(for: exercise.id).flatMap { $0.exerciseIDs.count > 1 ? $0 : nil }
         var machine = Machine(
-            gymID: gym.id, exerciseID: exercise.id, name: exercise.localizedName, lightest: unit.weight(isMetric ? 5 : 10),
+            gymID: gym.id, exerciseID: exercise.id, name: station?.localizedName ?? exercise.localizedName, lightest: unit.weight(isMetric ? 5 : 10),
             heaviest: unit.weight(isMetric ? 100 : 200), step: unit.weight(isMetric ? 5 : 10), usesPlates: exercise.usesPlates)
         machine.unit = unit
         self.init(machine, isNew: true)
@@ -46,14 +47,6 @@ struct MachineEditor: View {
                     StepHeader(title: isNew ? "New machine" : "Machine")
                     card
                     lines
-                    if !siblings.isEmpty {
-                        Toggle(isOn: $appliesToStation) {
-                            TwoLineLabel(
-                                title: Text("Same weights for the whole station"), detail: Text("\(siblings.count + 1) exercises use it"))
-                        }
-                        .padding(16)
-                        .card()
-                    }
                     if model.settings.showsCrew, !model.crew.crews.isEmpty {
                         Hint(text: Text("If you share this gym, your crew only sees the name and what is on the plates."))
                     }
@@ -183,9 +176,13 @@ struct MachineEditor: View {
         !edited.name.isEmpty && edited.hasValidLoads
     }
 
-    /// Other exercises at the same cable tower or bench.
+    /// Other exercises at the same cable tower or bench. They have the same plates, so they always change together. A second
+    /// tower is a device of its own.
     private var siblings: [Machine] {
-        guard !isNew else { return [] }
+        guard !isNew else {
+            guard let gym, let station = Station.station(for: machine.exerciseID) else { return [] }
+            return station.machines(in: gym).filter { $0.exerciseID != machine.exerciseID }
+        }
         return model.setup.device(of: machine)?.machines.filter { $0.id != machine.id } ?? []
     }
 
@@ -203,9 +200,11 @@ struct MachineEditor: View {
     }
 
     private func save() {
-        let changed = edited
-        let others = appliesToStation ? siblings : []
-        let isSaved = model.save { store in
+        var changed = edited
+        let others = siblings
+        changed.name = model.setup.freeName(
+            changed.name, for: changed.exerciseID, in: changed.gymID, except: Set([changed.id] + others.map(\.id)))
+        let isSaved = model.save { [changed] store in
             try store.save(changed)
             if photo != savedPhoto { try store.setPhoto(photo, of: changed.id) }
             for var other in others {

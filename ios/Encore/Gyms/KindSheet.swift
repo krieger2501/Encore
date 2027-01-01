@@ -59,7 +59,7 @@ struct KindSheet: View {
         .presentationDetents([.fraction(0.75), .large])
         .presentationBackground(Palette.ground)
         .sheet(item: $editedMachine) { MachineEditor(machine: $0) }
-        .sheet(isPresented: $isAdding) { NewVariant(kind: kind, gym: gym) }
+        .sheet(isPresented: $isAdding) { NewVariant(kind: kind, gym: gym, namesInUse: Set(removed.map(\.name))) }
     }
 
     private func line(_ row: Row) -> some View {

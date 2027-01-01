@@ -238,15 +238,11 @@ final class TrainingTests: EncoreTestCase {
 
     func testGymCanBeAdjusted() {
         tap(app.buttons["Gym: Mein Gym"])
-        tap("Gyms und Geräte", on: "29-gym-choice")
-        tap(app.cells.staticTexts["Mein Gym"].firstMatch)
         tap("Kurzhanteln und Scheiben", on: "26-gym")
         tap("Sichern", on: "27-free-weights")
         let pulldown = app.buttons["planned-lat-pulldown"].firstMatch
         for _ in 0..<4 where !pulldown.exists || !pulldown.isHittable { app.swipeUp(velocity: .slow) }
         tap(pulldown)
-        app.swipeUp()
-        XCTAssert(app.staticTexts["Gleiche Gewichte für die ganze Station"].waitForExistence(timeout: 5))
         tap("Gerät sichern", on: "28-machine")
     }
 }

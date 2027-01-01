@@ -37,6 +37,23 @@ extension TrainingSetup {
         devices(in: machine.gymID).first { device in device.machines.contains { $0.id == machine.id } }
     }
 
+    /// A name that no other device of the same kind has, or the two would be one: "Cable tower", then "Cable tower 2".
+    /// - Parameters:
+    ///   - own: The machines that get the name.
+    ///   - names: More names that are taken.
+    public func freeName(
+        _ name: String, for exerciseID: String, in gymID: UUID, except own: Set<Machine.ID> = [], avoiding names: Set<String> = []
+    ) -> String {
+        let station = Station.station(for: exerciseID)
+        let others = devices(in: gymID).filter { device in
+            (station == nil ? device.machine.exerciseID == exerciseID : device.station == station)
+                && !device.machines.contains { own.contains($0.id) }
+        }
+        let taken = names.union(others.map(\.name))
+        guard taken.contains(name) else { return name }
+        return (2...).lazy.map { "\(name) \($0)" }.first { !taken.contains($0) } ?? name
+    }
+
     /// What to do instead of exercises whose machine somebody removed from the gym. Machines that nobody has entered yet are
     /// something else, Encore asks for those.
     /// - Returns: The exercise per plan slot.

@@ -8,6 +8,8 @@ struct NewVariant: View {
     @Environment(\.dismiss) private var dismiss
     let kind: MachineKind
     let gym: Gym
+    /// Of machines that were switched off just now and can still come back.
+    let namesInUse: Set<String>
 
     @State private var stationID: String
     @State private var usesPlates: Bool
@@ -15,9 +17,10 @@ struct NewVariant: View {
     @State private var photo: Data?
     @FocusState private var isTyping: Bool
 
-    init(kind: MachineKind, gym: Gym) {
+    init(kind: MachineKind, gym: Gym, namesInUse: Set<String> = []) {
         self.kind = kind
         self.gym = gym
+        self.namesInUse = namesInUse
         _stationID = State(initialValue: kind.variants[0].id)
         _usesPlates = State(initialValue: kind.variants[0].station.usesPlates)
     }
@@ -86,15 +89,15 @@ struct NewVariant: View {
         kind.variants.first { $0.id == stationID }?.station ?? kind.variants[0].station
     }
 
+    /// "Chest press with plates" next to one with a stack. Two cable towers with a stack are "Cable tower" and "Cable tower 2".
     private var suggestedName: String {
-        unused(usesPlates ? localized("\(station.localizedName) with plates") : localized("\(station.localizedName) with a stack"))
+        let isSecond = model.setup.devices(in: gym.id).contains { $0.station == station && $0.machine.usesPlates == usesPlates }
+        if isSecond { return unused(station.localizedName) }
+        return unused(usesPlates ? localized("\(station.localizedName) with plates") : localized("\(station.localizedName) with a stack"))
     }
 
-    /// Two devices at one station need two names, or they would be one.
     private func unused(_ name: String) -> String {
-        let taken = Set(model.setup.devices(in: gym.id).filter { $0.station == station }.map(\.name))
-        guard taken.contains(name) else { return name }
-        return (2...).lazy.map { "\(name) \($0)" }.first { !taken.contains($0) } ?? name
+        model.setup.freeName(name, for: station.exerciseIDs[0], in: gym.id, avoiding: namesInUse)
     }
 
     private func save() {
