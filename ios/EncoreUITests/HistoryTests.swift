@@ -154,7 +154,7 @@ final class HistoryTests: EncoreTestCase {
         tap("Anderes")
         tap(app.buttons["cardio-treadmill"], on: "52-other-kind")
         XCTAssert(app.staticTexts["Laufband"].waitForExistence(timeout: 5))
-        for _ in 0..<12 { app.buttons["Mehr"].element(boundBy: 2).tap() }
+        for _ in 0..<12 { app.buttons.matching(identifier: "Mehr").element(boundBy: 2).tap() }
         capture("52-incline")
         tap("Intervalle")
         tap("Starten", on: "52a-intervals")
