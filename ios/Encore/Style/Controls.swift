@@ -4,6 +4,8 @@ import SwiftUI
 struct SegmentBar<Value: Hashable>: View {
     let options: [(value: Value, title: String)]
     @Binding var selection: Value
+    /// Gets a dot until it is open.
+    var marked: Value?
 
     var body: some View {
         HStack(spacing: 4) {
@@ -19,6 +21,9 @@ struct SegmentBar<Value: Hashable>: View {
                         .frame(maxWidth: .infinity, minHeight: Metrics.Height.touch)
                         .background(isOn ? Palette.ink : .clear, in: .rect(cornerRadius: Metrics.Radius.control))
                         .foregroundStyle(isOn ? Palette.onInk : Palette.ink)
+                        .overlay(alignment: .topTrailing) {
+                            if option.value == marked, !isOn { HintDot().padding(6) }
+                        }
                         .contentShape(.rect)
                 }
                 .buttonStyle(.plain)

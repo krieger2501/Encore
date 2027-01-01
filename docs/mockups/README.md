@@ -11,7 +11,7 @@ mockup is newer than the app: the screen works, but the change is not built yet.
 | [setup-1-welcome](setup-1-welcome.png), [2](aim-choose.png), [3](setup-2-plan.png), [4](setup-3-gym.png) | Built |
 | [weights](setup-4-weights.png) and [machines](setup-5-machines.png) in the setup | Built. A new gym only asks for the machines of the plan |
 | [check a machine](machine-check.png) at the first set | Built. The question comes alone, before the set |
-| [today](today.png) | Built. Cardio is a card of its own |
+| [today](today.png), [another day was chosen](today-instead.png) | Built. Cardio is a card of its own |
 | [today, everything new](today-first-time.png), [an own plan without exercises](today-empty.png) | Built. The link below opens the choice of plans from the setup |
 | [another day](day-choice.png) | Built |
 | [today-done](today-done.png) | Built |
@@ -34,7 +34,6 @@ mockup is newer than the app: the screen works, but the change is not built yet.
 | [free workout](free-start.png), [what comes next](free-next.png) | Built |
 | [for advanced lifters](advanced.png) | New, for later |
 | [69 new exercises](new-exercises.png) | Built |
-| [less-time](less-time.png) | Built |
 | [plateau](plateau.png) | Built |
 | [foundations](foundations.png) | Colors, type, spaces and blocks, as in the [design guide](../design.md) |
 | [set-stack](set-stack.png), [set-barbell](set-barbell.png), [set-dumbbells](set-dumbbells.png), [set-body-weight](set-body-weight.png) | Built |
@@ -55,7 +54,7 @@ mockup is newer than the app: the screen works, but the change is not built yet.
 | [rest](rest.png) | Built |
 | [find-exercise](find-exercise.png) | Built |
 | [machine](machine.png) | Built. The number follows with the collection of the crew |
-| [choose-gym](choose-gym.png) | Built |
+| [choose-gym](choose-gym.png), [recognise it](gym-recognise.png), [recognised](today-recognised.png) | Built. Offered once, with the second gym |
 | [a gym](gym.png), [all machines](gym-all-machines.png), [versions of a kind](gym-kind.png), [one more of a kind](gym-one-more.png) | Built |
 | [settings](modules.png), [what Encore shows](settings-shown.png), [your data](settings-data.png) | Built |
 | [history before the first workout](history-empty.png) | Built |
@@ -65,7 +64,7 @@ mockup is newer than the app: the screen works, but the change is not built yet.
 | [correct a set later](history-correct-set.png) | Built |
 | [history-year](history-year.png) | Built |
 | [goal](goal.png) | Built |
-| [choose the goal](aim-choose.png), [today](aim-today.png), [summary](aim-summary.png), [goal](aim.png), [energy](aim-energy.png), [review](aim-review.png) | Built, as a part of the history |
+| [choose the goal](aim-choose.png), [a hint on today](aim-today.png), [and in the history](aim-hint-history.png), [summary](aim-summary.png), [goal](aim.png), [energy](aim-energy.png), [review](aim-review.png) | Built, as a part of the history |
 | [rest day with a goal](break-today.png) | Built |
 | [waist](waist.png) | Built, switched off at first |
 | [import-1-source](import-1-source.png), [2](import-2-selection.png), [3](import-3-gyms.png), [4](import-4-exercises.png), [5](import-5-done.png) | Built for Alpha Progression, Hevy and Strong. The steps for Hevy and Strong still have to be checked in the apps. Several files can be chosen at once for Alpha Progression, because it exports one per kind |

@@ -3,8 +3,8 @@ import XCTest
 /// Which training is up today, fixed weekdays, gaps in the plan and time off.
 final class PlanTests: EncoreTestCase {
     func testAnotherDayToday() {
-        XCTAssert(app.staticTexts.matching(NSPredicate(format: "label ENDSWITH 'heute dran'")).firstMatch.waitForExistence(timeout: 10))
         tap(app.buttons["day"], on: "130-today")
+        XCTAssertFalse(app.staticTexts.matching(startsWith("Statt")).firstMatch.exists)
         tap(app.buttons["choose-Limbs A"], on: "131-choice")
         XCTAssert(app.staticTexts["Und Torso A?"].waitForExistence(timeout: 5))
         capture("132-comes-afterwards")

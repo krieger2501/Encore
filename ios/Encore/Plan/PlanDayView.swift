@@ -120,10 +120,7 @@ struct PlanDayView: View {
 
     // MARK: - Changes
 
-    private var minutes: Int {
-        let exercises = model.exercises(in: slots)
-        return ShortWorkout.total(ShortWorkout.blocks(of: exercises, restInTurns: model.restInTurns))
-    }
+    private var minutes: Int { model.minutes(for: slots) }
 
     private func neighbour(of slot: PlanSlot, _ offset: Int) -> PlanSlot? {
         guard let index = slots.firstIndex(where: { $0.id == slot.id }), slots.indices.contains(index + offset) else { return nil }

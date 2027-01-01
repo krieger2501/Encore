@@ -8,7 +8,6 @@ struct TodayView: View {
     @State private var isAddingGym = false
     @State private var isManagingGyms = false
     @State private var isShowingSettings = false
-    @State private var shortened: TrainingSetup.Day?
     @State private var isChoosingDay = false
     @State private var isChoosingPlan = false
 
@@ -18,7 +17,6 @@ struct TodayView: View {
                 HStack {
                     GymChip(isManagingGyms: $isManagingGyms)
                     Spacer()
-                    if let aim = model.aim, model.timeOff == nil { AimChip(aim: aim) }
                     Button { isShowingSettings = true } label: {
                         Image(systemName: "gearshape").chip()
                     }
@@ -56,9 +54,6 @@ struct TodayView: View {
         .safeAreaInset(edge: .bottom) { nextStep }
         .background(Palette.ground)
         .task(id: "\(model.revision) \(model.isLoaded)") { model.refreshSuggestion() }
-        .fullScreenCover(item: $shortened) { day in
-            if let gym = model.currentGym { ShortWorkoutSheet(day: day, gym: gym) }
-        }
         .fullScreenCover(isPresented: $isChoosingDay, onDismiss: showFreeWorkout) { DayChoiceSheet() }
         .fullScreenCover(isPresented: $isChoosingPlan) { ReadyPlanSheet() }
         .fullScreenCover(isPresented: $isAddingGym) { SetupGuide(mode: .newGym) }
@@ -68,7 +63,7 @@ struct TodayView: View {
 
     private func header(for day: TrainingSetup.Day) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(caption).textStyle(.headline)
+            if let replaced { Text("Instead of \(replaced.day.displayName)").textStyle(.headline) }
             Button { isChoosingDay = true } label: {
                 HStack(spacing: 12) {
                     Text(day.day.isRest ? localized("Rest day") : day.day.displayName)
@@ -92,25 +87,15 @@ struct TodayView: View {
             .accessibilityAddTraits(.isHeader)
             .accessibilityHint(Text("Choose another day"))
             .accessibilityIdentifier("day")
-            HStack {
-                Text(detail(of: day)).textStyle(.body).foregroundStyle(Palette.quiet)
-                Spacer(minLength: 0)
-                if !day.slots.isEmpty, model.currentGym != nil, model.setup.activeWorkout == nil {
-                    Button("Less time?") { shortened = day }
-                        .buttonStyle(.textLink)
-                }
-            }
+            Text(detail(of: day)).textStyle(.body).foregroundStyle(Palette.quiet)
         }
         .foregroundStyle(Palette.ink)
     }
 
-    /// "Tuesday, up today", or what was up instead.
-    private var caption: String {
-        if model.choice != nil, let due = model.dueTrainingDay, due.id != model.currentDay?.id {
-            return localized("Instead of \(due.day.displayName)")
-        }
-        let weekday = Date.now.formatted(.dateTime.weekday(.wide).locale(AppLanguage.current.locale))
-        return localized("\(weekday), up today")
+    /// The training that was up, if the user chose another one. Otherwise the strip of days says enough.
+    private var replaced: TrainingSetup.Day? {
+        guard model.choice != nil, let due = model.dueTrainingDay, due.id != model.currentDay?.id else { return nil }
+        return due
     }
 
     private func detail(of day: TrainingSetup.Day) -> String {
@@ -119,11 +104,7 @@ struct TodayView: View {
             return localized("\(missed.day.displayName) is still open this week.")
         }
         if day.slots.isEmpty { return localized("No exercise yet") }
-        return localized("\(day.slots.count) exercises, \(minutes(for: day)) min")
-    }
-
-    private func minutes(for day: TrainingSetup.Day) -> Int {
-        ShortWorkout.total(ShortWorkout.blocks(of: model.exercises(in: day.slots), restInTurns: model.restInTurns))
+        return localized("\(day.slots.count) exercises, \(model.minutes(for: day.slots)) min")
     }
 
     /// An own plan starts without anything in it.

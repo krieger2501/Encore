@@ -98,11 +98,10 @@ extension TrainingStore {
     /// does not have.
     /// - Parameters:
     ///   - sets: Sets per plan slot for today only. Slots that are not listed are left out.
-    ///   - pairs: Slots done in turns with the next chosen one, for today only. `nil` keeps the pairs of the plan.
     ///   - keepsDue: Whether the day that was up still comes after this one.
     @discardableResult
     public func startWorkout(
-        on day: PlanDay, in gym: Gym, sets: [PlanSlot.ID: Int]? = nil, pairs: Set<PlanSlot.ID>? = nil,
+        on day: PlanDay, in gym: Gym, sets: [PlanSlot.ID: Int]? = nil,
         keepsDue: Bool = false, at date: Date = .now
     ) throws -> Workout {
         try writer.write { db in
@@ -119,7 +118,7 @@ extension TrainingStore {
                     slot.sets = count
                     // Without its partner an exercise is on its own.
                     let hasPartner = index + 1 < planned.count && sets[planned[index + 1].id, default: 0] > 0
-                    slot.pairsWithNext = pairs?.contains(slot.id) ?? (slot.pairsWithNext && hasPartner)
+                    slot.pairsWithNext = slot.pairsWithNext && hasPartner
                     return slot
                 }
             }
