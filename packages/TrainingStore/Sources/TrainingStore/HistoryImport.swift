@@ -19,7 +19,7 @@ public struct ImportRequest: Sendable {
     public var gyms: [GymSuggester.Clue: UUID]
     /// Exercises that are missing here keep their name.
     public var choices: [ExerciseKey: ExerciseChoice]
-    /// Replaces the plan in Encore.
+    /// Becomes the active plan. The one from before is kept.
     public var plan: PlanTemplate?
 
     public init(
@@ -115,7 +115,7 @@ extension TrainingStore {
                     }
                 }
             }
-            if let plan = request.plan { try Self.replacePlan(with: plan, db) }
+            if let plan = request.plan { try Self.activate(Self.insert(plan, db), db) }
             var measured = Set(
                 try Date.fetchAll(db, sql: "SELECT measuredAt FROM bodyWeight").map(calendar.startOfDay))
             // Newest first, because only the last value of a day counts.

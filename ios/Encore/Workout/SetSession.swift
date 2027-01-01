@@ -189,8 +189,8 @@ final class SetSession {
         plan = session
         stackSuggestion = machine.flatMap(model.stackSuggestion)
         let history = model.history(of: definition.id, on: machine)
-        lastSession = history.first
-        setsBefore = model.settled(lastSession?.sets ?? [], isFirst: history.count == 1, like: exercise)
+        lastSession = model.lastSession(of: definition.id, on: machine, reps: exercise.slot.range)
+        setsBefore = model.settled(lastSession?.sets ?? [], isFirst: lastSession == history.last, like: exercise)
         let earlier = model.read { try $0.sessions(of: definition.id) } ?? []
         isNew = earlier.isEmpty
         bestBefore = earlier.filter { $0.machineID == machine?.id }.flatMap(\.sets).map { model.strength(of: definition.id, $0) }.max()

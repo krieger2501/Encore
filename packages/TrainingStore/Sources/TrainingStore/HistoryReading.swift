@@ -8,6 +8,8 @@ public struct ExerciseSession: Equatable, Sendable {
     public var gymID: UUID
     public var date: Date
     public var sets: [SetRecord]
+    /// The repetitions it was planned with. `nil` for a workout from another app.
+    public var range: ClosedRange<Int>?
 }
 
 /// A line in the list of all workouts.
@@ -64,6 +66,12 @@ extension TrainingStore {
         }
     }
 
+    /// Another app does not tell what was planned.
+    static func plannedRange(_ row: Row) -> ClosedRange<Int>? {
+        let (low, high, isImported): (Int, Int, Bool) = (row["minReps"], row["maxReps"], row["isImported"])
+        return isImported || low > high ? nil : low...high
+    }
+
     /// Every session with this exercise on all machines, oldest first.
     public func sessions(of exerciseID: String) throws -> [ExerciseSession] {
         try writer.read { db in
@@ -71,7 +79,8 @@ extension TrainingStore {
                 db,
                 sql: """
                     SELECT workout.id AS workoutID, workout.gymID, workout.startedAt,
-                        setEntry.machineID, setEntry.load, setEntry.reps
+                        setEntry.machineID, setEntry.load, setEntry.reps,
+                        workoutSlot.minReps, workoutSlot.maxReps, workout.importID IS NOT NULL AS isImported
                     FROM setEntry
                     JOIN workoutSlot ON workoutSlot.id = setEntry.workoutSlotID
                     JOIN workout ON workout.id = workoutSlot.workoutID
@@ -89,7 +98,7 @@ extension TrainingStore {
                     sessions[sessions.count - 1].sets.append(record)
                 } else {
                     sessions.append(ExerciseSession(
-                        machineID: machineID, gymID: row["gymID"], date: row["startedAt"], sets: [record]))
+                        machineID: machineID, gymID: row["gymID"], date: row["startedAt"], sets: [record], range: Self.plannedRange(row)))
                     lastWorkoutID = workoutID
                 }
             }

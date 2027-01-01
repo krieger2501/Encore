@@ -37,8 +37,15 @@ public struct Rhythm: Equatable, Sendable {
     }
 
     /// The day that is up today, rest days included. `nil` for an empty plan.
-    public var today: Int? {
-        isRest.isEmpty ? nil : next(restDaysPassed: daysSince == .max ? .max : daysSince - 1) % isRest.count
+    public var today: Int? { isRest.isEmpty ? nil : upToday % isRest.count }
+
+    /// Counts the rounds. A rest day at the end still belongs to the round before it.
+    public var round: Int { isRest.isEmpty ? 0 : upToday / isRest.count }
+
+    /// Training days that are still to come in this round, in their order.
+    public var left: [Int] {
+        guard !isRest.isEmpty else { return [] }
+        return (upToday..<(round + 1) * isRest.count).filter { !ahead.contains($0) && !isRest[$0 % isRest.count] }.map { $0 % isRest.count }
     }
 
     /// The training day that is up, today or after a rest.
@@ -66,17 +73,24 @@ public struct Rhythm: Equatable, Sendable {
     }
 
     /// The days after today, one per calendar day, if every workout is done when it is up.
-    /// - Parameter hasTrained: Whether today is over already.
-    public func coming(_ count: Int, hasTrained: Bool) -> [Int] {
+    /// - Parameters:
+    ///   - hasTrained: Whether today is over already.
+    ///   - last: Stops after this round, because another plan follows.
+    public func coming(_ count: Int, hasTrained: Bool, until last: Int = .max) -> [Int] {
         var rhythm = self
+        var days: [Int] = []
         if !hasTrained { rhythm.finishDay() }
-        return (0..<count).compactMap { _ in
+        for _ in 0..<count {
             if rhythm.daysSince < .max { rhythm.daysSince += 1 }
-            let day = rhythm.today
+            guard let day = rhythm.today, rhythm.round <= last else { break }
+            days.append(day)
             rhythm.finishDay()
-            return day
         }
+        return days
     }
+
+    /// Today's day, counted through all rounds.
+    private var upToday: Int { next(restDaysPassed: daysSince == .max ? .max : daysSince - 1) }
 
     private mutating func finishDay() {
         if let today, !isRest[today] { train(today) }

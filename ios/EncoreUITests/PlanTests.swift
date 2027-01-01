@@ -26,10 +26,10 @@ final class PlanTests: EncoreTestCase {
         app.launchArguments += ["-openPlan", file]
         app.launch()
         XCTAssert(app.staticTexts["Ein Plan für dich"].waitForExistence(timeout: 10))
-        tap("Plan übernehmen", on: "146-plan-from-a-friend")
-        XCTAssert(app.buttons["day"].waitForExistence(timeout: 5))
-        app.tabBars.buttons["Plan"].tap()
-        XCTAssert(app.staticTexts["Ein Tag an, einer aus"].waitForExistence(timeout: 5))
+        tap("Plan dazunehmen", on: "146-plan-from-a-friend")
+        // It opens and waits, the own plan stays the active one.
+        XCTAssert(app.buttons["Zu diesem Plan wechseln"].waitForExistence(timeout: 5))
+        XCTAssert(waited(app.buttons["plan-name"]).label.contains("Ein Tag an, einer aus"))
         tap(app.staticTexts["Oben"].firstMatch, on: "147-new-plan")
         XCTAssert(app.staticTexts["Schlitten schieben"].waitForExistence(timeout: 5))
         tap(app.buttons["day-name"], on: "148-plan-day")
@@ -89,26 +89,71 @@ final class PlanTests: EncoreTestCase {
         XCTAssertEqual(app.buttons["weekday-1"].value as? String, "9 Übungen")
     }
 
-    func testAnotherPlan() {
+    /// One more plan, a change after the round that is taken back, and a change right away.
+    func testSeveralPlans() {
         app.tabBars.buttons["Plan"].tap()
+        XCTAssertFalse(app.buttons["plan-name"].exists)
         reveal(app.buttons["another-plan"])
         tap(app.buttons["another-plan"], on: "150-plan-end")
         // It starts with the plan that is there.
         XCTAssert(app.buttons["Mein Plan bleibt"].waitForExistence(timeout: 5))
         tap("3-mal", on: "151-same-plan")
-        XCTAssert(app.staticTexts["Ersetzt deinen Plan"].waitForExistence(timeout: 5))
-        tap("Plan übernehmen", on: "152-another-plan")
-        for _ in 0..<4 where !app.staticTexts["3 Trainingstage"].exists { app.swipeDown() }
-        XCTAssert(app.staticTexts["3 Trainingstage"].waitForExistence(timeout: 5))
+        XCTAssert(app.staticTexts["Dein Plan bleibt gespeichert"].waitForExistence(timeout: 5))
+        tap("Plan dazunehmen", on: "152-another-plan")
+        XCTAssert(waited(app.buttons["plan-name"]).label.contains("Ganzkörper"))
+
+        // Nothing of the round is trained, so the change is for now unless somebody wants it later.
+        tap("Zu diesem Plan wechseln", on: "153-plan-that-waits")
+        XCTAssert(waited(app.buttons["switch-now"]).isSelected)
+        tap(app.buttons["switch-later"], on: "154-when")
+        tap("Wechseln", on: "155-after-this-round")
+        XCTAssert(app.staticTexts["Danach Ganzkörper"].waitForExistence(timeout: 5))
+        capture("156-change-is-planned")
+        app.tabBars.buttons["Heute"].tap()
+        XCTAssert(app.buttons["Nach dieser Runde kommt Ganzkörper"].waitForExistence(timeout: 5))
+        XCTAssert(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Heute: Torso A'")).firstMatch.exists)
+        tap(app.buttons["next-plan"], on: "157-today-with-a-change")
+        tap(app.buttons["cancel-switch"])
+        XCTAssert(app.staticTexts["Danach Ganzkörper"].waitForNonExistence(timeout: 5))
+
+        reveal(app.buttons["plan-Ganzkörper"])
+        tap(app.buttons["plan-Ganzkörper"], on: "158-more-plans")
+        tap("Zu diesem Plan wechseln")
+        tap(app.buttons["switch-now"])
+        tap("Wechseln")
+        XCTAssert(waited(app.buttons["plan-name"]).label.contains("Ganzkörper"))
+        app.tabBars.buttons["Heute"].tap()
+        XCTAssert(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Heute: Ganzkörper A'")).firstMatch.waitForExistence(timeout: 5))
+
+        // The old plan waits with everything in it. An own one can start as a copy.
+        app.tabBars.buttons["Plan"].tap()
+        reveal(app.buttons["plan-Torso/Limbs"])
+        reveal(app.buttons["another-plan"])
+        tap(app.buttons["another-plan"])
+        tap(app.buttons["own-plan"], on: "159-own-plan")
+        tap("Kopie von Ganzkörper", on: "160-empty-or-copy")
+        XCTAssert(waited(app.buttons["plan-name"]).label.contains("Ganzkörper 2"))
+        reveal(app.buttons["Plan löschen"])
+        tap("Plan löschen", on: "161-delete")
+        tap("Löschen", on: "161-really-delete")
+        capture("161-deleted")
+        reveal(app.buttons["plan-Torso/Limbs"])
+        XCTAssert(app.buttons["plan-Torso/Limbs"].exists)
+        XCTAssertFalse(app.buttons["plan-Ganzkörper 2"].exists)
+    }
+
+    func testAnotherPlanWithFixedDays() {
+        app.tabBars.buttons["Plan"].tap()
         // Whoever trains on fixed days still does.
         tap("Feste Tage")
         reveal(app.buttons["another-plan"])
         tap(app.buttons["another-plan"])
         tap("5-mal")
-        tap("Plan übernehmen")
-        for _ in 0..<4 where !app.staticTexts["5 Tage in der Woche"].exists { app.swipeDown() }
-        XCTAssert(app.staticTexts["5 Tage in der Woche"].waitForExistence(timeout: 5))
-        capture("153-still-fixed")
+        tap("Plan dazunehmen")
+        XCTAssert(waited(app.buttons["plan-name"]).label.contains("5 Tage in der Woche"))
+        tap("Zu diesem Plan wechseln", on: "162-still-fixed")
+        XCTAssert(app.buttons.matching(startsWith("Ab Montag")).firstMatch.waitForExistence(timeout: 5))
+        capture("163-from-monday")
     }
 
     func testTimeOff() {
