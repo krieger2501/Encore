@@ -25,8 +25,8 @@ struct MachineEditor: View {
         // A cable tower is for all of its exercises, not only for this one.
         let station = Station.station(for: exercise.id).flatMap { $0.exerciseIDs.count > 1 ? $0 : nil }
         var machine = Machine(
-            gymID: gym.id, exerciseID: exercise.id, name: station?.localizedName ?? exercise.localizedName, lightest: unit.weight(isMetric ? 5 : 10),
-            heaviest: unit.weight(isMetric ? 100 : 200), step: unit.weight(isMetric ? 5 : 10), usesPlates: exercise.usesPlates)
+            gymID: gym.id, exerciseID: exercise.id, name: station?.localizedName ?? exercise.localizedName,
+            lightest: unit.weight(isMetric ? 5 : 10), heaviest: unit.weight(isMetric ? 100 : 200), step: unit.weight(isMetric ? 5 : 10), usesPlates: exercise.usesPlates)
         machine.unit = unit
         self.init(machine, isNew: true)
     }
