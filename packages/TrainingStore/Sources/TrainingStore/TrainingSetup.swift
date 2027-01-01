@@ -15,6 +15,34 @@ public struct TrainingSetup: Equatable, Sendable {
         }
     }
 
+    /// A plan with its days.
+    public struct Plan: Equatable, Identifiable, Sendable {
+        public var plan: TrainingPlan
+        public var days: [Day]
+        public var id: UUID { plan.id }
+
+        /// Whether every training day has its weekday. Otherwise the days follow each other.
+        public var hasFixedDays: Bool { days.contains { $0.day.weekdays != 0 } }
+        public var hasExercises: Bool { days.contains { !$0.slots.isEmpty } }
+        public var perWeek: Int { TrainingSetup.perWeek(days.map(\.day)) }
+
+        /// - Parameter weekday: 0 is Monday.
+        public func day(on weekday: Int) -> Day? { days.first { $0.day.isOn(weekday: weekday) } }
+
+        /// Its own name, or what the days have in common: "Torso A, Limbs A, Torso B, Limbs B" is "Torso/Limbs".
+        public var title: String? {
+            if !plan.name.isEmpty { return plan.name }
+            var stems: [String] = []
+            for day in days where !day.day.isRest {
+                let words = day.day.name.split(separator: " ")
+                guard let last = words.last, Int(last) == nil else { return nil }
+                let stem = (words.count > 1 && last.count == 1 ? words.dropLast() : words[...]).joined(separator: " ")
+                if !stems.contains(stem) { stems.append(stem) }
+            }
+            return (1...3).contains(stems.count) ? stems.joined(separator: "/") : nil
+        }
+    }
+
     /// Visible gyms, oldest first.
     public var gyms: [Gym] = []
     /// Visible machines of all gyms, by name.
@@ -23,7 +51,8 @@ public struct TrainingSetup: Equatable, Sendable {
     public var absent: [UUID: Set<String>] = [:]
     /// The last set on each machine.
     var lastUses: [UUID: Date] = [:]
-    public var days: [Day] = []
+    /// All plans, the active one first, then the oldest.
+    public var plans: [Plan] = []
     /// The workout that was started and not finished yet.
     public var activeWorkout: WorkoutLog?
     public var lastWorkout: Workout?
@@ -58,11 +87,20 @@ public struct TrainingSetup: Equatable, Sendable {
 
     public var aim: Aim? { aims.first.flatMap { $0.endedAt == nil ? $0 : nil } }
 
-    /// Whether every training day has its weekday. Otherwise the days follow each other.
-    public var hasFixedDays: Bool { days.contains { $0.day.weekdays != 0 } }
+    /// The plan that is trained right now.
+    public var plan: Plan? { plans.first { $0.plan.isActive } }
+    /// The plan that takes over when the round or the week is over.
+    public var nextPlan: Plan? { plans.first { $0.plan.plannedAt != nil } }
+    /// The days of the active plan.
+    public var days: [Day] { plan?.days ?? [] }
+
+    /// Of any plan.
+    public func day(_ id: UUID) -> Day? { plans.lazy.flatMap(\.days).first { $0.id == id } }
+
+    public var hasFixedDays: Bool { plan?.hasFixedDays == true }
 
     /// - Parameter weekday: 0 is Monday.
-    public func day(on weekday: Int) -> Day? { days.first { $0.day.isOn(weekday: weekday) } }
+    public func day(on weekday: Int) -> Day? { plan?.day(on: weekday) }
 
     public func machines(in gymID: UUID) -> [Machine] {
         machines.filter { $0.gymID == gymID }
@@ -108,8 +146,10 @@ public struct TrainingSetup: Equatable, Sendable {
             db, sql: "SELECT machineID, MAX(completedAt) AS last FROM setEntry WHERE machineID IS NOT NULL GROUP BY machineID")
         setup.lastUses = Dictionary(uniqueKeysWithValues: uses.map { ($0["machineID"], $0["last"]) })
         let slots = Dictionary(grouping: try PlanSlot.order(Column("position")).fetchAll(db), by: \.planDayID)
-        setup.days = try PlanDay.order(Column("position")).fetchAll(db)
-            .map { Day(day: $0, slots: slots[$0.id] ?? []) }
+        let days = Dictionary(grouping: try PlanDay.order(Column("position")).fetchAll(db), by: \.planID)
+        setup.plans = try TrainingPlan.order(Column("isActive").desc, Column("createdAt"), Column("rowid")).fetchAll(db).map { plan in
+            Plan(plan: plan, days: (days[plan.id] ?? []).map { Day(day: $0, slots: slots[$0.id] ?? []) })
+        }
         setup.activeWorkout = try Workout.filter(Column("finishedAt") == nil)
             .order(Column("startedAt").desc).fetchOne(db).map { try WorkoutLog.fetch($0, db) }
         setup.lastWorkout = try Workout.filter(Column("finishedAt") != nil)

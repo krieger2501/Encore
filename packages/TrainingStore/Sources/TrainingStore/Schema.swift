@@ -1,3 +1,4 @@
+import Foundation
 import GRDB
 
 /// The history of the database schema.
@@ -241,6 +242,28 @@ enum Schema {
                 table.primaryKey("startedAt", .datetime)
                 table.column("perWeek", .integer).notNull()
             }
+        }
+
+        migrator.registerMigration("15-plans") { db in
+            try db.create(table: "plan") { table in
+                table.primaryKey("id", .blob)
+                table.column("name", .text).notNull()
+                table.column("createdAt", .datetime).notNull()
+                table.column("isActive", .boolean).notNull()
+                table.column("startedAt", .datetime)
+                table.column("leftAt", .datetime)
+                table.column("plannedAt", .datetime)
+            }
+            try db.alter(table: "planDay") { table in
+                table.add(column: "planID", .blob).references("plan", onDelete: .cascade)
+            }
+            try db.create(index: "planDay_planID", on: "planDay", columns: ["planID"])
+            // So far there was only one.
+            guard try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM planDay") ?? 0 > 0 else { return }
+            let id = UUID()
+            try db.execute(
+                sql: "INSERT INTO plan (id, name, createdAt, isActive) VALUES (?, '', ?, 1)", arguments: [id, Date.now])
+            try db.execute(sql: "UPDATE planDay SET planID = ?", arguments: [id])
         }
 
         return migrator

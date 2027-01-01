@@ -166,7 +166,8 @@ extension AppModel {
         for exercise in log.exercises {
             guard let id = exercise.sets.first?.exerciseID else { continue }
             let earlier = history(of: id, on: machine(of: exercise))
-            before[exercise.id] = earlier.first.flatMap { SessionMark(settled($0.sets, isFirst: earlier.count == 1, like: exercise)) }
+            before[exercise.id] = earlier.first { $0.range.fits(exercise.slot.range) }
+                .flatMap { SessionMark(settled($0.sets, isFirst: $0 == earlier.last, like: exercise)) }
         }
         let gym = gym(of: log)
         let platesBefore = duelPlates()

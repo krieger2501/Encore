@@ -49,6 +49,7 @@ struct RootView: View {
         .task(id: scenePhase) {
             guard scenePhase == .active else { return }
             // The day may have changed since the last look.
+            model.changePlanIfDue()
             model.refreshLockScreen()
             await model.detectGym()
         }

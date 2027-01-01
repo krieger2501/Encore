@@ -22,9 +22,10 @@ struct PlanFile: Transferable {
 /// Sends the plan over any app, without a server. With a crew it can go there as well.
 struct SharePlanButton: View {
     @Environment(AppModel.self) private var model
+    let planID: TrainingPlan.ID
 
     var body: some View {
-        if let plan = model.read({ try $0.sharedPlan() }) ?? nil {
+        if let plan = model.read({ try $0.sharedPlan(planID) }) ?? nil {
             let file = PlanFile(plan: plan, name: localized("Training plan"))
             Group {
                 if model.crewsForPlans.isEmpty {
@@ -40,7 +41,7 @@ struct SharePlanButton: View {
 }
 
 extension AppModel {
-    /// Shows a plan before it replaces anything.
+    /// Shows a plan before it is added.
     func openPlan(at url: URL) {
         // Two screens cannot open at once. A running workout just waits.
         isTraining = false
@@ -70,7 +71,7 @@ struct ReceivedPlan: Identifiable {
     let plan: SharedPlan
 }
 
-/// A plan from somebody else: what is in it, and what happens to the own one.
+/// A plan from somebody else: what is in it, and that the own one stays.
 struct ReceivedPlanView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -89,8 +90,8 @@ struct ReceivedPlanView: View {
                 VStack(spacing: 8) {
                     ForEach(Array(plan.days.enumerated().filter { !$0.element.isRest }), id: \.offset) { _, day in card(day) }
                 }
-                if onStopSharing == nil, model.setup.days.contains(where: { !$0.slots.isEmpty }) {
-                    ReplacesPlanNote(detail: Text("Your history, gyms and machines stay. The file has no weights in it."))
+                if onStopSharing == nil, model.hasPlan {
+                    KeepsPlanNote(detail: Text("You decide afterwards when to switch. The file has no weights in it."))
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -102,11 +103,8 @@ struct ReceivedPlanView: View {
                 if let onStopSharing {
                     Button("Stop sharing", role: .destructive, action: onStopSharing).buttonStyle(.danger)
                 } else {
-                    Button("Use this plan") {
-                        if model.save({ try $0.use(plan) }) {
-                            model.planReplaced()
-                            if let onUse { onUse() } else { dismiss() }
-                        }
+                    Button(model.hasPlan ? "Add this plan" : "Use this plan") {
+                        if model.take({ try $0.add(plan) }) { if let onUse { onUse() } else { dismiss() } }
                     }
                     .buttonStyle(.primary)
                 }

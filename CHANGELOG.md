@@ -4,6 +4,15 @@ What changed for people who use Encore, and what changed underneath. Newest on t
 
 ## Unreleased: the overhaul
 
+### New: several plans
+
+- **Keep several plans and switch between them**, after the round or right away. The plan page shows the others below the active one, and
+  only if there are any. A planned change is a line on Today and can be taken back.
+- **Taking another plan loses nothing any more.** The plan from before stays with all its changes, also with an import or the plan
+  of a friend. An own plan can start empty or as a copy.
+- **Each level has its own weights.** An exercise that is heavy in one plan and light in the other goes on where that level was, and the
+  first time Encore works out the weight. This also helps if the level is changed within a plan.
+
 ### New: weeks in a row, and a widget
 
 - **Weeks in a row** stand on Today from two weeks on. A week counts with as many training days as the plan has, so rest days cost nothing.
@@ -13,7 +22,7 @@ What changed for people who use Encore, and what changed underneath. Newest on t
 
 ### Flows that are shorter or clearer now
 
-- **Another plan** can be taken on the page of the plan: how often, our suggestion for it, or the file of a friend. The history stays.
+- **Another plan** can be taken on the page of the plan: how often, our suggestion for it, or the file of a friend.
 - **Fixed days** show the week once. A tap opens the training, the arrows put another one on that day, and below are only trainings
   without a day.
 - **A muscle that is missing in the plan** comes with an exercise and the training it fits into. One tap adds it, another training is

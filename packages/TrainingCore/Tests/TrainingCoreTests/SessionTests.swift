@@ -101,6 +101,20 @@ struct RhythmTests {
         #expect(rhythm((4, 5, false)).today == 0)
     }
 
+    @Test func knowsWhatIsLeftOfTheRound() {
+        #expect(rhythm().left == [0, 1, 3, 4] && rhythm().round == 0)
+        #expect(rhythm((0, 0, false), (1, 0, false)).left == [3, 4])
+        // Limbs A was done early, so it does not come again.
+        #expect(rhythm((1, 1, true)).left == [0, 3, 4])
+        // The rest day at the end still belongs to the round.
+        let done = [(0, 9, false), (1, 8, false), (3, 6, false)]
+        #expect(rhythm(done[0], done[1], done[2], (4, 1, false)).left.isEmpty)
+        #expect(rhythm(done[0], done[1], done[2], (4, 1, false)).round == 0)
+        #expect(rhythm(done[0], done[1], done[2], (4, 2, false)).round == 1)
+        #expect(rhythm((1, 2, false)).coming(5, hasTrained: false, until: 0) == [4, 5])
+        #expect(rhythm((4, 0, false)).coming(5, hasTrained: true, until: 0) == [5])
+    }
+
     @Test func theNextDaysFollowTheRhythm() {
         // Limbs A was yesterday, so today is rest.
         #expect(rhythm((1, 1, false)).coming(5, hasTrained: false) == [3, 4, 5, 0, 1])
@@ -419,6 +433,54 @@ struct RepeatedSessionTests {
             sets: [.init(load: .kilograms(40), reps: 8), .init(load: .kilograms(40), reps: 7)])
         #expect(planner.repetition(of: [past], firstLoad: .kilograms(20)) == .init(load: .kilograms(40), reps: [8, 7], reason: .lastTime))
         #expect(planner.repetition(of: [], firstLoad: .kilograms(20)).reason == .firstTime)
+    }
+}
+
+/// The same exercise with few and with many repetitions, for example in two plans.
+struct LevelTests {
+    private let ladder = LoadLadder(from: .kilograms(5), through: .kilograms(100), step: .kilograms(5))
+
+    private func planner(_ level: RepLevel) -> SessionPlanner {
+        SessionPlanner(advisor: ProgressionAdvisor(range: level.range, plannedSets: 2, ladder: ladder))
+    }
+
+    private func past(_ load: Double, _ reps: Int..., at level: RepLevel?) -> SessionPlanner.PastSession {
+        .init(sets: reps.map { .init(load: .kilograms(load), reps: $0) }, range: level?.range)
+    }
+
+    @Test func worksOutTheLoadOfAnotherLevel() {
+        let heavy = past(60, 8, 7, at: .heavy)
+        #expect(planner(.light).session(after: [heavy], firstLoad: .kilograms(20)) == .init(load: .kilograms(55), reps: [10, 10], reason: .otherLevel))
+        let light = past(40, 15, 13, at: .light)
+        #expect(planner(.heavy).session(after: [light], firstLoad: .kilograms(20)) == .init(load: .kilograms(50), reps: [5, 5], reason: .otherLevel))
+    }
+
+    @Test func eachLevelGoesOnWhereItWas() {
+        let history = [past(40, 12, 11, at: .light), past(60, 7, 6, at: .heavy)]
+        #expect(planner(.heavy).session(after: history, firstLoad: .kilograms(20)) == .init(load: .kilograms(60), reps: [8, 6], reason: .moreReps))
+        #expect(planner(.light).session(after: history, firstLoad: .kilograms(20)).load == .kilograms(40))
+    }
+
+    /// The very first set was far too heavy, so the next level builds on the set after it.
+    @Test func theFirstTestDoesNotCountForAnotherLevel() {
+        var first = past(60, 3, at: .heavy)
+        first.sets.append(.init(load: .kilograms(50), reps: 8))
+        let settled = past(50, 8, 8, at: .heavy)
+        let next = planner(.light).session(after: [first], firstLoad: .kilograms(20))
+        #expect(next == planner(.light).session(after: [settled], firstLoad: .kilograms(20)))
+        #expect(next.reason == .otherLevel)
+    }
+
+    @Test func anUnknownLevelFitsEveryOne() {
+        #expect(planner(.heavy).session(after: [past(40, 6, 5, at: nil)], firstLoad: .kilograms(20)).reason == .moreReps)
+    }
+
+    @Test func helpCountsWithTheBody() {
+        let help = LoadLadder((1...10).map { .kilograms(Double(-5 * $0)) })
+        let advisor = ProgressionAdvisor(range: 10...15, plannedSets: 2, ladder: help, baseLoad: .kilograms(75))
+        let next = SessionPlanner(advisor: advisor).session(after: [past(-20, 8, 7, at: .heavy)], firstLoad: .kilograms(-25))
+        // More repetitions need more help.
+        #expect(next.reason == .otherLevel && next.load < .kilograms(-20))
     }
 }
 

@@ -108,6 +108,27 @@ public struct Machine: Codable, Hashable, Identifiable, Sendable {
     }
 }
 
+/// One of the plans. Only one is active, the others wait as they are.
+public struct TrainingPlan: Codable, Hashable, Identifiable, Sendable {
+    public var id: UUID
+    /// Empty as long as nobody gave it one. Its days say enough then, see `TrainingSetup.Plan`.
+    public var name: String
+    public var createdAt: Date
+    public var isActive = false
+    /// Its first day is up from here on. `nil` if it was the first plan of all.
+    public var startedAt: Date?
+    /// When another plan took its place last.
+    public var leftAt: Date?
+    /// Somebody asked for it then, to begin after the round or the week of the active one.
+    public var plannedAt: Date?
+
+    public init(id: UUID = UUID(), name: String, createdAt: Date = .now) {
+        self.id = id
+        self.name = name
+        self.createdAt = createdAt
+    }
+}
+
 /// One day of the training rhythm.
 public struct PlanDay: Codable, Hashable, Identifiable, Sendable {
     public var id: UUID
@@ -116,12 +137,15 @@ public struct PlanDay: Codable, Hashable, Identifiable, Sendable {
     public var isRest: Bool
     /// One bit per weekday, Monday is 1. Zero as long as the days simply follow each other.
     public var weekdays = 0
+    /// Filled in when it is saved. Without one it belongs to the active plan.
+    public var planID: UUID?
 
     /// - Parameter weekday: 0 is Monday.
     public func isOn(weekday: Int) -> Bool { weekdays & (1 << weekday) != 0 }
 
-    public init(id: UUID = UUID(), position: Int = 0, name: String, isRest: Bool = false) {
+    public init(id: UUID = UUID(), planID: UUID? = nil, position: Int = 0, name: String, isRest: Bool = false) {
         self.id = id
+        self.planID = planID
         self.position = position
         self.name = name
         self.isRest = isRest
@@ -371,6 +395,9 @@ extension WorkoutSlot: FetchableRecord, PersistableRecord {}
 extension SetEntry: FetchableRecord, PersistableRecord {}
 extension Gym: FetchableRecord, PersistableRecord {}
 extension Machine: FetchableRecord, PersistableRecord {}
+extension TrainingPlan: FetchableRecord, PersistableRecord {
+    public static let databaseTableName = "plan"
+}
 extension PlanDay: FetchableRecord, PersistableRecord {}
 extension PlanSlot: FetchableRecord, PersistableRecord {}
 

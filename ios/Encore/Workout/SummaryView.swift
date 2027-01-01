@@ -249,7 +249,7 @@ private struct ResultRow: View {
         case .allSets: localized("Next time with every set")
         case .onceMore: localized("Next time the same once more")
         case .lighter: localized("Next time one step lighter")
-        case .afterBreak, .firstTime, .lastTime, nil: item.result == .held ? localized("Held") : localized("Saved")
+        case .afterBreak, .firstTime, .lastTime, .otherLevel, nil: item.result == .held ? localized("Held") : localized("Saved")
         }
     }
 }

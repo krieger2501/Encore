@@ -143,8 +143,9 @@ final class CrewTests: EncoreTestCase {
         reveal(app.buttons["crew-plan"].firstMatch)
         tap(app.buttons["crew-plan"].firstMatch)
         XCTAssert(app.staticTexts["Der Plan von Max"].waitForExistence(timeout: 5))
-        tap("Plan übernehmen", on: "99-plan-of-max")
-        app.tabBars.buttons["Plan"].tap()
+        // The plan page opens with it. The own plan stays the active one.
+        tap("Plan dazunehmen", on: "99-plan-of-max")
+        XCTAssert(app.buttons["Zu diesem Plan wechseln"].waitForExistence(timeout: 5))
         XCTAssert(app.staticTexts["Pull"].firstMatch.waitForExistence(timeout: 5))
     }
 
