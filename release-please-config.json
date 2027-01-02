@@ -1,0 +1,19 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "release-type": "simple",
+  "prerelease": true,
+  "bump-minor-pre-major": true,
+  "include-component-in-tag": false,
+  "pull-request-header": "Merging this releases the version. Before that: `pnpm encore ci test version` on main, and try Apple Health on an iPhone.",
+  "changelog-sections": [
+    { "type": "feat", "section": "New" },
+    { "type": "fix", "section": "Fixed" },
+    { "type": "perf", "section": "Faster" },
+    { "type": "revert", "section": "Taken back" }
+  ],
+  "packages": {
+    ".": {
+      "extra-files": [{ "type": "generic", "path": "ios/Config.xcconfig" }]
+    }
+  }
+}

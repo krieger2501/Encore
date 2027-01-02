@@ -110,14 +110,38 @@ Encore has one number, `0.x.y` until it is in the App Store. Only the app has it
 
 - **`x` goes up** when something new is in it, **`y`** when it only fixes something. `1.0.0` is the version for the App Store.
 - Not every merge is a version. It is one when somebody should train with it.
-- Until then, changes are collected under "Unreleased" in the [changelog](CHANGELOG.md).
+- Until then, [release-please](https://github.com/googleapis/release-please) collects the changes in one open pull request, with the
+  next number and the new part of the [changelog](CHANGELOG.md). Merging it is the release: the commit gets the tag `v0.x.y` and a
+  GitHub release, marked as prerelease.
 
-Before a version, run `pnpm encore ci test version`, which takes about 40 minutes, and try Apple Health as described under
-"Run the tests".
+It reads the titles of the merged pull requests, so each needs a prefix. GitHub checks that.
 
-A version is one commit: "Unreleased" gets the number and the date, `MARKETING_VERSION` in Xcode gets the number. After the merge that
-commit gets the tag `v0.x.y` and a GitHub release, marked as prerelease, with the text of the changelog. The build number in
-Xcode only matters for uploads to Apple. It goes up by one with each and never starts again.
+| Title | What happens |
+| --- | --- |
+| `feat: Swap a machine that is taken` | `x` goes up, the line is under "New" |
+| `fix: Keep the rest timer running in the background` | `y` goes up, the line is under "Fixed" |
+| `perf: Open the history faster` | `y` goes up, the line is under "Faster" |
+| `revert: Swap a machine that is taken` | `y` goes up, the line is under "Taken back" |
+| `chore:`, `refactor:`, `test:`, `docs:`, `ci:`, `build:` | Nothing. For everything that people do not notice in the app, also on the server |
+
+If a pull request brings more than one thing, or its line should read differently, put this into its description. It also works after
+the merge, with the next push to `main`:
+
+```
+BEGIN_COMMIT_OVERRIDE
+feat: Keep several plans and switch between them
+
+fix: Count the first cardio session of a day
+END_COMMIT_OVERRIDE
+```
+
+For a number of your own, such as `1.0.0`, add the line `Release-As: 1.0.0` at the end of such a block.
+
+Before merging the release pull request, run `pnpm encore ci test version` on `main`, which takes about 40 minutes, and try Apple
+Health as described under "Run the tests".
+
+The version is in `ios/Config.xcconfig`, only release-please changes it. The build number in Xcode only matters for uploads to Apple.
+It goes up by one with each and never starts again.
 
 ## Check an export
 
