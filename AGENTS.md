@@ -9,7 +9,7 @@
 - Exercise IDs in `ExerciseCatalog` are stored in user data. Never rename or reuse one.
 - Never commit a real export or any personal training or body data. Fixtures are made up.
 - Saved data belongs in `packages/TrainingStore`. Never change a released migration, add a new one with a test.
-- Every visible text needs a German translation in `Localizable.xcstrings`, exercise names in `Exercises.xcstrings`. After every change to a catalog run `node scripts/format_strings.mjs`. It writes the files the way Xcode does, otherwise every build on a Mac changes them.
+- Every visible text needs a German translation in `Localizable.xcstrings`, exercise names in `Exercises.xcstrings`. Add texts with `pnpm encore text add "English" "Deutsch"`, and run `pnpm encore fix` after changing a catalog in any other way. It writes the files the way Xcode does, otherwise every build on a Mac changes them.
 - Every exercise needs a figure in `Figures.json` and two sentences in `Technique.json`, in both languages.
 - Strings outside of `Text` go through `localized(_:)`, never `String(localized:)`. The app language can differ from the iPhone.
 - `docs/concept.md` and `docs/mockups` say what to build. Change them first if the plan changes, and keep the state table in `docs/mockups/README.md` current.
@@ -21,4 +21,4 @@
 - **Read `docs/design.md` before touching anything visible.** It is binding. Colors, fonts, radii and heights only come from `ios/Encore/Style`,
   `ios/SharedStyle` and `ios/EncoreWatch/Style`.
 - `infra/prod` follows the contract of the edge repository. Check it with `bin/edge check encore -f infra/prod/compose.yaml`. No open port, no Caddy of our own, no secrets.
-- Before finishing: `pnpm check` and `pnpm test` in `server`, `swift test` in all packages, `python3 scripts/check_design.py`, and the UI test of the app if a screen changed.
+- Before finishing: `pnpm check` and `pnpm test` in the main folder and in `server`, `swift test` in all packages, `pnpm encore check`, and the UI test of the app if a screen changed.

@@ -16,6 +16,8 @@
 - **No accounts to manage.** A random token in the iCloud keychain is the account. It appears with the first crew and is deleted with the last one.
 - **Without `CREW_SERVER` there is no crew in the app.** Everybody can build Encore without running a server.
 - **`CrewService` has two versions:** the client for the server and one in memory for UI tests. The client is also tested against the real server, see `server.yml`.
+- **One command for every tool.** `pnpm encore` runs the same steps on a Mac and on GitHub. It is TypeScript that Node runs as it is, with commander for the commands and execa for other programs. Workflows only say when, where and with which cache. What runs on the server stays in Bash, so the machine needs no Node.
+- **pnpm brings Node.** `devEngines` names the version and the lockfile pins it, so a Mac, GitHub and coding agents run the same one without nvm or Corepack. Only the image of the server takes Node from its base image.
 - **No analytics.**
 - **Exercises are drawn from poses.** Joints in `Figures.json`, limbs calculated with fixed lengths. All 139 figures together are smaller than one photo, and they can move.
 - **Two languages inside the app.** Texts go through `localized(_:)` or `Text`, so the language can change without a restart.
