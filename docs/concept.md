@@ -73,7 +73,7 @@ Off means off: no cards, no notifications, no health queries, no influence on su
 - **One side at a time:** left and right together are one set, logged once.
 - **Own exercises:** when the search finds nothing, the name is taken over. One taps the muscles on the body, picks the
   equipment and the closest figure. After that it counts like any other.
-- **Which exercises:** 139 in total, compared with public lists of what people log most. Left out on purpose: Olympic
+- **Which exercises:** 140 in total, compared with public lists of what people log most. Left out on purpose: Olympic
   lifts, jumps, sleds and bands. They can be added as an own exercise.
 - **Forearms and adductors** are shown on the body for an exercise, but do not count as open in the week. They work along
   in many exercises anyway.

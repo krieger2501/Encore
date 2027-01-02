@@ -409,6 +409,9 @@ public enum ExerciseCatalog {
             id: "standing-calf-raise", name: "Standing Calf Raise", equipment: .machine,
             direct: [.calves], indirect: []),
         .init(
+            id: "dumbbell-calf-raise", name: "Dumbbell Calf Raise", equipment: .dumbbell,
+            direct: [.calves], indirect: []),
+        .init(
             id: "front-squat", name: "Front Squat", equipment: .barbell,
             direct: [.quads], indirect: [.glutes, .abs]),
         .init(
