@@ -57,7 +57,8 @@ The Crew tab only appears with a server. Add its address to the same file: `CREW
 pnpm encore check               # design rules, translations, file formats
 pnpm encore ios test Goal       # builds the app and runs GoalTests on a simulator, screenshots end up in .build/screens
 pnpm encore ios watch           # a picture of every Watch screen
-pnpm encore ci test Goal        # the same tests on GitHub instead, needs gh
+pnpm encore ci test Goal Plan   # the same tests on GitHub instead, needs gh
+pnpm encore ci test version     # everything, before a version
 pnpm encore ci results          # waits for GitHub, shows what failed and fetches the screenshots
 ```
 
@@ -72,7 +73,11 @@ pnpm check && pnpm test                    # the commands themselves
 ```
 
 The UI tests are in German and use made-up data in memory, so they never touch your own workouts. GitHub runs them every night if
-something changed. A push only compiles the app and runs the fast tests.
+something changed. A push only compiles the app and runs the fast tests. For a change, run the classes of the screens it touches.
+If up to three tests of a class fail, they get a second try, and the run warns about each one that only passed then.
+
+Before a version, also try Apple Health on an iPhone, because the simulators on GitHub hardly ever answer: switch it on in the
+settings, allow everything, finish a short workout, enter a weight, and look for both in Apple Health.
 
 ### iPhone and Watch together
 

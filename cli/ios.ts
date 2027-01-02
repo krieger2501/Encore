@@ -55,8 +55,11 @@ export async function builtApp(isBuilt?: boolean): Promise<string> {
   return app;
 }
 
-/** These look at every screen instead of using the app. They only run when somebody asks. */
-const looks = ["LookTests", "DarkTests", "LargeTextTests", "SmallPhoneTests"];
+/**
+ * These look at every screen instead of using the app. They only run when somebody asks. `LookTests` itself is not among
+ * them: the small iPhone and the large text show the same screens in light.
+ */
+const looks = ["DarkTests", "LargeTextTests", "SmallPhoneTests"];
 
 function allClasses(): string[] {
   const code = globSync("ios/EncoreUITests/*Tests.swift", { cwd: root }).toSorted().map(inRepo);
@@ -66,13 +69,14 @@ function allClasses(): string[] {
 
 const short = (testClass: string) => testClass.toLowerCase().replace(/tests$/, "");
 
-/** `Goal`, `GoalTests`, `looks` or `all`. */
+/** `Goal`, `GoalTests`, `looks`, `all`, or `version` for everything that runs before a version. */
 export function classes(name: string): string[] {
   if (name === "looks") return looks;
   const every = allClasses();
-  if (name === "all") return every.filter((one) => !looks.includes(one));
+  if (name === "all") return every.filter((one) => one !== "LookTests" && !looks.includes(one));
+  if (name === "version") return [...classes("all"), ...looks];
   const wanted = every.find((one) => short(one) === short(name));
-  if (!wanted) throw new Problem(`There are no tests called ${name}. Choose all, looks, ${every.join(", ")}`);
+  if (!wanted) throw new Problem(`There are no tests called ${name}. Choose all, looks, version, ${every.join(", ")}`);
   return [wanted];
 }
 
@@ -101,7 +105,17 @@ async function phoneFor(isSmall: boolean) {
 }
 
 /** One line per test, plus everything that went wrong. */
-export const isWorthReading = (line: string) => /^Test [Cc]ase .*(passed|failed)|error:|^AUDIT/.test(line);
+export const isWorthReading = (line: string) => /^Test [Cc]ase .*(passed|failed)|error:|^AUDIT|^SECOND TRY/.test(line);
+
+/** `GoalTests/testReview` for every test that ended like this, as xcodebuild wants to have it. */
+export function testsThat(ended: "passed" | "failed", log: string): string[] {
+  const line = /^Test [Cc]ase '-\[EncoreUITests\.(\w+) (\w+)\]' (passed|failed)/gm;
+  const matching = [...log.matchAll(line)].filter(([, , , end]) => end === ended);
+  return [...new Set(matching.map(([, testClass, name]) => `${testClass}/${name}`))];
+}
+
+/** More than this is not bad luck of a simulator, and a second try would only take time. */
+const mostRetries = 3;
 
 async function runTests(testClasses: string[]): Promise<boolean> {
   const phone = await phoneFor(testClasses.includes("SmallPhoneTests"));
@@ -113,24 +127,42 @@ async function runTests(testClasses: string[]): Promise<boolean> {
     if (!(await simctl(["ui", phone.udid, "appearance", look], 300)))
       throw new Problem(`${phone.name} did not turn ${look}.`);
   }
-  const folder = emptyFolder(`${output}/tests`);
-  const result = `${folder}/result.xcresult`;
-  const [testRun] = globSync(`${products}/*.xctestrun`);
-
+  emptyFolder(`${output}/tests`);
   console.log(`\n${testClasses.join(", ")}`);
-  // Without the last option xcodebuild collects simulator logs for up to ten minutes when it is done.
-  const tests = $({ reject: false, all: true })`xcodebuild test-without-building
-    -xctestrun ${testRun!} -destination ${`platform=iOS Simulator,id=${phone.udid}`}
-    ${testClasses.map((one) => `-only-testing:EncoreUITests/${one}`)} -resultBundlePath ${result}
-    -collect-test-diagnostics never`;
-  for await (const line of tests.iterable({ from: "all" })) if (isWorthReading(line)) console.log(line);
-  const { failed, all } = await tests;
-  if (failed && !all.split("\n").some(isWorthReading)) console.log(all.split("\n").slice(-40).join("\n"));
+  const first = await runOnce(phone.udid, testClasses, "first");
+  let { passed } = first;
+  const again = testsThat("failed", first.log);
+  if (!passed && again.length > 0 && again.length <= mostRetries) {
+    console.log(`\nSECOND TRY of ${again.join(", ")}`);
+    const second = await runOnce(phone.udid, again, "second");
+    const better = testsThat("passed", second.log);
+    passed = second.passed && better.length === again.length;
+    // Nobody should have to search for a test that only works sometimes.
+    for (const one of better) {
+      console.log(`SECOND TRY passed: ${one}`);
+      if (isOnGitHub) console.log(`::warning title=Passed only the second time::${one}`);
+    }
+  }
 
   if (isOnGitHub && testClasses.includes("TrainingTests"))
     await step("What happened on the Lock Screen", () => showLog(phone.udid));
-  if (existsSync(result)) await step("Screenshots", () => savePictures(result));
-  return !failed;
+  return passed;
+}
+
+async function runOnce(phone: string, tests: string[], attempt: "first" | "second") {
+  const result = `${output}/tests/${attempt}.xcresult`;
+  const [testRun] = globSync(`${products}/*.xctestrun`);
+  // Without the last option xcodebuild collects simulator logs for up to ten minutes when it is done.
+  const running = $({ reject: false, all: true })`xcodebuild test-without-building
+    -xctestrun ${testRun!} -destination ${`platform=iOS Simulator,id=${phone}`}
+    ${tests.map((one) => `-only-testing:EncoreUITests/${one}`)} -resultBundlePath ${result}
+    -collect-test-diagnostics never`;
+  for await (const line of running.iterable({ from: "all" })) if (isWorthReading(line)) console.log(line);
+  const { failed, all } = await running;
+  if (failed && !all.split("\n").some(isWorthReading)) console.log(all.split("\n").slice(-40).join("\n"));
+
+  if (existsSync(result)) await step("Screenshots", () => savePictures(result, attempt));
+  return { passed: !failed, log: all };
 }
 
 async function showLog(phone: string) {
@@ -146,18 +178,19 @@ type TestWithPictures = { testIdentifier: string; attachments: Attachment[] };
 /** `101-today_0_6F1C….png` was called `101-today` by the test. */
 export const pictureName = (name: string) => name.replace(/_\d+_[0-9A-F-]{36}|\.\w+$/g, "").replaceAll(" ", "-");
 
-/** Every class has a folder of its own, so a new run only replaces its own pictures. */
-async function savePictures(result: string) {
-  const raw = `${output}/tests/raw`;
+/** Every class has a folder of its own, so a new run only replaces its own pictures. So does a second try. */
+async function savePictures(result: string, attempt: "first" | "second") {
+  const raw = `${output}/tests/${attempt}`;
+  const suffix = attempt === "second" ? "-second-try" : "";
   await $`xcrun xcresulttool export attachments --path ${result} --output-path ${raw}`;
   const tests: TestWithPictures[] = JSON.parse(readFileSync(`${raw}/manifest.json`, "utf8"));
   const byClass = Map.groupBy(tests, ({ testIdentifier }) => testIdentifier.split("/")[0]!);
   for (const [testClass, own] of byClass) {
-    const pictures = emptyFolder(`${output}/screens/${testClass}`);
+    const pictures = emptyFolder(`${output}/screens/${testClass}${suffix}`);
     for (const { exportedFileName, suggestedHumanReadableName } of own.flatMap((one) => one.attachments)) {
       const [ending] = /\.(png|jpe?g|heic)$/i.exec(exportedFileName) ?? [];
       if (!ending) continue;
-      const name = pictureName(suggestedHumanReadableName);
+      const name = pictureName(suggestedHumanReadableName) + suffix;
       renameSync(`${raw}/${exportedFileName}`, `${pictures}/${name}${ending}`);
       await printPicture(`${pictures}/${name}${ending}`, name);
     }

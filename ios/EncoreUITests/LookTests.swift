@@ -1,7 +1,8 @@
 import XCTest
 
 /// Walks through the main screens and lets the accessibility audit of Xcode look at each one. Findings are printed as
-/// `AUDIT` lines, only the ones that make a screen unusable fail a test.
+/// `AUDIT` lines, only the ones that make a screen unusable fail a test. GitHub only runs the three variants at the end of
+/// this file, because two of them show the same screens in light.
 class LookTests: EncoreTestCase {
     override var aimDays: Int? { 40 }
     override var crews: String? { "examples" }
