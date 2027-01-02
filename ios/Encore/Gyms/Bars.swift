@@ -5,24 +5,33 @@ import TrainingStore
 /// How heavy the bars are and which plates there are.
 struct Bars: View {
     @Binding var equipment: GymEquipment
+    let needs: PlanNeeds
+    /// Most people have none at home, so it asks the other way round, and plates only matter with a bar.
+    var isHome = false
 
     private var unit: WeightUnit { equipment.unit }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            StepHeader(title: "Bars and plates")
+            if isHome {
+                StepHeader(title: "Do you have a bar?", text: "Switch on what you have. It works without one, too.")
+            } else {
+                StepHeader(title: "Bars and plates", text: "Switch off what is not here.")
+            }
             VStack(spacing: 8) {
                 bar(.barbell, localized("Nearly always \(usual(20, 45))"), \.bar)
                 bar(.ezBar, localized("Mostly \(usual(10, 20))"), \.ezBar)
                 bar(.smith, localized("Often between \(usual(10, 20)) and \(usual(25, 45))"), \.smithBar)
                 bar(.trapBar, localized("Often between \(usual(20, 45)) and \(usual(30, 65))"), \.trapBar)
             }
-            HStack(alignment: .firstTextBaseline) {
-                Text("Plates").textStyle(.section).accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 0)
-                Text("Tap what is missing").textStyle(.caption).foregroundStyle(Palette.quiet)
+            if !isHome || GymEquipment.bars.contains(where: equipment.has) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Plates").textStyle(.section).accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: 0)
+                    Text("Tap what is missing").textStyle(.caption).foregroundStyle(Palette.quiet)
+                }
+                plates
             }
-            plates
         }
         .foregroundStyle(Palette.ink)
     }
@@ -37,18 +46,36 @@ struct Bars: View {
             let new = unit.exact(equipment[keyPath: weight] + step * direction)
             if new > .zero, new <= .kilograms(50) { equipment[keyPath: weight] = new }
         }
-        return HStack(spacing: 8) {
-            VStack(alignment: .leading, spacing: 8) {
-                BarDrawing(kind: kind).frame(width: 120, height: 28)
-                TwoLineLabel(title: Text(kind.name), detail: Text(detail)).fixedSize(horizontal: false, vertical: true)
+        let isHere = equipment.has(kind)
+        return VStack(spacing: 8) {
+            HStack(spacing: 12) {
+                TwoLineLabel(title: Text(kind.name), detail: Text(isHere ? detail : instead(of: kind)))
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Toggle(isOn: Binding { isHere } set: { isOn in animate(Motion.quick) { equipment.set(kind, isHere: isOn) } }) {
+                    Text(kind.name)
+                }
+                .labelsHidden()
+                .accessibilityIdentifier("has-\(kind.rawValue)")
             }
-            Spacer(minLength: 0)
-            ValueStepper(
-                value: equipment[keyPath: weight].formatted(in: unit), lessLabel: Text("Lighter"), moreLabel: Text("Heavier"),
-                onLess: { change(-1) }, onMore: { change(1) })
+            if isHere {
+                HStack(spacing: 8) {
+                    BarDrawing(kind: kind).frame(width: 120, height: 28)
+                    Spacer(minLength: 0)
+                    ValueStepper(
+                        value: equipment[keyPath: weight].formatted(in: unit), lessLabel: Text("Lighter"), moreLabel: Text("Heavier"),
+                        onLess: { change(-1) }, onMore: { change(1) })
+                }
+            }
         }
-        .padding(16)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
         .card()
+    }
+
+    private func instead(of bar: Equipment) -> String {
+        let names = needs.substitutes(for: bar, in: equipment).map(\.localizedName)
+        return names.isEmpty ? localized("Not here") : localized("Instead: \(names.joined(separator: ", "))")
     }
 
     private var plates: some View {
@@ -133,9 +160,10 @@ private struct BarDrawing: View {
 struct BarsSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Binding var equipment: GymEquipment
+    let needs: PlanNeeds
 
     var body: some View {
-        ScrollView { Bars(equipment: $equipment).padding(Metrics.screenMargin) }
+        ScrollView { Bars(equipment: $equipment, needs: needs).padding(Metrics.screenMargin) }
             .background(Palette.ground)
             .safeAreaInset(edge: .bottom) {
                 Button("Done") { dismiss() }
@@ -157,7 +185,7 @@ struct BarsEditor: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 CloseButton(kind: .cancel) { dismiss() }
-                Bars(equipment: $gym.equipment)
+                Bars(equipment: $gym.equipment, needs: model.planNeeds(in: gym))
             }
             .padding(Metrics.screenMargin)
         }

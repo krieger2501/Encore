@@ -24,28 +24,28 @@ struct OneMoreButton: View {
     }
 }
 
-/// One machine: a tap leads to its weights, the switch says whether it stands here.
+/// One machine: a tap leads to its weights if there is a way, the switch says whether it stands here.
 struct MachineRow: View {
     let id: String
     let exerciseID: String
     let title: String
     let detail: String
     @Binding var isOn: Bool
-    let onEdit: () -> Void
+    var onEdit: (() -> Void)?
 
     var body: some View {
         HStack(spacing: 8) {
-            Button(action: onEdit) {
+            Button { onEdit?() } label: {
                 HStack(spacing: 12) {
                     ExerciseFigure(exerciseID: exerciseID).frame(width: 60, height: 52).opacity(isOn ? 1 : 0.4)
                     TwoLineLabel(title: .hyphenated(title), detail: Text(detail)).multilineTextAlignment(.leading)
-                    if isOn { Chevron() }
+                    if isOn, onEdit != nil { Chevron() }
                     Spacer(minLength: 0)
                 }
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            .disabled(!isOn)
+            .disabled(!isOn || onEdit == nil)
             .accessibilityIdentifier("edit-\(id)")
             Toggle(isOn: $isOn) { Text(title) }
                 .labelsHidden()

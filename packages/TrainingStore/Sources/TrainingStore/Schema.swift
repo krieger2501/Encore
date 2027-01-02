@@ -266,6 +266,21 @@ enum Schema {
             try db.execute(sql: "UPDATE planDay SET planID = ?", arguments: [id])
         }
 
+        migrator.registerMigration("17-missing-bars") { db in
+            // The Smith machine was saved as machines that were removed, one per exercise. Now every bar is part of the equipment.
+            let removed = """
+                FROM machine WHERE archivedAt IS NOT NULL
+                AND exerciseID IN ('smith-squat', 'smith-bench-press', 'smith-incline-press', 'smith-shoulder-press')
+                """
+            try db.execute(
+                sql: "UPDATE gym SET equipment = json_set(equipment, '$.missing', json('[\"smith\"]')) WHERE id IN (SELECT gymID \(removed))")
+            try db.execute(
+                sql: """
+                    DELETE \(removed) AND id NOT IN (SELECT machineID FROM setEntry WHERE machineID IS NOT NULL)
+                    AND id NOT IN (SELECT machineID FROM workoutSlot WHERE machineID IS NOT NULL)
+                    """)
+        }
+
         return migrator
     }
 }

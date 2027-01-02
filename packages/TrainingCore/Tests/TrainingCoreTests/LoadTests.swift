@@ -125,6 +125,38 @@ struct GymEquipmentTests {
         #expect(rack.isValid)
     }
 
+    @Test("Dumbbells without equal steps")
+    func singleDumbbells() throws {
+        var gym = GymEquipment()
+        gym.use(dumbbells: [20, 4, 7.5, 12, 4].map(Weight.kilograms))
+        #expect(gym.dumbbells.loads.map(\.kilograms) == [4, 7.5, 12, 20])
+        #expect(gym.lightestDumbbell == .kilograms(4) && gym.heaviestDumbbell == .kilograms(20))
+        #expect(gym.isValid && gym.has(.dumbbell))
+        #expect(try JSONDecoder().decode(GymEquipment.self, from: JSONEncoder().encode(gym)) == gym)
+
+        // None at all. What is saved stays usable.
+        gym.use(dumbbells: [])
+        #expect(!gym.has(.dumbbell) && gym.isValid && !gym.dumbbells.loads.isEmpty)
+        gym.useDumbbellRange()
+        #expect(gym.has(.dumbbell) && gym.dumbbells.loads.count > 4)
+
+        gym.use(dumbbells: [.zero])
+        #expect(!gym.isValid)
+    }
+
+    @Test("Bars can be missing, and old versions of the crew server do not notice as long as none is")
+    func missingBars() throws {
+        var gym = GymEquipment()
+        let before = try JSONEncoder().encode(gym).count
+        gym.set(.ezBar, isHere: false)
+        gym.set(.ezBar, isHere: false)
+        #expect(!gym.has(.ezBar) && gym.has(.barbell) && gym.has(.machine))
+        #expect(try JSONDecoder().decode(GymEquipment.self, from: JSONEncoder().encode(gym)) == gym)
+        gym.set(.ezBar, isHere: true)
+        #expect(gym == GymEquipment())
+        #expect(try JSONEncoder().encode(gym).count == before)
+    }
+
     @Test("Plates in pounds fit exactly")
     func poundPlates() throws {
         let gym = GymEquipment.pounds

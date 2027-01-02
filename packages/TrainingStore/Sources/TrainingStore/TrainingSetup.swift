@@ -142,6 +142,11 @@ public struct TrainingSetup: Equatable, Sendable {
         for (gymID, machines) in removed where gymIDs.contains(gymID) {
             setup.absent[gymID] = Set(machines.map(\.exerciseID)).subtracting(setup.machines(in: gymID).map(\.exerciseID))
         }
+        let free = (ExerciseCatalog.all + setup.ownExercises.map(\.definition)).filter { !$0.needsMachine }
+        for gym in setup.gyms {
+            let missing = free.filter { !gym.equipment.has($0.equipment) }.map(\.id)
+            if !missing.isEmpty { setup.absent[gym.id, default: []].formUnion(missing) }
+        }
         let uses = try Row.fetchAll(
             db, sql: "SELECT machineID, MAX(completedAt) AS last FROM setEntry WHERE machineID IS NOT NULL GROUP BY machineID")
         setup.lastUses = Dictionary(uniqueKeysWithValues: uses.map { ($0["machineID"], $0["last"]) })

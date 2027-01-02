@@ -53,7 +53,7 @@ struct PlanMachinesStep: View {
         var result: [String: ExerciseDefinition] = [:]
         for machine in planned where !draft.has(machine) {
             let other = ExerciseCatalog.substitute(for: machine.exercise, excluding: taken) { exercise in
-                guard exercise.needsMachine else { return exercise.equipment != .smith || draft.hasSmithMachine }
+                guard exercise.needsMachine else { return draft.equipment.has(exercise.equipment) }
                 return Station.station(for: exercise.id).map { draft.stationIDs.contains($0.id) } ?? false
             }
             guard let other else { continue }

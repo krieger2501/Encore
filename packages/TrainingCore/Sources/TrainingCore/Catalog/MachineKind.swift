@@ -70,9 +70,6 @@ extension Station {
 }
 
 extension ExerciseCatalog {
-    /// Everything that is done with the bar on rails.
-    public static let onSmithMachine = all.filter { $0.equipment == .smith }
-
     /// The closest exercise for the same part of the body, for a gym that does not have the machine.
     /// - Parameters:
     ///   - excluded: What is done that day anyway.

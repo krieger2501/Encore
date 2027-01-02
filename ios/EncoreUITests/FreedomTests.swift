@@ -210,7 +210,16 @@ final class FreedomTests: EncoreTestCase {
         tap("Gemischt", on: "165-rack")
         capture("166-mixed")
         tap(app.buttons.matching(startsWith("Stangen und Scheiben")).firstMatch)
+        // The plan has the EZ bar, so it says what comes instead.
+        let bar = app.switches["has-ezBar"].firstMatch
+        XCTAssert(bar.waitForExistence(timeout: 5))
+        flip(bar)
+        XCTAssert(app.staticTexts.matching(startsWith("Stattdessen: ")).firstMatch.waitForExistence(timeout: 5))
         tap("Fertig", on: "167-bars-sheet")
+        tap("Einzeln")
+        XCTAssert(app.buttons["dumbbell-1000"].waitForExistence(timeout: 5))
+        capture("167b-single")
+        tap("Gemischt")
         tap("lb")
         tap("Sichern", on: "168-pounds")
         tap("Fertig")

@@ -57,7 +57,7 @@ extension AppModel {
     private func missingMachines(for template: PlanTemplate, in gym: Gym) -> [Machine] {
         let stationIDs = Set(setup.devices(in: gym.id).compactMap { $0.station?.id })
         let absent = setup.absent[gym.id] ?? []
-        let missing = GymPreset.matching(stationIDs)?.listsEverything != true ? [] :
+        let missing = GymPreset.matching(stationIDs, equipment: gym.equipment)?.listsEverything != true ? [] :
             PlannedMachine.all(for: template.days.flatMap(\.slots).map(\.exerciseID)).filter { planned in
                 planned.station.map { !stationIDs.contains($0.id) } == true && !absent.contains(planned.exercise.id)
             }

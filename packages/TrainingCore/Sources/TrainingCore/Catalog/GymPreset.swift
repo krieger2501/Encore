@@ -94,11 +94,12 @@ public struct GymPreset: Hashable, Identifiable, Sendable {
     /// Whether a machine that is not on the list is missing. Otherwise nobody knows, and the app asks when it is up.
     public let listsEverything: Bool
 
-    public static let all = [large, small]
+    public static let all = [large, small, home]
 
-    /// The preset a gym still looks like. `nil` once somebody changed its machines.
-    public static func matching(_ stationIDs: Set<String>) -> GymPreset? {
-        all.first { $0.stationIDs == stationIDs }
+    /// The preset a gym still looks like. `nil` once somebody changed its machines. A gym from an import has no machines either,
+    /// but nobody has said yet what is there, so its bars tell it from a home.
+    public static func matching(_ stationIDs: Set<String>, equipment: GymEquipment = GymEquipment()) -> GymPreset? {
+        all.first { $0.stationIDs == stationIDs && (!stationIDs.isEmpty || !equipment.has(.smith)) }
     }
 
     /// A commercial gym with most machines.
@@ -115,9 +116,26 @@ public struct GymPreset: Hashable, Identifiable, Sendable {
     /// Free weights, a cable tower and the basic machines.
     public static let small = GymPreset(
         id: "small",
-        equipment: GymEquipment(
-            lightestDumbbell: .kilograms(2.5), heaviestDumbbell: .kilograms(30), dumbbellStep: .kilograms(2.5)),
+        equipment: {
+            var equipment = GymEquipment(
+                lightestDumbbell: .kilograms(2.5), heaviestDumbbell: .kilograms(30), dumbbellStep: .kilograms(2.5))
+            equipment.set(.smith, isHere: false)
+            return equipment
+        }(),
         stationIDs: ["chest-press", "lat-pulldown", "cable-row", "leg-press", "leg-extension", "lying-leg-curl", "cable-tower"],
+        listsEverything: true
+    )
+
+    /// Nothing until somebody says what is there. Every home is different, so the setup asks for dumbbells and bars.
+    public static let home = GymPreset(
+        id: "home",
+        equipment: {
+            var equipment = GymEquipment()
+            equipment.use(dumbbells: [])
+            for bar in GymEquipment.bars { equipment.set(bar, isHere: false) }
+            return equipment
+        }(),
+        stationIDs: [],
         listsEverything: true
     )
 }

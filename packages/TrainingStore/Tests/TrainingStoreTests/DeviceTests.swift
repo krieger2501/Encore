@@ -1,4 +1,5 @@
 import Foundation
+import GRDB
 import Testing
 import TrainingCore
 
@@ -137,5 +138,49 @@ struct DeviceTests {
         try store.setSmithMachine(isHere: true, in: gym.id)
         let again = try store.setup()
         #expect(again.hasSmithMachine(in: gym.id) && again.replacements(in: again.days[0].slots, at: gym.id).isEmpty)
+    }
+
+    @Test func missingBarsAndDumbbellsAreReplaced() throws {
+        let day = PlanDay(name: "Test")
+        try store.add(day)
+        for id in ["ez-bar-curl", "dumbbell-lateral-raise"] { try store.add(PlanSlot(planDayID: day.id, exerciseID: id)) }
+        #expect(try store.setup().replacements(in: store.setup().days[0].slots, at: gym.id).isEmpty)
+
+        var changed = gym
+        changed.equipment.set(.ezBar, isHere: false)
+        try store.save(changed)
+        var setup = try store.setup()
+        let curl = try #require(ExerciseCatalog.definition(id: "ez-bar-curl"))
+        #expect(!setup.has(curl, in: gym.id))
+        #expect(Set(setup.replacements(in: setup.days[0].slots, at: gym.id).keys) == [setup.days[0].slots[0].id])
+
+        changed.equipment.use(dumbbells: [])
+        try store.save(changed)
+        setup = try store.setup()
+        for id in setup.replacements(in: setup.days[0].slots, at: gym.id).values {
+            #expect(![.ezBar, .dumbbell].contains(ExerciseCatalog.definition(id: id)?.equipment))
+        }
+    }
+
+    @Test func theMissingSmithMachineMovesIntoTheEquipment() throws {
+        let queue = try DatabaseQueue()
+        try Schema.migrator.migrate(queue, upTo: "15-plans")
+        let (without, with) = (Gym(name: "Without"), Gym(name: "With"))
+        try queue.write { db in
+            for gym in [without, with] { try gym.insert(db) }
+            for id in ["smith-squat", "smith-bench-press", "smith-incline-press", "smith-shoulder-press"] {
+                var machine = Machine(gymID: without.id, exerciseID: id, name: id, lightest: .zero, heaviest: .zero, step: .kilograms(1))
+                machine.archivedAt = .now
+                try machine.insert(db)
+            }
+        }
+        try Schema.migrator.migrate(queue)
+        try queue.read { db in
+            let gyms = try Gym.fetchAll(db)
+            #expect(gyms.first { $0.id == without.id }?.equipment.has(.smith) == false)
+            #expect(gyms.first { $0.id == without.id }?.equipment.has(.barbell) == true)
+            #expect(gyms.first { $0.id == with.id }?.equipment == with.equipment)
+            #expect(try Machine.fetchCount(db) == 0)
+        }
     }
 }
