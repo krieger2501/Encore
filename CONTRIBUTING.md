@@ -112,6 +112,9 @@ Encore has one number, `0.x.y` until it is in the App Store. Only the app has it
 - Not every merge is a version. It is one when somebody should train with it.
 - Until then, changes are collected under "Unreleased" in the [changelog](CHANGELOG.md).
 
+Before a version, run `pnpm encore ci test version`, which takes about 40 minutes, and try Apple Health as described under
+"Run the tests".
+
 A version is one commit: "Unreleased" gets the number and the date, `MARKETING_VERSION` in Xcode gets the number. After the merge that
 commit gets the tag `v0.x.y` and a GitHub release, marked as prerelease, with the text of the changelog. The build number in
 Xcode only matters for uploads to Apple. It goes up by one with each and never starts again.
