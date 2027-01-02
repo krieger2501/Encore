@@ -41,8 +41,8 @@
 - **Weeks in a row are played through, not stored** (`WeekStreak`), like the rhythm. Only the number of workouts a plan asks for is kept
   with its date (`PlanTarget`), because a week is measured by the plan of its time and plans leave no history.
 - **The widget reads a small file, not the database** (`HomeState`). The app writes the next two weeks in advance into the folder of an App
-  Group, texts included, so the widget needs no package and no clock of its own. Free Apple accounts should support App Groups, which still
-  has to be proven on an iPhone. Without one everything else works.
+  Group, texts included, so the widget needs no package and no clock of its own. A free Apple account is enough for
+  that. Without the group everything else works.
 - **Weights nobody has seen are a guess** (`checkedAt` on machines and gyms). They come from the setup with common values, and `EquipmentCheck` asks at the first set.
 - **The Watch is a second screen, not a second app.** The iPhone sends one `WatchState` with everything to show, the Watch sends back what was tapped (`WatchAction`) and gets the new state as the answer. No data lives there, so nothing has to be merged. Each tap says which set it means, so one that arrives twice counts once.
 - **The Watch measures the pulse in a workout session but does not save it.** The iPhone writes the workout into Apple Health as before, otherwise it would be there twice.

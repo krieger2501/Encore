@@ -7,7 +7,7 @@ you write code, so nobody works for nothing.
 
 | Folder | Content |
 | --- | --- |
-| `ios` | iPhone app and Lock Screen widgets, SwiftUI |
+| `ios` | iPhone app, Watch app, Lock Screen and widget, SwiftUI |
 | `packages/TrainingCore` | Training rules, exercise catalog, import. No database, no interface |
 | `packages/TrainingStore` | Database: gyms, machines, plan, workouts, backup |
 | `packages/CrewKit` | Client for the crew server |
@@ -42,16 +42,23 @@ If an iPhone is listed under "mismatched platform", another scheme is selected, 
 4. Connect the iPhone, select it and press Run. The first time, trust the developer under Settings, General, VPN & Device
    Management.
 
-If Xcode says that your team does not support HealthKit, add the line `ENCORE_ENTITLEMENTS =` to `Local.xcconfig`. Only the
-connection to Apple Health is missing then. With a free Apple ID the app stops opening after 7 days until it is installed again.
-The data stays.
+With a free Apple ID the app stops opening after 7 days until it is installed again. The data stays.
 
-The Crew tab only appears with a server. Add its address to the same file: `CREW_SERVER = encore.example.com`.
+More lines for `Local.xcconfig`, if you need them:
+
+| Line | What for |
+| --- | --- |
+| `CREW_SERVER = encore.example.com` | The Crew tab. It only appears with a server |
+| `PAID_ACCOUNT = YES` | Links that open the app right away, and notices from a crew. Needs the paid Apple Developer Program, and [two settings on the server](infra/README.md#links-that-open-the-app) |
+| `ENCORE_ENTITLEMENTS =` | If Xcode says that your team does not support HealthKit. Only Apple Health is missing then |
+
+[`Config.xcconfig`](ios/Config.xcconfig) also says what to do if App Groups are the problem. The widget needs one.
 
 ## Run the tests
 
 `pnpm encore` has a command for everything that is more than one line. GitHub uses the same ones. It only needs pnpm
-(`brew install pnpm`), which brings the right Node and installs what is missing or has changed. Without a command it lists them all, `pnpm encore ios` lists the ones for the app.
+(`brew install pnpm`), which brings the right Node and installs what is missing or has changed. Without a command it lists them
+all, `pnpm encore ios` lists the ones for the app.
 
 ```sh
 pnpm encore check               # design rules, translations, file formats
@@ -91,6 +98,18 @@ With `-tour` the Watch app starts a workout and logs two sets on its own. `-exam
 - Code, comments and commits are in English. Every visible text also needs German.
 - Never change a released database migration, add a new one.
 - **No personal data.** The repository is public. No real exports, names or places, also not in tests or commit messages.
+
+## Versions
+
+Encore has one number, `0.x.y` until it is in the App Store. Only the app has it, the server is deployed by commit.
+
+- **`x` goes up** when something new is in it, **`y`** when it only fixes something. `1.0.0` is the version for the App Store.
+- Not every merge is a version. It is one when somebody should train with it.
+- Until then, changes are collected under "Unreleased" in the [changelog](CHANGELOG.md).
+
+A version is one commit: "Unreleased" gets the number and the date, `MARKETING_VERSION` in Xcode gets the number. After the merge that
+commit gets the tag `v0.x.y` and a GitHub release, marked as prerelease, with the text of the changelog. The build number in
+Xcode only matters for uploads to Apple. It goes up by one with each and never starts again.
 
 ## Check an export
 

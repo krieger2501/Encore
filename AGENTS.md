@@ -12,6 +12,7 @@
 - Every visible text needs a German translation in `Localizable.xcstrings`, exercise names in `Exercises.xcstrings`. Add texts with `pnpm encore text add "English" "Deutsch"`, and run `pnpm encore fix` after changing a catalog in any other way. It writes the files the way Xcode does, otherwise every build on a Mac changes them.
 - Every exercise needs a figure in `Figures.json` and two sentences in `Technique.json`, in both languages.
 - Strings outside of `Text` go through `localized(_:)`, never `String(localized:)`. The app language can differ from the iPhone.
+- Put what people notice under "Unreleased" in `CHANGELOG.md`, in one or two lines. Never tag or release without being asked, see "Versions" in `CONTRIBUTING.md`.
 - `docs/concept.md` and `docs/mockups` say what to build. Change them first if the plan changes, and keep the state table in `docs/mockups/README.md` current.
 - This repository is public. No names, places, numbers or files from real people, also not in tests, comments or commit messages.
 - What a crew may know is listed in `docs/crew.md`. Never send anything else to the server, and nothing at all before the user is in a crew.
