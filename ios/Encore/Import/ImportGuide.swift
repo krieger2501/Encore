@@ -3,14 +3,14 @@ import TrainingCore
 import TrainingStore
 import UniformTypeIdentifiers
 
-/// Brings the data of another app along: files, selection, gyms, exercises, check. Saved only at the end.
+/// Brings the data of another app along: files and selection, then only what is not clear. Saved with the last step.
 struct ImportGuide: View {
     private enum Step: Int, CaseIterable {
-        case source, selection, gyms, exercises, check
+        case source, selection, gyms, exercises
     }
 
-    /// Set during the setup, which goes on with the gym afterwards.
-    var onFinish: (() -> Void)?
+    /// Set during the setup, which goes on with the gym afterwards. Gets how many steps the import had.
+    var onFinish: ((Int) -> Void)?
 
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -22,11 +22,19 @@ struct ImportGuide: View {
     @State private var isAddingGym = false
     @State private var result: ImportSummary?
 
-    /// Nobody has a gym yet during the setup, so no old workout can be given to one.
-    private static let setupSteps = Step.allCases.filter { $0 != .gyms }
-    /// How many steps of the setup are over after the import.
-    static var stepCountInSetup: Int { setupSteps.count }
+    /// A step without a question is left out. With one gym, or none yet, Encore asks at the machine.
+    private var steps: [Step] {
+        Step.allCases.filter { step in
+            switch step {
+            case .source, .selection: true
+            case .gyms: model.setup.gyms.count > 1 && draft?.takesHistory == true && draft?.clues.isEmpty == false
+            case .exercises: draft?.asked.isEmpty == false
+            }
+        }
+    }
 
+    private var index: Int { steps.firstIndex(of: step) ?? 0 }
+    private var isLast: Bool { step != .source && index == steps.count - 1 }
     private var isInSetup: Bool { onFinish != nil }
 
     var body: some View {
@@ -35,17 +43,16 @@ struct ImportGuide: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     if let result, let draft {
-                        ImportResult(result: result, tonnes: draft.tonnes, plan: draft.takesPlan ? draft.plan : nil) { undo(result) }
+                        ImportResult(result: result, draft: draft) { undo(result) }
                     } else if let draft, step != .source {
                         switch step {
                         case .source: EmptyView()
                         case .selection: ImportSelectionStep(draft: binding(draft))
                         case .gyms: ImportGymsStep(draft: binding(draft)) { isAddingGym = true }
                         case .exercises: ImportExercisesStep(draft: binding(draft))
-                        case .check: ImportCheckStep(draft: draft, asksForGyms: !isInSetup)
                         }
                     } else {
-                        ImportSourceStep(source: $source, problem: problem)
+                        ImportSourceStep(source: $source, sources: ImportSource.otherApps + (isInSetup ? [.encore] : []), problem: problem)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -60,18 +67,20 @@ struct ImportGuide: View {
         }
         .background(Palette.ground)
         .fileImporter(
-            isPresented: $isPickingFile, allowedContentTypes: [.commaSeparatedText, .plainText],
+            isPresented: $isPickingFile, allowedContentTypes: source == .encore ? [.data] : [.commaSeparatedText, .plainText],
             allowsMultipleSelection: source.hasSeveralFiles
         ) { picked in
-            if case .success(let urls) = picked, !urls.isEmpty { read(urls) }
+            guard case .success(let urls) = picked, let first = urls.first else { return }
+            if source == .encore { restore(first) } else { read(urls) }
         }
+        .onChange(of: source) { problem = nil }
         .fullScreenCover(isPresented: $isAddingGym) { SetupGuide(mode: .newGym) }
     }
 
     private var topBar: some View {
         HStack(spacing: 8) {
-            if let previous = neighbour(-1) {
-                Button { step = previous } label: {
+            if index > 0 {
+                Button { step = steps[index - 1] } label: {
                     Image(systemName: "chevron.left").textStyle(.section).frame(
                         width: Metrics.Height.touch, height: Metrics.Height.touch).contentShape(.rect)
                 }
@@ -86,36 +95,16 @@ struct ImportGuide: View {
         .padding(.horizontal, Metrics.screenMargin)
     }
 
-    @ViewBuilder private var stepBar: some View {
-        if isInSetup {
-            // The gym comes after this, and without a plan in the file also the question how often.
-            let rest = draft.map(\.takesPlan) == false ? 2 : 1
-            StepBar(count: Self.setupSteps.count + rest, current: Self.setupSteps.firstIndex(of: step) ?? 0)
-        } else {
-            StepBar(count: Step.allCases.count, current: step.rawValue)
-        }
+    private var stepBar: some View {
+        // In the setup the gym comes after this, and without a plan in the file also the question how often.
+        let rest = !isInSetup ? 0 : draft?.takesPlan == false ? 2 : 1
+        return StepBar(count: steps.count + rest, current: index)
     }
 
     private var buttonTitle: LocalizedStringKey {
         if result != nil { return isInSetup ? "Continue" : "Done" }
-        switch step {
-        case .source: return source.hasSeveralFiles ? "Choose files" : "Choose file"
-        case .selection, .gyms, .exercises: return "Continue"
-        case .check: return "Import"
-        }
-    }
-
-    /// The step before or behind. Only questions that matter for the selection are asked.
-    private func neighbour(_ direction: Int) -> Step? {
-        var next = Step(rawValue: step.rawValue + direction)
-        while let candidate = next, let draft {
-            switch candidate {
-            case .gyms where !draft.takesHistory || isInSetup, .exercises where !draft.takesHistory && !draft.takesPlan:
-                next = Step(rawValue: candidate.rawValue + direction)
-            default: return candidate
-            }
-        }
-        return next
+        if step == .source { return source.hasSeveralFiles ? "Choose files" : "Choose file" }
+        return isLast ? "Import" : "Continue"
     }
 
     private func binding(_ draft: ImportDraft) -> Binding<ImportDraft> {
@@ -124,20 +113,20 @@ struct ImportGuide: View {
 
     private func next() {
         if result != nil {
-            onFinish?()
+            onFinish?(steps.count)
             return dismiss()
         }
         switch step {
         case .source:
             #if DEBUG
             // UI tests cannot use the file picker of iOS.
-            if let path = UserDefaults.standard.string(forKey: "importFile") { 
+            if source != .encore, let path = UserDefaults.standard.string(forKey: "importFile") {
                 return read(path.split(separator: ",").map { URL(filePath: String($0)) })
             }
             #endif
             isPickingFile = true
-        case .selection, .gyms, .exercises: step = neighbour(1) ?? .check
-        case .check:
+        case .selection, .gyms, .exercises:
+            guard isLast else { return step = steps[index + 1] }
             guard let draft else { return }
             model.save { result = try $0.importHistory(draft.request) }
         }
@@ -150,12 +139,25 @@ struct ImportGuide: View {
                 defer { if isScoped { url.stopAccessingSecurityScopedResource() } }
                 return try String(contentsOf: url, encoding: .utf8)
             }
-            draft = try ImportDraft(texts: texts, gyms: model.setup.gyms, knowsWeights: model.settings.usesHealth)
+            draft = try ImportDraft(
+                texts: texts, gyms: model.setup.gyms, hasPlan: model.setup.days.contains { !$0.slots.isEmpty },
+                knowsWeights: model.settings.usesHealth)
             problem = nil
             step = .selection
         } catch {
             problem = localized("Encore does not know this file. For the export, set Strong to English and Alpha Progression to German.")
         }
+    }
+
+    /// A new iPhone gets everything at once, so the setup is over as well.
+    private func restore(_ url: URL) {
+        guard model.restore(from: url) else {
+            // An alert could not appear on top of this screen.
+            (problem, model.failure) = (model.failure, nil)
+            return
+        }
+        model.isSettingUp = false
+        dismiss()
     }
 
     private func undo(_ result: ImportSummary) {

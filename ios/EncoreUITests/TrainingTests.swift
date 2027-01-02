@@ -221,10 +221,7 @@ final class TrainingTests: EncoreTestCase {
         XCTAssert(suggestions.waitForExistence(timeout: 5))
         capture("80-settings")
         flip(suggestions)
-        let waist = app.switches.matching(startsWith("Taille")).firstMatch
-        if !waist.isHittable { app.swipeUp() }
-        flip(waist)
-        capture("80b-settings-end")
+        XCTAssertFalse(app.switches.matching(startsWith("Taille")).firstMatch.exists)
         app.navigationBars.buttons.firstMatch.tap()
         tap("Fertig")
 
@@ -239,7 +236,14 @@ final class TrainingTests: EncoreTestCase {
 
         app.tabBars.buttons["Verlauf"].tap()
         tap("Ziel")
-        tap(app.buttons.matching(startsWith("Taille")).firstMatch)
+        // What belongs to the goal is switched there, and appears right below.
+        let waist = app.switches.matching(startsWith("Taille")).firstMatch
+        for _ in 0..<4 where !waist.exists || !waist.isHittable { app.swipeUp(velocity: .slow) }
+        flip(waist)
+        let measure = app.buttons.matching(startsWith("Taille")).firstMatch
+        XCTAssert(measure.waitForExistence(timeout: 5))
+        for _ in 0..<2 where !measure.isHittable { app.swipeUp(velocity: .slow) }
+        tap(measure, on: "83-waist-on")
         tap("Weiter", on: "84-waist-ribs")
         tap("Weiter")
         tap("Weiter", on: "85-waist-tape")

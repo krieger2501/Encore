@@ -16,8 +16,9 @@ Four decisions carry everything else:
 
 ## Modules
 
-Every part is one switch in the settings, and nothing is deleted by switching it off. There are no modes on top of that:
-seven switches in three groups are easier to understand than presets that change them.
+Every part is one switch, and nothing is deleted by switching it off. There are no modes on top of that: five switches in
+the settings are easier to understand than presets that change them. Protein, energy and waist belong to the goal, so they
+are switched on its page and disappear together with it.
 
 | Module | At the start |
 | --- | --- |

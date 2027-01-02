@@ -154,6 +154,6 @@ extension AppModel {
     // MARK: - Food from other apps
 
     func readEaten() async {
-        eaten = settings.usesHealth && settings.showsEnergy ? await Health.eaten() : nil
+        eaten = settings.usesHealth && settings.tracksEnergy ? await Health.eaten() : nil
     }
 }

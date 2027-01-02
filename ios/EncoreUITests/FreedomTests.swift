@@ -112,6 +112,23 @@ final class FreedomTests: EncoreTestCase {
         tap(app.buttons.matching(startsWith("Mein Gym, ")).firstMatch, on: "194-choose-other")
         XCTAssert(app.buttons["Gym: Mein Gym"].waitForExistence(timeout: 5))
         XCTAssert(app.buttons["Training starten"].isHittable)
+
+        // Only with two gyms an import asks which one it was. What it brought can go again, and that is said.
+        tap("Einstellungen")
+        tap("Deine Daten")
+        tap(app.buttons.matching(startsWith("Verlauf importieren")).firstMatch)
+        tap("Dateien wählen")
+        tap("Weiter")
+        XCTAssert(app.staticTexts["Welches Gym war das?"].waitForExistence(timeout: 5))
+        tap("Weiter", on: "195-which-gym")
+        tap("Importieren")
+        tap("Fertig", on: "196-imported")
+        let remove = app.buttons.matching(startsWith("Letzten Import entfernen")).firstMatch
+        XCTAssert(remove.waitForExistence(timeout: 5))
+        XCTAssert(remove.label.contains("Körpergewicht"))
+        tap(remove, on: "197-data")
+        tap("Import entfernen", on: "198-remove")
+        XCTAssert(remove.waitForNonExistence(timeout: 5))
     }
 
     func testTwoCableTowersHaveTheirOwnWeights() {

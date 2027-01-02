@@ -9,7 +9,7 @@ Everything after that, gyms, exercises and the summary, is the same for all sour
 | --- | --- | --- |
 | Workouts with sets, loads, reps, date, duration | yes | The history that suggestions and trends build on |
 | Reserve (RIR), supersets, drop sets | read, not saved | Nothing uses them yet |
-| Current plan | yes, if wanted | Only the newest one makes sense. Supersets become exercises in turns |
+| Current plan | yes, if wanted | Only the newest one makes sense. Supersets become exercises in turns. Off by default when there is a plan in Encore already, unless the files contain nothing else |
 | Body weight | yes, if wanted | Off by default when it comes from Apple Health already |
 | Held exercises | yes, if Encore counts that exercise in seconds | A plank yes, an unknown exercise no |
 | Old plans, body fat, empty sets, warm-ups, cardio | no | Not used anywhere |
@@ -17,12 +17,16 @@ Everything after that, gyms, exercises and the summary, is the same for all sour
 ## Guided import
 
 1. **Source**: a card for each app shows where the export button is, then choose the files. The app recognises each one by
-   its content, whatever card is selected.
+   its content, whatever card is selected. During the setup there is a fourth card for a backup of Encore, so a new iPhone
+   is ready without any question.
 2. **Selection**: history, current plan and body weight, each with a switch.
-3. **Gyms**: the app suggests groups by the loads, the user picks a gym for each or leaves it open.
-4. **Exercises**: exact name matches are done already, frequent unknown ones are asked. The rest keeps its old name.
-5. **Check**: what will be created. Nothing is written before the final tap. Workouts and body weights can be undone
-   as a whole. The plan stays, because it may have been changed since.
+3. **Gyms**, only with two or more of them: the app suggests groups by the loads, the user picks a gym for each or leaves
+   it open. With one gym nothing is guessed, the machines ask.
+4. **Exercises**, only if something is unclear: exact name matches are done already, frequent unknown ones are asked. The
+   rest keeps its old name.
+5. **Done**: what came along, which exercises are missing in the plan and how many lines could not be read. Nothing is
+   written before the tap on "Import" in the last step. Workouts and body weights can be undone as a whole, here and later
+   in the settings. The plan stays, because it may have been changed since.
 
 Sets without a known gym wait at their exercise. The first time it is trained on a real machine, the app asks "Was it this
 machine?" and hands them over on yes. Importing the same file twice adds nothing.
@@ -61,7 +65,7 @@ A list of blocks, newest workout first, with an empty line between them:
 - One plan after the other. The one with the latest date counts.
 - The number of repetitions is the least to do. Encore adds an upper end: 5 becomes 5 to 8, 8 becomes 8 to 12.
 - No rest days in the file. Encore adds one after each day for up to three training days, otherwise after every second.
-- Exercises that nobody matched are left out and named before the import.
+- Exercises that nobody matched are left out and named at the end.
 
 ### Measurements
 
@@ -103,7 +107,7 @@ Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps,Distance,Seconds,
 - The equipment is in brackets behind the name: `Bench Press (Barbell)`. Many names have none. `ExerciseMapper` knows the
   common names of both apps and ignores case, hyphens and apostrophes.
 - `(Assisted)` becomes a negative load, `(Weighted)` and exercises without any load count on top of the body weight.
-- Cardio is left out. A line that cannot be read is counted and shown before the import.
+- Cardio is left out. A line that cannot be read is counted and shown at the end.
 - Neither file contains plans or the body weight.
 
 ## Finding the gym

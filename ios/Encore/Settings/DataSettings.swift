@@ -24,7 +24,7 @@ struct DataSettings: View {
                 SettingsRow(title: "Import history", detail: "From Alpha Progression, Hevy or Strong") { isImporting = true }
                 if let latestImport {
                     Divider()
-                    SettingsRow(title: "Remove the last import", detail: "\(latestImport.workouts) workouts", isDestructive: true) {
+                    SettingsRow(title: "Remove the last import", detail: LocalizedStringKey(contents(of: latestImport)), isDestructive: true) {
                         isConfirmingUndo = true
                     }
                 }
@@ -32,14 +32,22 @@ struct DataSettings: View {
         }
         .fullScreenCover(isPresented: $isImporting) { ImportGuide() }
         .confirmationDialog("Remove the last import?", isPresented: $isConfirmingUndo, titleVisibility: .visible) {
-            Button("Remove \(latestImport?.workouts ?? 0) workouts", role: .destructive) {
+            Button("Remove import", role: .destructive) {
                 guard let latestImport else { return }
                 model.save { try $0.undoImport(latestImport.importID) }
             }
         } message: {
-            Text("Workouts you did in Encore stay.")
+            Text("This removes \(latestImport.map(contents) ?? ""). What you did in Encore stays, and so does an imported plan.")
         }
         .task(id: model.revision) { latestImport = model.read { try $0.latestImport() } ?? nil }
+    }
+
+    /// "84 workouts and 30 body weights"
+    private func contents(of summary: ImportSummary) -> String {
+        var parts: [String] = []
+        if summary.workouts > 0 { parts.append(localized("\(summary.workouts) workouts")) }
+        if summary.weights > 0 { parts.append(localized("\(summary.weights) body weights")) }
+        return parts.formatted(.list(type: .and).locale(AppLanguage.current.locale))
     }
 
     private var saveRow: some View {
@@ -74,9 +82,6 @@ struct DataSettings: View {
     }
 
     private func restore() {
-        guard let picked else { return }
-        let hasAccess = picked.startAccessingSecurityScopedResource()
-        defer { if hasAccess { picked.stopAccessingSecurityScopedResource() } }
-        model.restore(from: picked)
+        if let picked { model.restore(from: picked) }
     }
 }

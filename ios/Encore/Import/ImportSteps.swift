@@ -3,16 +3,23 @@ import TrainingCore
 import TrainingStore
 
 /// The apps Encore can read. The choice only shows the way to the export, the file itself says where it comes from.
-enum ImportSource: CaseIterable {
+enum ImportSource {
     case alphaProgression, hevy, strong
+    /// A backup from another iPhone. It brings everything, so there is nothing to ask.
+    case encore
+
+    static let otherApps: [Self] = [.alphaProgression, .hevy, .strong]
 
     var name: String {
         switch self {
         case .alphaProgression: "Alpha Progression"
         case .hevy: "Hevy"
         case .strong: "Strong"
+        case .encore: "Encore"
         }
     }
+
+    var kind: LocalizedStringKey { self == .encore ? "Backup" : "CSV file" }
 
     /// One file for each kind of data instead of one for everything.
     var hasSeveralFiles: Bool { self == .alphaProgression }
@@ -25,18 +32,21 @@ enum ImportSource: CaseIterable {
             ["Tap Profile", "Open the settings", "Export data, then the workouts", "Save the file, then choose it here"]
         case .strong:
             ["Open the settings", "Tap “Export Strong Data”", "Save the file, then choose it here"]
+        case .encore:
+            ["On the old iPhone: Settings, Your data", "Tap “Save a backup”", "Choose the file here"]
         }
     }
 }
 
 struct ImportSourceStep: View {
     @Binding var source: ImportSource
+    let sources: [ImportSource]
     let problem: String?
 
     var body: some View {
         StepHeader(title: "Bring your history along", text: "Your old sets become suggestions and trends.")
         VStack(spacing: 8) {
-            ForEach(ImportSource.allCases, id: \.self) { card(for: $0) }
+            ForEach(sources, id: \.self) { card(for: $0) }
         }
         if let problem {
             Text(problem).textStyle(.headline)
@@ -55,7 +65,7 @@ struct ImportSourceStep: View {
                 HStack(spacing: 12) {
                     Text(verbatim: app.name).textStyle(.section)
                     Spacer(minLength: 0)
-                    Text("CSV file").textStyle(.caption).foregroundStyle(Palette.quiet)
+                    Text(app.kind).textStyle(.caption).foregroundStyle(Palette.quiet)
                 }
                 if app == source {
                     ForEach(app.steps.indices, id: \.self) { step($0, app.steps[$0]) }
@@ -231,7 +241,7 @@ struct ImportExercisesStep: View {
 
     var body: some View {
         StepHeader(
-            title: draft.asked.isEmpty ? "Every exercise fits" : "Almost everything fits",
+            title: "Almost everything fits",
             text: "Rare exercises stay in your history under their old name.")
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
@@ -249,27 +259,25 @@ struct ImportExercisesStep: View {
         }
         .padding(16)
         .card()
-        if !draft.asked.isEmpty {
-            Text("What are these?").textStyle(.section).accessibilityAddTraits(.isHeader)
-            VStack(spacing: 0) {
-                ForEach(draft.asked) { exercise in
-                    if exercise.id != draft.asked.first?.id { Divider() }
-                    HStack(spacing: 12) {
-                        TwoLineLabel(
-                            title: Text(exercise.key.name),
-                            detail: detail(of: exercise))
-                        Spacer(minLength: 0)
-                        menu(for: exercise)
-                    }
-                    .padding(.vertical, 8)
-                    .frame(minHeight: Metrics.Height.row)
+        Text("What are these?").textStyle(.section).accessibilityAddTraits(.isHeader)
+        VStack(spacing: 0) {
+            ForEach(draft.asked) { exercise in
+                if exercise.id != draft.asked.first?.id { Divider() }
+                HStack(spacing: 12) {
+                    TwoLineLabel(
+                        title: Text(exercise.key.name),
+                        detail: detail(of: exercise))
+                    Spacer(minLength: 0)
+                    menu(for: exercise)
                 }
+                .padding(.vertical, 8)
+                .frame(minHeight: Metrics.Height.row)
             }
-            .padding(.horizontal, 16)
-            .card()
-            .sheet(item: $searched) { exercise in
-                ExercisePicker(title: "Which exercise is it?") { draft.answers[exercise.key] = .catalog($0.id) }
-            }
+        }
+        .padding(.horizontal, 16)
+        .card()
+        .sheet(item: $searched) { exercise in
+            ExercisePicker(title: "Which exercise is it?") { draft.answers[exercise.key] = .catalog($0.id) }
         }
     }
 
@@ -304,78 +312,25 @@ struct ImportExercisesStep: View {
     }
 }
 
-struct ImportCheckStep: View {
-    let draft: ImportDraft
-    let asksForGyms: Bool
-
-    var body: some View {
-        StepHeader(title: "Does this look right?", text: "Nothing has been saved so far.")
-        VStack(spacing: 0) {
-            if draft.takesHistory {
-                CountLabel(
-                    title: localized("Workouts"), detail: Text("With \(draft.setCount) sets"),
-                    count: draft.history.workouts.count
-                )
-                .frame(minHeight: Metrics.Height.row)
-                if asksForGyms {
-                    Divider()
-                    CountLabel(
-                        title: localized("With a gym"), detail: Text("The rest you settle at the machine"), count: assigned
-                    )
-                    .frame(minHeight: Metrics.Height.row)
-                }
-            }
-            if draft.takesPlan, let plan = draft.plan {
-                if draft.takesHistory { Divider() }
-                CountLabel(
-                    title: localized("Training days"), detail: Text(plan.name), count: plan.days.count { !$0.slots.isEmpty }
-                )
-                .frame(minHeight: Metrics.Height.row)
-            }
-            if draft.takesWeights {
-                if draft.takesHistory || draft.takesPlan { Divider() }
-                CountLabel(
-                    title: localized("Body weight"), detail: Text("Days with a value stay as they are"),
-                    count: draft.history.weights.count
-                )
-                .frame(minHeight: Metrics.Height.row)
-            }
-            if !draft.history.unreadLines.isEmpty {
-                Divider()
-                CountLabel(
-                    title: localized("Lines I could not read"), detail: Text("They are left out"),
-                    count: draft.history.unreadLines.count
-                )
-                .frame(minHeight: Metrics.Height.row)
-            }
-        }
-        .padding(.horizontal, 16)
-        .card()
-        if draft.takesPlan, !draft.missingInPlan.isEmpty {
-            let names = draft.missingInPlan.formatted(.list(type: .and).locale(AppLanguage.current.locale))
-            Hint(text: Text("Missing in the plan, because Encore does not know them: \(names)"))
-        }
-        if draft.takesHistory {
-            Hint(text: Text("You can undo the import in the settings. Only the plan stays."))
-        }
-    }
-
-    private var assigned: Int {
-        draft.gyms.keys.reduce(0) { $0 + draft.count(of: $1) }
-    }
-}
-
 struct ImportResult: View {
     let result: ImportSummary
-    let tonnes: Double
-    let plan: PlanTemplate?
+    let draft: ImportDraft
     let onUndo: () -> Void
+
+    private var canUndo: Bool { result.workouts > 0 || result.weights > 0 }
 
     var body: some View {
         StepHeader(title: result.workouts > 0 ? "Your history is here" : "All done")
         if result.workouts > 0 { moved }
         if let plan {
-            Hint(text: Text("\(plan.name) is your plan now. Missing machines are added when you get to them."))
+            note(Text("\(plan.name) is your plan now"), Text("Missing machines are added when you get to them."))
+            if !draft.missingInPlan.isEmpty {
+                let names = draft.missingInPlan.formatted(.list(type: .and).locale(AppLanguage.current.locale))
+                note(Text("Missing in the plan"), Text("Encore does not know: \(names)"))
+            }
+        }
+        if !draft.history.unreadLines.isEmpty {
+            note(Text("\(draft.history.unreadLines.count) lines could not be read"), Text("They are left out"))
         }
         if result.weights > 0 {
             Hint(text: Text("\(result.weights) values for your body weight came along."))
@@ -383,18 +338,31 @@ struct ImportResult: View {
         if result.duplicates > 0 {
             Hint(text: Text("\(result.duplicates) workouts were already there."))
         }
-        if result.workouts > 0 || result.weights > 0 {
-            Button("Undo import", action: onUndo)
-                .buttonStyle(.textLink)
-                .foregroundStyle(Palette.ink)
-                .frame(maxWidth: .infinity)
+        if canUndo {
+            VStack(spacing: 4) {
+                Button("Undo import", action: onUndo)
+                    .buttonStyle(.textLink)
+                    .foregroundStyle(Palette.ink)
+                if plan != nil { Hint(text: Text("The plan stays.")) }
+            }
+            .frame(maxWidth: .infinity)
         }
+    }
+
+    private var plan: PlanTemplate? { draft.takesPlan ? draft.plan : nil }
+
+    private func note(_ title: Text, _ detail: Text) -> some View {
+        TwoLineLabel(title: title, detail: detail)
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .card()
+            .accessibilityElement(children: .combine)
     }
 
     private var moved: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Moved so far, about").textStyle(.body).foregroundStyle(Palette.quiet)
-            Text("\(Int(tonnes.rounded())) t")
+            Text("\(Int(draft.tonnes.rounded())) t")
                 .textStyle(.numberHeroSmall)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)

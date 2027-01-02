@@ -7,8 +7,6 @@ import TrainingStore
 struct SetupGuide: View {
     enum Mode {
         case firstLaunch
-        /// Opened again from the settings.
-        case again
         /// Only gym and equipment.
         case newGym
     }
@@ -33,13 +31,14 @@ struct SetupGuide: View {
     @State private var draft = SetupDraft()
     @State private var isImporting = false
     /// The history of another app is here, so only what it did not bring is still open.
-    @State private var hasImported = false
+    @State private var importSteps: Int?
+
+    private var hasImported: Bool { importSteps != nil }
 
     private var steps: [Step] {
         switch mode {
         case .firstLaunch where hasImported: model.setup.days.isEmpty ? [.plan, .gym] : [.gym]
         case .firstLaunch: [.welcome, .aim, .plan, .gym]
-        case .again: [.plan, .gym]
         case .newGym: plannedMachines.isEmpty || draft.isHome || draft.hasSeenAllMachines ? [.gym] : [.gym, .machines]
         }
     }
@@ -115,8 +114,8 @@ struct SetupGuide: View {
             if detail != nil {
                 Text(draft.trimmedGymName).textStyle(.headline).lineLimit(1)
                 Spacer(minLength: 0)
-            } else if hasImported {
-                StepBar(count: ImportGuide.stepCountInSetup + steps.count, current: ImportGuide.stepCountInSetup + stepIndex)
+            } else if let importSteps {
+                StepBar(count: importSteps + steps.count, current: importSteps + stepIndex)
             } else if mode == .firstLaunch {
                 // The welcome asks nothing, so it does not count.
                 StepBar(count: steps.count - 1, current: stepIndex - 1)
@@ -145,7 +144,6 @@ struct SetupGuide: View {
         switch mode {
         // Without any exercise there is no workout yet.
         case .firstLaunch: draft.plan == .own ? "Build your plan" : hasImported ? "To your workout" : "To the first workout"
-        case .again: "Done"
         case .newGym: "Save gym"
         }
     }
@@ -213,8 +211,8 @@ struct SetupGuide: View {
         isImporting = true
     }
 
-    private func finishImport() {
-        hasImported = true
+    private func finishImport(_ steps: Int) {
+        importSteps = steps
         stepIndex = 0
     }
 

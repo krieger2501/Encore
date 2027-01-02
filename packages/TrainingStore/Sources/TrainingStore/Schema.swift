@@ -266,6 +266,24 @@ enum Schema {
             try db.execute(sql: "UPDATE planDay SET planID = ?", arguments: [id])
         }
 
+        migrator.registerMigration("16-imports") { db in
+            try db.create(table: "dataImport") { table in
+                table.autoIncrementedPrimaryKey("position")
+                table.column("importID", .blob).notNull().unique()
+            }
+            // Nobody noted the order of the ones with nothing but body weights, so they count as the oldest.
+            try db.execute(
+                sql: """
+                    INSERT INTO dataImport (importID) SELECT DISTINCT importID FROM bodyWeight WHERE importID IS NOT NULL
+                    AND importID NOT IN (SELECT importID FROM workout WHERE importID IS NOT NULL)
+                    """)
+            try db.execute(
+                sql: """
+                    INSERT INTO dataImport (importID) SELECT importID FROM workout WHERE importID IS NOT NULL
+                    GROUP BY importID ORDER BY MAX(rowid)
+                    """)
+        }
+
         migrator.registerMigration("17-missing-bars") { db in
             // The Smith machine was saved as machines that were removed, one per exercise. Now every bar is part of the equipment.
             let removed = """

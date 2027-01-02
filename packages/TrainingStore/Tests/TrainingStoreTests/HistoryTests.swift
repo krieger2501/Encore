@@ -1,4 +1,5 @@
 import Foundation
+import GRDB
 import Testing
 import TrainingCore
 
@@ -78,6 +79,38 @@ struct HistoryImportTests {
         try store.undoImport(summary.importID)
         #expect(try store.finishedWorkoutCount() == 1)
         #expect(try store.latestImport() == nil)
+    }
+
+    @Test func theLatestImportCountsWhateverItBrought() throws {
+        let older = try store.importHistory(request())
+        let weight = ImportedWeight(date: LocalTimestamp(year: 2025, month: 3, day: 1, hour: 8, minute: 0), weight: .kilograms(80))
+        let newer = try store.importHistory(
+            ImportRequest(history: ImportedHistory(weights: [weight]), assignments: [], gyms: [:], choices: [:]))
+        #expect(try store.latestImport()?.importID == newer.importID)
+        try store.undoImport(newer.importID)
+        #expect(try store.latestImport()?.importID == older.importID)
+    }
+
+    /// Imports from before the order was written down: the one with body weights only counts as the oldest.
+    @Test func olderImportsCanStillBeUndone() throws {
+        let queue = try DatabaseQueue()
+        try Schema.migrator.migrate(queue, upTo: "15-plans")
+        let (workouts, weights) = (UUID(), UUID())
+        try queue.write { db in
+            let gym = Gym(name: "North")
+            try db.execute(sql: "INSERT INTO gym (id, name, createdAt) VALUES (?, ?, ?)", arguments: [gym.id, gym.name, Date.now])
+            for day in 1...2 {
+                try db.execute(
+                    sql: "INSERT INTO workout (id, gymID, name, startedAt, importID) VALUES (?, ?, '', ?, ?)",
+                    arguments: [UUID(), gym.id, Date(timeIntervalSince1970: Double(day) * 86400), workouts])
+            }
+            try db.execute(
+                sql: "INSERT INTO bodyWeight (id, weight, measuredAt, importID) VALUES (?, 80000, ?, ?)",
+                arguments: [UUID(), Date.now, weights])
+        }
+        try Schema.migrator.migrate(queue)
+        let order = try queue.read { try UUID.fetchAll($0, sql: "SELECT importID FROM dataImport ORDER BY position") }
+        #expect(order == [weights, workouts])
     }
 
     @Test func keepsOrSkipsUnknownExercises() throws {
@@ -283,7 +316,11 @@ struct PlanAndWeightImportTests {
         #expect(try store.setup().days[0].slots.map(\.pairsWithNext).prefix(2) == [true, false])
 
         #expect(try store.importHistory(request).weights == 0)
+        // An import without anything new is none, and one with nothing but body weights can be undone as well.
+        let latest = try #require(try store.latestImport())
+        #expect(latest.importID == summary.importID && latest.workouts == 0 && latest.weights == 2)
         try store.undoImport(summary.importID)
+        #expect(try store.latestImport() == nil)
         #expect(try store.bodyWeights().isEmpty)
         #expect(try store.setup().days.count == 6)
     }
