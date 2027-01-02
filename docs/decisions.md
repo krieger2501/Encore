@@ -18,7 +18,7 @@
 - **`CrewService` has two versions:** the client for the server and one in memory for UI tests. The client is also tested against the real server, see `server.yml`.
 - **One command for every tool.** `pnpm encore` runs the same steps on a Mac and on GitHub. It is TypeScript that Node runs as it is, with commander for the commands and execa for other programs. Workflows only say when, where and with which cache. What runs on the server stays in Bash, so the machine needs no Node.
 - **pnpm brings Node.** `devEngines` names the version and the lockfile pins it, so a Mac, GitHub and coding agents run the same one without nvm or Corepack. Only the image of the server takes Node from its base image.
-- **Dependabot, not Renovate.** It groups updates and waits with new versions just as well, and needs no other company with write access to code and workflows. What it does not see is raised by hand: pnpm (`packageManager`), Node (`devEngines`), and the images in workflows and `infra/test.sh`.
+- **Dependabot, not Renovate.** It groups updates and waits with new versions just as well, and needs no other company with write access to code and workflows. What it does not see is raised by `pnpm encore update`: pnpm, Node, and the images in workflows and `infra/test.sh`.
 - **Actions are pinned to a commit**, with the version as a comment. A tag can be moved to other code, a commit cannot. Dependabot updates both.
 - **No analytics.**
 - **Exercises are drawn from poses.** Joints in `Figures.json`, limbs calculated with fixed lengths. All 139 figures together are smaller than one photo, and they can move.
