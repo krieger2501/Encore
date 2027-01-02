@@ -2,7 +2,7 @@
 
 What changed for people who use Encore, and what changed underneath. Newest on top. [How versions work](CONTRIBUTING.md#versions)
 
-## Unreleased
+## 0.1.0 (2027-01-02)
 
 The first version with a number. It changes almost every screen of the app from December 2026.
 
