@@ -73,7 +73,7 @@ Adding something:
    `.celebration()` gives everything on it the light ones.
 4. Only if no role fits, add one to `Palette` with both values, to these tables and to the pairs in `cli/design.ts`.
    The check fails if words have a contrast below 4.5 in light or in dark.
-5. Look at it in both. `DarkTests` takes the same pictures as `LookTests`.
+5. Look at it in both. `DarkTests` takes the same pictures in the dark as `SmallPhoneTests` in light.
 
 **Yellow means "now".** It is allowed for exactly these things:
 
@@ -293,8 +293,8 @@ Numbers: `45 kg`, `2,5 kg`, `+15 kg` for extra weight, `45 kg × 7` for a set, `
 
 ## Accessibility
 
-- `LookTests` walks through the main screens with the accessibility audit of Xcode, also in the dark, with large text and on the
-  smallest iPhone. Look at its pictures after changing a layout.
+- The look tests (`pnpm encore ci test looks`) walk through the main screens with the accessibility audit of Xcode: in the dark,
+  with large text and on the smallest iPhone. Look at its pictures after changing a layout.
 - The whole height of 44 reacts to a tap, not only the letters: `.contentShape(.rect)` on everything with room around it.
 - Placeholders in text fields are `quiet`, not the light grey of iOS.
 - Text contrast is at least 4.5. The allowed pairs are the ones in `cli/design.ts`, which measures them in

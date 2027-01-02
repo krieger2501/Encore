@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { readLog, repository, testsFor } from "../ci.ts";
 import { cardioKinds, codeProblems, colorProblems, figureProblems, techniqueProblems } from "../design.ts";
-import { classes, pictureName } from "../ios.ts";
+import { classes, pictureName, testsThat } from "../ios.ts";
 import { $, inRepo, show } from "../shell.ts";
 import { entry, textsInCode, withGaps, written } from "../texts.ts";
 
@@ -82,13 +82,24 @@ test("a push only builds, a night runs everything if there is something new", ()
   assert.deepEqual(testsFor("workflow_dispatch", "Watch", true), { tests: [], watch: true });
   assert.deepEqual(testsFor("workflow_dispatch", "goal", true), { tests: ["GoalTests"], watch: false });
   assert.equal(testsFor("workflow_dispatch", "all", true).tests.length, 8);
-  assert.deepEqual(classes("looks"), ["LookTests", "DarkTests", "LargeTextTests", "SmallPhoneTests"]);
+  assert.deepEqual(testsFor("workflow_dispatch", "Goal Plan goal", true), {
+    tests: ["GoalTests", "PlanTests"],
+    watch: false,
+  });
+  assert.deepEqual(testsFor("workflow_dispatch", "version", true), {
+    tests: [...classes("all"), ...classes("looks")],
+    watch: true,
+  });
+  assert.deepEqual(classes("looks"), ["DarkTests", "LargeTextTests", "SmallPhoneTests"]);
   assert.throws(() => classes("nothing"), /no tests called nothing/);
 });
 
-test("app.yml offers every class of UI tests", () => {
-  const options = /options: \[(.*)\]/.exec(readFileSync(inRepo(".github/workflows/app.yml"), "utf8"))![1]!.split(", ");
-  assert.deepEqual(options.toSorted(), ["all", "looks", "Watch", ...classes("all")].toSorted());
+test("a test that failed is known by name, once", () => {
+  const log = ["testA]' passed", "testB]' failed", "testB]' failed"]
+    .map((end) => `Test Case '-[EncoreUITests.GoalTests ${end} (1.000 seconds).`)
+    .join("\n");
+  assert.deepEqual(testsThat("failed", log), ["GoalTests/testB"]);
+  assert.deepEqual(testsThat("passed", log), ["GoalTests/testA"]);
 });
 
 test("a log gives back its pictures and what failed", () => {

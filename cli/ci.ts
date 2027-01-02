@@ -10,8 +10,9 @@ import { emptyFolder, useXcode } from "./simulator.ts";
  */
 export function testsFor(event: string, choice: string, hasNews: boolean): { tests: string[]; watch: boolean } {
   if (event === "workflow_dispatch") {
-    if (choice === "Watch") return { tests: [], watch: true };
-    return { tests: classes(choice), watch: choice === "all" };
+    const names = choice.split(/\s+/).filter((name) => name !== "");
+    const tests = new Set(names.filter((name) => name !== "Watch").flatMap(classes));
+    return { tests: [...tests], watch: names.some((name) => ["Watch", "all", "version"].includes(name)) };
   }
   const isNight = event === "schedule" && hasNews;
   return { tests: isNight ? classes("all") : [], watch: isNight };
@@ -45,8 +46,10 @@ async function api(path: string, options: string[] = []): Promise<string> {
   return stdout;
 }
 
-export async function start(choice: string) {
-  const input = ["Watch", "all", "looks"].includes(choice) ? choice : classes(choice)[0]!;
+/** All in one run, because a second one on the same branch stops the first. */
+export async function start(names: string[]) {
+  const input = names.join(" ");
+  testsFor("workflow_dispatch", input, true);
   const { stdout: branch } = await $`git branch --show-current`;
   const { stdout: news } = await $`git log --oneline origin/${branch}..HEAD`;
   if (news !== "") throw new Problem(`GitHub does not have this commit yet. First: git push origin ${branch}`);

@@ -22,4 +22,5 @@
 - **Read `docs/design.md` before touching anything visible.** It is binding. Colors, fonts, radii and heights only come from `ios/Encore/Style`,
   `ios/SharedStyle` and `ios/EncoreWatch/Style`.
 - `infra/prod` follows the contract of the edge repository. Check it with `bin/edge check encore -f infra/prod/compose.yaml`. No open port, no Caddy of our own, no secrets.
-- Before finishing: `pnpm check` and `pnpm test` in the main folder and in `server`, `swift test` in all packages, `pnpm encore check`, and the UI test of the app if a screen changed.
+- Before finishing: `pnpm check` and `pnpm test` in the main folder and in `server`, `swift test` in all packages, `pnpm encore check`, and the UI tests of the screens that changed, all in one run: `pnpm encore ci test Goal Plan`. Run `looks` only if a layout changed, and everything (`version`) only before a version. The Macs are few and slow.
+- A test that passed only the second time is a warning in the run. Find out why before it becomes normal.

@@ -8,7 +8,7 @@ import { addText, formatCatalogs, unusedTexts } from "./texts.ts";
 import { tryWatch } from "./watch.ts";
 
 const encore = new Command("pnpm encore").description("The tools of this repository, the same on a Mac and on GitHub");
-const tests = "a class like Goal, or looks, or all";
+const tests = "classes like Goal, or looks, or all, or version for both";
 
 encore.command("check").description("check design rules, translations and file formats").action(check);
 encore.command("fix").description("write the String Catalogs the way Xcode does").action(formatCatalogs);
@@ -35,7 +35,7 @@ ios
   .action(({ built }) => tryWatch(built));
 
 const ci = encore.command("ci").description("the same on GitHub, needs gh");
-ci.command("test <tests>").description(`run UI tests on this branch: ${tests}, or Watch`).action(start);
+ci.command("test <tests...>").description(`run UI tests on this branch: ${tests}, or Watch`).action(start);
 ci.command("results [run]").description("wait for this commit, show what failed, fetch screenshots").action(results);
 ci.command("plan").description("only for app.yml: decide which UI tests run").action(plan);
 

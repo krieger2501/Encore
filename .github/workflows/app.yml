@@ -1,7 +1,7 @@
 name: App
 
 # Every push only compiles the app and its UI tests, which takes about two minutes. The UI tests need a simulator that
-# is slow to start, so they run at night if something changed, or on demand: pnpm encore ci test Goal
+# is slow to start, so they run at night if something changed, or on demand: pnpm encore ci test Goal Plan
 on:
   push:
     paths: ["ios/**", "packages/**", "cli/**", "package.json", "pnpm-lock.yaml", ".github/workflows/app.yml"]
@@ -10,10 +10,9 @@ on:
   workflow_dispatch:
     inputs:
       tests:
-        description: UI tests to run
-        type: choice
-        default: all
-        options: [all, SetupTests, TrainingTests, HistoryTests, GoalTests, PlanTests, CrewTests, FreedomTests, SystemTests, looks, Watch]
+        description: "UI tests to run: Goal, or several like Goal Plan, or looks, all, Watch. Before a version: version"
+        type: string
+        required: true
 
 permissions:
   contents: read
