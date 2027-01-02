@@ -1,0 +1,23 @@
+name: Release
+
+# Keeps one pull request open with the next version: its number and its part of the changelog, from the titles of what
+# was merged. Merging that pull request creates the tag and the GitHub release. See "Versions" in CONTRIBUTING.md.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: googleapis/release-please-action@v5

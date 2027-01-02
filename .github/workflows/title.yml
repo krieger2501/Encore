@@ -1,0 +1,22 @@
+name: Title
+
+# The title of a pull request becomes its commit, and release-please reads the next version from it. Without a prefix
+# the change would be missing in the changelog. See "Versions" in CONTRIBUTING.md.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  title:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 2
+    steps:
+      - env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          types="feat|fix|perf|revert|refactor|docs|test|build|ci|chore"
+          if [[ "$TITLE" =~ ^($types)(\([a-z-]+\))?!?:\ .+ ]]; then exit 0; fi
+          echo "::error::Start the title with a prefix, such as 'feat: ' or 'fix: '. Possible are $types."
+          exit 1

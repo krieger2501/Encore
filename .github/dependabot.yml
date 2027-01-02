@@ -4,18 +4,23 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
+    commit-message: { prefix: chore }
   - package-ecosystem: swift
     directories: [/packages/TrainingCore, /packages/TrainingStore]
     schedule: { interval: weekly }
+    commit-message: { prefix: chore }
   - package-ecosystem: npm
     directories: [/, /server]
     schedule: { interval: weekly }
+    commit-message: { prefix: chore }
   - package-ecosystem: docker
     directory: /server
     schedule: { interval: weekly }
+    commit-message: { prefix: chore }
   - package-ecosystem: docker-compose
     directories: [/infra, /infra/prod]
     schedule: { interval: weekly }
+    commit-message: { prefix: chore }
     # A new major version does not start with the data of the old one. infra/README.md says how to move the data.
     ignore:
       - dependency-name: postgres
