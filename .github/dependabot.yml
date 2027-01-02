@@ -1,25 +1,47 @@
-# Opens a pull request when something newer is available.
+# Once a week, one pull request per kind of dependency. Large steps (major versions) of npm packages come on their own,
+# because they need a closer look. New versions wait a week, in case one turns out to be broken or malicious. Security
+# updates do not wait.
+# The prefix keeps updates out of the changelog and the version, see "Versions" in CONTRIBUTING.md.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
     commit-message: { prefix: chore }
-  - package-ecosystem: swift
-    directories: [/packages/TrainingCore, /packages/TrainingStore]
-    schedule: { interval: weekly }
-    commit-message: { prefix: chore }
+    groups:
+      actions: { patterns: ["*"] }
   - package-ecosystem: npm
     directories: [/, /server]
     schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    commit-message: { prefix: chore }
+    groups:
+      # Both folders in one pull request, so the tools they share stay on the same version.
+      npm:
+        patterns: ["*"]
+        update-types: [minor, patch]
+      npm-major:
+        group-by: dependency-name
+        patterns: ["*"]
+        update-types: [major]
+      npm-security:
+        applies-to: security-updates
+        patterns: ["*"]
+  - package-ecosystem: swift
+    directories: [/packages/TrainingCore, /packages/TrainingStore]
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
     commit-message: { prefix: chore }
   - package-ecosystem: docker
     directory: /server
     schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
     commit-message: { prefix: chore }
   - package-ecosystem: docker-compose
     directories: [/infra, /infra/prod]
     schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
     commit-message: { prefix: chore }
     # A new major version does not start with the data of the old one. infra/README.md says how to move the data.
     ignore:
