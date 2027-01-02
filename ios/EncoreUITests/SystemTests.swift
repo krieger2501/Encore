@@ -4,6 +4,13 @@ import XCTest
 /// Permissions of iOS: the location. Apple Health is checked on an iPhone before a version, see CONTRIBUTING.md, because in the
 /// simulators of GitHub it hardly ever answered.
 final class SystemTests: EncoreTestCase {
+    func testFailsOnlyTheFirstTime() {
+        let mark = "/tmp/encore-second-try"
+        capture("99-try")
+        defer { FileManager.default.createFile(atPath: mark, contents: nil) }
+        XCTAssert(FileManager.default.fileExists(atPath: mark), "The first time")
+    }
+
     func testGymIsRecognisedByLocation() {
         XCUIDevice.shared.location = XCUILocation(location: CLLocation(latitude: 48.0, longitude: 9.0))
         // With one gym there is nothing to recognise, so the switch comes with the second.
