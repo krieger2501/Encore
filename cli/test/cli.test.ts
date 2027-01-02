@@ -5,6 +5,7 @@ import { readLog, repository, testsFor } from "../ci.ts";
 import { cardioKinds, codeProblems, colorProblems, figureProblems, techniqueProblems } from "../design.ts";
 import { classes, pictureName, testsThat } from "../ios.ts";
 import { $, inRepo, show } from "../shell.ts";
+import { newestTag, versions, withVersion } from "../update.ts";
 import { entry, textsInCode, withGaps, written } from "../texts.ts";
 
 test("catalogs are written the way Xcode does", () => {
@@ -121,4 +122,12 @@ test("programs run in the repository, quietly or visibly", async () => {
   assert.equal((await $`git rev-parse --show-prefix`).stdout, "");
   assert.equal((await show`git --version`).failed, false);
   assert.equal((await $({ reject: false })`git nonsense`).failed, true);
+});
+
+test("an image is raised to a tag of the same kind, and only that image", () => {
+  assert.equal(newestTag("6.4", ["6.4.2", "6.10", "6.9", "7-slim", "latest", "6.11.1"]), "6.10");
+  assert.equal(newestTag("19", ["18", "19.1"]), "19");
+  const text = "container: swift:6.4\nother/swift:6.4 swift:6.4-slim";
+  assert.deepEqual(versions(text, "swift"), ["6.4"]);
+  assert.equal(withVersion(text, "swift", "6.5"), "container: swift:6.5\nother/swift:6.4 swift:6.4-slim");
 });

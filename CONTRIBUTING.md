@@ -64,6 +64,7 @@ all, `pnpm encore ios` lists the ones for the app.
 pnpm encore check               # design rules, translations, file formats
 pnpm encore ios test Goal       # builds the app and runs GoalTests on a simulator, screenshots end up in .build/screens
 pnpm encore ios watch           # a picture of every Watch screen
+pnpm encore update              # raises pnpm, Node and images in workflows, Dependabot does the rest
 pnpm encore ci test Goal Plan   # the same tests on GitHub instead, needs gh
 pnpm encore ci test version     # everything, before a version
 pnpm encore ci results          # waits for GitHub, shows what failed and fetches the screenshots
@@ -85,6 +86,11 @@ If up to three tests of a class fail, they get a second try, and the run warns a
 
 Before a version, also try Apple Health on an iPhone, because the simulators on GitHub hardly ever answer: switch it on in the
 settings, allow everything, finish a short workout, enter a weight, and look for both in Apple Health.
+
+A pull request can be merged when `ready` and `title` are green. `ready` runs the tests of the packages and of the server if their files
+changed. It does not wait for the app, so look at `build` and your UI tests yourself. Small npm updates from Dependabot merge
+themselves, everything else waits for a person. GitHub starts no checks for the release pull request until someone selects **Approve
+workflows to run**.
 
 ### iPhone and Watch together
 

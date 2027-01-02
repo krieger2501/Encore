@@ -5,6 +5,7 @@ import { plan, results, start } from "./ci.ts";
 import { build, test } from "./ios.ts";
 import { Problem } from "./shell.ts";
 import { addText, formatCatalogs, unusedTexts } from "./texts.ts";
+import { update } from "./update.ts";
 import { tryWatch } from "./watch.ts";
 
 const encore = new Command("pnpm encore").description("The tools of this repository, the same on a Mac and on GitHub");
@@ -12,6 +13,10 @@ const tests = "classes like Goal, or looks, or all, or version for both";
 
 encore.command("check").description("check design rules, translations and file formats").action(check);
 encore.command("fix").description("write the String Catalogs the way Xcode does").action(formatCatalogs);
+encore
+  .command("update")
+  .description("raise what Dependabot does not see: pnpm, Node, images in workflows")
+  .action(update);
 
 const text = encore.command("text").description("texts of the app");
 text

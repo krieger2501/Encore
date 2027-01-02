@@ -1,0 +1,53 @@
+name: Checks
+
+# Runs what a pull request can break. A rule for `main` asks for the job `ready`. It always answers, also if nothing had
+# to run, because a required check that is skipped by `paths` would wait forever.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 2
+    outputs:
+      packages: ${{ steps.find.outputs.packages }}
+      server: ${{ steps.find.outputs.server }}
+    steps:
+      # The result of the merge, and `main` before it.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 2, persist-credentials: false }
+      - id: find
+        run: |
+          changed() {
+            local name="$1"; shift
+            if git diff --quiet HEAD^1 HEAD -- "$@"; then echo "$name=false"; else echo "$name=true"; fi | tee -a "$GITHUB_OUTPUT"
+          }
+          changed packages packages ios cli .github ':(glob)*.json' ':(glob)*.yaml'
+          changed server server infra packages/CrewKit .github/workflows/server.yml .github/workflows/checks.yml
+
+  packages:
+    needs: changes
+    if: needs.changes.outputs.packages == 'true'
+    uses: ./.github/workflows/packages.yml
+
+  server:
+    needs: changes
+    if: needs.changes.outputs.server == 'true'
+    uses: ./.github/workflows/server.yml
+
+  ready:
+    needs: [changes, packages, server]
+    if: always()
+    runs-on: ubuntu-26.04
+    timeout-minutes: 2
+    steps:
+      - if: needs.changes.result != 'success' || contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
+      - run: echo "Everything that had to run is green."
