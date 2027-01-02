@@ -171,15 +171,11 @@ struct GymStep: View {
 
     var body: some View {
         StepHeader(title: "Where do you train?")
-        GymRoom(isLarge: draft.preset == .large).frame(height: 132).frame(maxWidth: .infinity)
+        GymRoom(preset: draft.preset).frame(height: 132).frame(maxWidth: .infinity)
         VStack(spacing: 8) {
             ForEach(GymPreset.all) { preset in
-                let isLarge = preset.id == GymPreset.large.id
-                ChoiceCard(
-                    title: isLarge ? localized("Large gym") : localized("Small gym"),
-                    detail: isLarge ? localized("Fitness center with many machines") : localized("Hotel, basement or small weight room"),
-                    isOn: draft.preset == preset
-                ) {
+                let (title, detail) = words(for: preset)
+                ChoiceCard(title: title, detail: detail, isOn: draft.preset == preset) {
                     animate { draft.use(preset) }
                 } extra: {
                 }
@@ -195,14 +191,23 @@ struct GymStep: View {
                 .card()
         }
     }
+
+    private func words(for preset: GymPreset) -> (title: String, detail: String) {
+        switch preset.id {
+        case GymPreset.large.id: (localized("Large gym"), localized("Fitness center with many machines"))
+        case GymPreset.home.id: (localized("At home"), localized("Only your dumbbells and bars"))
+        default: (localized("Small gym"), localized("Hotel or small weight room"))
+        }
+    }
 }
 
 struct WeightsStep: View {
     @Binding var draft: SetupDraft
+    let needs: PlanNeeds
 
     var body: some View {
-        StepHeader(title: "Which dumbbells are there?")
-        FreeWeights(equipment: $draft.equipment)
+        StepHeader(title: draft.isHome ? "Which dumbbells do you have?" : "Which dumbbells are there?")
+        FreeWeights(equipment: $draft.equipment, needs: needs, isHome: draft.isHome)
     }
 }
 

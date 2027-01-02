@@ -95,7 +95,7 @@ struct GymOverview: View {
 }
 
 /// A kind of machine. Solid if there is one, faded if not.
-private struct KindTile: View {
+struct KindTile: View {
     let exerciseID: String
     let title: String
     let count: Int
@@ -136,8 +136,11 @@ extension MachineKind {
 
     /// The version that this gym has, so the picture is familiar.
     func figure(in devices: [Device]) -> String {
-        let station = variants.map(\.station).first { station in devices.contains { $0.station == station } } ?? variants[0].station
-        return station.exerciseIDs[0]
+        figure { station in devices.contains { $0.station == station } }
+    }
+
+    func figure(has: (Station) -> Bool) -> String {
+        (variants.map(\.station).first(where: has) ?? variants[0].station).exerciseIDs[0]
     }
 }
 

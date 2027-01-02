@@ -85,7 +85,7 @@ struct EquipmentCheck: View {
         guard exercise.equipment == .dumbbell else { return nil }
         let (equipment, unit) = (gym.equipment, gym.equipment.unit)
         let (first, last) = (equipment.lightestDumbbell.number(in: unit), equipment.heaviestDumbbell.formatted(in: unit))
-        return equipment.fineStep == nil
+        return equipment.fineStep == nil && equipment.dumbbellLoads == nil
             ? localized("\(first) to \(last), always \(equipment.dumbbellStep.formatted(in: unit)) more") : localized("\(first) to \(last)")
     }
 

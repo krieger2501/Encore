@@ -13,6 +13,11 @@ public struct GymEquipment: Hashable, Codable, Sendable {
     /// Many racks start in smaller steps. Up to `fineUntil` they go up by `fineStep`.
     public var fineStep: Weight?
     public var fineUntil: Weight?
+    /// Every single dumbbell, if they do not go up in equal steps, lightest first. Empty if there is none at all.
+    /// The range above still holds the first and the last, for versions of the app that only know that.
+    public private(set) var dumbbellLoads: [Weight]?
+    /// Bars that are not here. `nil` if all of them are, so it is only saved and shared when it says something.
+    private var missing: [Equipment]?
     /// What is printed on everything here.
     public var unit: WeightUnit
 
@@ -43,6 +48,9 @@ public struct GymEquipment: Hashable, Codable, Sendable {
             lightestDumbbell: lb(5), heaviestDumbbell: lb(100), dumbbellStep: lb(5), unit: .pounds)
     }()
 
+    /// Everything that plates go on and that is no machine of its own.
+    public static let bars: [Equipment] = [.barbell, .ezBar, .smith, .trapBar]
+
     public static func standardPlates(in unit: WeightUnit) -> [Weight] {
         switch unit {
         case .kilograms: PlatePlanner.standardPlates
@@ -63,6 +71,34 @@ public struct GymEquipment: Hashable, Codable, Sendable {
             dumbbellStep: try weight(.dumbbellStep), fineStep: try values.decodeIfPresent(Weight.self, forKey: .fineStep),
             fineUntil: try values.decodeIfPresent(Weight.self, forKey: .fineUntil),
             unit: try values.decodeIfPresent(WeightUnit.self, forKey: .unit) ?? .kilograms)
+        dumbbellLoads = try values.decodeIfPresent([Weight].self, forKey: .dumbbellLoads)
+        missing = try values.decodeIfPresent([Equipment].self, forKey: .missing)
+    }
+
+    /// Whether this kind of free weight is here. Machines are saved one by one, so they always count as here.
+    public func has(_ equipment: Equipment) -> Bool {
+        equipment == .dumbbell ? dumbbellLoads?.isEmpty != true : missing?.contains(equipment) != true
+    }
+
+    /// Says whether a bar is here. Its weight stays as it is.
+    public mutating func set(_ bar: Equipment, isHere: Bool) {
+        let others = (missing ?? []).filter { $0 != bar }
+        let all = isHere ? others : others + [bar]
+        missing = all.isEmpty ? nil : all
+    }
+
+    /// Takes each dumbbell on its own instead of a range with equal steps.
+    public mutating func use(dumbbells: some Sequence<Weight>) {
+        let loads = Set(dumbbells).sorted()
+        dumbbellLoads = loads
+        guard let first = loads.first, let last = loads.last else { return }
+        (lightestDumbbell, heaviestDumbbell) = (first, last)
+        (fineStep, fineUntil) = (nil, nil)
+    }
+
+    /// Back to a range with equal steps.
+    public mutating func useDumbbellRange() {
+        dumbbellLoads = nil
     }
 
     public var isValid: Bool {
@@ -70,9 +106,12 @@ public struct GymEquipment: Hashable, Codable, Sendable {
             && !plates.isEmpty && plates.allSatisfy { $0 > .zero }
             && heaviestDumbbell >= lightestDumbbell && (fineStep ?? dumbbellStep) > .zero
             && (heaviestDumbbell - lightestDumbbell).grams / min(dumbbellStep, fineStep ?? dumbbellStep).grams <= 200
+            && dumbbellLoads.map { $0.count <= 200 && $0.allSatisfy { $0 > .zero } } ?? true
     }
 
+    /// Never empty. Somebody without dumbbells can still look at an exercise with them.
     public var dumbbells: LoadLadder {
+        if let dumbbellLoads, !dumbbellLoads.isEmpty { return LoadLadder(dumbbellLoads).exact(in: unit) }
         guard let fineStep, let fineUntil, fineUntil > lightestDumbbell, fineUntil < heaviestDumbbell else {
             return LoadLadder(from: lightestDumbbell, through: heaviestDumbbell + slack, step: dumbbellStep).exact(in: unit)
         }

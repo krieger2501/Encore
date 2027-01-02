@@ -33,8 +33,11 @@ private let server = ProcessInfo.processInfo.environment["CREW_TEST_SERVER"].fla
         try await kim.send(CrewNews.goal(id: UUID(), exerciseID: "leg-press"))
 
         let gymID = UUID()
+        var equipment = GymEquipment()
+        equipment.use(dumbbells: [.kilograms(4), .kilograms(7.5)])
+        equipment.set(.ezBar, isHere: false)
         let gym = SharedGym(
-            name: "North", equipment: GymEquipment(),
+            name: "North", equipment: equipment,
             machines: [
                 .init(
                     exerciseID: "leg-press", name: "Leg press", lightest: .kilograms(20), heaviest: .kilograms(200),

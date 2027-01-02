@@ -32,7 +32,7 @@ struct StackEditor: View {
                             .foregroundStyle(pattern.conflict == nil ? Palette.quiet : Palette.danger)
                             .lineLimit(3, reservesSpace: true)
                     }
-                    keypad.disabled(index == nil).opacity(index == nil ? 0.4 : 1)
+                    Keypad(onPress: press).disabled(index == nil).opacity(index == nil ? 0.4 : 1)
                     counter
                     SegmentBar(options: WeightUnit.allCases.map { ($0, $0.label) }, selection: $pattern.unit)
                     if let index, index > 2 {
@@ -92,30 +92,6 @@ struct StackEditor: View {
         .accessibilityAddTraits(position == index ? .isSelected : [])
     }
 
-    private var keypad: some View {
-        let rows = [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"], [separator, "0", "⌫"]]
-        return VStack(spacing: 6) {
-            ForEach(rows, id: \.self) { row in
-                HStack(spacing: 6) {
-                    ForEach(row, id: \.self) { key in
-                        Button { press(key) } label: {
-                            Group {
-                                if key == "⌫" { Image(systemName: "delete.left") } else { Text(verbatim: key) }
-                            }
-                            .textStyle(.number)
-                            .frame(maxWidth: .infinity, minHeight: 52)
-                            .card()
-                            .contentShape(.rect)
-                        }
-                        .accessibilityLabel(key == "⌫" ? Text("Delete") : Text(verbatim: key))
-                        .accessibilityIdentifier("key-\(key)")
-                    }
-                }
-            }
-        }
-        .buttonStyle(.plain)
-    }
-
     private var counter: some View {
         HStack(spacing: 4) {
             Text("\(pattern.count) plates").textStyle(.body).lineLimit(1).minimumScaleFactor(0.7)
@@ -143,8 +119,6 @@ struct StackEditor: View {
         .accessibilityLabel(label)
     }
 
-    private var separator: String { AppLanguage.current.locale.decimalSeparator ?? "." }
-
     private var title: String {
         if let index { return localized("Plate \(index + 1)") }
         return isFromHistory ? localized("From your workouts") : localized("All plates")
@@ -166,16 +140,8 @@ struct StackEditor: View {
 
     private func press(_ key: String) {
         guard let index else { return }
-        switch key {
-        case "⌫": text = String(text.dropLast())
-        case separator:
-            guard !text.contains(separator) else { return }
-            text = text.isEmpty ? "0" + separator : text + separator
-        default:
-            guard text.count < 5 else { return }
-            text += key
-        }
-        pattern.type(Double(text.replacing(separator, with: ".")), at: index, onlyThis: isOnlyThis)
+        text = Keypad.text(text, after: key)
+        pattern.type(Keypad.value(of: text), at: index, onlyThis: isOnlyThis)
     }
 
     private func change(onlyThis: Bool, at index: Int) {

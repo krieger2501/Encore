@@ -63,7 +63,7 @@ the crew. There are only two:
 | That you are on a break this week, if plates or days are shared | Why, since when, or until when |
 | Kilograms per month as one sum, if shared. Others only see the sum of the whole crew | Notes and personal machine settings |
 | Reached goals as the name of the exercise, plates for workouts, weeks and tonnes | How much was lifted for it |
-| Machines of a gym that you share yourself: name, exercise and what is on the plates, with unit, places for plates and empty weight. Also dumbbells, bars and plates of that gym | Exercises you added yourself, and machines for them |
+| Machines of a gym that you share yourself: name, exercise and what is on the plates, with unit, places for plates and empty weight. Also dumbbells, bars and plates of that gym, and which bars it does not have | Exercises you added yourself, and machines for them |
 | A plan that you share yourself: names and weekdays of its days, exercises, sets and repetitions | Weights, notes, later changes, and exercises you added yourself |
 | The address of your iPhone at Apple, only as long as a crew may send you notices | Whether you read them |
 

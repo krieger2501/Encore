@@ -12,8 +12,10 @@ final class SetupTests: EncoreTestCase {
         tap("Weiter", on: "02-plan")
         // Weights and machines can wait, but a look is possible.
         tap(app.buttons.matching(startsWith("Geräte und Gewichte ansehen")).firstMatch, on: "03-gym")
-        tap("Weiter", on: "04-weights")
-        tap("Alles da", on: "05-machines")
+        tap(app.buttons["kind-of-chest-press"], on: "04-machines")
+        tap("Fertig", on: "04b-kind")
+        tap("Weiter")
+        tap("Weiter", on: "05-weights")
         tap("Zum ersten Training")
     }
 
@@ -123,6 +125,37 @@ final class SetupTests: EncoreTestCase {
         let instead = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'das fehlt hier'")).firstMatch
         XCTAssert(instead.waitForExistence(timeout: 5))
         capture("28e-replaced")
+    }
+
+    /// At home nothing is there until somebody says so: dumbbells one by one, and bars with a switch.
+    func testAtHome() {
+        tap("Los geht's")
+        tap("Weiter")
+        tap("Weiter")
+        tap(app.buttons.matching(startsWith("Zuhause")).firstMatch)
+        XCTAssertEqual(app.textFields.firstMatch.value as? String, "Zuhause")
+        XCTAssertFalse(app.buttons.matching(startsWith("Geräte und Gewichte ansehen")).firstMatch.exists)
+        tap("Weiter", on: "28f-home")
+        tap(app.buttons["one-more"], on: "28g-no-dumbbells")
+        for keys in [["4"], ["7", ",", "5"], ["1", "2"], ["2", "0"]] {
+            for key in keys { tap(app.buttons["key-\(key)"]) }
+            tap("Hinzufügen")
+        }
+        tap("Fertig", on: "28h-keypad")
+        XCTAssert(app.buttons["dumbbell-7500"].waitForExistence(timeout: 5))
+        tap(app.buttons["dumbbell-20000"], on: "28i-dumbbells")
+        XCTAssert(app.buttons["dumbbell-20000"].waitForNonExistence(timeout: 5))
+        tap("Weiter")
+        XCTAssert(app.staticTexts["Hast du eine Stange?"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Scheiben"].exists)
+        flip(app.switches["has-barbell"].firstMatch)
+        XCTAssert(app.staticTexts["Scheiben"].waitForExistence(timeout: 5))
+        tap("Zum ersten Training", on: "28j-bars")
+        XCTAssert(app.buttons["Training starten"].waitForExistence(timeout: 5))
+        XCTAssert(app.buttons["Gym: Zuhause"].exists)
+        let instead = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'das fehlt hier'")).firstMatch
+        XCTAssert(instead.waitForExistence(timeout: 5))
+        capture("28k-home-today")
     }
 
     /// Who comes from another app brings the plan along. Only the gym is asked then, and its name can stay as it is.
