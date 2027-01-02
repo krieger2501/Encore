@@ -125,12 +125,8 @@ final class HistoryTests: EncoreTestCase {
         app.tabBars.buttons["Verlauf"].tap()
         tap("Verlauf aus anderer App importieren")
         tap("Dateien wählen")
-        // Only the old workouts, the plan of today stays.
-        flip(app.switches.matching(startsWith("Aktueller Plan")).firstMatch)
+        // Only the old workouts, the plan of today stays. With one gym nobody is asked which it was, so every machine asks.
         tap("Weiter")
-        // Nobody knows the gym, so every machine has to ask.
-        tap(app.buttons["Mehrere oder unklar"].firstMatch)
-        for _ in 0..<2 { tap("Weiter") }
         tap("Importieren")
         tap("Fertig")
         app.tabBars.buttons["Heute"].tap()

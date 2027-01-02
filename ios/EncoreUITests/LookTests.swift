@@ -24,10 +24,15 @@ class LookTests: EncoreTestCase {
         look("history-empty")
         tap("Verlauf aus anderer App importieren")
         tap("Dateien wählen")
+        // The plan of the file is off, because there is one already. These screens show it.
+        flip(app.switches.matching(startsWith("Aktueller Plan")).firstMatch)
         look("import-selection")
-        for _ in 0..<3 { tap("Weiter") }
-        look("import-check")
+        tap("Weiter")
+        XCTAssert(app.staticTexts["Was ist das?"].waitForExistence(timeout: 5))
+        look("import-exercises")
         tap("Importieren")
+        XCTAssert(app.staticTexts["Dein Verlauf ist da"].waitForExistence(timeout: 10))
+        look("import-done")
         tap("Fertig")
     }
 
