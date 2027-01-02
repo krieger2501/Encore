@@ -23,7 +23,7 @@
 //   PAID_ACCOUNT = YES
 
 // release-please raises this number, see "Versions" in CONTRIBUTING.md. Do not change it in Xcode.
-MARKETING_VERSION = 0.1.0 // x-release-please-version
+MARKETING_VERSION = 0.2.0 // x-release-please-version
 
 BUNDLE_ID = com.krieger2501.encore
 // The folder that the app shares with its widget on the Home Screen

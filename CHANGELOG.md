@@ -2,6 +2,23 @@
 
 What changed for people who use Encore, and what changed underneath. Newest on top. [How versions work](CONTRIBUTING.md#versions)
 
+## [0.2.0](https://github.com/krieger2501/Encore/compare/v0.1.0...v0.2.0) (2027-01-02)
+
+
+### New
+
+* A shorter import that only asks what is unclear and keeps your plan ([e6742ee](https://github.com/krieger2501/Encore/commit/e6742ee33564d6d8192b16f82547b06834149ed0))
+* Add a calf raise with dumbbells ([#41](https://github.com/krieger2501/Encore/issues/41)) ([252cc4b](https://github.com/krieger2501/Encore/commit/252cc4bd1712b8470ef37579b335fde0cc7442c8))
+* Calmer settings, with protein and waist on the goal page ([e6742ee](https://github.com/krieger2501/Encore/commit/e6742ee33564d6d8192b16f82547b06834149ed0))
+* Restore a backup right at the start on a new iPhone ([e6742ee](https://github.com/krieger2501/Encore/commit/e6742ee33564d6d8192b16f82547b06834149ed0))
+* Set up a gym at home, with single dumbbells and only the bars you have ([b55eed2](https://github.com/krieger2501/Encore/commit/b55eed276232e7ebcbc03bb1dcb0717eb9ebdd46))
+
+
+### Fixed
+
+* Say that removing an import also removes its body weights ([e6742ee](https://github.com/krieger2501/Encore/commit/e6742ee33564d6d8192b16f82547b06834149ed0))
+* Show the machines behind "Look at machines and weights" ([b55eed2](https://github.com/krieger2501/Encore/commit/b55eed276232e7ebcbc03bb1dcb0717eb9ebdd46))
+
 ## 0.1.0 (2027-01-02)
 
 The first version with a number. It changes almost every screen of the app from December 2026.
