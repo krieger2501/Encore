@@ -196,16 +196,20 @@ final class AppModel {
         }
     }
 
-    /// Replaces everything with a backup.
-    func restore(from url: URL) {
+    /// Replaces everything with a backup and reports whether that worked.
+    @discardableResult
+    func restore(from url: URL) -> Bool {
+        let hasAccess = url.startAccessingSecurityScopedResource()
+        defer { if hasAccess { url.stopAccessingSecurityScopedResource() } }
         do {
             try store.restoreBackup(from: url)
-            save { _ in }
+            return save { _ in }
         } catch TrainingStoreError.notABackup {
             failure = localized("This file is not a backup from Encore, or it comes from a newer version.")
         } catch {
             failure = error.localizedDescription
         }
+        return false
     }
 
     /// Reads something that is not part of `setup`, or `nil` if that fails.

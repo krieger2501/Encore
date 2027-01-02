@@ -26,8 +26,10 @@ struct ImportDraft {
     var takesPlan: Bool
     var takesWeights: Bool
 
-    /// - Parameter knowsWeights: The body weight already comes from somewhere else, so it is not offered as a default.
-    init(texts: [String], gyms available: [Gym], knowsWeights: Bool) throws {
+    /// - Parameters:
+    ///   - hasPlan: The user trains by a plan already. It stays the active one, unless the files contain nothing but a plan.
+    ///   - knowsWeights: The body weight already comes from somewhere else, so it is not offered as a default.
+    init(texts: [String], gyms available: [Gym], hasPlan: Bool, knowsWeights: Bool) throws {
         var history = ImportedHistory()
         // Files without anything useful, like the list of own exercises, do not hurt.
         for text in texts { if let connector = HistoryConnectors.matching(text, unit: .current) { history.add(try connector.read(text)) } }
@@ -45,7 +47,7 @@ struct ImportDraft {
         }
 
         takesHistory = !history.workouts.isEmpty
-        takesPlan = history.currentPlan != nil
+        takesPlan = history.currentPlan != nil && (!hasPlan || (history.workouts.isEmpty && history.weights.isEmpty))
         takesWeights = !history.weights.isEmpty && !knowsWeights
         self.history = history
         self.matched = matched
@@ -57,6 +59,8 @@ struct ImportDraft {
         let found = counts.filter { matched[$0.key] != nil }.values.reduce(0, +)
         matchedShare = total == 0 ? 0 : Double(found) / Double(total)
 
+        // With a single gym nobody is asked, so nothing may be guessed either. The question comes at the machine.
+        guard available.count > 1 else { return }
         // A rack in steps of 2 kg fits the gym that has such a rack, if there is only one.
         for (clue, step) in [(GymSuggester.Clue.twoKilogramSteps, 2.0), (.twoAndAHalfKilogramSteps, 2.5)] {
             let fitting = available.filter { $0.equipment.dumbbellStep == .kilograms(step) }

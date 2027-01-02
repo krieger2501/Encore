@@ -28,7 +28,7 @@ struct TodayView: View {
                 } else if model.isDoneForToday {
                     DoneToday()
                     if model.settings.showsCardio { CardioCard() }
-                    if model.settings.showsProtein { ProteinCard() }
+                    if model.settings.tracksProtein { ProteinCard() }
                 } else if let day = model.currentDay {
                     header(for: day)
                     if hasExercises {
@@ -40,9 +40,9 @@ struct TodayView: View {
                     if !day.day.isRest {
                         if day.slots.isEmpty { emptyDay(day) } else { slotCard(for: day) }
                     }
-                    if day.day.isRest, model.settings.showsProtein { ProteinCard() }
+                    if day.day.isRest, model.settings.tracksProtein { ProteinCard() }
                     if model.settings.showsCardio { CardioCard(isRestDay: day.day.isRest) }
-                    if !day.day.isRest, model.settings.showsProtein { ProteinCard() }
+                    if !day.day.isRest, model.settings.tracksProtein { ProteinCard() }
                     if day.day.isRest, model.settings.showsBody { WeightCard() }
                 } else if model.isLoaded {
                     ContentUnavailableView(

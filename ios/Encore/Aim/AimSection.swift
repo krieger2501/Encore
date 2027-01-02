@@ -52,8 +52,9 @@ struct AimSection: View {
                         .accessibilityIdentifier("weight")
                 }
                 Button("Add weight") { isAdding = true }.buttonStyle(.quiet)
-                if model.settings.showsWaist { waistCard }
                 extras
+                // Below its switch, so it appears there and nothing moves under the finger.
+                if model.settings.showsWaist { waistCard }
                 Hint(text: Text(model.settings.usesHealth ? "Only on this iPhone and in Apple Health." : "Only on this iPhone."))
             }
         }
@@ -64,9 +65,9 @@ struct AimSection: View {
             await model.readWeights()
             await model.readEaten()
         }
-        .onChange(of: model.settings.showsEnergy) { _, isOn in
-            // Food needs its own permission. iOS only asks for what is new.
-            if isOn, model.settings.usesHealth { Task { await model.connectHealth() } }
+        .onChange(of: [model.settings.showsEnergy, model.settings.showsWaist]) {
+            // Food and the waist need their own permission. iOS only asks for what is new.
+            if model.settings.usesHealth { Task { await model.connectHealth() } }
         }
         .fullScreenCover(isPresented: $isMeasuring) { WaistGuide(last: waists.last) }
         .fullScreenCover(isPresented: $isChoosing) { AimChoice(current: model.aim?.phase) }
@@ -206,6 +207,12 @@ struct AimSection: View {
                 Divider()
                 Toggle(isOn: $settings.showsEnergy) {
                     TwoLineLabel(title: Text("Energy"), detail: Text("Estimated from your weight, without writing down food"))
+                }
+                .padding(.vertical, 8)
+                .frame(minHeight: Metrics.Height.row)
+                Divider()
+                Toggle(isOn: $settings.showsWaist) {
+                    TwoLineLabel(title: Text("Waist"), detail: Text("Measure every two weeks"))
                 }
                 .padding(.vertical, 8)
                 .frame(minHeight: Metrics.Height.row)

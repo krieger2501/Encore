@@ -126,6 +126,9 @@ extension TrainingStore {
                 try BodyWeight(weight: imported.weight, measuredAt: date, importID: summary.importID).insert(db)
                 summary.weights += 1
             }
+            if summary.workouts > 0 || summary.weights > 0 {
+                try db.execute(sql: "INSERT INTO dataImport (importID) VALUES (?)", arguments: [summary.importID])
+            }
             return summary
         }
     }
@@ -135,17 +138,21 @@ extension TrainingStore {
         try writer.write { db in
             try db.execute(sql: "DELETE FROM workout WHERE importID = ?", arguments: [importID])
             try db.execute(sql: "DELETE FROM bodyWeight WHERE importID = ?", arguments: [importID])
+            try db.execute(sql: "DELETE FROM dataImport WHERE importID = ?", arguments: [importID])
         }
     }
 
-    /// The most recent import that is still there.
+    /// The most recent import of which something is still there, with what an undo would remove.
     public func latestImport() throws -> ImportSummary? {
         try writer.read { db in
-            guard let importID = try UUID.fetchOne(
-                db, sql: "SELECT importID FROM workout WHERE importID IS NOT NULL ORDER BY rowid DESC LIMIT 1")
-            else { return nil }
-            let workouts = try Workout.filter(Column("importID") == importID).fetchCount(db)
-            return ImportSummary(importID: importID, workouts: workouts, sets: 0, duplicates: 0)
+            for importID in try UUID.fetchAll(db, sql: "SELECT importID FROM dataImport ORDER BY position DESC") {
+                let workouts = try Workout.filter(Column("importID") == importID).fetchCount(db)
+                let weights = try BodyWeight.filter(Column("importID") == importID).fetchCount(db)
+                if workouts + weights > 0 {
+                    return ImportSummary(importID: importID, workouts: workouts, sets: 0, duplicates: 0, weights: weights)
+                }
+            }
+            return nil
         }
     }
 

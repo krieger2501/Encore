@@ -42,6 +42,10 @@ final class AppSettings {
     var showsEnergy: Bool { didSet { defaults.set(showsEnergy, forKey: "showsEnergy") } }
     /// Whether to show what another app says about eating. `nil` until the user was asked.
     var showsEaten: Bool? { didSet { defaults.set(showsEaten, forKey: "showsEaten") } }
+    /// Without the goal nothing that belongs to it is left. Each of them remembers its own switch.
+    var tracksProtein: Bool { showsBody && showsProtein }
+    var tracksWaist: Bool { showsBody && showsWaist }
+    var tracksEnergy: Bool { showsBody && showsEnergy }
     var showsCrew: Bool { didSet { defaults.set(showsCrew, forKey: "showsCrew") } }
 
     // MARK: - Surroundings

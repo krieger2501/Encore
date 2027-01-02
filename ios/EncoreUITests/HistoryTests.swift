@@ -8,10 +8,15 @@ final class HistoryTests: EncoreTestCase {
         // The card only shows the way. The files say themselves where they come from.
         tap(app.buttons.matching(startsWith("Hevy")).firstMatch, on: "31-import-source")
         tap("Datei wählen", on: "31a-import-hevy")
+        // There is a plan already, so the one from the files only comes along on demand.
+        let plan = app.switches.matching(startsWith("Aktueller Plan")).firstMatch
+        XCTAssert(plan.waitForExistence(timeout: 5))
+        XCTAssertEqual(plan.value as? String, "0")
+        flip(plan)
         tap("Weiter", on: "31b-import-selection")
-        tap("Weiter", on: "32-import-gyms")
-        tap("Weiter", on: "33-import-exercises")
-        tap("Importieren", on: "34-import-check")
+        // With a single gym nobody is asked which one it was.
+        XCTAssert(app.staticTexts["Was ist das?"].waitForExistence(timeout: 5))
+        tap("Importieren", on: "33-import-exercises")
         XCTAssert(app.staticTexts["Dein Verlauf ist da"].waitForExistence(timeout: 10))
         tap("Fertig", on: "35-import-done")
         XCTAssert(app.buttons["Woche davor"].waitForExistence(timeout: 5))
@@ -60,6 +65,8 @@ final class HistoryTests: EncoreTestCase {
         tap("Training starten")
         tap(app.buttons["exercise-list"], on: "39-set-after-import")
         tap(app.buttons["today-pec-deck"])
+        // The gym was left open, so the machine asks once.
+        tap("Ja", on: "39a-same-machine")
         // The last workout of the file is long ago.
         tap("Wie vorher", on: "39b-break")
         tap("Warm 1 fertig", on: "40-machine-after-import")

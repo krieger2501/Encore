@@ -202,13 +202,13 @@
         }
       }
     },
-    "%@ is your plan now. Missing machines are added when you get to them." : {
+    "%@ is your plan now" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ ist jetzt dein Plan. Fehlende Geräte legst du an, wenn du davor stehst."
+            "value" : "%@ ist jetzt dein Plan"
           }
         }
       }
@@ -788,6 +788,47 @@
                       "value" : "%arg blue whales"
                     }
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld body weights" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Körpergewicht"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Körpergewichte"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld body weight"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld body weights"
                 }
               }
             }
@@ -1427,6 +1468,47 @@
                       "value" : "%arg jumbo jets"
                     }
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld lines could not be read" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Zeile war nicht lesbar"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Zeilen waren nicht lesbar"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld line could not be read"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld lines could not be read"
                 }
               }
             }
@@ -4519,6 +4601,17 @@
         }
       }
     },
+    "Backup" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup"
+          }
+        }
+      }
+    },
     "Barbell" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5114,6 +5207,17 @@
         }
       }
     },
+    "Choose the file here" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datei hier wählen"
+          }
+        }
+      }
+    },
     "Clear" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5401,17 +5505,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tag %lld"
-          }
-        }
-      }
-    },
-    "Days with a value stay as they are" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tage mit einem Wert bleiben, wie sie sind"
           }
         }
       }
@@ -5732,17 +5825,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wiegt die Stange %@?"
-          }
-        }
-      }
-    },
-    "Does this look right?" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Passt das so?"
           }
         }
       }
@@ -6099,6 +6181,17 @@
         }
       }
     },
+    "Encore does not know: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encore kennt nicht: %@"
+          }
+        }
+      }
+    },
     "Encore done" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6319,17 +6412,6 @@
         }
       }
     },
-    "Every exercise fits" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alles passt"
-          }
-        }
-      }
-    },
     "Every gym has its own machines, and every machine its own history." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6403,17 +6485,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In jedem Satz"
-          }
-        }
-      }
-    },
-    "Every two weeks, part of the goal" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle zwei Wochen, beim Ziel"
           }
         }
       }
@@ -9362,17 +9433,6 @@
         }
       }
     },
-    "Lines I could not read" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unlesbare Zeilen"
-          }
-        }
-      }
-    },
     "Little for: %@." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9609,6 +9669,17 @@
         }
       }
     },
+    "Measure every two weeks" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle zwei Wochen messen"
+          }
+        }
+      }
+    },
     "Measure twice" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9686,13 +9757,24 @@
         }
       }
     },
-    "Missing in the plan, because Encore does not know them: %@" : {
+    "Missing in the plan" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fehlt im Plan, weil Encore es nicht kennt: %@"
+            "value" : "Fehlt im Plan"
+          }
+        }
+      }
+    },
+    "Missing machines are added when you get to them." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fehlende Geräte kommen dazu, wenn du davorstehst."
           }
         }
       }
@@ -10627,17 +10709,6 @@
         }
       }
     },
-    "Nothing has been saved so far." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bis hier ist noch nichts gespeichert."
-          }
-        }
-      }
-    },
     "Nothing here for exactly these muscles. Close to it:" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10933,6 +11004,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Am Kabelzug"
+          }
+        }
+      }
+    },
+    "On the old iPhone: Settings, Your data" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altes iPhone: Einstellungen, Deine Daten"
           }
         }
       }
@@ -11439,17 +11521,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oben rechts die Einstellungen öffnen"
-          }
-        }
-      }
-    },
-    "Open the setup guide" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Einrichtung öffnen"
           }
         }
       }
@@ -12153,17 +12224,6 @@
         }
       }
     },
-    "Remove %lld workouts" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Trainings entfernen"
-          }
-        }
-      }
-    },
     "Remove exercise" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12215,6 +12275,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gym entfernen"
+          }
+        }
+      }
+    },
+    "Remove import" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import entfernen"
           }
         }
       }
@@ -13890,6 +13961,17 @@
         }
       }
     },
+    "Tap “Save a backup”" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf „Backup sichern“ tippen"
+          }
+        }
+      }
+    },
     "Tap a free day above to put it there." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14199,6 +14281,17 @@
         }
       }
     },
+    "The plan stays." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Plan bleibt."
+          }
+        }
+      }
+    },
     "The rest gets enough." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14206,17 +14299,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Der Rest hat genug."
-          }
-        }
-      }
-    },
-    "The rest you settle at the machine" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Den Rest klärst du am Gerät"
           }
         }
       }
@@ -14522,6 +14604,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dieser Plan kommt aus einer neueren Version von Encore."
+          }
+        }
+      }
+    },
+    "This removes %@. What you did in Encore stays, and so does an imported plan." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weg sind dann %@. Was du in Encore gemacht hast, bleibt, auch ein importierter Plan."
           }
         }
       }
@@ -15847,39 +15940,6 @@
         }
       }
     },
-    "While training" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beim Training"
-          }
-        }
-      }
-    },
-    "With %lld sets" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mit %lld Sätzen"
-          }
-        }
-      }
-    },
-    "With a gym" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mit Gym"
-          }
-        }
-      }
-    },
     "With chest pad" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -15898,17 +15958,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mit allen Sätzen. Nach zehn Tagen fragt Encore, ob du leichter einsteigst."
-          }
-        }
-      }
-    },
-    "With others" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mit anderen"
           }
         }
       }
@@ -16005,17 +16054,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "Workouts you did in Encore stay." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trainings aus Encore bleiben."
           }
         }
       }
@@ -16299,17 +16337,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mach einfach so weiter."
-          }
-        }
-      }
-    },
-    "You can undo the import in the settings. Only the plan stays." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Den Import kannst du in den Einstellungen zurücknehmen. Nur der Plan bleibt."
           }
         }
       }
@@ -16670,17 +16697,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dein größter Sprung"
-          }
-        }
-      }
-    },
-    "Your body" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Körper"
           }
         }
       }

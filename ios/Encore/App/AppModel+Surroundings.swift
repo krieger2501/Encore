@@ -9,7 +9,7 @@ extension AppModel {
     /// Turns the connection on after iOS has asked. Says why if that is not possible.
     func connectHealth() async {
         do {
-            try await Health.requestAccess(cardio: settings.showsCardio, bodyWeight: settings.showsBody, waist: settings.showsWaist, food: settings.showsEnergy)
+            try await Health.requestAccess(cardio: settings.showsCardio, bodyWeight: settings.showsBody, waist: settings.tracksWaist, food: settings.tracksEnergy)
             settings.usesHealth = true
             await readWeights()
             await readEaten()
