@@ -18,6 +18,8 @@ struct CardioSetup: View {
 
     @State private var last: CardioEntry?
     @State private var isConfirmingRemoval = false
+    /// Grows with the text, so the words keep their distance to the edge.
+    @ScaledMetric private var switchWidth = 260.0
 
     var body: some View {
         VStack(spacing: 0) {
@@ -29,15 +31,14 @@ struct CardioSetup: View {
                         options: [(false, localized("Steady")), (true, localized("Intervals"))],
                         selection: Binding { load.intervals != nil } set: { change(toIntervals: $0) }
                     )
-                    .frame(maxWidth: 260)
+                    .frame(maxWidth: switchWidth)
                     if load.intervals != nil {
                         IntervalBars(load: load).frame(height: 118)
                         shapes
                     } else {
-                        // Without speed and incline there is room for a larger one.
                         CardioFigure(kind: kind, incline: load.incline ?? 0)
                             .frame(maxWidth: .infinity)
-                            .frame(height: kind.hasSpeed ? 156 : 264)
+                            .containerRelativeFrame(.vertical) { height, _ in figureHeight(in: height) }
                     }
                     dials
                 }
@@ -64,6 +65,11 @@ struct CardioSetup: View {
                 }
             }
         }
+    }
+
+    /// As large as the space that the text and the dials leave. Without speed and incline that is more.
+    private func figureHeight(in height: CGFloat) -> CGFloat {
+        kind.hasSpeed ? min(156, max(120, height - 476)) : min(264, max(120, height - 330))
     }
 
     private var topBar: some View {
