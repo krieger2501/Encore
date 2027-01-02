@@ -136,6 +136,7 @@ extension ExerciseMapper {
         "hip-abduction-machine": ["Hip Abduction (Machine)", "Hip Abductor (Machine)"],
         "hip-adduction-machine": ["Hip Adduction (Machine)", "Hip Adductor (Machine)"],
         "standing-calf-raise": ["Standing Calf Raise (Machine)"],
+        "dumbbell-calf-raise": ["Standing Calf Raise (Dumbbell)"],
         "seated-calf-raise": ["Seated Calf Raise", "Seated Calf Raise (Machine)", "Seated Calf Raise (Plate Loaded)"],
         "leg-press-calf-raise": ["Calf Press (Machine)", "Calf Press on Leg Press"],
     ]

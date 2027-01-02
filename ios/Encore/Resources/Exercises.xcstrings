@@ -766,6 +766,23 @@
         }
       }
     },
+    "dumbbell-calf-raise" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wadenheben mit Kurzhanteln"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dumbbell Calf Raise"
+          }
+        }
+      }
+    },
     "dumbbell-curl" : {
       "extractionState" : "manual",
       "localizations" : {

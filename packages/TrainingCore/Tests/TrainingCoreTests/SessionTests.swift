@@ -228,8 +228,7 @@ struct GymPresetTests {
                 let other = ExerciseCatalog.substitute(for: exercise, excluding: taken) {
                     !$0.needsMachine && equipment.has($0.equipment)
                 }
-                // No exercise for the calves gets by without a machine so far.
-                #expect(other != nil || exercise.direct == [.calves], "\(day.name): \(exercise.id)")
+                #expect(other != nil, "\(day.name): \(exercise.id)")
                 if let other { taken.insert(other.id) }
             }
         }

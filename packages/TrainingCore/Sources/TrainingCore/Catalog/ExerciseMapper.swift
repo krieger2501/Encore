@@ -97,5 +97,6 @@ public struct ExerciseMapper: Sendable {
         .init(name: "Wadenheben im Sitzen", equipment: "Maschine"): "seated-calf-raise",
         .init(name: "Wadenheben an der Beinpresse", equipment: "Maschine"): "leg-press-calf-raise",
         .init(name: "Wadenheben im Stehen", equipment: "Maschine"): "standing-calf-raise",
+        .init(name: "Wadenheben im Stehen", equipment: "Kurzhanteln"): "dumbbell-calf-raise",
     ]
 }

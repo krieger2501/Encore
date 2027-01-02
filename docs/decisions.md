@@ -21,7 +21,7 @@
 - **Dependabot, not Renovate.** It groups updates and waits with new versions just as well, and needs no other company with write access to code and workflows. What it does not see is raised by `pnpm encore update`: pnpm, Node, and the images in workflows and `infra/test.sh`.
 - **Actions are pinned to a commit**, with the version as a comment. A tag can be moved to other code, a commit cannot. Dependabot updates both.
 - **No analytics.**
-- **Exercises are drawn from poses.** Joints in `Figures.json`, limbs calculated with fixed lengths. All 139 figures together are smaller than one photo, and they can move.
+- **Exercises are drawn from poses.** Joints in `Figures.json`, limbs calculated with fixed lengths. All 140 figures together are smaller than one photo, and they can move.
 - **Two languages inside the app.** Texts go through `localized(_:)` or `Text`, so the language can change without a restart.
 - **Backups are the whole database in one file.** An older backup is updated while it is read, a newer one is refused.
 - **Apple Health is a mirror, not the storage.** Everything is saved in the app first. With the switch on, workouts, cardio, weight and waist are also written there, steps, pulse and values from the scale are read. Only `Health.swift` talks to it, and every call may fail without consequences. Body data never goes to the server.
