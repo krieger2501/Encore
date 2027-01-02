@@ -145,10 +145,15 @@ class LookTests: EncoreTestCase {
         tap("3-mal")
         look("another-plan")
         tap("Abbrechen")
-        for _ in 0..<4 where !app.staticTexts["Torso A"].exists { app.swipeDown() }
-        tap(app.staticTexts["Torso A"].firstMatch)
+        let day = app.staticTexts["Torso A"].firstMatch
+        let slot = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'slot-'")).firstMatch
+        for _ in 0..<4 where !day.exists || !day.isHittable { app.swipeDown() }
+        tap(day)
+        // The first tap sometimes gets lost after an audit. Without audits none of 44 did, also after the page before.
+        if !slot.waitForExistence(timeout: 5) { tap(day) }
+        XCTAssert(slot.waitForExistence(timeout: 5))
         look("plan-day")
-        tap(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'slot-'")).firstMatch)
+        tap(slot)
         look("plan-exercise")
         tap("Abbrechen")
         app.tabBars.buttons["Heute"].tap()
