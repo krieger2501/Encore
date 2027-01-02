@@ -16,7 +16,7 @@ mockup is newer than the app: the screen works, but the change is not built yet.
 | [another day](day-choice.png) | Built |
 | [today-done](today-done.png) | Built |
 | [weeks in a row on Today](streak-today.png), [behind it](streak.png), [saved by the joker](streak-joker.png), [a full week](streak-full-week.png), [a new run](streak-new.png) | Built |
-| [widget, light](widget.png), [dark](widget-dark.png), [in every situation](widget-small.png) | Built. Needs an App Group, still to be tried on an iPhone |
+| [widget, light](widget.png), [dark](widget-dark.png), [in every situation](widget-small.png) | Built. Needs an App Group, a free Apple account is enough |
 | [time off](time-off.png), [today](time-off-today.png) | Built |
 | [set-pounds](set-pounds.png) | Built |
 | [kind of load](machine-kind.png), [plates](machine-plates.png), [another step](machine-plates-step.png), [from the history](machine-plates-history.png), [plate-loaded](machine-plate-loaded.png) | Built. Bars on rails have exercises of their own, so only two kinds are left to choose |
@@ -71,7 +71,7 @@ mockup is newer than the app: the screen works, but the change is not built yet.
 | [correct a set later](history-correct-set.png) | Built |
 | [history-year](history-year.png) | Built |
 | [goal](goal.png) | Built |
-| [choose the goal](aim-choose.png), [a hint on today](aim-today.png), [and in the history](aim-hint-history.png), [summary](aim-summary.png), [goal](aim.png), [latest values](aim-values.png), [energy](aim-energy.png), [review](aim-review.png) | Built, as a part of the history |
+| [choose the goal](aim-choose.png), [a dot on the tab leads there](aim-today.png), [and one in the history](aim-hint-history.png), [summary](aim-summary.png), [goal](aim.png), [latest values](aim-values.png), [energy](aim-energy.png), [review](aim-review.png) | Built, as a part of the history |
 | [rest day with a goal](break-today.png) | Built |
 | [waist](waist.png) | Built, switched off at first |
 | [import-1-source](import-1-source.png), [2](import-2-selection.png), [3](import-3-gyms.png), [4](import-4-exercises.png), [5](import-5-done.png), [the gym at the first start](import-6-gym.png) | Built for Alpha Progression, Hevy and Strong. The steps for Hevy and Strong still have to be checked in the apps. Several files can be chosen at once for Alpha Progression, because it exports one per kind |
