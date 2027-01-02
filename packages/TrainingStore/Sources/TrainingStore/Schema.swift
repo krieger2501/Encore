@@ -266,7 +266,7 @@ enum Schema {
             try db.execute(sql: "UPDATE planDay SET planID = ?", arguments: [id])
         }
 
-        migrator.registerMigration("16-missing-bars") { db in
+        migrator.registerMigration("17-missing-bars") { db in
             // The Smith machine was saved as machines that were removed, one per exercise. Now every bar is part of the equipment.
             let removed = """
                 FROM machine WHERE archivedAt IS NOT NULL
