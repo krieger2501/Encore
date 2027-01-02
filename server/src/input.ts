@@ -125,7 +125,10 @@ export const sharedGym = z.strictObject({
     /** Every single dumbbell, if they have no equal steps. Empty if there is none. */
     dumbbellLoads: z.array(z.int().positive()).max(200).optional(),
     /** Bars that are not there. */
-    missing: z.array(z.enum(["barbell", "ezBar", "smith", "trapBar"])).max(4).optional(),
+    missing: z
+      .array(z.enum(["barbell", "ezBar", "smith", "trapBar"]))
+      .max(4)
+      .optional(),
     unit: unit.optional(),
   }),
   machines: z.array(machine).max(200),
