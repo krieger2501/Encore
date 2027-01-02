@@ -87,10 +87,9 @@ public final class TrainingStore: Sendable {
     /// Says whether a gym has a Smith machine. The weight of its bar stays as it is.
     public func setSmithMachine(isHere: Bool, in gymID: UUID) throws {
         try writer.write { db in
-            let ids = ExerciseCatalog.onSmithMachine.map(\.id)
-            try Machine.filter(Column("gymID") == gymID && ids.contains(Column("exerciseID"))).deleteAll(db)
-            guard !isHere else { return }
-            for machine in Machine.missingSmithMachine(in: gymID) { try machine.insert(db) }
+            guard var gym = try Gym.fetchOne(db, key: gymID) else { return }
+            gym.equipment.set(.smith, isHere: isHere)
+            try gym.update(db)
         }
     }
 

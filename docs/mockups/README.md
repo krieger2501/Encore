@@ -9,7 +9,8 @@ mockup is newer than the app: the screen works, but the change is not built yet.
 | Mockup | State in the app |
 | --- | --- |
 | [setup-1-welcome](setup-1-welcome.png), [2](aim-choose.png), [3](setup-2-plan.png), [4](setup-3-gym.png) | Built |
-| [weights](setup-4-weights.png) and [machines](setup-5-machines.png) in the setup | Built. A new gym only asks for the machines of the plan |
+| At home: [the third choice](setup-home.png), [no dumbbells yet](setup-home-dumbbells.png), [bars](setup-home-bars.png) | Built |
+| [All machines](setup-all-machines.png) and [weights](setup-4-weights.png) for whoever wants to look, and [the machines of the plan](setup-5-machines.png) in another gym | Built. A second machine of a kind and other weights come after the setup |
 | [check a machine](machine-check.png) at the first set | Built. The question comes alone, before the set |
 | [today](today.png), [another day was chosen](today-instead.png) | Built. Cardio is a card of its own |
 | [today, everything new](today-first-time.png), [an own plan without exercises](today-empty.png) | Built. The link below opens the choice of plans from the setup |
@@ -21,7 +22,7 @@ mockup is newer than the app: the screen works, but the change is not built yet.
 | [set-pounds](set-pounds.png) | Built |
 | [kind of load](machine-kind.png), [plates](machine-plates.png), [another step](machine-plates-step.png), [from the history](machine-plates-history.png), [plate-loaded](machine-plate-loaded.png) | Built. Bars on rails have exercises of their own, so only two kinds are left to choose |
 | [set on a plate-loaded machine](set-plate-loaded.png), [Smith machine](set-smith.png), [time](set-time.png), [get ready](set-time-ready.png), [time running](set-time-running.png) | Built |
-| [mixed dumbbells](weights-mixed.png), [bars and plates](weights-bars.png) | Built |
+| [mixed dumbbells](weights-mixed.png), [one by one](weights-single.png), [enter one](weights-enter.png), [bars and plates](weights-bars.png) | Built |
 | [search](find-exercise-search.png), [nothing found](find-exercise-none.png) | Built |
 | [own exercise: muscles](own-exercise-muscles.png), [equipment](own-exercise.png), [picture](own-exercise-picture.png) | Built, without a photo of one's own |
 | [a day in the plan](plan-day.png), [an exercise in it](plan-exercise.png) | Built. Two in turns are a switch in the exercise. Sets and one of three levels, no rest of its own |

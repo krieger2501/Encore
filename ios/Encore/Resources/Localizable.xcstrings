@@ -4399,6 +4399,17 @@
         }
       }
     },
+    "At home" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuhause"
+          }
+        }
+      }
+    },
     "At least four sets a week each." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5746,6 +5757,17 @@
         }
       }
     },
+    "Do you have a bar?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hast du eine Stange?"
+          }
+        }
+      }
+    },
     "Do you put plates on it?" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6258,6 +6280,17 @@
         }
       }
     },
+    "Encore only suggests weights that are here. Tap a dumbbell to remove it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encore schlägt nur Gewichte vor, die hier liegen. Ein Tipp auf eine Hantel nimmt sie weg."
+          }
+        }
+      }
+    },
     "Encore picks one, you can change it. It takes care of the weight by itself." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6353,6 +6386,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Genug"
+          }
+        }
+      }
+    },
+    "Enter a dumbbell" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hantel eintragen"
           }
         }
       }
@@ -7707,6 +7751,17 @@
         }
       }
     },
+    "Here already: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schon da: %@"
+          }
+        }
+      }
+    },
     "High" : {
       "localizations" : {
         "de" : {
@@ -7860,13 +7915,13 @@
         }
       }
     },
-    "Hotel, basement or small weight room" : {
+    "Hotel or small weight room" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hotel, Keller oder kleiner Kraftraum"
+            "value" : "Hotel oder kleiner Kraftraum"
           }
         }
       }
@@ -7900,6 +7955,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wie genau ist das?"
+          }
+        }
+      }
+    },
+    "How heavy is it?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie schwer ist sie?"
           }
         }
       }
@@ -8087,6 +8153,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Liegen die Werte mehr als 1 cm auseinander, miss noch einmal."
+          }
+        }
+      }
+    },
+    "If you have none, just go on. Then only exercises without dumbbells come up." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hast du keine, geh einfach weiter. Dann kommen nur Übungen ohne Hanteln."
           }
         }
       }
@@ -11085,6 +11162,17 @@
         }
       }
     },
+    "One dumbbell, not the pair." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Hantel, nicht das Paar."
+          }
+        }
+      }
+    },
     "One exercise better" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11477,6 +11565,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nur was es in %@ gibt"
+          }
+        }
+      }
+    },
+    "Only your dumbbells and bars" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur deine Hanteln und Stangen"
           }
         }
       }
@@ -12220,6 +12319,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ entfernen"
+          }
+        }
+      }
+    },
+    "Remove all" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle entfernen"
           }
         }
       }
@@ -13350,6 +13460,17 @@
         }
       }
     },
+    "Single" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einzeln"
+          }
+        }
+      }
+    },
     "Skip" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13708,6 +13829,17 @@
         }
       }
     },
+    "Still empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch leer"
+          }
+        }
+      }
+    },
     "Still going" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13825,6 +13957,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wechseln"
+          }
+        }
+      }
+    },
+    "Switch off what is not here." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schalte aus, was es hier nicht gibt."
+          }
+        }
+      }
+    },
+    "Switch on what you have. It works without one, too." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schalte an, was du hast. Es geht auch ohne."
           }
         }
       }
@@ -15907,6 +16061,17 @@
         }
       }
     },
+    "Which dumbbells do you have?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welche Hanteln hast du?"
+          }
+        }
+      }
+    },
     "Which exercise is it?" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -16719,6 +16884,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deine Daten ließen sich nicht öffnen"
+          }
+        }
+      }
+    },
+    "Your dumbbells" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Hanteln"
           }
         }
       }

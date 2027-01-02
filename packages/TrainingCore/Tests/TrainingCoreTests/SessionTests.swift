@@ -203,15 +203,36 @@ struct GymPresetTests {
         }
     }
 
-    @Test func onlyTheSmallGymSaysWhatIsMissing() {
+    @Test func onlyTheLargeGymLeavesOpenWhatIsMissing() {
+        #expect(GymPreset.home.listsEverything)
         #expect(GymPreset.small.listsEverything)
         #expect(!GymPreset.large.listsEverything)
     }
 
     @Test func aChangedGymIsNoPresetAnymore() {
-        for preset in GymPreset.all { #expect(GymPreset.matching(preset.stationIDs) == preset) }
+        for preset in GymPreset.all { #expect(GymPreset.matching(preset.stationIDs, equipment: preset.equipment) == preset) }
         #expect(GymPreset.matching(GymPreset.small.stationIDs.union(["pec-deck"])) == nil)
+        // An imported gym has no machines yet, which says nothing.
         #expect(GymPreset.matching([]) == nil)
+    }
+
+    @Test(arguments: [false, true]) func homeHasSomethingInsteadOfNearlyEverything(withBarbell: Bool) throws {
+        var equipment = GymPreset.home.equipment
+        equipment.use(dumbbells: [4, 7.5, 12, 20].map(Weight.kilograms))
+        equipment.set(.barbell, isHere: withBarbell)
+        for day in PlanTemplate.all.flatMap(\.days) {
+            var taken = Set(day.slots.map(\.exerciseID))
+            for slot in day.slots {
+                let exercise = try #require(ExerciseCatalog.definition(id: slot.exerciseID))
+                guard exercise.needsMachine || !equipment.has(exercise.equipment) else { continue }
+                let other = ExerciseCatalog.substitute(for: exercise, excluding: taken) {
+                    !$0.needsMachine && equipment.has($0.equipment)
+                }
+                // No exercise for the calves gets by without a machine so far.
+                #expect(other != nil || exercise.direct == [.calves], "\(day.name): \(exercise.id)")
+                if let other { taken.insert(other.id) }
+            }
+        }
     }
 
     @Test func smallGymHasSomethingInsteadOfEveryMissingMachine() throws {

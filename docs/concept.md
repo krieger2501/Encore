@@ -50,6 +50,8 @@ Off means off: no cards, no notifications, no health queries, no influence on su
   exercise first, then the closest exercises this gym has. A swap counts for today. The plan is changed in the plan.
 - **Gym by location:** optional. The app learns the place at a workout and later chooses the gym when it is opened. Encore
   offers it once, when the second gym is saved. With one gym it has no use, so there is no switch and no look at the location.
+- **Free weights differ, too.** Dumbbells go up in equal steps, in two, or are entered one by one. Bars that a gym does not have are
+  switched off. Exercises with them are replaced there like the ones of a missing machine.
 - **Plates:** for barbells the app draws one side of the bar. Yellow is what goes on next. It takes as few
   plates as possible, rather four of 20 than a mix. The warm-ups follow from that, so plates are only ever added.
   Plates of one size are counted: "4 × 20 + 2.5 + 1.25".
@@ -229,8 +231,9 @@ their body. Nobody has to know in front of the couch how heavy the stack in the 
 standing at a machine for the first time, Encore asks once whether its weights are right, and whether the machine exists at all.
 A new gym only asks for the machines that the plan needs. Encore says right away what it will do instead of a missing one.
 A small gym has few machines, so what the plan needs and the list lacks counts as missing from the start and is replaced. It can be
-added on the page of the gym. In a large gym Encore asks instead, at the first set.
-Whoever likes can look at machines and weights right away.
+added on the page of the gym. At home there is nothing until somebody says so, and Encore asks for the dumbbells and bars right
+away, because every home is different. In a large gym Encore asks instead, at the first set.
+Whoever likes can look at all machines and weights right away.
 
 - **Tracked somewhere else before?** The import is a quiet link on the welcome page, before any question. It brings a plan along, so
   only the gym is asked afterwards, and how often only if the file has no plan. No gym exists yet, so the import does not ask

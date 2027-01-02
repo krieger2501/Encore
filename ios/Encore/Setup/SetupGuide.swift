@@ -13,8 +13,10 @@ struct SetupGuide: View {
 
     private enum Step {
         case welcome, aim, plan, gym
-        /// Only for those who want to have a look right away.
-        case weights, machines
+        /// What the plan needs in another gym.
+        case machines
+        /// Only for those who want to have a look right away, and the last two for everybody at home.
+        case allMachines, weights, bars
     }
 
     @Environment(AppModel.self) private var model
@@ -37,7 +39,7 @@ struct SetupGuide: View {
         switch mode {
         case .firstLaunch where hasImported: model.setup.days.isEmpty ? [.plan, .gym] : [.gym]
         case .firstLaunch: [.welcome, .aim, .plan, .gym]
-        case .newGym: plannedMachines.isEmpty ? [.gym] : [.gym, .machines]
+        case .newGym: plannedMachines.isEmpty || draft.isHome || draft.hasSeenAllMachines ? [.gym] : [.gym, .machines]
         }
     }
 
@@ -62,8 +64,10 @@ struct SetupGuide: View {
                         case .plan: PlanStep(draft: $draft, canKeepPlan: !model.setup.days.isEmpty, savedDays: savedDays)
                         case .gym:
                             GymStep(draft: $draft)
-                            sideways
-                        case .weights: WeightsStep(draft: $draft)
+                            if !draft.isHome { sideways }
+                        case .allMachines: AllMachinesStep(draft: $draft)
+                        case .weights: WeightsStep(draft: $draft, needs: needs)
+                        case .bars: Bars(equipment: $draft.equipment, needs: needs, isHome: true)
                         case .machines: PlanMachinesStep(draft: $draft, planned: plannedMachines)
                         }
                     }
@@ -92,7 +96,7 @@ struct SetupGuide: View {
     /// What does not have to happen now.
     private var sideways: some View {
         SetupLink(title: "Look at machines and weights", detail: "Or while training, when you stand in front of them") {
-            detail = .weights
+            detail = .allMachines
         }
     }
 
@@ -129,14 +133,18 @@ struct SetupGuide: View {
     private var buttonTitle: LocalizedStringKey {
         switch step {
         case .welcome: "Let's go"
-        case .gym:
-            switch mode {
-            // Without any exercise there is no workout yet.
-            case .firstLaunch: draft.plan == .own ? "Build your plan" : hasImported ? "To your workout" : "To the first workout"
-            case .newGym: isLast ? "Save gym" : "Continue"
-            }
+        case .gym: isLast && !draft.isHome ? lastTitle : "Continue"
+        case .bars: lastTitle
         case .machines: plannedMachines.allSatisfy(draft.has) ? "Everything is here" : "Train like this"
-        case .aim, .plan, .weights: "Continue"
+        case .aim, .plan, .allMachines, .weights: "Continue"
+        }
+    }
+
+    private var lastTitle: LocalizedStringKey {
+        switch mode {
+        // Without any exercise there is no workout yet.
+        case .firstLaunch: draft.plan == .own ? "Build your plan" : hasImported ? "To your workout" : "To the first workout"
+        case .newGym: "Save gym"
         }
     }
 
@@ -144,11 +152,19 @@ struct SetupGuide: View {
         step != .gym || !draft.trimmedGymName.isEmpty
     }
 
-    private var plannedMachines: [PlannedMachine] {
+    private var plannedMachines: [PlannedMachine] { PlannedMachine.all(for: plannedExerciseIDs) }
+
+    private var plannedExerciseIDs: [String] {
         switch draft.plan {
-        case .template(let template): PlannedMachine.all(for: template.days.flatMap(\.slots).map(\.exerciseID))
+        case .template(let template): template.days.flatMap(\.slots).map(\.exerciseID)
         case .own: []
-        case .keep: model.plannedMachines
+        case .keep: model.setup.days.flatMap(\.slots).map(\.exerciseID)
+        }
+    }
+
+    private var needs: PlanNeeds {
+        PlanNeeds(exerciseIDs: plannedExerciseIDs) { exercise in
+            Station.station(for: exercise.id).map { draft.stationIDs.contains($0.id) } ?? false
         }
     }
 
@@ -167,22 +183,24 @@ struct SetupGuide: View {
 
     private func next() {
         switch detail {
+        case .allMachines:
+            (draft.hasSeenMachines, draft.hasSeenAllMachines) = (true, true)
+            detail = .weights
         case .weights:
             draft.hasSeenWeights = true
-            // A new gym asks for the machines anyway.
-            detail = mode == .newGym || plannedMachines.isEmpty ? nil : .machines
-        case .some:
-            draft.hasSeenMachines = true
-            detail = nil
+            detail = draft.isHome ? .bars : nil
+        case .some: finish()
         case nil:
             if step == .machines { draft.hasSeenMachines = true }
-            if isLast { finish() } else { stepIndex += 1 }
+            // Nobody can guess what somebody has at home.
+            if step == .gym, draft.isHome { detail = .weights } else if isLast { finish() } else { stepIndex += 1 }
         }
     }
 
     private func back() {
         switch detail {
-        case .machines: detail = .weights
+        case .bars: detail = .weights
+        case .weights where !draft.isHome: detail = .allMachines
         case .some: detail = nil
         case nil: stepIndex -= 1
         }
@@ -204,14 +222,16 @@ struct SetupGuide: View {
     }
 
     private func finish() {
+        // Whoever trains on a Smith machine already has one, unless they just looked at what is here.
+        if draft.plan == .keep, !draft.hasSeenAllMachines, !draft.hasSeenWeights,
+            model.setup.days.flatMap(\.slots).contains(where: { $0.exercise?.equipment == .smith }) {
+            draft.equipment.set(.smith, isHere: true)
+        }
         let gym = Gym(
             name: draft.trimmedGymName, equipment: draft.equipment, checkedAt: draft.hasSeenWeights ? .now : nil)
         let needsFirstDay = draft.plan == .own
         let isAnotherGym = mode == .newGym && !model.setup.gyms.isEmpty
-        // Whoever trains on a Smith machine already has one.
-        let usesSmith = draft.plan == .keep && model.setup.days.flatMap(\.slots).contains { $0.exercise?.equipment == .smith }
         let machines = draft.machines(in: gym) + draft.missingMachines(of: plannedMachines, in: gym)
-            + (draft.hasSmithMachine || usesSmith ? [] : Machine.missingSmithMachine(in: gym.id))
         let isSaved = model.save { store in
             try store.setUp(plan: draft.localizedTemplate, gym: gym, machines: machines)
             if needsFirstDay { try store.add(PlanDay(name: localized("Day \(1)"))) }
@@ -247,6 +267,8 @@ struct SetupDraft {
     var hasSeenWeights = false
     /// Otherwise a machine that is not in a large gym is only unknown, not missing.
     var hasSeenMachines = false
+    /// Somebody went through every kind, so nothing is left to ask.
+    var hasSeenAllMachines = false
     /// Own exercises whose machine is not here.
     private var missingOwn: Set<String> = []
 
@@ -255,7 +277,15 @@ struct SetupDraft {
         return name.isEmpty ? usualGymName ?? "" : name
     }
 
+    var isHome: Bool { preset == .home }
+
     mutating func use(_ preset: GymPreset) {
+        guard preset != self.preset else { return }
+        // The name follows until somebody types one.
+        let home = localized("At home")
+        if preset == .home, trimmedGymName == usualGymName ?? "" { gymName = home }
+        if isHome, trimmedGymName == home { gymName = usualGymName ?? "" }
+        (hasSeenWeights, hasSeenMachines, hasSeenAllMachines) = (false, false, false)
         self.preset = preset
         equipment = Self.equipment(of: preset)
         stationIDs = preset.stationIDs
@@ -266,6 +296,8 @@ struct SetupDraft {
         guard WeightUnit.current == .pounds else { return preset.equipment }
         var equipment = GymEquipment.pounds
         if preset.id != GymPreset.large.id { equipment.heaviestDumbbell = WeightUnit.pounds.weight(60) }
+        for bar in GymEquipment.bars { equipment.set(bar, isHere: preset.equipment.has(bar)) }
+        if preset.equipment.dumbbellLoads != nil { equipment.use(dumbbells: []) }
         return equipment
     }
 
@@ -298,9 +330,6 @@ struct SetupDraft {
             missingOwn.formSymmetricDifference([machine.id])
         }
     }
-
-    /// A small gym rarely has one.
-    var hasSmithMachine: Bool { !preset.listsEverything }
 
     func machines(in gym: Gym) -> [Machine] {
         Station.all.filter { stationIDs.contains($0.id) }.flatMap { $0.machines(in: gym) }

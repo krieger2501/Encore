@@ -514,6 +514,10 @@ test("a gym is shared with its machines and nothing personal", async () => {
   };
   assert.equal((await alex.call("PUT", path, content)).status, 204);
   assert.equal((await alex.call("PUT", path, { ...content, machines: [{ ...machine, setup: "Seat 4" }] })).status, 400);
+  const home = { ...content.equipment, dumbbellLoads: [4000, 7500], missing: ["ezBar"] };
+  assert.equal((await alex.call("PUT", path, { ...content, equipment: { ...home, missing: ["bed"] } })).status, 400);
+  assert.equal((await alex.call("PUT", path, { ...content, equipment: home })).status, 204);
+  assert.equal((await alex.call("PUT", path, content)).status, 204);
   assert.deepEqual(
     (await sam.crews())[0].gyms.map((shared: any) => [shared.name, shared.machineCount]),
     [["North", 1]],

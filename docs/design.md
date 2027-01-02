@@ -176,7 +176,7 @@ Use these before inventing something new.
 | **Next card** (`NextExerciseCard`) | After the last set of an exercise: figure, name, setup, load. It takes the place of the steppers, because there is nothing left to set |
 | **Question** (`TrainingQuestion`) | One question during a workout takes the whole screen below the name: picture, question, one sentence, two answers at the bottom. Never a second primary button next to it |
 | **Chip** (`.chip()`, `ChipButton`) | 44 high. `card`, selected `ink` with `onInk` |
-| **Segments** | Two to four fixed views or modes in one bar, five if they are as short as "3-mal", `track` with an `ink` marker. More options become scrolling chips |
+| **Segments** | Two to four fixed views or modes in one bar, five if they are as short as "3-mal" or "2,5 kg", `track` with an `ink` marker. More options become scrolling chips |
 | **Choice card** | A card that can be selected gets a 3 pt line in `ink`. The first, recommended one is selected already. For the goal of the body that is always "Just train" |
 | **Hint** (`Hint`) | One or two sentences below a group of settings, never inside the card |
 | **Row** (`TwoLineLabel`) | Name, second line, value on the right. A chevron only if it opens another screen |
@@ -185,6 +185,7 @@ Use these before inventing something new.
 | **Figure tile** (`FigureTile`) | An exercise with its picture, two per row. For choosing exercises and machines. A badge above the figure marks our suggestion, which is selected already |
 | **Cardio tile** (`CardioKinds`) | A kind of cardio with its picture 88 high, two per row, so all seven are one page. A tap chooses and goes on, there is no button below |
 | **Kind tile** (`KindTile`) | A kind of machine, four per row, so a whole gym is one page. Solid with a line if it is here, faded if not, a number if there are several. A tap opens its versions in a sheet with one switch each |
+| **Single dumbbells** | Five on a shelf, each with a small cross. A tap takes one away, a dashed field below adds one |
 | **Dashed field** | Adds one more of what stands above it. Always last, never the main action of a screen. Only a day without any exercise is one large dashed field, and the primary button does the same |
 | **Weekly stack** | One stack per kind of training that fills up from below. Strength `ink`, cardio `work` |
 | **Weeks in a row** (`WithStreak`, `StreakView`) | At the end of the line below the headline on Today, in `ink` with three plates. Nothing below two weeks, never yellow, never a warning. Behind it one column per week, and a lifebuoy where the joker helped |
