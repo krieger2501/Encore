@@ -309,12 +309,13 @@ Whoever likes can look at machines and weights right away.
 
 ## Crew
 
-Small groups with an invitation code, not a public network. One person can be in several, each with its own rules and its
+Small groups with an invitation link, not a public network. One person can be in several, each with its own rules and its
 own view of that person. [Crew](crew.md) has all rules and what the server knows.
 
 - **Shared gyms:** if one person sets up a machine, everyone has it. Photos, personal setups and what somebody lifts stay
   private.
 - **Weekly duel:** points for beating your own last time, so beginners can win. Extra sessions give no extra points.
+- **Shared plans:** everybody can show their plan to the crew, without weights. Whoever likes it adds it to their own.
 - **Shared goal, cheering.** No streak in the crew: a rest day counts as done, and nobody lets others down.
 - Body weight, goal, protein and notes never leave the iPhone.
 
@@ -328,12 +329,12 @@ own view of that person. [Crew](crew.md) has all rules and what the server knows
   during cardio, body weight.
 - A lower pulse at the same speed is called a good sign, not proof. Calories from the Watch are not shown.
 
-## Stages
+## Before the App Store
 
-1. **Daily use:** logbook, gyms and machines, plans, import, swap, suggestions, plates, cardio, Apple Health, weekly
-   balance, body weight, history.
-2. **Watch and crew test:** Watch app, shared gyms, duel, badges.
-3. **App Store 1.0:** onboarding, polish, a note that suggestions are not medical advice, deleting an account
-   inside the app as soon as there are accounts.
+Everything above is built, except the page for advanced lifters. What is missing for version 1.0:
+
+- The Watch app and the crew in daily use, with real people in real gyms.
+- TestFlight, and with it links that open the app and notices from a crew.
+- A note in the app that suggestions are not medical advice.
 
 Later maybe: more exercises, Android.
