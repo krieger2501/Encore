@@ -5,10 +5,12 @@ import XCTest
 /// simulators of GitHub it hardly ever answered.
 final class SystemTests: EncoreTestCase {
     func testFailsOnlyTheFirstTime() {
-        let mark = "/tmp/encore-second-try"
+        let wasHere = UserDefaults.standard.bool(forKey: "wasHere") || UIPasteboard.general.hasStrings
+        UserDefaults.standard.set(true, forKey: "wasHere")
+        UserDefaults.standard.synchronize()
+        UIPasteboard.general.string = "here"
         capture("99-try")
-        defer { FileManager.default.createFile(atPath: mark, contents: nil) }
-        XCTAssert(FileManager.default.fileExists(atPath: mark), "The first time")
+        XCTAssert(wasHere, "The first time")
     }
 
     func testGymIsRecognisedByLocation() {
