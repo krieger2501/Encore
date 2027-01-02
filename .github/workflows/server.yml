@@ -26,8 +26,9 @@ jobs:
     env:
       TEST_DATABASE_URL: postgres://test@localhost/encore_test
     steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/setup@v3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with: { working-directory: server, cache: true }
       - run: pnpm check
       - run: pnpm test
@@ -37,7 +38,8 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
       - run: shellcheck infra/test.sh infra/prod/bin/*.sh
       - run: docker build -t encore-server server
       - run: infra/test.sh encore-server
