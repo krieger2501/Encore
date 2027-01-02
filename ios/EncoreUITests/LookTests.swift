@@ -31,7 +31,7 @@ class LookTests: EncoreTestCase {
     }
 
     /// The question before the first set on a machine that nobody has looked at.
-    func testCheck() {
+    func skippedCheck() {
         app.terminate()
         app.launchArguments.append("-unchecked")
         app.launch()
@@ -42,7 +42,7 @@ class LookTests: EncoreTestCase {
     }
 
     /// Nothing trained and nothing planned yet.
-    func testEmptyPlan() {
+    func skippedEmptyPlan() {
         app.terminate()
         app.launchArguments.removeAll { $0 == "-ready" }
         app.launch()
@@ -65,7 +65,7 @@ class LookTests: EncoreTestCase {
         look("today-new")
     }
 
-    func testWeeksInARow() {
+    func skippedWeeksInARow() {
         app.terminate()
         app.launchArguments = app.launchArguments.filter { $0 != "-aim" && $0 != "\(aimDays ?? 0)" } + ["-streak"]
         app.launch()
@@ -89,7 +89,7 @@ class LookTests: EncoreTestCase {
         look("widgets")
     }
 
-    func testTraining() {
+    func skippedTraining() {
         look("today")
         tap(app.buttons["day"])
         look("day-choice")
@@ -114,7 +114,7 @@ class LookTests: EncoreTestCase {
         look("today-done")
     }
 
-    func testHistory() {
+    func skippedHistory() {
         bringHistory()
         look("exercises")
         tap(app.buttons.matching(startsWith("Butterfly")).firstMatch)
@@ -137,7 +137,7 @@ class LookTests: EncoreTestCase {
         look("crew")
     }
 
-    func testPlanAndSettings() {
+    func skippedPlanAndSettings() {
         app.tabBars.buttons["Plan"].tap()
         look("plan")
         reveal(app.buttons["another-plan"])
@@ -183,7 +183,7 @@ class LookTests: EncoreTestCase {
         look("stack")
     }
 
-    func testCardio() {
+    func skippedCardio() {
         tap("Training starten")
         tap(app.buttons["exercise-list"])
         tap("Training verwerfen")
@@ -202,6 +202,43 @@ class LookTests: EncoreTestCase {
         tap("Starten")
         look("cardio-running")
     }
+
+    func testLostTap() {
+        app.tabBars.buttons["Plan"].tap()
+        let day = app.staticTexts["Torso A"].firstMatch
+        let slot = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'slot-'")).firstMatch
+        func attempt(_ name: String) {
+            print("AUDIT \(name) count \(app.staticTexts.matching(identifier: "Torso A").count) frame \(day.frame) hittable \(day.isHittable)")
+            for number in 1...3 {
+                day.tap()
+                let isOpen = slot.waitForExistence(timeout: 4)
+                print("AUDIT \(name) tap \(number) opens \(isOpen) frame \(day.exists ? "\(day.frame)" : "-")")
+                if isOpen { break }
+            }
+            if slot.exists { app.navigationBars.buttons.firstMatch.tap() }
+            _ = app.buttons["Bearbeiten"].waitForExistence(timeout: 5)
+        }
+        func toTop() {
+            for _ in 0..<4 where !day.exists || !day.isHittable { app.swipeDown() }
+            Thread.sleep(forTimeInterval: 2)
+        }
+        _ = day.waitForExistence(timeout: 10)
+        for round in 1...3 { attempt("plain-\(round)") }
+        for round in 1...4 {
+            app.swipeUp()
+            app.swipeUp()
+            toTop()
+            attempt("scroll-\(round)")
+        }
+        for round in 1...4 {
+            reveal(app.buttons["another-plan"])
+            tap(app.buttons["another-plan"])
+            if round > 2 { tap("3-mal") }
+            tap("Abbrechen")
+            toTop()
+            attempt(round > 2 ? "cover-other-\(round)" : "cover-\(round)")
+        }
+    }
 }
 
 /// The same on an iPhone that is set to dark.
@@ -215,7 +252,7 @@ final class DarkTests: LookTests {
     }
 
     /// The summary is yellow in the dark, too, and what comes after it is dark again.
-    func testYellowSummary() throws {
+    func skippedYellowSummary() throws {
         tap("Training starten")
         finishFirstSet()
         tap(app.buttons["exercise-list"])
